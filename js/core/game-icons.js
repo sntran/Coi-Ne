@@ -141,14 +141,22 @@ export const gameIcons = {
     <path d="M34 112 Q50 86 62 76 Q72 68 92 62 L100 66 Q80 74 74 82 Q64 94 62 112 Z" fill="#aab8cc" ${st}/>
     <path d="M54 104 Q60 92 66 86 M74 78 Q80 73 86 70" fill="none" stroke="#fff8ec" stroke-width="3" stroke-linecap="round"/>
     ${[[40, 40, 1], [62, 28, 1.25], [84, 42, 1]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-14 2 L-6 -4 L0 2 L6 -4 L14 2 L6 0 L0 6 L-6 0 Z" fill="#ffd166" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}`),
+  smash: w(`
+    <rect x="18" y="98" width="70" height="12" rx="3" fill="#d9b36a" ${st}/>
+    <path d="M26 98 V58 L34 42 H52 L48 54 L62 50 L58 66 L72 62 V98 Z" fill="#aab8cc" ${st}/>
+    <path d="M34 72 q8 -6 16 0 M40 84 h12" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M60 24 L92 56" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M60 24 L92 56" stroke="#e0463c" stroke-width="5" stroke-linecap="round"/>
+    <rect x="80" y="14" width="30" height="18" rx="4" transform="rotate(45 95 23)" fill="#ffd166" ${st}/>
+    ${pebble(84, 82, 5)}${pebble(98, 92, 4)}${pebble(90, 104, 4)}`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
-// ?home=../ gives the app a Home button that comes back here.
-export const APP_LINKS = { flock: 'flock-ahead/' };
+// ?home=../ gives the app a Home button that comes back here. ?lang= gives the language of Coi Nè.
+export const APP_LINKS = { flock: 'flock-ahead/', smash: 'smashterpiece/' };
 
 export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'feelings'];
 export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'chichi', 'nuna', 'loco', 'bitmat', 'rongran'];
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
-export const EXPLORE_APPS = ['flock'];
+export const EXPLORE_APPS = ['flock', 'smash'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...FOLK_GAMES, ...EXPLORE_GAMES];

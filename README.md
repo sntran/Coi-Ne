@@ -29,7 +29,7 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
    The first group has the learning games. The second group has the folk games (Trò chơi dân gian).
    The third group has the explore games: the floating market, the instruments, the festivals,
-   and Flock Ahead, a game for the car.
+   Flock Ahead, a game for the car, and Smashterpiece, a game to carve a statue from a block of stone.
    The **sticker book** button is at the left of Sỏi.
 3. Tap a game. The voice says the name of the game, and then the game opens.
 4. In each game:
@@ -170,6 +170,7 @@ one leg is out. In Coi Nè, a game has one or two songs, because each word is on
 | Lễ hội (Festivals) | Tết: a short story, the five-fruit tray (cầu vừa đủ xài), lucky money, and coloring. Trung Thu: a short story, the lantern parade with the đồng dao "Ông giẳng ông giăng", and coloring. |
 
 | Đàn chim đoán đường (Flock Ahead) | A game for the back seat of the car. The child swipes, or waves a hand, the way the road will bend. When the car turns that way, a new bird comes to the flock. At a red light the birds land on the road. It is a separate app in the folder `flock-ahead/`; see below. |
+| Tạc tượng đá (Smashterpiece) | A 3D game. The child hits a block of stone with a hammer and chisels, and carves a statue, a shape, or a letter. Hidden treasures come out of the stone. The statues go to a Museum. It is a separate app in the folder `smashterpiece/`; see below. |
 
 ### Flock Ahead, in its own folder
 
@@ -188,6 +189,25 @@ service worker, and its own caches, in the folder `flock-ahead/`. The home scree
   camera (for the hand waves). All of it stays in the tablet.
 - To test it at home, hold three fingers on the screen for a second and a half, and turn on
   **Pretend drive**.
+
+### Smashterpiece, in its own folder
+
+Smashterpiece is not a game inside Coi Nè. It is a 3D app (three.js) with its own page, its own
+service worker, and its own caches, in the folder `smashterpiece/`. The home screen opens it with
+`smashterpiece/?home=..%2F&lang=vi` (or `lang=en`). Its start screen then shows a round Home
+button at the top left, and the game starts in the language of Coi Nè. A language that the child
+chose in the settings of Smashterpiece comes first.
+
+- The source is sntran/Smashterpiece. I change the game there. Then I copy the same files as its
+  deploy (`index.html`, `style.css`, `manifest.webmanifest`, `sw.js`, `src/`, `icons/`) to this
+  folder, and write the first 12 characters of the commit into `const VERSION = 'dev';` in
+  `smashterpiece/sw.js`. The game also runs alone at sntran.github.io/Smashterpiece.
+- The game alone and this copy are on the same site. Thus they show the same Museum, treasures,
+  and settings. Each copy keeps its files in caches with the name of its folder, so one copy does
+  not delete the files of the other.
+- The game gets three.js from cdn.jsdelivr.net. Open it one time with the network. Then it
+  works offline.
+- A new version comes in the background. The game shows it when the child is on its start screen.
 
 ### The sticker book (Sổ nhãn dán)
 

@@ -1,6 +1,6 @@
 // The home screen: Sỏi and one large picture button for each game.
 
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, onTap, wait } from './ui.js';
@@ -25,7 +25,7 @@ function gameButton(id) {
     // Speak the name of the game, then open it. Do not wait too long.
     await Promise.race([speak(`game.${id}.name`), wait(2500)]);
     opening = false;
-    if (APP_LINKS[id]) location.href = `${APP_LINKS[id]}?home=..%2F`;
+    if (APP_LINKS[id]) location.href = `${APP_LINKS[id]}?home=..%2F&lang=${getLang()}`;
     else location.hash = `#/play/${id}`;
   });
   return b;

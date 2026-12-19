@@ -31,6 +31,19 @@ test('the service worker of an app deletes only its own caches', () => {
   // The caches of Coi Nè have names that start with "coine-".
   const sw = readText('flock-ahead/sw.js');
   assert.match(sw, /k\.startsWith\("flock-ahead-"\)/);
+  // Smashterpiece also runs alone on the same site. Its caches have the name of the folder.
+  const smash = readText('smashterpiece/sw.js');
+  assert.match(smash, /const PREFIX = `smashterpiece:\$\{FOLDER\}:`;/);
+  assert.match(smash, /k\.startsWith\(PREFIX\)/);
+});
+
+test('the copy of Smashterpiece has a version, not the version for a local server', () => {
+  const sw = readText('smashterpiece/sw.js');
+  assert.match(sw, /^const VERSION = '[0-9a-f]{12}';$/m);
+});
+
+test('the home screen gives the language of Coi Nè to an app', () => {
+  assert.match(readText('js/core/home.js'), /\?home=\.\.%2F&lang=\$\{getLang\(\)\}/);
 });
 
 test('each app link on the home screen has a picture, a name, and a folder', () => {

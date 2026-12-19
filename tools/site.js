@@ -24,8 +24,9 @@ export const SITE_ITEMS = [
 
 // Apps in their own folder, with their own service worker. They go to GitHub Pages, but the
 // service worker of Coi Nè does not keep them and does not answer for them. The source of
-// flock-ahead is the folder workers/flock-ahead/public in mkfifo/games.
-export const APPS = ['flock-ahead'];
+// flock-ahead is the folder workers/flock-ahead/public in mkfifo/games. The source of smashterpiece is
+// sntran/Smashterpiece.
+export const APPS = ['flock-ahead', 'smashterpiece'];
 
 // The Tailwind script is the only file from another site. The service worker keeps it in the cache.
 export const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';

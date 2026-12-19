@@ -1,0 +1,1623 @@
+:root {
+  --ink: #3b2a52;
+  --orange: #ff9f43;
+  --cyan: #4cc9f0;
+  --purple: #b388ff;
+  --pink: #ff8fa3;
+  /* White on this red has a contrast of 4.78:1 (WCAG AA). */
+  --red: #d92b4b;
+  --green: #4ade80;
+  --gold: #ffd35c;
+  --btn: clamp(64px, 9vmin, 92px);
+  --tile: clamp(130px, 26vmin, 230px);
+  --font: ui-rounded, "Chalkboard SE", "Arial Rounded MT Bold", "Comic Sans MS", "Trebuchet MS", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background: #6ec8ff;
+  font-family: var(--font);
+  color: var(--ink);
+  overscroll-behavior: none;
+}
+
+#view {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+#confetti {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 30;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+  background: none;
+  touch-action: manipulation;
+}
+
+button svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+.screen {
+  position: fixed;
+  inset: 0;
+  display: none;
+  z-index: 10;
+}
+
+.screen.show {
+  display: block;
+}
+
+#menu, #shapes, #letters, #stones, #loading {
+  background: radial-gradient(circle at 50% 40%, rgba(255, 255, 255, 0.25), rgba(110, 200, 255, 0.2));
+}
+
+#menu.show, #shapes.show, #letters.show, #stones.show, #loading.show {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 5vmin;
+}
+
+.hud {
+  pointer-events: none;
+}
+
+.hud button, .hud .empty {
+  pointer-events: auto;
+}
+
+.logo {
+  font-size: clamp(40px, 10vmin, 110px);
+  font-weight: 900;
+  color: var(--gold);
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: clamp(2px, 0.6vmin, 6px) var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 0.08em 0 var(--ink);
+  transform: rotate(-3deg);
+  text-align: center;
+  padding: 0 4vw;
+}
+
+.bounce {
+  animation: bounce 2.4s ease-in-out infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  50% { transform: rotate(2deg) translateY(-8px); }
+}
+
+.spinner {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  border: 10px solid rgba(255, 255, 255, 0.6);
+  border-top-color: var(--red);
+  animation: spin 0.9s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+.tiles {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(14px, 3vmin, 32px);
+  padding: 0 16px;
+  max-width: 100%;
+}
+
+.tiles.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, var(--tile));
+}
+
+@media (max-aspect-ratio: 3/4) {
+  .tiles.grid3 { grid-template-columns: repeat(2, var(--tile)); }
+}
+
+.tile {
+  width: var(--tile);
+  height: var(--tile);
+  border-radius: 28%;
+  border: 6px solid var(--ink);
+  box-shadow: 0 10px 0 var(--ink);
+  background: white;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--tile) * 0.14);
+  transition: transform 0.12s;
+}
+
+.tile:active, .round:active, .tool:active {
+  transform: translateY(6px) scale(0.97);
+  box-shadow: 0 4px 0 var(--ink);
+}
+
+.tile.orange { background: #ffd9a0; }
+.tile.cyan { background: #bff0ff; }
+.tile.purple { background: #e3d4ff; }
+.tile.pink { background: #ffd3dc; }
+.tile.green { background: #c8f7d4; }
+.tile.yellow { background: #fff0b8; }
+
+.tile .emoji {
+  font-size: calc(var(--tile) * 0.5);
+  line-height: 1;
+}
+
+.tile canvas {
+  width: 70%;
+  height: 55%;
+  border-radius: 18%;
+  border: 4px solid var(--ink);
+}
+
+.tile .hits {
+  display: flex;
+  gap: 4%;
+  height: 26%;
+  margin-top: 6%;
+}
+
+.tile .hits svg {
+  height: 100%;
+  width: auto;
+}
+
+.round {
+  width: var(--btn);
+  height: var(--btn);
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  background: white;
+  box-shadow: 0 7px 0 var(--ink);
+  padding: calc(var(--btn) * 0.13);
+  transition: transform 0.12s, opacity 0.2s;
+}
+
+.round.small {
+  --btn: clamp(52px, 7vmin, 72px);
+}
+
+.round.gold { background: var(--gold); }
+.round.red { background: var(--red); }
+.round.green { background: var(--green); }
+
+.round:disabled {
+  opacity: 0.35;
+  pointer-events: none;
+}
+
+.pulse {
+  animation: pulse 1s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.12); }
+}
+
+.corner-tl {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: max(16px, env(safe-area-inset-left));
+}
+
+.corner-br {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  right: max(16px, env(safe-area-inset-right));
+}
+
+.side-right {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.top-center {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.stars {
+  display: flex;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 5px solid var(--ink);
+  border-radius: 999px;
+  padding: 6px 12px;
+}
+
+.stars .star {
+  width: clamp(34px, 5.5vmin, 56px);
+  height: clamp(34px, 5.5vmin, 56px);
+  position: relative;
+}
+
+.stars .star .fill {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.stars .star .fill svg {
+  width: clamp(34px, 5.5vmin, 56px);
+  height: clamp(34px, 5.5vmin, 56px);
+}
+
+.stars.big {
+  background: none;
+  border: none;
+}
+
+.stars.big .star, .stars.big .star svg {
+  width: clamp(70px, 14vmin, 130px);
+  height: clamp(70px, 14vmin, 130px);
+}
+
+.stars.big .star {
+  opacity: 0;
+  transform: scale(0.2);
+}
+
+.stars.big .star.pop {
+  animation: pop 0.45s cubic-bezier(0.2, 1.8, 0.4, 1) forwards;
+}
+
+@keyframes pop {
+  to { opacity: 1; transform: scale(1); }
+}
+
+.tool-dock {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  max-width: calc(100vw - 16px);
+}
+
+.toolbar {
+  display: flex;
+  gap: clamp(8px, 2vmin, 20px);
+  padding: 10px 14px 16px;
+  background: rgba(255, 255, 255, 0.55);
+  border: 5px solid var(--ink);
+  border-radius: 36px;
+}
+
+.tool-options {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 12px;
+  background: rgba(255, 255, 255, 0.85);
+  border: 4px solid var(--ink);
+  border-radius: 24px;
+  pointer-events: auto;
+}
+
+.tool-options[hidden] {
+  display: none;
+}
+
+.option {
+  width: clamp(44px, 7vmin, 60px);
+  height: clamp(44px, 7vmin, 60px);
+  border-radius: 50%;
+  border: 4px solid var(--ink);
+  background: white;
+  font-size: clamp(24px, 4vmin, 34px);
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+  transition: transform 0.12s;
+}
+
+.option.selected {
+  transform: scale(1.18);
+  box-shadow: 0 0 0 4px var(--gold), 0 0 0 7px var(--ink);
+}
+
+.option.eraser {
+  background: #e8e3ef;
+}
+
+.option.eraser svg path {
+  stroke: var(--red);
+}
+
+.tool {
+  width: clamp(64px, 10.5vmin, 104px);
+  height: clamp(64px, 10.5vmin, 104px);
+  border-radius: 28%;
+  border: 5px solid var(--ink);
+  background: white;
+  box-shadow: 0 7px 0 var(--ink);
+  padding: clamp(8px, 1.2vmin, 12px);
+  transition: transform 0.15s, background 0.15s;
+}
+
+.tool.selected {
+  background: var(--gold);
+  transform: translateY(-10px) scale(1.08);
+  box-shadow: 0 12px 0 var(--ink);
+}
+
+.museum-bar {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: clamp(30px, 10vw, 120px);
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+}
+
+.empty.show {
+  display: flex;
+}
+
+.big-icon {
+  width: clamp(110px, 22vmin, 200px);
+  height: clamp(110px, 22vmin, 200px);
+}
+
+.big-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(59, 42, 82, 0.35);
+  z-index: 20;
+}
+
+.overlay.show {
+  display: flex;
+}
+
+.card {
+  background: white;
+  border: 6px solid var(--ink);
+  border-radius: 40px;
+  box-shadow: 0 12px 0 var(--ink);
+  padding: clamp(20px, 4vmin, 40px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(14px, 3vmin, 28px);
+  max-width: calc(100vw - 32px);
+  animation: grow 0.35s cubic-bezier(0.2, 1.6, 0.4, 1);
+}
+
+@keyframes grow {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.headline {
+  font-size: clamp(28px, 6vmin, 60px);
+  font-weight: 900;
+  text-align: center;
+  color: var(--red);
+  -webkit-text-stroke: 1.5px var(--ink);
+}
+
+.row {
+  display: flex;
+  gap: clamp(16px, 4vmin, 40px);
+  justify-content: center;
+}
+
+.flash {
+  position: fixed;
+  left: 50%;
+  top: 45%;
+  width: clamp(120px, 26vmin, 220px);
+  height: clamp(120px, 26vmin, 220px);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  z-index: 25;
+  opacity: 0;
+}
+
+.flash.go {
+  animation: flash 1.3s ease-out forwards;
+}
+
+@keyframes flash {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  20% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  35% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -80%) scale(0.6); opacity: 0; }
+}
+
+.flash svg {
+  width: 100%;
+  height: 100%;
+}
+
+body.flashwhite::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background: white;
+  z-index: 24;
+  pointer-events: none;
+  animation: white 0.4s ease-out forwards;
+}
+
+@keyframes white {
+  from { opacity: 0.9; }
+  to { opacity: 0; }
+}
+
+.tile {
+  position: relative;
+}
+
+.tile > svg {
+  flex: 1;
+  min-height: 0;
+}
+
+.tile .label {
+  display: block;
+  margin-top: 4%;
+  font-size: calc(var(--tile) * 0.13);
+  font-weight: 900;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.tile .emoji + .label {
+  margin-top: 6%;
+}
+
+.tile .badge {
+  position: absolute;
+  top: -10px;
+  right: -10px;
+  background: var(--red);
+  color: white;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: calc(var(--tile) * 0.11);
+  font-weight: 900;
+}
+
+/* The pickers have many buttons. The tiles are smaller, and the screen
+   can scroll. */
+#stones, .picker {
+  --tile: clamp(96px, 19vmin, 170px);
+  overflow-y: auto;
+}
+
+#letters {
+  --tile: clamp(72px, 13vmin, 120px);
+}
+
+#stones.show, .picker.show {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: safe center;
+  padding: calc(var(--btn) + 28px) 0 24px;
+}
+
+.tile .emoji.letter {
+  font-size: calc(var(--tile) * 0.42);
+  font-weight: 900;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.tile.stone {
+  padding: calc(var(--tile) * 0.1);
+}
+
+.tile.stone canvas {
+  width: 78%;
+  height: 46%;
+  flex: none;
+}
+
+.tile.stone .hits {
+  height: 18%;
+  margin-top: 2%;
+}
+
+/* The treasure book. */
+#treasures.show {
+  display: flex;
+  justify-content: center;
+  overflow-y: auto;
+  padding: calc(max(16px, env(safe-area-inset-top)) + var(--btn) + 8px) 16px 24px;
+}
+
+.book {
+  background: #fff8e6;
+  border: 6px solid var(--ink);
+  border-radius: 32px;
+  box-shadow: 0 10px 0 var(--ink);
+  padding: clamp(12px, 3vmin, 28px);
+  max-width: 820px;
+  width: 100%;
+  height: max-content;
+}
+
+.book-head {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-size: clamp(28px, 6vmin, 48px);
+  font-weight: 900;
+  margin-bottom: 12px;
+}
+
+.book-icon {
+  width: clamp(48px, 9vmin, 72px);
+  height: clamp(48px, 9vmin, 72px);
+}
+
+.book-icon svg {
+  width: 100%;
+  height: 100%;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(clamp(84px, 16vmin, 120px), 1fr));
+  gap: clamp(8px, 2vmin, 16px);
+}
+
+.treasure {
+  position: relative;
+  aspect-ratio: 1;
+  border: 4px solid var(--ink);
+  border-radius: 24%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: #e8e3ef;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.treasure.common { background: #cdeffd; }
+.treasure.rare { background: #e3d4ff; }
+.treasure.super { background: linear-gradient(135deg, #fff0b8, #ffc971); }
+
+.treasure .t-emoji {
+  font-size: clamp(36px, 8vmin, 60px);
+  line-height: 1;
+}
+
+.treasure:not(.got) .t-emoji {
+  filter: brightness(0);
+  opacity: 0.2;
+}
+
+.treasure .t-name {
+  font-size: clamp(12px, 2.4vmin, 17px);
+  font-weight: 900;
+  margin-top: 4px;
+}
+
+/* The text in a card stays inside the border. */
+.treasure {
+  padding: 8px 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The badge cards have a name and a hint, so they are not square: they
+   grow with the text, and the cards in one row have the same height. */
+#badge-grid {
+  grid-template-columns: repeat(auto-fill, minmax(clamp(120px, 20vmin, 150px), 1fr));
+  align-items: stretch;
+}
+
+.treasure.badge {
+  aspect-ratio: auto;
+  min-height: clamp(110px, 18vmin, 140px);
+  border-radius: 22px;
+  padding: 10px 10px 12px;
+  justify-content: center;
+  gap: 4px;
+}
+
+/* Space between the treasures and the badges. */
+.book-grid + .book-head {
+  margin-top: clamp(20px, 4vmin, 32px);
+}
+
+.treasure.badge.got {
+  background: linear-gradient(135deg, #fff0b8, #ffd35c);
+}
+
+.treasure.badge .t-name {
+  margin-top: 2px;
+  line-height: 1.15;
+}
+
+.treasure .t-hint {
+  font-size: clamp(12px, 2vmin, 14px);
+  line-height: 1.25;
+}
+
+.treasure .t-hint:empty {
+  display: none;
+}
+
+.treasure .t-count {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  background: var(--green);
+  border: 3px solid var(--ink);
+  border-radius: 999px;
+  padding: 0 7px;
+  font-weight: 900;
+  font-size: 14px;
+}
+
+.wiggle {
+  animation: wiggle 0.5s ease-in-out;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-12deg) scale(1.1); }
+  75% { transform: rotate(12deg) scale(1.1); }
+}
+
+/* A found treasure. */
+.found {
+  position: fixed;
+  left: 50%;
+  top: 38%;
+  width: clamp(150px, 34vmin, 260px);
+  height: clamp(150px, 34vmin, 260px);
+  transform: translate(-50%, -50%) scale(0);
+  pointer-events: none;
+  z-index: 26;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+}
+
+.found.go {
+  animation: found 2.2s ease-out forwards;
+}
+
+.found .rays {
+  position: absolute;
+  inset: -30%;
+  border-radius: 50%;
+  background: repeating-conic-gradient(rgba(255, 211, 92, 0.85) 0 12deg, rgba(255, 255, 255, 0.6) 12deg 24deg);
+  mask-image: radial-gradient(circle, black 30%, transparent 70%);
+  -webkit-mask-image: radial-gradient(circle, black 30%, transparent 70%);
+  animation: spin 4s linear infinite;
+}
+
+.found.rare .rays {
+  background: repeating-conic-gradient(rgba(179, 136, 255, 0.85) 0 12deg, rgba(255, 255, 255, 0.6) 12deg 24deg);
+}
+
+.found.super .rays {
+  background: repeating-conic-gradient(#ff5d73 0 10deg, #ffd35c 10deg 20deg, #4ade80 20deg 30deg, #4cc9f0 30deg 40deg, #b388ff 40deg 50deg);
+}
+
+.found-emoji {
+  position: relative;
+  font-size: clamp(80px, 18vmin, 140px);
+  line-height: 1;
+  filter: drop-shadow(0 6px 0 rgba(59, 42, 82, 0.35));
+}
+
+.found-name {
+  position: relative;
+  font-size: clamp(24px, 5vmin, 40px);
+  font-weight: 900;
+  color: white;
+  -webkit-text-stroke: 1.5px var(--ink);
+  paint-order: stroke fill;
+  text-shadow: 0 3px 0 var(--ink);
+}
+
+.new-badge {
+  display: none;
+  position: absolute;
+  top: 2%;
+  right: -6%;
+  background: var(--red);
+  color: white;
+  font-weight: 900;
+  font-size: clamp(18px, 4vmin, 28px);
+  padding: 4px 12px;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  transform: rotate(12deg);
+}
+
+.found.new .new-badge {
+  display: block;
+}
+
+@keyframes found {
+  0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0; }
+  15% { transform: translate(-50%, -50%) scale(1.15); opacity: 1; }
+  25% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  80% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+  100% { transform: translate(-50%, -90%) scale(0.5); opacity: 0; }
+}
+
+/* Phones in portrait: two rows of buttons at the top. */
+@media (max-width: 600px) {
+  :root {
+    --btn: 56px;
+  }
+
+  .side-right {
+    flex-direction: row;
+    gap: 10px;
+  }
+
+  .top-center {
+    top: calc(max(16px, env(safe-area-inset-top)) + var(--btn) + 22px);
+  }
+
+  .stars .star, .stars .star .fill svg {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tool {
+    width: 50px;
+    height: 50px;
+    border-width: 4px;
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  .toolbar {
+    gap: 6px;
+    padding: 8px 8px 12px;
+  }
+}
+
+/* Phones in landscape: the tools go to the left side. */
+@media (max-height: 500px) {
+  :root {
+    --btn: 52px;
+    --tile: clamp(96px, 28vmin, 130px);
+  }
+
+  #menu.show, #shapes.show, #stones.show {
+    gap: 3vmin;
+  }
+
+  .logo {
+    font-size: clamp(32px, 12vmin, 60px);
+  }
+
+  .tiles {
+    gap: 12px;
+  }
+
+  .side-right {
+    gap: 12px;
+  }
+
+  .top-center {
+    gap: 8px;
+  }
+
+  .stars .star, .stars .star .fill svg {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tool-dock {
+    left: max(12px, env(safe-area-inset-left));
+    bottom: max(10px, env(safe-area-inset-bottom));
+    transform: none;
+    flex-direction: row-reverse;
+    align-items: flex-end;
+  }
+
+  .toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 8px;
+    padding: 8px 12px 12px 8px;
+    border-radius: 24px;
+  }
+
+  .tool-options {
+    flex-direction: column;
+    flex-wrap: wrap;
+    max-height: calc(100vh - 110px);
+  }
+
+  .tool {
+    width: 52px;
+    height: 52px;
+    border-width: 4px;
+    box-shadow: 0 5px 0 var(--ink);
+  }
+
+  .tool.selected {
+    transform: translateX(8px) scale(1.06);
+  }
+
+  .card {
+    padding: 16px 24px;
+    gap: 12px;
+  }
+
+  .headline {
+    font-size: 26px;
+  }
+
+  .stars.big .star, .stars.big .star svg {
+    width: 64px;
+    height: 64px;
+  }
+}
+
+.tile.stone .label {
+  background: rgba(255, 255, 255, 0.85);
+  border-radius: 999px;
+  padding: 0 8px;
+  font-size: calc(var(--tile) * 0.12);
+}
+
+.shared-bar {
+  position: absolute;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  left: 0;
+  right: 0;
+  display: none;
+  justify-content: center;
+}
+
+#museum.shared .shared-bar {
+  display: flex;
+}
+
+#museum.shared .museum-bar,
+#museum.shared .empty {
+  display: none !important;
+}
+
+.shared-bar .tile {
+  --tile: clamp(130px, 22vmin, 180px);
+}
+
+.tile .label {
+  white-space: normal;
+  text-align: center;
+}
+
+#share-qr {
+  image-rendering: pixelated;
+  border-radius: 12px;
+}
+
+#share-qr[hidden] {
+  display: none;
+}
+
+#share .tile {
+  --tile: clamp(96px, 16vmin, 130px);
+}
+
+#share-result:empty {
+  display: none;
+}
+
+.corner-bl {
+  position: absolute;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: max(16px, env(safe-area-inset-left));
+}
+
+/* The save file panel is for parents. */
+.backup-card {
+  position: relative;
+  max-width: min(560px, calc(100vw - 32px));
+}
+
+.backup-card .close {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  background: var(--red);
+}
+
+.backup-title {
+  font-size: clamp(26px, 5vmin, 40px);
+  font-weight: 900;
+}
+
+.backup-text {
+  margin: 0;
+  text-align: center;
+  font-size: clamp(15px, 2.6vmin, 19px);
+  line-height: 1.35;
+}
+
+.backup-card .tile {
+  --tile: clamp(110px, 20vmin, 150px);
+}
+
+#backup-result:empty {
+  display: none;
+}
+
+/* ------------------------------------------------------------------
+   Accessibility
+   ------------------------------------------------------------------ */
+
+/* Text for screen readers only. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* A clear ring on the button that has the keyboard focus. */
+button:focus-visible {
+  outline: 6px solid #1d4ed8;
+  outline-offset: 4px;
+}
+
+/* The settings panel. */
+.settings-card {
+  max-height: calc(100vh - 32px);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  gap: 14px;
+}
+
+.backup-title {
+  margin: 0;
+}
+
+.toggles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 10px;
+  width: 100%;
+}
+
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 10px 12px;
+  border: 4px solid var(--ink);
+  border-radius: 18px;
+  background: #f4f1fb;
+  min-height: 64px;
+}
+
+.toggle-icon {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.toggle-text {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.toggle-text b {
+  font-size: 17px;
+}
+
+.toggle-text small {
+  font-size: 13px;
+  line-height: 1.25;
+}
+
+.toggle-switch {
+  flex: none;
+  width: 48px;
+  height: 28px;
+  border-radius: 999px;
+  border: 3px solid var(--ink);
+  background: #d9d4e3;
+  position: relative;
+}
+
+.toggle-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: white;
+  border: 2px solid var(--ink);
+  transition: left 0.15s;
+}
+
+.toggle[aria-pressed="true"] {
+  background: #c8f7d4;
+}
+
+.toggle[aria-pressed="true"] .toggle-switch {
+  background: var(--green);
+}
+
+.toggle[aria-pressed="true"] .toggle-switch::after {
+  left: 22px;
+}
+
+/* The aim cursor for the keyboard and the easy controls. */
+#aim-cursor {
+  position: fixed;
+  left: -24px;
+  top: -24px;
+  width: 48px;
+  height: 48px;
+  border: 5px solid white;
+  border-radius: 50%;
+  box-shadow: 0 0 0 4px var(--ink), inset 0 0 0 4px var(--ink);
+  pointer-events: none;
+  z-index: 15;
+}
+
+#aim-cursor::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 8px;
+  height: 8px;
+  margin: -4px;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+#aim-cursor.on-stone {
+  border-color: var(--gold);
+}
+
+#aim-cursor[hidden] {
+  display: none;
+}
+
+/* The easy controls: big buttons to aim, hit, turn and zoom. */
+.easy-pad {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: calc(max(16px, env(safe-area-inset-bottom)) + 130px);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(255, 255, 255, 0.8);
+  border: 5px solid var(--ink);
+  border-radius: 28px;
+  pointer-events: auto;
+}
+
+.easy-pad[hidden] {
+  display: none;
+}
+
+.pad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, var(--pad));
+  gap: 6px;
+  --pad: clamp(52px, 8vmin, 72px);
+}
+
+.pad-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+
+.pad {
+  width: var(--pad, 56px);
+  height: var(--pad, 56px);
+  border-radius: 16px;
+  border: 4px solid var(--ink);
+  background: white;
+  font-size: clamp(22px, 3.6vmin, 30px);
+  font-weight: 900;
+  line-height: 1;
+  touch-action: none;
+}
+
+.pad-row .pad {
+  --pad: clamp(52px, 8vmin, 72px);
+}
+
+.pad.hit {
+  background: var(--red);
+  padding: 8px;
+}
+
+.pad:active {
+  transform: scale(0.94);
+}
+
+/* Room for the easy pad on small screens. */
+@media (max-width: 600px) {
+  .easy-pad {
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + 96px);
+    padding: 6px;
+  }
+
+  .pad-grid, .pad-row .pad {
+    --pad: 48px;
+  }
+}
+
+@media (max-height: 500px) {
+  .easy-pad {
+    bottom: max(10px, env(safe-area-inset-bottom));
+    top: auto;
+    right: max(10px, env(safe-area-inset-right));
+    flex-direction: row;
+    align-items: flex-end;
+  }
+
+  body.easy-controls .side-right {
+    flex-direction: row;
+  }
+
+  .pad-row {
+    flex-direction: column;
+  }
+
+  .pad-grid, .pad-row .pad {
+    --pad: 42px;
+  }
+}
+
+/* The frame rate. */
+#fps {
+  position: fixed;
+  left: max(16px, env(safe-area-inset-left));
+  top: calc(max(16px, env(safe-area-inset-top)) + var(--btn) + 18px);
+  z-index: 40;
+  background: var(--ink);
+  color: white;
+  font: 700 14px/1 ui-monospace, monospace;
+  padding: 6px 8px;
+  border-radius: 8px;
+  pointer-events: none;
+}
+
+#fps[hidden] {
+  display: none;
+}
+
+/* Strong colors. */
+body.contrast {
+  --ink: #000000;
+}
+
+body.contrast .tile,
+body.contrast .round,
+body.contrast .tool,
+body.contrast .option,
+body.contrast .pad,
+body.contrast .toggle {
+  border-width: 7px;
+}
+
+body.contrast .tile .label {
+  background: white;
+  border-radius: 999px;
+  padding: 0 8px;
+}
+
+body.contrast .toolbar,
+body.contrast .tool-options,
+body.contrast .easy-pad,
+body.contrast .stars {
+  background: white;
+}
+
+body.contrast .overlay {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+/* Big buttons. */
+body.big-buttons {
+  --btn: clamp(80px, 11vmin, 112px);
+  --tile: clamp(150px, 30vmin, 260px);
+}
+
+body.big-buttons .tool {
+  width: clamp(76px, 12.5vmin, 124px);
+  height: clamp(76px, 12.5vmin, 124px);
+}
+
+body.big-buttons .option {
+  width: clamp(56px, 8.5vmin, 72px);
+  height: clamp(56px, 8.5vmin, 72px);
+}
+
+@media (max-width: 600px) {
+  body.big-buttons {
+    --btn: 64px;
+  }
+
+  body.big-buttons .tool {
+    width: 56px;
+    height: 56px;
+  }
+}
+
+/* Less motion: no moving decoration. The pop-ups only fade. */
+body.reduce-motion *,
+body.reduce-motion *::before,
+body.reduce-motion *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition: none !important;
+}
+
+body.reduce-motion .found.go,
+body.reduce-motion .flash.go {
+  animation: fade-only 2.2s linear forwards !important;
+}
+
+@keyframes fade-only {
+  0% { opacity: 0; transform: translate(-50%, -50%); }
+  10% { opacity: 1; transform: translate(-50%, -50%); }
+  85% { opacity: 1; transform: translate(-50%, -50%); }
+  100% { opacity: 0; transform: translate(-50%, -50%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .found .rays {
+    animation: none;
+  }
+}
+
+/* The settings panel scrolls, so its close button stays inside. */
+.settings-card .close {
+  position: sticky;
+  top: 0;
+  right: 0;
+  align-self: flex-end;
+  margin-bottom: -60px;
+  z-index: 2;
+}
+
+/* The hand of the first-game hints. */
+.hint {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 16;
+  pointer-events: none;
+}
+
+.hint[hidden] {
+  display: none;
+}
+
+.hint-hand {
+  position: absolute;
+  left: -10px;
+  top: 0;
+  font-size: 72px;
+  line-height: 1;
+  filter: drop-shadow(0 4px 0 rgba(59, 42, 82, 0.5));
+}
+
+.hint.tap .hint-hand {
+  animation: hint-tap 1.2s ease-in-out infinite;
+}
+
+.hint.drag .hint-hand {
+  animation: hint-drag 1.8s ease-in-out infinite;
+}
+
+.hint-ripple {
+  position: absolute;
+  left: -28px;
+  top: -28px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 6px solid white;
+  opacity: 0;
+}
+
+.hint.tap .hint-ripple {
+  animation: hint-ripple 1.2s ease-out infinite;
+}
+
+.hint-words {
+  position: absolute;
+  left: 50%;
+  top: 96px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: min(80vw, 420px);
+  text-align: center;
+  background: white;
+  border: 5px solid var(--ink);
+  border-radius: 20px;
+  padding: 8px 16px;
+  font-size: clamp(18px, 3.4vmin, 26px);
+  font-weight: 900;
+  box-shadow: 0 6px 0 var(--ink);
+}
+
+@keyframes hint-tap {
+  0%, 100% { transform: translateY(18px); }
+  45% { transform: translateY(-4px); }
+  55% { transform: translateY(-4px) scale(0.92); }
+}
+
+@keyframes hint-ripple {
+  0%, 45% { transform: scale(0.3); opacity: 0; }
+  55% { transform: scale(0.5); opacity: 1; }
+  100% { transform: scale(1.6); opacity: 0; }
+}
+
+@keyframes hint-drag {
+  0%, 100% { transform: translateX(-70px); }
+  50% { transform: translateX(70px); }
+}
+
+/* The dedication. */
+.dedication {
+  position: absolute;
+  bottom: max(22px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.85);
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-weight: 900;
+  font-size: clamp(15px, 2.4vmin, 20px);
+  white-space: nowrap;
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+.loading-note {
+  font-weight: 900;
+  font-size: clamp(18px, 3vmin, 26px);
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.8);
+  border-radius: 999px;
+  padding: 6px 16px;
+}
+
+.about-card {
+  position: relative;
+  max-width: min(520px, calc(100vw - 32px));
+  text-align: center;
+  gap: 10px;
+}
+
+.about-card .close {
+  position: absolute;
+  top: -18px;
+  right: -18px;
+  background: var(--red);
+}
+
+.about-heart {
+  font-size: clamp(56px, 12vmin, 88px);
+  line-height: 1;
+  animation: bounce 2.4s ease-in-out infinite;
+}
+
+.about-title {
+  margin: 0;
+  font-size: clamp(30px, 6vmin, 48px);
+  font-weight: 900;
+  color: var(--gold);
+  -webkit-text-stroke: 1.5px var(--ink);
+  paint-order: stroke fill;
+}
+
+.about-line {
+  margin: 0;
+  font-size: clamp(20px, 3.6vmin, 28px);
+  line-height: 1.35;
+}
+
+.about-name {
+  font-weight: 900;
+  color: var(--red);
+  /* A name stays on one line. */
+  white-space: nowrap;
+}
+
+.about-from {
+  margin: 8px 0 0;
+  font-size: clamp(18px, 3vmin, 24px);
+  line-height: 1.4;
+}
+
+/* Phones in portrait: the easy pad goes to the top right, under the
+   buttons, so that the paint colors and the stickers do not cover it. */
+@media (max-width: 600px) {
+  .easy-pad {
+    bottom: auto;
+    top: calc(max(16px, env(safe-area-inset-top)) + var(--btn) + 22px);
+  }
+
+  body.easy-controls .top-center {
+    left: max(16px, env(safe-area-inset-left));
+    transform: none;
+  }
+
+  .option,
+  body.big-buttons .option {
+    width: 46px;
+    height: 46px;
+    border-width: 3px;
+    font-size: 26px;
+  }
+
+  .tool-options {
+    gap: 6px;
+    padding: 6px 8px;
+  }
+}
+
+/* The language switch in Settings. */
+.languages {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+.language {
+  min-width: 140px;
+  min-height: 52px;
+  padding: 8px 18px;
+  border: 4px solid var(--ink);
+  border-radius: 999px;
+  background: white;
+  font-weight: 900;
+  font-size: 18px;
+}
+
+.language[aria-pressed="true"] {
+  background: var(--gold);
+  box-shadow: 0 5px 0 var(--ink);
+}
+
+/* Long material names (for example "Đá hoa cương") can have two lines.
+   The hammers keep their size. */
+.tile.stone .label {
+  white-space: normal;
+  line-height: 1.1;
+  font-size: calc(var(--tile) * 0.105);
+  text-align: center;
+}
+
+.tile.stone canvas {
+  height: 40%;
+}
+
+.tile.stone .hits {
+  flex: none;
+  height: calc(var(--tile) * 0.15);
+}
+
+/* The time-lapse. */
+.round.yellow { background: var(--gold); }
+
+.replay-track {
+  position: absolute;
+  left: 50%;
+  bottom: max(28px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  width: min(70vw, 480px);
+  height: 22px;
+  border: 5px solid var(--ink);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+  overflow: hidden;
+}
+
+.replay-bar {
+  height: 100%;
+  width: 0;
+  background: linear-gradient(90deg, var(--gold), var(--orange));
+}
