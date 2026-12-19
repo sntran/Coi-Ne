@@ -122,12 +122,13 @@ export function mount(screen) {
         const things = Array.from({ length: state.plates[i] }, () => {
           const pic = el('span', { class: 'share-on-plate', attrs: { role: 'img' } }, [picture(round.thing)]);
           if (round.level === 1) {
-            // A tap on a thing on the plate puts it back in the pool. A drag moves it to another plate.
+            // A tap on a thing on the plate gives one more, the same as a tap on the plate.
+            // A drag moves the thing to another plate, or back to the pool.
             pic.addEventListener('pointerdown', (e) => e.stopPropagation());
             let from = null;
             draggable(pic, {
               enabled: () => !busy,
-              onTap: () => back(i),
+              onTap: () => put(i),
               onStart: (x, y) => { from = { x, y }; },
               onMove: (x, y) => { pic.style.transform = `translate(${x - from.x}px, ${y - from.y}px) scale(1.2)`; },
               onEnd: (x, y) => {
@@ -135,7 +136,7 @@ export function mount(screen) {
                 const target = elementBelow(x, y, pic)?.closest?.('.share-card');
                 const to = target ? Number(target.dataset.plate) : -1;
                 if (to === i) return;
-                back(i, false);
+                back(i, to < 0);
                 if (to >= 0) put(to);
               },
             });

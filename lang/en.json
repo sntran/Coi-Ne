@@ -826,7 +826,7 @@
   "share.thing.seedling.n": "rice plants",
   "share.intro1": "Share {n} {t} with {f} friends. Each friend must get the same number!",
   "share.how": "Drag one {t1} to the plate of a friend, or tap the plate.",
-  "share.unfair": "It is not fair yet! Some friends have more, and some friends have fewer. Tap one {t1} on a plate to take it back.",
+  "share.unfair": "It is not fair yet! Some friends have more, and some friends have fewer. Drag one {t1} from one plate to another plate.",
   "share.fair": "Each friend has {e} {t}. It is fair!",
   "share.noMore": "There are no more.",
   "share.intro2": "There are {f} friends. Each friend wants {e} {t}. Put them on the plates.",

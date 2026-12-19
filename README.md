@@ -67,7 +67,7 @@ On an iPad, you can add a Vietnamese voice in **Settings → Accessibility → S
 | --- | --- |
 | Tô màu (Coloring) | Choose a picture in 8 groups (also Tết and Trung Thu). Tap a color, then tap an area. Undo, Clear, and Save. Saved pictures go to the Gallery. |
 | Số đếm (Numbers) | 1: match a digit to a group. 2: quick look: see 1 to 6 pebbles for a short time, and tell the number without counting. 3: count to 20. 4: which group has more or fewer. 5: add to 10. |
-| Chia đều (Fair share) | 1: share things between 2 or 3 friends, so that each friend has the same number. A friend with fewer things is sad. Tap a thing on a plate to take it back. 2: each friend wants the same number of things. Fill the plates, then tell how many in all. Sỏi counts by plates: 2, 4, 6. 3: plant rice in rows, and count by rows. Then the field turns, and the total stays the same. |
+| Chia đều (Fair share) | 1: share things between 2 or 3 friends, so that each friend has the same number. A friend with fewer things is sad. Drag a thing from one plate to another plate, or back to the pool. 2: each friend wants the same number of things. Fill the plates, then tell how many in all. Sỏi counts by plates: 2, 4, 6. 3: plant rice in rows, and count by rows. Then the field turns, and the total stays the same. |
 | Quy luật (Patterns) | 1–3: AB. 4–6: AAB and ABB. 7–9: ABC. Colors, then shapes, then sizes. |
 | Ghép hình (Shape builder) | Drag shapes into an outline. Tap a shape to turn it. 2, then 4, then 6 shapes. |
 | Phân loại (Sorting) | Drag things into boxes. 1: one rule. 2: two rules, for example "big and red". |

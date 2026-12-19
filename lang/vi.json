@@ -826,7 +826,7 @@
   "share.thing.seedling.n": "cây mạ",
   "share.intro1": "Chia {n} {t} cho {f} bạn nha. Bạn nào cũng phải có bằng nhau!",
   "share.how": "Kéo {t1} tới dĩa của một bạn, hoặc chạm vô dĩa.",
-  "share.unfair": "Chưa đều nè! Có bạn nhiều hơn, có bạn ít hơn. Chạm vô {t1} trên dĩa để lấy lại.",
+  "share.unfair": "Chưa đều nè! Có bạn nhiều hơn, có bạn ít hơn. Kéo {t1} từ dĩa này qua dĩa kia nha.",
   "share.fair": "Mỗi bạn có {e} {t}. Đều rồi!",
   "share.noMore": "Hết rồi!",
   "share.intro2": "Có {f} bạn. Mỗi bạn muốn {e} {t}. Bỏ vô dĩa cho các bạn nha.",
