@@ -12,6 +12,7 @@
 import * as THREE from "./three/three.module.js";
 import { makeGrade } from "./grade.js";
 import { makeMotion, SPEED } from "./motion.js";
+import { makeHeading } from "./heading.js";
 import { makeSpeed } from "./speed.js";
 import { startHands } from "./hands.js";
 import { makeScript, makeSimSpeed } from "./drive.js";
@@ -471,6 +472,11 @@ let pretend = params.get("drive") === "sim" || localStorage.getItem(PRETEND) ===
 let mode = pretend ? "sim" : "wait"; // "wait", "real", "sim"
 let waitSince = performance.now();
 let turnNow = 0; // degrees each second, positive to the left
+let turnDraw = 0; // the same, smooth: for the bend of the road and the lean of the birds
+// The heading of a real car: the gyroscope, capped to what a car can do, and steered by the
+// direction of the GPS, so that a twist of the tablet in the hands is no turn (heading.js).
+const heading = makeHeading();
+let lastCourseAt = -Infinity;
 const needsAsk = typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function";
 let sensed = 0; // the count of motion events with numbers in them
 
@@ -508,7 +514,7 @@ function curvatureAhead(d) {
   if (mode === "real") {
     // The bend is the turn over the speed. A slow car gives a sharp bend: not sharper
     // than a street corner.
-    const k0 = THREE.MathUtils.degToRad(turnNow) / Math.max(speedNow, 6);
+    const k0 = THREE.MathUtils.degToRad(turnDraw) / Math.max(speedNow, 6);
     return d <= 0 ? k0 : k0 * Math.exp(-d / 50);
   }
   return 0;
@@ -891,6 +897,7 @@ function showDebug() {
   const lines = [
     `drive    ${mode === "sim" ? (pretend ? "pretend" : "pretend (no sensors)") : mode}${mode === "real" ? ` (${motion.source || "no data"})` : ""}${mode === "sim" && simSpeed.wait > 0 ? `  red light ${simSpeed.wait.toFixed(0)} s` : ""}`,
     `turn     ${turnNow.toFixed(1)}°/s  heading ${headingDeg().toFixed(0)}°`,
+    ...(mode === "real" ? [`sensor   ${motion.turn().toFixed(1)}°/s, a car can do ${heading.cap.toFixed(0)}°/s now; ${heading.gps ? "the GPS direction steers" : `no GPS direction${speedNow < 4.5 ? " (under 10 mph)" : ""}`}`] : []),
     `speed    ${(speedNow * 2.237).toFixed(0)} mph  ${mode === "sim" ? "(pretend drive)" : gps.source === "gps" ? "(GPS)" : "(no GPS yet: 45 mph)"}`,
     `gps      ${mode === "sim" ? "not used in the pretend drive" : !gpsOn ? "not asked yet" : gps.error === "denied" ? "no permission: allow location for this site" : gps.fixes ? `${gps.fixes} fixes, the last ${(time() - gps.lastFixAt).toFixed(0)} s ago` : gps.error ? `no fix (${gps.error})` : "waiting for a fix"}`,
     `birds    ${flock.birds.length}${rest > 0.5 ? "  (on the road)" : ""}`,
@@ -1124,9 +1131,21 @@ function step(now) {
   const restWant = standing > 1.5 && time() > liftUntil ? 1 : 0;
 
   // The turn of the car: in the pretend drive, the bend of the road at this speed.
-  if (mode === "real") turnNow = motion.turn();
-  else if (mode === "sim") turnNow = THREE.MathUtils.radToDeg(script.curvature(car.dist) * speedNow);
-  else turnNow = 0;
+  if (mode === "real") {
+    if (gps.courseAt !== lastCourseAt) {
+      lastCourseAt = gps.courseAt;
+      heading.course(gps.course, speedNow, gps.courseAt);
+    }
+    heading.step(dt, motion.turn(), speedNow, now / 1000);
+    turnNow = heading.rate;
+    turnDraw = heading.draw;
+  } else if (mode === "sim") {
+    turnNow = THREE.MathUtils.radToDeg(script.curvature(car.dist) * speedNow);
+    turnDraw = turnNow;
+  } else {
+    turnNow = 0;
+    turnDraw = 0;
+  }
   if (mode === "real" && woke) startGps();
   if (rest > 0.5 && restWant === 0 && speedNow > 1.5) sound.flap(0.7);
   if (restWant === 0 && speedNow > 1.5) rest = 0;
@@ -1166,7 +1185,7 @@ function step(now) {
   sun.position.set(car.x + sunDir.x * 250, sunDir.y * 250, car.z + sunDir.z * 250);
   sun.target.position.set(car.x + fx * 50, 0, car.z + fz * 50);
 
-  flock.update(dt, turnNow, speedNow, rest);
+  flock.update(dt, turnDraw, speedNow, rest);
   checkGuess();
   marker.update(dt);
   signal.update(dt);

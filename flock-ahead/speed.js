@@ -15,6 +15,8 @@
 //              means that the car stands.
 //   lost       No fix for LOST seconds at a highway speed (a tunnel): the speed slowly
 //              goes back to FALLBACK.
+//   course     The direction of the car, in degrees clockwise from north: from the fix, or
+//              from the line between two good fixes far enough apart. heading.js uses it.
 
 export const FALLBACK = 20; // m/s, about 45 mph
 export const STAND = 0.8; // m/s
@@ -23,6 +25,8 @@ export const LOST = 60; // seconds
 export const QUIET = 3; // seconds
 export const FAST = 15; // m/s, about 34 mph
 const BAD_ACCURACY = 40; // metres
+
+const COURSE_MOVE = 12; // metres: a shorter line between two fixes gives a bad direction
 
 const R = 6371000;
 const RAD = Math.PI / 180;
@@ -33,6 +37,16 @@ export function distance(a, b) {
   const dLon = (b.longitude - a.longitude) * RAD;
   const s = Math.sin(dLat / 2) ** 2 + Math.cos(a.latitude * RAD) * Math.cos(b.latitude * RAD) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+}
+
+// The direction from a to b, in degrees clockwise from north.
+export function bearing(a, b) {
+  const p1 = a.latitude * RAD;
+  const p2 = b.latitude * RAD;
+  const dl = (b.longitude - a.longitude) * RAD;
+  const y = Math.sin(dl) * Math.cos(p2);
+  const x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+  return ((Math.atan2(y, x) / RAD) + 360) % 360;
 }
 
 export function makeSpeed() {
@@ -46,6 +60,9 @@ export function makeSpeed() {
     error: null, // the last error of the GPS: "denied", "unavailable", "timeout"
     lastGood: FALLBACK, // the last speed from a fix
     standing: 0, // seconds that the car has stood
+    course: null, // degrees clockwise from north, or null
+    courseAt: -Infinity, // seconds
+    courseFrom: null, // the fix where the last line for the direction starts
   };
 
   // coords: from the Geolocation API. t: seconds.
@@ -64,6 +81,20 @@ export function makeSpeed() {
         const noise = Math.max(acc, s.lastFix.accuracy, 3);
         v = d <= noise ? 0 : d / dt;
       }
+    }
+    // The direction: from the fix when the device gives it, else from a long enough line.
+    let course = null;
+    if (Number.isFinite(coords.heading) && v != null && v >= STAND) course = coords.heading;
+    else if (s.courseFrom && t - s.courseFrom.t <= 10) {
+      const d = distance(s.courseFrom, coords);
+      if (d >= Math.max(COURSE_MOVE, 2 * Math.max(acc, s.courseFrom.accuracy))) course = bearing(s.courseFrom, coords);
+    }
+    if (course != null) {
+      s.course = course;
+      s.courseAt = t;
+    }
+    if (course != null || !s.courseFrom || t - s.courseFrom.t > 10) {
+      s.courseFrom = { latitude: coords.latitude, longitude: coords.longitude, accuracy: acc, t };
     }
     s.lastFix = { latitude: coords.latitude, longitude: coords.longitude, accuracy: acc, t };
     s.lastFixAt = t;
