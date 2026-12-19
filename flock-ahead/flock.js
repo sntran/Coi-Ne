@@ -49,13 +49,13 @@ function wingGeometry(side) {
 export function makeFlock(art, saved, shadowMap) {
   const P = art.palette;
   const mat = (rough) => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: rough, metalness: 0, flatShading: true, side: THREE.DoubleSide });
-  const body = new THREE.InstancedMesh(bodyGeometry(), mat(art.materials.feather.roughness), MAX);
-  const left = new THREE.InstancedMesh(wingGeometry(-1), mat(art.materials.feather.roughness), MAX);
-  const right = new THREE.InstancedMesh(wingGeometry(1), mat(art.materials.feather.roughness), MAX);
+  const body = new THREE.InstancedMesh(bodyGeometry(), mat(art.materials.feather.roughness), MAX + 1);
+  const left = new THREE.InstancedMesh(wingGeometry(-1), mat(art.materials.feather.roughness), MAX + 1);
+  const right = new THREE.InstancedMesh(wingGeometry(1), mat(art.materials.feather.roughness), MAX + 1);
   const shadows = new THREE.InstancedMesh(
     new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
     new THREE.MeshBasicMaterial({ map: shadowMap || null, color: 0x000000, transparent: true, opacity: art.rules3d.contactShadow.strength, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6 }),
-    MAX,
+    MAX + 1,
   );
   const group = new THREE.Group();
   for (const m of [body, left, right, shadows]) {
@@ -68,6 +68,7 @@ export function makeFlock(art, saved, shadowMap) {
   const feather = new THREE.Color(P.neutral.feather);
   const featherLight = new THREE.Color(P.neutral.featherLight);
   const amber = new THREE.Color(P.accent.amber);
+  const paint = new THREE.Color(P.neutral.paint);
   const birds = [];
 
   // The place of a bird near the leader: behind it and to the sides, in a loose cloud.
@@ -99,6 +100,28 @@ export function makeFlock(art, saved, shadowMap) {
     return b;
   }
 
+  // The bird that a guess can win. It flies from the flock to the sign of the guess on the
+  // road and waits there. A right guess: it joins the flock. A miss: it flies away.
+  let hope = null;
+  function makeHope(side) {
+    const from = birds[0] ? birds[0].p : new THREE.Vector3(0, HIGH, -FAR);
+    hope = {
+      p: from.clone(),
+      v: new THREE.Vector3(side * 4, 3, 0),
+      phase: Math.random() * Math.PI * 2,
+      flap: 2.6,
+      hop: 0,
+      spin: 0,
+      fresh: 1,
+      shade: Math.random(),
+      glide: 0,
+      slot: slotOf(birds.length),
+      target: null, // where it waits: in the frame of the flock
+      leave: 0, // seconds since it began to fly away; 0: it does not leave
+      side,
+    };
+  }
+
   const start = Math.max(5, Math.min(MAX, saved | 0));
   for (let i = 0; i < start; i++) add(0);
 
@@ -115,6 +138,7 @@ export function makeFlock(art, saved, shadowMap) {
   const e = new THREE.Euler();
   const scale = new THREE.Vector3(1.5, 1.5, 1.5);
   const big = new THREE.Vector3(2.4, 2.4, 2.4); // the leader
+  const hopeSize = new THREE.Vector3(3.6, 3.6, 3.6); // the bird that a guess can win: big, so the child sees it
   const dir = new THREE.Vector3();
   const up = new THREE.Vector3(0, 1, 0);
   const look = new THREE.Matrix4();
@@ -138,7 +162,10 @@ export function makeFlock(art, saved, shadowMap) {
     }
     rest = restNow;
     const steps = Math.max(1, Math.ceil(dt / 0.034));
-    for (let k = 0; k < steps; k++) move(dt / steps, turn);
+    for (let k = 0; k < steps; k++) {
+      move(dt / steps, turn);
+      moveHope(dt / steps);
+    }
     draw(speed);
   }
 
@@ -187,7 +214,9 @@ export function makeFlock(art, saved, shadowMap) {
         if (rest > 0) want.y = Math.max(want.y, GROUND);
       }
       want.sub(b.p);
-      acc.addScaledVector(want, i === 0 ? 2.4 : 1.3);
+      // On the road a bird moves to its place only in a hop.
+      const onRoad = landed(b) > 0.8 && b.hop === 0;
+      acc.addScaledVector(want, (i === 0 ? 2.4 : 1.3) * (onRoad ? 0.05 : 1));
       acc.addScaledVector(b.v, -0.9); // the air slows the bird: no swing back and forth
       if (b.p.y < floor) acc.y += (floor - b.p.y) * 6;
       if (b.p.y > 16) acc.y -= (b.p.y - 16) * 3;
@@ -199,9 +228,16 @@ export function makeFlock(art, saved, shadowMap) {
         b.p.y = GROUND;
         if (b.v.y < 0) b.v.y = 0;
       }
-      // A bird on the road hops a little now and then.
+      // A bird on the road does not slide: it stands, and hops to its place. A bird that
+      // is far from its place hops there; the others hop a little now and then.
       const l = landed(b);
-      if (l > 0.8 && b.hop === 0 && Math.random() < dt * 0.25) b.hop = 0.3;
+      if (l > 0.8) {
+        const grip = Math.exp(-dt * (b.hop > 0 ? 1.5 : 9));
+        b.v.x *= grip;
+        b.v.z *= grip;
+        const off = Math.hypot(want.x, want.z);
+        if (b.hop === 0 && (off > 0.9 ? Math.random() < dt * 2.5 : Math.random() < dt * 0.25)) b.hop = 0.3;
+      }
 
       b.hop = Math.max(0, b.hop - dt * 1.6);
       b.spin = Math.max(0, b.spin - dt * 1.4);
@@ -212,13 +248,43 @@ export function makeFlock(art, saved, shadowMap) {
     }
   }
 
+  function moveHope(dt) {
+    if (!hope) return;
+    const b = hope;
+    let target = b.target;
+    if (b.leave > 0) {
+      b.leave += dt;
+      target = tmp.set(b.p.x + b.side * 40 + (b.side === 0 ? 30 : 0), b.p.y + 25, b.p.z - 20);
+      if (b.leave > 2.5) {
+        hope = null;
+        return;
+      }
+    }
+    if (target) {
+      const acc = coh.subVectors(target, b.p).multiplyScalar(9).addScaledVector(b.v, -5);
+      b.v.addScaledVector(acc, dt);
+      const s = b.v.length();
+      const max = MAX_SPEED * 1.6;
+      if (s > max) b.v.multiplyScalar(max / s);
+      b.p.addScaledVector(b.v, dt);
+    }
+    // It sits on the sign when it is there, and flaps while it flies.
+    b.perch = b.leave > 0 || !b.target ? 0 : THREE.MathUtils.clamp(1 - b.p.distanceTo(b.target) / 1.5, 0, 1);
+    b.flap += (1 - b.flap) * Math.min(1, dt * 1.5);
+    b.phase += dt * (9 + b.flap * 5);
+    b.glide += dt;
+    b.hop = Math.max(0, b.hop - dt * 1.6);
+    if (b.perch > 0.9 && b.hop === 0 && Math.random() < dt * 0.4) b.hop = 0.15;
+  }
+
   function draw(speed) {
-    const n = birds.length;
+    const all = hope ? birds.concat([hope]) : birds;
+    const n = all.length;
     for (let i = 0; i < n; i++) {
-      const b = birds[i];
+      const b = all[i];
       // Fly the way of the move of the bird, plus the move of the car. On the road, each
       // bird looks its own way.
-      const l = landed(b);
+      const l = b === hope ? b.perch : landed(b);
       dir.set(b.v.x, b.v.y * 0.5, b.v.z - speed);
       if (dir.lengthSq() < 1e-4) dir.set(0, 0, -1);
       dir.normalize();
@@ -235,7 +301,7 @@ export function makeFlock(art, saved, shadowMap) {
       q.multiply(q2.setFromEuler(e.set(0.45 * l, 0, roll)));
       const hop = Math.sin(b.hop * Math.PI) * 2.2 * (1 - 0.85 * l);
       tmp.set(b.p.x, b.p.y + hop, b.p.z);
-      m4.compose(tmp, q, i === 0 ? big : scale);
+      m4.compose(tmp, q, b === hope ? hopeSize : i === 0 ? big : scale);
       body.setMatrixAt(i, m4);
       // Small birds flap in bursts and glide between them. A bump or a tap makes them
       // flap hard.
@@ -249,11 +315,13 @@ export function makeFlock(art, saved, shadowMap) {
       w4.makeRotationZ(-beat).multiply(w5.makeScale(fold, 1, 1));
       right.setMatrixAt(i, w4.premultiply(m4));
       // The contact shadow, on the road under a bird that is near it.
-      const sh = rest * THREE.MathUtils.clamp(1 - (b.p.y - GROUND) / 4, 0, 1) * (i === 0 ? 2.4 : 1.5) * 0.9 * art.rules3d.contactShadow.radius;
+      const sh = (b === hope ? 0 : rest) * THREE.MathUtils.clamp(1 - (b.p.y - GROUND) / 4, 0, 1) * (i === 0 ? 2.4 : 1.5) * 0.9 * art.rules3d.contactShadow.radius;
       w5.makeScale(sh, 1, sh * 1.2).setPosition(b.p.x, 0.1, b.p.z);
       shadows.setMatrixAt(i, w5);
 
-      if (i === 0) color.copy(amber);
+      // The bird that a guess can win is light, so that it shows on the amber sign.
+      if (b === hope) color.copy(paint);
+      else if (i === 0) color.copy(amber);
       else color.copy(feather).lerp(featherLight, b.shade * 0.6).lerp(amber, b.fresh);
       body.setColorAt(i, color);
       left.setColorAt(i, color);
@@ -334,5 +402,43 @@ export function makeFlock(art, saved, shadowMap) {
     swoop,
     followHand,
     add: (side) => add(side || (Math.random() < 0.5 ? -1 : 1)),
+    // A guess: the bird that it can win flies to the sign. A new guess keeps the same bird.
+    hope(side) {
+      if (!hope || hope.leave > 0) makeHope(side);
+      else hope.side = side;
+      hope.flap = 2.6;
+    },
+    // Where the sign is, in the frame of the flock.
+    hopeAt(x, y, z) {
+      if (hope && hope.leave === 0) {
+        if (!hope.target) hope.target = new THREE.Vector3();
+        hope.target.set(x, y, z);
+      }
+    },
+    // A right guess: the bird joins the flock, with the amber colour of a new bird.
+    hopeJoin() {
+      if (!hope || hope.leave > 0 || birds.length >= MAX) {
+        hope = null;
+        return add(Math.random() < 0.5 ? -1 : 1);
+      }
+      const b = hope;
+      hope = null;
+      b.slot = slotOf(birds.length);
+      b.flap = 3;
+      b.hop = 0.6;
+      delete b.target;
+      birds.push(b);
+      return b;
+    },
+    // A miss: the bird flies away.
+    hopeLeave() {
+      if (hope && hope.leave === 0) {
+        hope.leave = 0.001;
+        hope.flap = 2.8;
+      }
+    },
+    get hoping() {
+      return hope ? (hope.leave > 0 ? "leaving" : hope.perch > 0.8 ? "waiting" : "flying") : null;
+    },
   };
 }

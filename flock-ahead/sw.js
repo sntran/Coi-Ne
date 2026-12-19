@@ -9,7 +9,7 @@
 // new VERSION of the game does not load them again. Change HANDS only when they change.
 // They come in after the game files, so that a slow network does not hold up the game.
 
-const VERSION = "flock-ahead-7";
+const VERSION = "flock-ahead-8";
 const HANDS = "flock-ahead-hands-1";
 const HAND_FILES = [
   "./mediapipe/vision_bundle.mjs",
@@ -24,6 +24,7 @@ const FILES = [
   "./motion.js",
   "./speed.js",
   "./heading.js",
+  "./voice.js",
   "./hands.js",
   "./waves.js",
   "./drive.js",

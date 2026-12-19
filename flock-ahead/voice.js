@@ -1,0 +1,71 @@
+// The voice: short spoken lines that tell a small child what the game is about. A child of
+// three cannot read, so the game speaks. The words are in the language of Coi Nè when the
+// game runs inside Coi Nè (its settings are on the same site), else in the language of the
+// browser. With the voice of Coi Nè turned off, the game says nothing.
+//
+// The lines are kind: a miss is "try again", never "wrong".
+
+const LINES = {
+  vi: {
+    intro: ["Nhìn ra đường phía trước nha. Đường sắp quẹo bên nào thì vuốt bên đó. Vuốt lên là đi thẳng. Đoán đúng là có thêm một con chim!"],
+    waiting: ["Con chim đang chờ trên bảng đó. Xe quẹo đúng bên đó là nó bay vô đàn."],
+    correct: ["Đúng rồi! Thêm một con chim.", "Giỏi quá! Đàn chim đông hơn rồi.", "Hay quá! Chào bạn chim mới."],
+    miss: ["Thử lại nha.", "Đường đi bên kia rồi. Thử lại nha."],
+    red: ["Đèn đỏ rồi, chim nghỉ chân chút. Lát nữa xe đi thẳng, quẹo trái hay quẹo phải? Vuốt thử đi!"],
+    idle: ["Đường phía trước quẹo bên nào vậy?", "Xe sắp đi thẳng hay quẹo?"],
+  },
+  en: {
+    intro: ["Look at the road ahead. Which way will it bend? Swipe that way. Swipe up for straight on. Guess right, and a new bird joins the flock!"],
+    waiting: ["That bird waits on the sign. When the car turns that way, it joins the flock."],
+    correct: ["You got it! One more bird.", "Great guess! The flock grows.", "Yes! Say hi to the new bird."],
+    miss: ["Try again.", "The road went the other way. Try again."],
+    red: ["Red light! The birds rest. Next, will we go straight, left, or right? Swipe to guess!"],
+    idle: ["Which way does the road go next?", "Straight on, or a turn?"],
+  },
+};
+
+function settings() {
+  try {
+    const s = JSON.parse(localStorage.getItem("coine.settings") || "null");
+    if (s && typeof s === "object") return s;
+  } catch {}
+  return null;
+}
+
+export function makeVoice() {
+  const coi = settings();
+  const lang = coi && (coi.lang === "vi" || coi.lang === "en") ? coi.lang : (navigator.language || "").toLowerCase().startsWith("vi") ? "vi" : "en";
+  const on = !coi || coi.voice !== false;
+  const rate = coi && Number.isFinite(Number(coi.rate)) ? Math.min(1.3, Math.max(0.5, Number(coi.rate))) : 0.9;
+  const chosen = coi && coi.voices ? coi.voices[lang] : null;
+  const synth = typeof speechSynthesis !== "undefined" ? speechSynthesis : null;
+  const said = {};
+  const v = { lang, on: on && !!synth, last: null };
+
+  function pickVoice() {
+    const list = synth.getVoices().filter((x) => (x.lang || "").toLowerCase().startsWith(lang));
+    return list.find((x) => x.voiceURI === chosen || x.name === chosen) || list.find((x) => x.localService) || list[0] || null;
+  }
+
+  // key: a line of LINES. once: say it only one time. Returns the words, or null.
+  v.say = (key, { once = false, interrupt = false } = {}) => {
+    if (once && said[key]) return null;
+    said[key] = (said[key] || 0) + 1;
+    const options = LINES[lang][key];
+    const text = options[(said[key] - 1) % options.length];
+    v.last = { key, text };
+    if (!v.on) return text;
+    if (synth.speaking && !interrupt) return null;
+    if (interrupt) synth.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    const voice = pickVoice();
+    if (voice) u.voice = voice;
+    u.lang = voice ? voice.lang : lang === "vi" ? "vi-VN" : "en-US";
+    u.rate = rate;
+    synth.speak(u);
+    return text;
+  };
+  return v;
+}
+
+export { LINES };

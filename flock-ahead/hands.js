@@ -30,6 +30,7 @@ export async function startHands({ onWave, onHand, state = {} }) {
     return state;
   }
   const video = document.createElement("video");
+  state.video = video; // main.js shows it small, as a mirror, so the child sees what the camera sees
   video.muted = true;
   video.playsInline = true;
   video.srcObject = stream;
@@ -37,26 +38,37 @@ export async function startHands({ onWave, onHand, state = {} }) {
     await video.play();
   } catch {}
 
+  // The tracker runs on the CPU first: at 10 looks each second a small picture is fast
+  // there, and the GPU path of some tablets starts well but then fails or finds nothing.
   let tracker = null;
+  let make = null;
   try {
     state.status = "loading";
     const { FilesetResolver, HandLandmarker } = await import("./mediapipe/vision_bundle.mjs");
     const files = await FilesetResolver.forVisionTasks(new URL("./mediapipe", location.href).href);
-    for (const delegate of ["GPU", "CPU"]) {
-      try {
-        tracker = await HandLandmarker.createFromOptions(files, {
-          baseOptions: { modelAssetPath: new URL("./mediapipe/hand_landmarker.task", location.href).href, delegate },
-          runningMode: "VIDEO",
-          numHands: 2,
-          minHandDetectionConfidence: 0.6,
-          minHandPresenceConfidence: 0.6,
-          minTrackingConfidence: 0.5,
-        });
-        state.delegate = delegate;
-        break;
-      } catch {}
-    }
-  } catch {}
+    make = async (delegates) => {
+      for (const delegate of delegates) {
+        try {
+          const t = await HandLandmarker.createFromOptions(files, {
+            baseOptions: { modelAssetPath: new URL("./mediapipe/hand_landmarker.task", location.href).href, delegate },
+            runningMode: "VIDEO",
+            numHands: 2,
+            minHandDetectionConfidence: 0.5,
+            minHandPresenceConfidence: 0.5,
+            minTrackingConfidence: 0.5,
+          });
+          state.delegate = delegate;
+          return t;
+        } catch (e) {
+          state.error = String((e && e.message) || e).slice(0, 80);
+        }
+      }
+      return null;
+    };
+    tracker = await make(["CPU", "GPU"]);
+  } catch (e) {
+    state.error = String((e && e.message) || e).slice(0, 80);
+  }
   if (!tracker) {
     for (const t of stream.getTracks()) t.stop();
     state.status = "no tracker";
@@ -67,6 +79,8 @@ export async function startHands({ onWave, onHand, state = {} }) {
   state.status = "on";
   let lastFrame = -1;
   let following = null;
+  let errors = 0;
+  let switching = false;
   function look() {
     setTimeout(look, EVERY);
     // A hidden page (the screen off, another app) does not use the camera.
@@ -76,8 +90,10 @@ export async function startHands({ onWave, onHand, state = {} }) {
     lastFrame = video.currentTime;
     const now = performance.now();
     let hand = null;
+    if (switching) return;
     try {
       const r = tracker.detectForVideo(video, now);
+      errors = 0;
       // The middle of each palm: the wrist and the bases of the four fingers. The camera
       // sees the child from the front: its left is the child's right.
       const palms = (r.landmarks || []).map((lm) => {
@@ -97,7 +113,23 @@ export async function startHands({ onWave, onHand, state = {} }) {
           ? palms.reduce((a, p) => (Math.hypot(p.x - following.x, p.y - following.y) < Math.hypot(a.x - following.x, a.y - following.y) ? p : a))
           : palms.reduce((a, p) => (p.size > a.size ? p : a));
       }
-    } catch {
+    } catch (e) {
+      // A tracker that fails on each picture: start the other kind once.
+      state.error = String((e && e.message) || e).slice(0, 80);
+      if (++errors >= 5 && !switching) {
+        switching = true;
+        const other = state.delegate === "CPU" ? ["GPU"] : ["CPU"];
+        make(other).then((t) => {
+          if (t) {
+            try {
+              tracker.close();
+            } catch {}
+            tracker = t;
+          }
+          errors = 0;
+          switching = false;
+        });
+      }
       return;
     }
     following = hand;

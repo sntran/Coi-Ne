@@ -19,6 +19,7 @@ import { makeScript, makeSimSpeed } from "./drive.js";
 import { makeFlock } from "./flock.js";
 import { makeGuess, judge, swipeOf } from "./rules.js";
 import * as sound from "./sound.js";
+import { makeVoice } from "./voice.js";
 
 const art = await (await fetch("./art.config.json")).json();
 // Each colour of the palette is { hex, role }: here only the hex is needed.
@@ -601,21 +602,32 @@ const time = () => performance.now() / 1000;
 let driveTime = 0;
 const headingDeg = () => THREE.MathUtils.radToDeg(car.heading);
 
-// liftUntil: after a guess while the car stands, the birds take off for a short swoop and
-// then land again, so a swipe in a parked car still shows.
+// liftUntil: while it is later than now, the birds stay in the air (not used at present: a
+// guess in a parked car makes the birds hop on the road).
 let liftUntil = 0;
+// The voice tells a small child what the game is about (voice.js).
+const voice = makeVoice();
+let lastTalk = 0; // the time of the last guess or line, for the line that asks for a guess
 function setGuess(kind, from = "swipe") {
   guess = makeGuess(kind, headingDeg(), driveTime);
   marker.show(kind);
   sound.swipe();
   hintSeen();
   const side = kind === "left" ? -1 : kind === "right" ? 1 : 0;
+  // The bird that the guess can win flies to the sign and waits there.
+  flock.hope(side);
+  lastTalk = time();
+  setTimeout(() => {
+    if (guess && flock.hoping) voice.say("waiting", { once: true });
+  }, 3000);
   if (rest > 0.5) {
-    rest = 0.45;
+    // In a parked car the flock stays on the road: the birds hop and flap.
+    flock.bump(0.35);
+    flock.flutter();
     sound.flap(0.6);
+  } else {
+    flock.swoop(side);
   }
-  liftUntil = time() + 3.5;
-  flock.swoop(side);
   glow(kind);
   if (from === "wave") handPop();
   lastGuess = { kind, from, at: time() };
@@ -626,17 +638,22 @@ function checkGuess() {
   const r = judge(guess, headingDeg(), driveTime);
   if (!r) return;
   if (r === "correct") {
-    const side = guess.kind === "left" ? -1 : guess.kind === "right" ? 1 : 0;
-    flock.add(side);
+    flock.hopeJoin();
     flock.flutter();
     sound.join();
+    voice.say("correct", { interrupt: true });
+    lastTalk = time();
     save();
     showCount(true);
     marker.done(true);
   } else if (r === "missed") {
     sound.miss();
+    flock.hopeLeave();
+    voice.say("miss");
+    lastTalk = time();
     marker.done(false);
   } else {
+    flock.hopeLeave();
     marker.done(false);
   }
   guess = null;
@@ -648,6 +665,7 @@ function bumped(strength) {
 }
 
 // The mark of the guess: a flat amber arrow on the road ahead.
+const perch = new THREE.Vector3();
 const marker = (() => {
   const shape = new THREE.Shape();
   shape.moveTo(0, 1.4);
@@ -689,6 +707,12 @@ const marker = (() => {
       mesh.position.set(roadLine[i * 3], 1.1, roadLine[i * 3 + 1]);
       const point = kind === "left" ? Math.PI / 2 : kind === "right" ? -Math.PI / 2 : 0;
       mesh.rotation.set(0, car.heading, point);
+      // The bird that the guess can win sits on the sign.
+      if (state === "wait") {
+        rig.updateMatrixWorld();
+        const at = rig.worldToLocal(perch.set(mesh.position.x, 3.1, mesh.position.z));
+        flock.hopeAt(at.x, at.y, at.z);
+      }
       let s = 1;
       if (state === "wait") {
         // The sign pops in big, then settles and breathes while it waits for the road.
@@ -823,9 +847,27 @@ function handPop() {
   void handEl.offsetWidth;
   handEl.classList.add("pop");
 }
+// The camera picture, small and as a mirror, in the corner: the child sees that the game
+// sees the hand, and a dot shows where. The picture stays in the tablet.
+const camDot = document.getElementById("camdot");
 function showCamera() {
   const st = hands ? hands.status : "off";
   camEl.className = st === "on" ? "on" : st === "loading" || st === "starting" || st === "asking" ? "wait" : "";
+  if (hands && hands.video && !hands.video.isConnected && (st === "on" || st === "loading")) {
+    hands.video.className = "mirror";
+    camEl.prepend(hands.video);
+    camEl.classList.add("has-video");
+  }
+  if (hands && hands.video && hands.video.isConnected) camEl.classList.add("has-video");
+}
+function showCamDot(hand) {
+  if (!hand) {
+    camDot.classList.remove("on");
+    return;
+  }
+  camDot.classList.add("on");
+  camDot.style.left = `${(hand.x * 100).toFixed(1)}%`;
+  camDot.style.top = `${(hand.y * 100).toFixed(1)}%`;
 }
 
 // The grown-up panel: hold three fingers on the screen for a second and a half (or press
@@ -902,7 +944,7 @@ function showDebug() {
     `gps      ${mode === "sim" ? "not used in the pretend drive" : !gpsOn ? "not asked yet" : gps.error === "denied" ? "no permission: allow location for this site" : gps.fixes ? `${gps.fixes} fixes, the last ${(time() - gps.lastFixAt).toFixed(0)} s ago` : gps.error ? `no fix (${gps.error})` : "waiting for a fix"}`,
     `birds    ${flock.birds.length}${rest > 0.5 ? "  (on the road)" : ""}`,
     `guess    ${guess ? `${guess.kind}, ${(headingDeg() - guess.heading).toFixed(0)}° so far` : "none"}`,
-    `camera   ${h.status || "off"}${h.delegate ? ` (${h.delegate})` : ""}${h.status === "on" ? `  hand ${h.seen ? "yes" : "no"}  ${h.looks} looks` : ""}`,
+    `camera   ${h.status || "off"}${h.delegate ? ` (${h.delegate})` : ""}${h.status === "on" ? `  hand ${h.seen ? "yes" : "no"}  ${h.looks} looks` : ""}${h.error ? `  last error: ${h.error}` : ""}`,
     `last     ${lastGuess ? `${lastGuess.kind} by ${lastGuess.from}, ${(time() - lastGuess.at).toFixed(0)} s ago` : "none"}`,
   ];
   debugEl.textContent = lines.join("\n");
@@ -1002,6 +1044,10 @@ async function firstTouch() {
   if (woke) return;
   woke = true;
   sound.wake();
+  setTimeout(() => {
+    voice.say("intro", { once: true });
+    lastTalk = time();
+  }, 1200);
   askSensors();
   if (mode !== "sim") startGps();
   startCamera();
@@ -1030,6 +1076,7 @@ function startCamera() {
     onHand: (hand) => {
       flock.followHand(hand ? hand.x : null);
       showHand(hand);
+      showCamDot(hand);
     },
   });
 }
@@ -1129,6 +1176,13 @@ function step(now) {
     signal.green();
   }
   const restWant = standing > 1.5 && time() > liftUntil ? 1 : 0;
+  // The voice: at the first red light, what to do there; and now and then, when the car
+  // drives and the child has made no guess for two minutes, a question about the road.
+  if (woke && standing > 2.5 && mode !== "wait") voice.say("red", { once: true });
+  if (woke && !guess && speedNow > 5 && time() - lastTalk > 120) {
+    voice.say("idle");
+    lastTalk = time();
+  }
 
   // The turn of the car: in the pretend drive, the bend of the road at this speed.
   if (mode === "real") {
@@ -1206,6 +1260,12 @@ requestAnimationFrame(step);
 
 // For the play-tests in a browser: a look at the state, and nothing that changes it.
 window.flockAhead = {
+  get said() {
+    return voice.last;
+  },
+  get hoping() {
+    return flock.hoping;
+  },
   get mode() {
     return mode;
   },
