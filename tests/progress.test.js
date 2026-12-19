@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   emptyProgress, normalizeProgress, getLevel, setLevel, recordAnswer, clampLevel, MAX_LEVELS, STREAK_FOR_STAR,
-  STEPS, stepsIn, getStep, moveStep, UP_AFTER, DOWN_AFTER,
+  STEPS, stepsIn, getStep, moveStep, UP_AFTER, DOWN_AFTER, ASK_NEXT,
 } from '../js/logic/progress.js';
 import {
   createStore, memoryStorage, loadSettings, saveSettings, loadGallery, saveToGallery, removeFromGallery, DEFAULT_SETTINGS,
@@ -151,4 +151,8 @@ test('the gallery adds, updates, and removes pictures', () => {
   assert.deepEqual(list.map((g) => g.picture), ['cow']);
   store.write('gallery', [{ bad: true }, null, ...list]);
   assert.equal(loadGallery(store).length, 1);
+});
+
+test('the games that ask before the next level are games with levels', () => {
+  for (const game of ASK_NEXT) assert.ok(MAX_LEVELS[game] > 1, game);
 });

@@ -62,6 +62,12 @@ export const STEPS = Object.freeze({
   oanquan: [1, 2, 3],
 });
 
+// In these games the next level is another kind of play, not a harder one. For example, Cảm xúc
+// goes from stories to slow breaths, and Tập viết goes from letters to digits. Each round of these
+// levels is correct, so the game cannot see when the child does not like the new level.
+// At the last step, Sỏi asks the child before the game goes to the next level.
+export const ASK_NEXT = Object.freeze(new Set(['feelings', 'trace']));
+
 /** The number of steps in a level of a game. */
 export function stepsIn(game, level) {
   const list = STEPS[game];

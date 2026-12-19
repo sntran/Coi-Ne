@@ -52,6 +52,8 @@ larger numbers, more choices, more cards, faster moves, or a better Sỏi.
 - After 2 hard answers in a row, the game goes one step down. A hard answer is a wrong answer,
   or a round with many mistakes (for example a memory board with many turns, or a goat found only after the hint).
 - At the last step of a level, a star takes the child to the next level. Sỏi says so. There is no question.
+  In Cảm xúc and Tập viết, the next level is another kind of play (slow breaths, digits), not a harder one.
+  There Sỏi asks first, and the child taps the green check for yes or the round arrow for no.
 - If the new level is too hard (3 hard answers in a row at its first step), the game goes back to the
   last step of the level before. Sỏi says "Mình chơi lại trò quen một chút nha!"
 - The child sees no step number and no "down". The next round is only a little easier.

@@ -8,6 +8,7 @@ import { mascot } from './mascot.js';
 import { record, changeLevel, gameLevel, totalStars, rampStep, levelBack } from './state.js';
 import { picture } from './images.js';
 import { newSticker } from '../logic/stickers.js';
+import { ASK_NEXT } from '../logic/progress.js';
 
 /**
  * Make an element.
@@ -209,6 +210,7 @@ export function tryAgain(target) {
  * Record an answer, praise the child, and show a star after 5 correct answers in a row.
  * The step of the game follows the child (see js/logic/progress.js). The child does not choose a level:
  * a star at the last step of a level goes to the next level, and Sỏi says so.
+ * In the games of ASK_NEXT, the next level is another kind of play. There Sỏi asks first.
  * @param {boolean|null} [good] for the steps: true for a good answer, false for a hard one,
  *   null for no change. The default is the value of correct.
  * @returns {Promise<{levelUp: boolean, level: number}>}
@@ -226,8 +228,9 @@ export async function answer(game, correct, anchor, extra = [], good = correct) 
   await celebrate(anchor, extra);
   if (change === 'levelDown') return easierLevel(game);
   if (!result.star) return { levelUp: false, level: gameLevel(game) };
-  await starPrompt(result.suggestNext, newSticker(starsBefore, totalStars()));
-  if (result.suggestNext) {
+  const ask = result.suggestNext && ASK_NEXT.has(game);
+  const go = await starPrompt(result.suggestNext, newSticker(starsBefore, totalStars()), ask);
+  if (result.suggestNext && go) {
     const level = changeLevel(game, gameLevel(game) + 1, true);
     return { levelUp: true, level };
   }
@@ -251,8 +254,12 @@ async function easierLevel(game) {
   return { levelUp: true, level };
 }
 
-/** Show a star, and the new sticker if there is one. If there is a next level, Sỏi says that it comes now. */
-export function starPrompt(nextLevel, sticker = null) {
+/**
+ * Show a star, and the new sticker if there is one. If there is a next level, Sỏi says that it comes now.
+ * With ask, Sỏi asks if the child wants the new game, and the child taps yes or no.
+ * @returns {Promise<boolean>} true when the game goes to the next level.
+ */
+export function starPrompt(nextLevel, sticker = null, ask = false) {
   return new Promise((resolve) => {
     const layer = overlay('star-layer');
     const star = el('div', { class: 'big-star', html: icons.star });
@@ -260,18 +267,25 @@ export function starPrompt(nextLevel, sticker = null) {
     const prize = sticker ? el('div', { class: 'star-sticker' }, [picture(sticker)]) : null;
     const card = el('div', { class: 'dialog-card' }, [el('div', { class: 'star-row' }, [star, prize]), soi]);
     const praise = sticker ? ['praise.star', 'stickers.new'] : ['praise.star'];
-    if (nextLevel) praise.push('praise.nextLevel');
     layer.append(card);
     sfx.star();
     let done = false;
-    const finish = () => {
+    const finish = (value) => {
       if (done) return;
       done = true;
       closeOverlay(layer);
-      resolve();
+      resolve(value);
     };
-    speakAll(praise).then(() => wait(400)).then(finish);
-    onTap(layer, finish);
+    if (nextLevel && ask) {
+      const yes = iconButton('check', 'ui.yes', () => { stopSpeech(); finish(true); }, 'answer-yes');
+      const no = iconButton('again', 'ui.no', () => { stopSpeech(); finish(false); }, 'answer-no');
+      card.append(el('div', { class: 'dialog-actions' }, [yes, no]));
+      speakAll([...praise, 'praise.newGame']);
+      return;
+    }
+    if (nextLevel) praise.push('praise.nextLevel');
+    speakAll(praise).then(() => wait(400)).then(() => finish(nextLevel));
+    onTap(layer, () => finish(nextLevel));
   });
 }
 
