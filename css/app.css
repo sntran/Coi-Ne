@@ -948,6 +948,7 @@ svg { display: block; }
   .sort-boxes.is-4 { grid-template-columns: repeat(2, 1fr); }
   .sort-box { min-height: 140px; }
   .sort-item { width: 66px; height: 66px; border-radius: 20px; }
+  .sort-pool.is-many .sort-item:not(.is-sorted) { width: 66px; height: 66px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .sort-layout { flex-direction: row; }
