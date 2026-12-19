@@ -438,10 +438,10 @@ test('floating market: the order is on the boats, and the basket takes only what
   }
 });
 
-import { bendRatio, NOTES, INSTRUMENTS } from '../js/logic/music.js';
+import { bendRatio, NOTES, INSTRUMENTS, midiToFreq, fiveNotes, TRANH, PIANO, CHORDS, CHORD_ORDER, PADS, BEAT, stepMs, startTake, addToTake, takeLength, MAX_TAKE_MS } from '../js/logic/music.js';
 
 test('instruments: the notes are in the scale, and the lever bends the pitch up to 7 half steps', () => {
-  assert.deepEqual(INSTRUMENTS, ['trung', 'trong', 'sao', 'bau']);
+  assert.deepEqual(INSTRUMENTS, ['trung', 'trong', 'sao', 'bau', 'tranh', 'piano', 'drums', 'guitar']);
   for (const notes of Object.values(NOTES)) for (const n of notes) assert.ok(n >= 0 && n <= 10);
   assert.equal(bendRatio(0), 1);
   assert.ok(Math.abs(bendRatio(1) - 2 ** (7 / 12)) < 1e-9);
@@ -599,4 +599,47 @@ test('floating market: level 4 buys equal bags of one fruit', () => {
   assert.deepEqual(bagCounts(item, 0), [0, 0, 0]);
   assert.deepEqual(bagCounts(item, 3), [2, 1, 0]);
   assert.deepEqual(bagCounts(item, 6), [2, 2, 2]);
+});
+
+test('instruments: the notes of the đàn tranh, the keyboard, and the guitar', () => {
+  assert.equal(midiToFreq(69), 440);
+  assert.ok(Math.abs(midiToFreq(60) - 261.63) < 0.01);
+  assert.deepEqual(fiveNotes(48, 6), [48, 50, 53, 55, 57, 60]);
+  assert.equal(TRANH.length, 16);
+  for (let i = 1; i < TRANH.length; i++) assert.ok(TRANH[i] > TRANH[i - 1]);
+  // Only the notes of the five-note scale (C, D, F, G, A).
+  assert.ok(TRANH.every((m) => [0, 2, 5, 7, 9].includes(m % 12)));
+  assert.deepEqual(PIANO.map((m) => m % 12), [0, 2, 4, 5, 7, 9, 11, 0]);
+  assert.deepEqual(Object.keys(CHORDS).sort(), [...CHORD_ORDER].sort());
+  for (const notes of Object.values(CHORDS)) {
+    assert.equal(notes.length, 6);
+    const used = notes.filter((n) => n != null);
+    for (let i = 1; i < used.length; i++) assert.ok(used[i] > used[i - 1], 'from the low string to the high string');
+  }
+  // The notes of each chord: C = C E G, G = G B D, Am = A C E, F = F A C.
+  const names = { C: [0, 4, 7], G: [7, 11, 2], Am: [9, 0, 4], F: [5, 9, 0] };
+  for (const [c, notes] of Object.entries(CHORDS)) {
+    assert.ok(notes.filter((n) => n != null).every((n) => names[c].includes(n % 12)), c);
+  }
+});
+
+test('instruments: the drum beat and the recording', () => {
+  assert.equal(BEAT.length, 8);
+  assert.ok(BEAT.flat().every((p) => PADS.includes(p)));
+  assert.equal(stepMs(120), 250);
+  let take = startTake(1000);
+  let r = addToTake(take, 1000, { inst: 'piano', arg: 0 });
+  take = r.take;
+  r = addToTake(take, 1500.4, { inst: 'drums', arg: 'kick' });
+  take = r.take;
+  assert.equal(r.full, false);
+  assert.deepEqual(take.events, [{ t: 0, inst: 'piano', arg: 0 }, { t: 500, inst: 'drums', arg: 'kick' }]);
+  assert.equal(takeLength(take), 1500);
+  assert.equal(takeLength(startTake(0)), 0);
+  // A held note (the flute) adds its time.
+  assert.equal(takeLength(addToTake(startTake(0), 200, { inst: 'sao', arg: 1, ms: 700 }).take), 1900);
+  // After the end time, the recording takes no more sounds.
+  r = addToTake(take, 1000 + MAX_TAKE_MS + 1, { inst: 'piano', arg: 1 });
+  assert.equal(r.full, true);
+  assert.equal(r.take.events.length, 2);
 });

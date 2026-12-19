@@ -244,3 +244,125 @@ export function bleat(gain = 0.5, pan = 0) {
   osc.stop(t0 + dur + 0.05);
   shake.stop(t0 + dur + 0.05);
 }
+
+// Plucked strings (the đàn tranh and the guitar) with the Karplus-Strong method: a short noise
+// goes around a loop and becomes softer and rounder each time. The sound is computed one time for
+// each note and kept.
+const plucks = new Map();
+function pluckBuffer(freq, bright, seconds) {
+  const key = `${freq.toFixed(2)}:${bright}`;
+  if (plucks.has(key)) return plucks.get(key);
+  const sr = ctx.sampleRate;
+  const period = Math.max(2, Math.round(sr / freq + 0.5));
+  const n = Math.floor(sr * seconds);
+  const buf = ctx.createBuffer(1, n, sr);
+  const out = buf.getChannelData(0);
+  const ring = new Float32Array(period);
+  for (let i = 0; i < period; i++) ring[i] = Math.random() * 2 - 1;
+  let idx = 0;
+  let last = 0;
+  for (let i = 0; i < n; i++) {
+    const cur = ring[idx];
+    const nxt = ring[(idx + 1) % period];
+    out[i] = cur;
+    // bright near 1 keeps more of the high sound; the average makes the string softer.
+    const avg = 0.5 * (cur + nxt);
+    ring[idx] = 0.996 * (bright * avg + (1 - bright) * (0.5 * (avg + last)));
+    last = avg;
+    idx = (idx + 1) % period;
+  }
+  // Each new value is the average of this sample and the next one, so the loop is half a sample
+  // shorter than the ring. playbackRate corrects the pitch.
+  const value = { buf, rate: freq / (sr / (period - 0.5)) };
+  plucks.set(key, value);
+  return value;
+}
+
+function playPluck(freq, { bright, seconds, gain, delay = 0, pan = 0 }) {
+  if (!ctx) return;
+  const { buf, rate } = pluckBuffer(freq, bright, seconds);
+  const src = ctx.createBufferSource();
+  src.buffer = buf;
+  src.playbackRate.value = rate;
+  const g = ctx.createGain();
+  const t0 = ctx.currentTime + delay;
+  g.gain.setValueAtTime(gain, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + seconds);
+  let out = src.connect(g);
+  if (ctx.createStereoPanner) {
+    const p = ctx.createStereoPanner();
+    p.pan.value = pan;
+    out = out.connect(p);
+  }
+  out.connect(ctx.destination);
+  src.start(t0);
+  src.stop(t0 + seconds + 0.05);
+}
+
+function noiseHit(t0, { type, freq, q = 1, gain, decay }) {
+  const src = ctx.createBufferSource();
+  src.buffer = noiseBuffer(decay + 0.05);
+  const f = ctx.createBiquadFilter();
+  f.type = type;
+  f.frequency.value = freq;
+  f.Q.value = q;
+  const g = ctx.createGain();
+  envelope(g, t0, 0.002, gain, decay);
+  src.connect(f).connect(g).connect(ctx.destination);
+  src.start(t0);
+}
+
+function drop(t0, from, to, dur, gain, type = 'sine') {
+  const osc = ctx.createOscillator();
+  osc.type = type;
+  osc.frequency.setValueAtTime(from, t0);
+  osc.frequency.exponentialRampToValueAtTime(to, t0 + dur);
+  const g = ctx.createGain();
+  envelope(g, t0, 0.003, gain, dur);
+  osc.connect(g).connect(ctx.destination);
+  osc.start(t0);
+  osc.stop(t0 + dur + 0.05);
+}
+
+// The pads of the drum set. level is the loudness, from 0 to 1.
+const KIT = {
+  kick(t0, level) { drop(t0, 150, 42, 0.42, 0.9 * level); noiseHit(t0, { type: 'lowpass', freq: 1200, gain: 0.15 * level, decay: 0.02 }); },
+  snare(t0, level) { noiseHit(t0, { type: 'bandpass', freq: 1900, q: 0.7, gain: 0.5 * level, decay: 0.2 }); drop(t0, 200, 150, 0.12, 0.25 * level, 'triangle'); },
+  hihat(t0, level) { noiseHit(t0, { type: 'highpass', freq: 7500, gain: 0.22 * level, decay: 0.06 }); },
+  crash(t0, level) { noiseHit(t0, { type: 'highpass', freq: 4500, gain: 0.3 * level, decay: 1.4 }); noiseHit(t0, { type: 'bandpass', freq: 9000, q: 0.5, gain: 0.15 * level, decay: 0.8 }); },
+  tomHigh(t0, level) { drop(t0, 240, 160, 0.3, 0.6 * level); },
+  tomLow(t0, level) { drop(t0, 150, 95, 0.42, 0.7 * level); },
+};
+
+Object.assign(instruments, {
+  /** Đàn tranh: a bright plucked string. */
+  tranh(freq) {
+    playPluck(freq, { bright: 0.92, seconds: 2.4, gain: 0.45 });
+  },
+  /** The guitar: plucked strings. A strum plays the notes one after the other, a little apart. */
+  guitar(freqs, gap = 0.028) {
+    const list = Array.isArray(freqs) ? freqs : [freqs];
+    list.forEach((f, i) => playPluck(f, { bright: 0.6, seconds: 2.2, gain: 0.32, delay: i * gap, pan: (i / Math.max(1, list.length - 1) - 0.5) * 0.4 }));
+  },
+  /** The keyboard: a tone like a piano. The high parts end sooner than the low parts. */
+  piano(freq) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    [[1, 0.22, 1.8], [2, 0.1, 1.1], [3, 0.05, 0.7], [4, 0.025, 0.45]].forEach(([mult, gain, decay]) => {
+      const osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq * mult;
+      const g = ctx.createGain();
+      envelope(g, t0, 0.004, gain, decay);
+      osc.connect(g).connect(ctx.destination);
+      osc.start(t0);
+      osc.stop(t0 + decay + 0.05);
+    });
+    noiseHit(t0, { type: 'bandpass', freq: freq * 4, q: 1, gain: 0.03, decay: 0.03 });
+  },
+  /** One pad of the drum set. */
+  kit(pad, level = 1) {
+    if (!ctx || !KIT[pad]) return;
+    KIT[pad](ctx.currentTime, level);
+  },
+});

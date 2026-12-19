@@ -117,7 +117,7 @@ one leg is out. In Coi Nè, a game has one or two songs, because each word is on
 | Game | Levels |
 | --- | --- |
 | Chợ nổi (Floating market) | Mom asks for fruit. Find the boat with the fruit on its pole, and tap the fruit. 1: 1 to 3 of one fruit. 2: 1 to 5. 3: two kinds of fruit. 4: equal bags, for example 3 bags with 2 mangoes in each bag. Sỏi counts by bags. |
-| Nhạc cụ (Musical instruments) | Play the t'rưng, the drum, the bamboo flute (sáo trúc), and the đàn bầu. The notes use the Vietnamese five-note scale, so all notes sound good together. |
+| Nhạc cụ (Musical instruments) | Free play with eight instruments. Four are Vietnamese: the t'rưng, the drum, the bamboo flute (sáo trúc), and the đàn bầu. Four are for a band: the đàn tranh (16 strings; slide a finger across the strings), the keyboard, the drum set, and the guitar (tap a chord to strum it, or slide across the strings). The t'rưng, the flute, and the đàn tranh use the Vietnamese five-note scale, so all notes sound good together. Each instrument has a small studio, like GarageBand for small children: the red button records up to 20 seconds, the green button plays the recording (also on another instrument), and the drum button plays a drum beat to play along with. |
 | Lễ hội (Festivals) | Tết: a short story, the five-fruit tray (cầu vừa đủ xài), lucky money, and coloring. Trung Thu: a short story, the lantern parade with the đồng dao "Ông giẳng ông giăng", and coloring. |
 
 ### The sticker book (Sổ nhãn dán)
@@ -350,7 +350,8 @@ All saved data (settings, levels, and the Gallery) stays in the `localStorage` o
 - HTML, CSS, SVG, and JavaScript with native ES modules. No canvas, no build tool, no framework.
 - Tailwind CSS 4 from the Play CDN (`@tailwindcss/browser`, fixed version 4.3.3).
 - Pointer Events for tap and drag.
-- The Web Speech API for the voice, and the Web Audio API for the sounds.
+- The Web Speech API for the voice, and the Web Audio API for the sounds. All sounds are made in the browser,
+  also the plucked strings of the đàn tranh and the guitar (the Karplus-Strong method), so they work offline.
 - The game rules are in `js/logic/`. These modules do not use the DOM, so the tests can use them.
 
 ## Files

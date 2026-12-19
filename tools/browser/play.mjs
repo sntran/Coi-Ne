@@ -450,15 +450,26 @@ async function playOne(size, run) {
       }
       ok = await scored(g, before, 20000);
     } else if (game === 'music') {
-      for (const inst of ['trung', 'trong', 'sao', 'bau']) {
+      // Play each instrument. On the last one, record two notes and play them back.
+      const { INSTRUMENTS } = await import('../../js/logic/music.js');
+      for (const inst of INSTRUMENTS) {
         await go(`#/play/music/${inst}`);
         await check(inst);
-        const target = await visible('.trung-tube, .drum-svg, .flute-hole, .bau-string, .bau-board');
+        const target = await visible('.trung-tube, .drum-skin, .flute-hole, .bau-string, .tranh-board, .piano-key, .drum-pad, .guitar-chord');
         if (!target.length) throw new Error(`no part to play in ${inst}`);
+        const notes0 = await pg.locator('.music-note').count();
         await tapAt(target[0]);
-        await wait(300);
+        await wait(200);
+        if ((await pg.locator('.music-note').count()) <= notes0) throw new Error(`no note in ${inst}`);
       }
-      ok = true; note = 'played 4 instruments';
+      const studio = async (sel) => { const bb = await pg.locator(sel).boundingBox(); await tapXY(bb.x + bb.width / 2, bb.y + bb.height / 2); await wait(300); };
+      await studio('.studio-record');
+      for (const k of (await visible('.drum-pad, .guitar-chord, .piano-key')).slice(0, 2)) { await tapAt(k); await wait(250); }
+      await studio('.studio-record');
+      await studio('.studio-play');
+      const playing = await pg.locator('.studio-play.is-on').count();
+      if (!playing) throw new Error('the recording does not play');
+      ok = true; note = `played ${INSTRUMENTS.length} instruments, recorded, and played back`;
     } else if (game === 'festival-mam') {
       await go('#/play/festival/tet/mam');
       await check('start');

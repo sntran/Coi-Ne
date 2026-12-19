@@ -1259,7 +1259,7 @@ svg { display: block; }
 .music-trung { flex-direction: row; align-items: stretch; }
 .trung-tube {
   flex: 1;
-  min-width: 80px;
+  min-width: 0;
   max-width: 120px;
   height: var(--size);
   align-self: center;
@@ -1277,8 +1277,9 @@ svg { display: block; }
   .trung-tube {
     width: var(--size);
     height: auto;
-    min-height: 80px;
+    min-height: 0;
     max-height: 110px;
+    flex: 1;
     min-width: 0;
     max-width: none;
     background:
@@ -1676,4 +1677,69 @@ svg { display: block; }
   /* A short screen: smaller friends, so the pool and the plates fit. */
   .share-face { width: min(110px, 9cqh); height: min(110px, 9cqh); min-width: 48px; min-height: 48px; }
   .share-plate { min-height: min(150px, 14cqh); }
+}
+
+/* Musical instruments: the studio and the band instruments */
+
+.music-wrap { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 6px; }
+.music-studio { display: flex; justify-content: center; gap: 14px; flex: none; }
+.music-studio .studio-btn { width: 64px; height: 64px; min-width: 64px; min-height: 64px; }
+.music-studio .studio-btn .icon { width: 58%; height: 58%; }
+.studio-record.is-recording { background: #ffe1de; animation: breathe 1s ease-in-out infinite; }
+.studio-btn.is-on { background: #fff4c2; box-shadow: 0 5px 0 #e2c27a, 0 0 0 4px #ffd166; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .music-wrap { flex-direction: row-reverse; }
+  .music-studio { flex-direction: column; }
+  .music-studio .studio-btn { width: 60px; height: 60px; min-width: 60px; min-height: 60px; }
+}
+
+/* Đàn tranh: 16 strings on a long wooden board, with a bridge (con nhạn) under each string. */
+.music-tranh { align-items: stretch; }
+.tranh-board { position: relative; width: min(100%, 980px); max-height: 640px; align-self: center; height: 100%; display: flex; flex-direction: column-reverse; padding: 10px 0; box-sizing: border-box;
+  border-radius: 30px 30px 60px 30px; border: 4px solid var(--ink); background: linear-gradient(100deg, #b37b4a, #d6a26f 45%, #b37b4a); }
+.tranh-string { position: relative; flex: 1; min-height: 0; }
+.tranh-string::before { content: ''; position: absolute; left: 4%; right: 4%; top: 50%; height: calc(4px - var(--i) * 0.15px); transform: translateY(-50%);
+  border-radius: 2px; background: linear-gradient(#fff6dc, #c9a66b); box-shadow: 0 1px 1px rgb(0 0 0 / 0.3); }
+.tranh-bridge { position: absolute; top: 50%; left: calc(30% + var(--i) * 2.2%); width: 14px; height: 14px; margin: -7px 0 0 -7px; transform: rotate(45deg);
+  background: #f5deb3; border: 2px solid var(--ink); border-radius: 3px; pointer-events: none; }
+.tranh-string.is-on::before { background: #ffd166; animation: line-shake 0.4s ease; }
+@keyframes line-shake { 25% { transform: translateY(calc(-50% - 3px)); } 50% { transform: translateY(calc(-50% + 3px)); } 75% { transform: translateY(calc(-50% - 1px)); } }
+
+/* The keyboard: colored keys, side by side in landscape and one above the other in portrait. */
+.music-piano { align-items: stretch; gap: 6px; padding: 8px; }
+.piano-key { flex: 1; min-width: 0; max-width: 120px; border-radius: 10px 10px 22px 22px; background: color-mix(in srgb, var(--key) 28%, #fff); border: 4px solid var(--ink);
+  box-shadow: 0 6px 0 rgb(59 42 42 / 0.25), inset 0 -26px 0 var(--key); transition: transform 0.08s ease; cursor: pointer; }
+.piano-key.is-on { transform: translateY(4px); background: color-mix(in srgb, var(--key) 60%, #fff); }
+@media (orientation: portrait) {
+  .music-piano { flex-direction: column-reverse; }
+  .piano-key { max-width: none; width: 100%; border-radius: 10px 22px 22px 10px; box-shadow: 0 5px 0 rgb(59 42 42 / 0.25), inset -26px 0 0 var(--key); }
+}
+
+/* The drum set: six pads. */
+.music-drums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; align-items: stretch; justify-items: stretch; }
+.drum-pad { display: grid; place-items: center; border-radius: 28px; background: #fff; box-shadow: 0 6px 0 #e7d7c3, 0 10px 18px rgb(59 42 42 / 0.1); min-width: 0; min-height: 0; padding: 6px; }
+.drum-pad svg { width: 100%; height: 100%; max-width: 160px; max-height: 160px; }
+.drum-pad.is-hit { animation: drum-hit 0.18s ease; background: #fff4c2; }
+@media (orientation: portrait) {
+  .music-drums { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The guitar: four chords and six strings. */
+.music-guitar { flex-direction: column; align-items: stretch; }
+.guitar-chords { display: flex; justify-content: center; gap: 12px; flex: none; }
+.guitar-chord { width: clamp(64px, 20cqw, 120px); height: 72px; border-radius: 22px; background: var(--chord); color: #fff; font-size: 34px; font-weight: 900;
+  box-shadow: 0 6px 0 rgb(59 42 42 / 0.3); border: 4px solid var(--ink); }
+.guitar-chord.is-on { box-shadow: 0 6px 0 rgb(59 42 42 / 0.3), 0 0 0 5px #fff4c2; transform: translateY(-2px); }
+.guitar-chord.is-hit { animation: drum-hit 0.18s ease; }
+.guitar-strings { flex: 1; min-height: 0; display: flex; flex-direction: column-reverse; padding: 8px 0; border-radius: 24px; border: 4px solid var(--ink);
+  background: linear-gradient(90deg, #6b4425 0 6%, #8a5a33 6% 94%, #6b4425 94%); }
+.guitar-string { position: relative; flex: 1; }
+.guitar-string::before { content: ''; position: absolute; left: 3%; right: 3%; top: 50%; height: calc(6px - var(--i) * 0.8px); transform: translateY(-50%); border-radius: 3px;
+  background: linear-gradient(#fdf3d8, #b9925a); box-shadow: 0 2px 2px rgb(0 0 0 / 0.35); }
+.guitar-string.is-on::before { background: #ffd166; animation: line-shake 0.4s ease; }
+@media (max-height: 700px) and (orientation: portrait), (max-height: 560px) and (orientation: landscape) {
+  /* A short screen: a smaller studio and smaller gaps, so the keys and the tubes keep their size. */
+  .music-studio { gap: 10px; }
+  .music-studio .studio-btn { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
+  .music-piano, .music-trung { gap: 3px; padding: 3px 2px; }
 }
