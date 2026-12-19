@@ -6,7 +6,7 @@ import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { createRound, throwBall, pickStick, needed, stickLayout, STICKS } from '../logic/choichuyen.js';
 
 const RHYME_LINES = 28;
@@ -27,7 +27,7 @@ const STICK = `<svg viewBox="0 0 140 30" aria-hidden="true">
 export function mount(screen) {
   const level = gameLevel('choichuyen');
   let alive = true;
-  let state = createRound(level);
+  let state = createRound(level, gameStep('choichuyen'));
   let line = 0;
   let busy = false;
 
@@ -116,7 +116,7 @@ export function mount(screen) {
       const res = await answer('choichuyen', true, pile, ['choichuyen.allDone']);
       if (!alive) return;
       if (res.levelUp) return reloadGame();
-      state = createRound(level);
+      state = createRound(level, gameStep('choichuyen'));
       buildMat();
       busy = false;
       screen.say(instruction());

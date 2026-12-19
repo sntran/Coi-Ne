@@ -7,7 +7,7 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge, burst } from '../core/ui.js';
 import { draggable, elementBelow } from '../core/drag.js';
 import { picture } from '../core/images.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, startPlates, give, takeBack, isFair, isFull, moods, skipCounts, fullRows, checkTotal } from '../logic/share.js';
 
 const INK = '#3b2a2a';
@@ -204,7 +204,7 @@ export function mount(screen) {
         if (!busy || ask.dataset.done) return;
         sfx.tap();
         if (!checkTotal(round, n)) {
-          await answer('share', false, b);
+          if ((await answer('share', false, b)).levelUp) reloadGame();
           return;
         }
         ask.dataset.done = '1';
@@ -286,7 +286,7 @@ export function mount(screen) {
         if (ask.dataset.done) return;
         sfx.tap();
         if (!checkTotal(round, n)) {
-          await answer('share', false, b);
+          if ((await answer('share', false, b)).levelUp) reloadGame();
           return;
         }
         ask.dataset.done = '1';
@@ -311,7 +311,7 @@ export function mount(screen) {
   }
 
   function start() {
-    const round = makeRound(level);
+    const round = makeRound(level, Math.random, gameStep('share'));
     if (round.level === 3) rowsRound(round);
     else platesRound(round);
   }

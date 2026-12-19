@@ -6,7 +6,7 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, tryAgain, langBadge } from '../core/ui.js';
 import { draggable, elementBelow } from '../core/drag.js';
 import { shapeSvg } from '../core/shapes.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, isRightBox, boxKeys } from '../logic/sorting.js';
 
 /** The label of a box shows only the values of the rules. */
@@ -25,8 +25,9 @@ export function mount(screen) {
   let alive = true;
 
   function start() {
-    const round = makeRound(level);
+    const round = makeRound(level, Math.random, gameStep('sorting'));
     let left = round.items.length;
+    let mistakes = 0;
     const pool = el('div', { class: 'sort-pool' });
     const boxes = el('div', { class: `sort-boxes is-${round.boxes.length}` });
     round.boxes.forEach((box, i) => {
@@ -57,6 +58,7 @@ export function mount(screen) {
           const index = Number(target.dataset.box);
           if (!isRightBox(item, round.boxes, index)) {
             home();
+            mistakes += 1;
             tryAgain(node);
             return;
           }
@@ -67,7 +69,7 @@ export function mount(screen) {
           left -= 1;
           if (left === 0) {
             await wait(300);
-            const r = await answer('sorting', true, boxes, ['sorting.done']);
+            const r = await answer('sorting', true, boxes, ['sorting.done'], mistakes <= 1);
             if (!alive) return;
             if (r.levelUp) return reloadGame();
             await wait(400);

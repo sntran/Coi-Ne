@@ -5,7 +5,7 @@ import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge, burst } from '../core/ui.js';
 import { picture, imageFile } from '../core/images.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { FRUITS, makeOrder, addFruit, bagCounts, needOf } from '../logic/market.js';
 
 const INK = '#3b2a2a';
@@ -32,6 +32,7 @@ export function mount(screen) {
   let alive = true;
   let order = null;
   let busy = false;
+  let mistakes = 0;
 
   const card = el('div', { class: 'market-order' });
   const river = el('div', { class: 'market-river' });
@@ -85,6 +86,7 @@ export function mount(screen) {
   async function take(fruit, button) {
     if (busy) return;
     const r = addFruit(order, fruit);
+    if (r.event === 'notNeeded' || r.event === 'enough') mistakes += 1;
     if (r.event === 'notNeeded') {
       speak('market.notNeeded', { f: fruitName(fruit, 2) });
       return;
@@ -108,7 +110,7 @@ export function mount(screen) {
     await wait(700);
     const extra = item.bags ? await countBags(item) : [];
     if (!alive) return;
-    const res = await answer('market', true, card, [...extra, 'market.thanks']);
+    const res = await answer('market', true, card, [...extra, 'market.thanks'], mistakes <= 1);
     if (!alive) return;
     if (res.levelUp) return reloadGame();
     await wait(500);
@@ -131,7 +133,8 @@ export function mount(screen) {
 
   function start() {
     busy = false;
-    order = makeOrder(level);
+    mistakes = 0;
+    order = makeOrder(level, Math.random, gameStep('market'));
     drawCard();
     tray.replaceChildren();
     river.replaceChildren(...order.boats.map((fruit) => {

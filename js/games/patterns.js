@@ -4,7 +4,7 @@ import { t } from '../core/i18n.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
 import { shapeSvg } from '../core/shapes.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makePattern, checkPattern, itemKey } from '../logic/patterns.js';
 
 export function mount(screen) {
@@ -14,7 +14,7 @@ export function mount(screen) {
 
   function ask() {
     busy = false;
-    const q = makePattern(level);
+    const q = makePattern(level, Math.random, gameStep('patterns'));
     // The row is in one line, so that the child reads it from left to right.
     const row = el('div', { class: 'pattern-row', attrs: { role: 'img' } });
     row.style.setProperty('--count', String(q.row.length + 1));

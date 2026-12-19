@@ -15,13 +15,18 @@ const lines = (prefix, n) => Array.from({ length: n }, (_, i) => vi[`${prefix}.$
 test('chi chi chành chành: the finger escapes only while the hand closes', () => {
   assert.ok(lines('dongdao.chichi', CHICHI_LINES).every(Boolean));
   assert.ok(closeTime(2) < closeTime(1));
+  assert.ok(closeTime(2, 4) < closeTime(2, 1));
+  assert.ok(closeTime(2, 9) >= 600);
   assert.equal(lift('song'), 'wait');
   assert.equal(lift('closing'), 'escaped');
   assert.equal(lift('closed'), 'caught');
   for (const seed of SEEDS) {
-    assert.equal(chichiRound(1, seeded(seed)).trickAfter, -1);
+    assert.deepEqual(chichiRound(1, seeded(seed)).tricks, []);
     const r = chichiRound(2, seeded(seed));
-    assert.ok(r.trickAfter >= 1 && r.trickAfter <= CHICHI_LINES - 2);
+    assert.equal(r.tricks.length, 1);
+    assert.ok(r.tricks.every((x) => x >= 1 && x <= CHICHI_LINES - 2));
+    const two = chichiRound(2, seeded(seed), 3);
+    assert.equal(new Set(two.tricks).size, 2);
   }
 });
 

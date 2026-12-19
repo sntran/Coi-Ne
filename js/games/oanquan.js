@@ -5,9 +5,9 @@ import { sfx } from '../core/sound.js';
 import { el, svgEl, onTap, iconButton, answer, wait, burst, reloadGame } from '../core/ui.js';
 import { mascot, setExpression } from '../core/mascot.js';
 import { playStory } from '../core/story.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import {
-  createGame, playMove, chooseMove, owner, isQuan, next, score, sideIsEmpty, LEVEL_RULES,
+  createGame, playMove, chooseMove, owner, isQuan, next, score, sideIsEmpty, LEVEL_RULES, soiSkill,
 } from '../logic/oanquan.js';
 
 const INK = '#3b2a2a';
@@ -311,7 +311,7 @@ export function mount(screen) {
     await speak('oanquan.soiTurn');
     await wait(900);
     if (!alive) return;
-    const move = chooseMove(game, Math.random, level === 3 ? 0.55 : 0.35);
+    const move = chooseMove(game, Math.random, soiSkill(level, gameStep('oanquan')));
     if (!move) return finish();
     // Show the square and the way that Sỏi chooses.
     trail.clear();
@@ -385,7 +385,8 @@ export function mount(screen) {
     const key = kid > other ? 'oanquan.resultKidWins' : kid < other ? 'oanquan.resultSoiWins' : 'oanquan.resultTie';
     screen.setInstruction([key]);
     await speak(key);
-    const r = await answer('oanquan', true, result);
+    // A game that the child wins, or plays to a tie, was a good game.
+    const r = await answer('oanquan', true, result, [], kid >= other);
     const again = iconButton('again', 'ui.again', () => restart(), 'big-again');
     result.append(again);
     if (r.levelUp) restart();

@@ -4,7 +4,7 @@
 // Part 3: the chase. The head follows the finger. Each friend follows the friend in front.
 // The doctor runs to the tail. The dragon wins when the tail is safe until the time ends.
 // Level 1: the next number shines, and the doctor is slow. Level 2: choose the next number from
-// three numbers, and the doctor is faster.
+// three numbers, and the doctor is faster. A higher step makes the doctor faster.
 // The places are in pixels.
 
 import { nearbyChoices } from './numbers.js';
@@ -16,9 +16,13 @@ export function chaseTime(level) {
   return level >= 2 ? 15000 : 12000;
 }
 
+// The speed of the doctor for each step of each level.
+export const DOCTOR_SPEED = { 1: [0.2, 0.25], 2: [0.3, 0.35, 0.4] };
+
 /** The speed of the doctor, in parts of the short side of the yard for each second. */
-export function doctorSpeed(level) {
-  return level >= 2 ? 0.3 : 0.2;
+export function doctorSpeed(level, step = 1) {
+  const list = DOCTOR_SPEED[level >= 2 ? 2 : 1];
+  return list[Math.min(list.length, Math.max(1, step)) - 1];
 }
 
 /** The numbers to show for the next age. Level 1 shows all numbers. */

@@ -6,7 +6,7 @@ import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, answer, wait, reloadGame, tryAgain, langBadge } from '../core/ui.js';
 import { draggable } from '../core/drag.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, findSlot, turn } from '../logic/shapes.js';
 
 const INK = '#3b2a2a';
@@ -23,6 +23,7 @@ export function mount(screen) {
   let alive = true;
   let round = null;
   let filled = new Set();
+  let mistakes = 0;
   let pieces = [];
   let scale = 1;
 
@@ -94,8 +95,9 @@ export function mount(screen) {
   }
 
   function start() {
-    round = makeRound(level);
+    round = makeRound(level, Math.random, gameStep('shapes'));
     filled = new Set();
+    mistakes = 0;
     area.querySelectorAll('.sb-piece').forEach((n) => n.remove());
     pieces = round.pieces.map((p) => ({ ...p, slot: null, node: el('div', { class: 'sb-piece', attrs: { role: 'button', 'aria-label': t(`shape.${p.type}`) } }) }));
     for (const p of pieces) {
@@ -138,9 +140,13 @@ export function mount(screen) {
     const found = findSlot(round.design, p, bx, by, filled);
     if (found.slot == null) {
       position(p);
+      if (found.needsTurn) mistakes += 1;
       if (found.needsTurn) speak('shapes.turnHint');
       else if (x - r.left < board.offsetLeft + board.clientWidth && y - r.top < board.offsetTop + board.clientHeight
-        && x - r.left > board.offsetLeft && y - r.top > board.offsetTop) tryAgain(p.node);
+        && x - r.left > board.offsetLeft && y - r.top > board.offsetTop) {
+        mistakes += 1;
+        tryAgain(p.node);
+      }
       return;
     }
     p.slot = found.slot;
@@ -151,7 +157,7 @@ export function mount(screen) {
     drawBoard();
     if (filled.size === round.design.slots.length) {
       await wait(300);
-      const res = await answer('shapes', true, board, [{ key: 'shapes.done', params: { d: { key: `shapes.design.${round.design.id}` } } }]);
+      const res = await answer('shapes', true, board, [{ key: 'shapes.done', params: { d: { key: `shapes.design.${round.design.id}` } } }], mistakes <= 2);
       if (!alive) return;
       if (res.levelUp) return reloadGame();
       await wait(500);

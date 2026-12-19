@@ -55,7 +55,7 @@ test('numbers: each level makes a correct question', () => {
     assert.ok(quick.choices.includes(quick.n));
     assert.ok(quick.choices.every((v) => v >= 1 && v <= 6));
     const q2 = makeQuestion(3, r);
-    assert.ok(q2.n >= 6 && q2.n <= 20);
+    assert.ok(q2.n >= 3 && q2.n <= 10);
     const q3 = makeQuestion(4, r);
     const [a, b] = q3.groups.map((g) => g.n);
     assert.notEqual(a, b);

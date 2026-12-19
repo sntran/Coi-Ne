@@ -4,7 +4,7 @@
 // the difference between hỏi and ngã.
 // Level 1: listen to the 6 tones of a syllable.
 // Level 2: hear a word and choose its picture. The two pictures differ only in the tone.
-// Level 3: hear a syllable and choose its tone.
+// Level 3: hear a syllable and choose its tone. Steps 1 to 3 of level 3 show 3, 4, and 5 tones.
 
 import { pick, shuffle } from './random.js';
 
@@ -38,7 +38,7 @@ export function distinct(a, b) {
   return !(merged.includes(a) && merged.includes(b));
 }
 
-export function makeQuestion(level, rand = Math.random) {
+export function makeQuestion(level, rand = Math.random, step = 1) {
   if (level <= 1) return { level: 1, family: pick(rand, FAMILIES) };
   if (level === 2) {
     const pair = pick(rand, PAIRS);
@@ -48,8 +48,9 @@ export function makeQuestion(level, rand = Math.random) {
   const family = pick(rand, FAMILIES);
   const answer = pick(rand, TONES);
   const others = [];
+  const count = Math.min(5, 2 + Math.max(1, step));
   for (const t of shuffle(rand, TONES)) {
-    if (others.length === 2) break;
+    if (others.length === count - 1) break;
     if (distinct(t, answer) && others.every((o) => distinct(o, t))) others.push(t);
   }
   return { level: 3, family, answer, choices: shuffle(rand, [answer, ...others]) };

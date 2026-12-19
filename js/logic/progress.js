@@ -54,7 +54,7 @@ export const STEPS = Object.freeze({
   taptamvong: [1, 3, 4],
   chichi: [2, 4],
   choichuyen: [1, 1, 3],
-  nuna: [1, 3],
+  nuna: [1, 2],
   loco: [2, 2],
   bitmat: [2, 3],
   rongran: [2, 3],

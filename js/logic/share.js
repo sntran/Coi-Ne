@@ -2,6 +2,7 @@
 // Level 1: share things between 2 or 3 friends. Each friend must get the same number.
 // Level 2: equal groups. Each friend wants the same number of things. How many things in all?
 // Level 3: rows. Plant rice in rows. Count by rows. Turn the field: the total stays the same.
+// A higher step of a level has more things, or more rows.
 
 import { randInt, pick } from './random.js';
 import { nearbyChoices } from './numbers.js';
@@ -9,24 +10,33 @@ import { nearbyChoices } from './numbers.js';
 // Pictures to share. The names are in the language files: share.thing.<id>.1 and .n.
 export const THINGS = ['mooncake', 'candy', 'orange', 'strawberry'];
 
-// The largest total at level 3 is 12, so the choices go to 12.
-const MAX_TOTAL = 12;
+// The largest total is 20 (level 3, step 3), so the choices go to 20.
+const MAX_TOTAL = 20;
 
-export function makeRound(level, rand = Math.random) {
+// Level 3: the rows and the plants in each row, for each step.
+export const FIELDS = [
+  { rows: [2, 3], cols: [2, 4] },
+  { rows: [2, 4], cols: [3, 4] },
+  { rows: [3, 4], cols: [4, 5] },
+];
+
+export function makeRound(level, rand = Math.random, step = 1) {
   const thing = pick(rand, THINGS);
   if (level <= 1) {
     const friends = pick(rand, [2, 2, 3]);
-    const each = friends === 2 ? randInt(rand, 2, 3) : randInt(rand, 1, 2);
+    let each = friends === 2 ? randInt(rand, 2, 3) : randInt(rand, 1, 2);
+    if (step >= 2) each = friends === 2 ? randInt(rand, 4, 6) : randInt(rand, 2, 3);
     return { level: 1, thing, friends, each, total: friends * each };
   }
   if (level === 2) {
-    const friends = randInt(rand, 2, 4);
-    const each = randInt(rand, 2, Math.floor(10 / friends));
+    const friends = step >= 2 ? randInt(rand, 3, 4) : randInt(rand, 2, 4);
+    const each = randInt(rand, 2, Math.floor((step >= 2 ? 12 : 10) / friends));
     const total = friends * each;
     return { level: 2, thing, friends, each, total, extra: 2, choices: nearbyChoices(rand, total, 1, MAX_TOTAL, 3) };
   }
-  const rows = randInt(rand, 2, 3);
-  const cols = randInt(rand, 2, 4);
+  const field = FIELDS[Math.min(FIELDS.length, Math.max(1, step)) - 1];
+  const rows = randInt(rand, field.rows[0], field.rows[1]);
+  const cols = randInt(rand, field.cols[0], field.cols[1]);
   const total = rows * cols;
   return { level: 3, thing: 'seedling', rows, cols, total, choices: nearbyChoices(rand, total, 1, MAX_TOTAL, 3) };
 }
