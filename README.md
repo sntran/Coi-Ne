@@ -37,11 +37,57 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
    - The **speaker** button speaks the instruction again.
    - The small **EN** button on a picture, a word, a color, a number, or a shape speaks the Vietnamese word
      and then the English word. In English mode, the button is **VI**.
-5. After 5 correct answers in a row, the child gets a star. If the game has a next level,
-   Sỏi asks to play a harder level. The child taps the green check for yes, or the round arrow for no.
+5. After 5 correct answers in a row, the child gets a star. The games also grow with the child
+   (see "How the games grow with the child" below). The child does not choose a level.
 6. Each star also gives a new sticker for the sticker book.
 7. After the rest time (20 minutes by default), Sỏi gets sleepy and asks the child to rest.
    A parent holds the button for 3 seconds to play again.
+
+### How the games grow with the child
+
+Each level has one or more **steps**. A higher step is the same game, a little harder:
+larger numbers, more choices, more cards, faster moves, or a better Sỏi.
+
+- After 3 good answers in a row, the game goes one step up.
+- After 2 hard answers in a row, the game goes one step down. A hard answer is a wrong answer,
+  or a round with many mistakes (for example a memory board with many turns, or a goat found only after the hint).
+- At the last step of a level, a star takes the child to the next level. Sỏi says so. There is no question.
+- If the new level is too hard (3 hard answers in a row at its first step), the game goes back to the
+  last step of the level before. Sỏi says "Mình chơi lại trò quen một chút nha!"
+- The child sees no step number and no "down". The next round is only a little easier.
+
+The steps keep most answers correct, with some effort. Learning is fastest near 85% correct answers
+([Wilson et al., 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6831579)). A study of popular preschool apps found
+that most apps do not change the difficulty, and that children then drill the same skill with no progress.
+The study tells apps to make the game harder as the child learns, and easier when the child has difficulty
+([UC Irvine, 2018](https://news.uci.edu/2018/09/19/most-preschool-math-literacy-apps-not-designed-to-help-children-learn-uci-study-finds)).
+
+The steps of each game are in `STEPS` in `js/logic/progress.js`. The rules for each step are in the
+logic module of the game, for example `RANGES` in `js/logic/numbers.js`.
+
+| Game | What a higher step changes |
+| --- | --- |
+| Số đếm | Level 1: 1–5, then 1–10, then 6–10. Level 2: 1–4, then 1–6, and a shorter look. Level 3: count to 10, 15, then 20. Level 4: from a large difference to a difference of 1 or 2, up to 20. Level 5: add to 5, 10, 15, then 20. |
+| Quy luật | Step 2: 4 choices. |
+| Phân loại | Level 1 step 2: 3 boxes. Level 2 step 2: 12 things. |
+| Chữ cái | Level 2: 3, then 4 letters. Level 3: 4, 5, then 6 letters. |
+| Thanh điệu | Level 3: 3, 4, then 5 tones. |
+| Lật hình | Level 4: 12, 16, then 20 cards. |
+| Ghép hình | Levels 2 and 3: more pieces need a turn. |
+| Chợ nổi | More fruit, and at level 4 up to 4 bags. |
+| Chia đều | More things, more friends, and at level 3 up to 4 rows of 5. |
+| Tập tầm vông | More moves, faster moves, and at the top 4 cups. |
+| Chi chi chành chành | The hand closes faster. At the top, two tricks. |
+| Chơi chuyền | Level 3: 3, 4, then 5 sticks for each throw. |
+| Nu na nu nống | Level 2 step 2: 4 friends. |
+| Nhảy lò cò | Level 1 step 2: the next square shines only after a mistake. Level 2 step 2: the real rule. On the way back, pick up the pebble from the square before it. |
+| Bịt mắt bắt dê | Smaller goats, and at the top 3 goats. |
+| Rồng rắn lên mây | The doctor runs faster. |
+| Ô ăn quan | Sỏi plays better. |
+
+Tô màu, Nhạc cụ, and Lễ hội are free play. Oẳn tù tì is a game of chance. These games have no steps.
+Tập viết, Nối điểm, Sỏi trốn đâu?, and Cảm xúc have no steps yet. Their levels change the game,
+but inside a level each round is the same.
 
 ### Settings for parents
 
