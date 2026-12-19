@@ -2,13 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   emptyProgress, normalizeProgress, getLevel, setLevel, recordAnswer, clampLevel, MAX_LEVELS, STREAK_FOR_STAR,
+  STEPS, stepsIn, getStep, moveStep, UP_AFTER, DOWN_AFTER,
 } from '../js/logic/progress.js';
 import {
   createStore, memoryStorage, loadSettings, saveSettings, loadGallery, saveToGallery, removeFromGallery, DEFAULT_SETTINGS,
 } from '../js/logic/save.js';
 
-test('after 5 correct answers in a row, the child gets a star and a suggestion', () => {
-  let p = normalizeProgress(null);
+test('after 5 correct answers in a row at the last step, the child gets a star and the next level', () => {
+  let p = normalizeProgress({ games: { numbers: { level: 1, step: 3 } } });
   let r;
   for (let i = 0; i < STREAK_FOR_STAR - 1; i++) {
     r = recordAnswer(p, 'numbers', true);
@@ -25,7 +26,7 @@ test('after 5 correct answers in a row, the child gets a star and a suggestion',
 test('a wrong answer sets the streak to 0 but does not take away stars or levels', () => {
   let p = normalizeProgress({ games: { numbers: { level: 3, streak: 4, stars: 2 } } });
   p = recordAnswer(p, 'numbers', false).progress;
-  assert.deepEqual(p.games.numbers, { level: 3, streak: 0, stars: 2 });
+  assert.deepEqual(p.games.numbers, { level: 3, streak: 0, stars: 2, step: 1, up: 0, down: 0, auto: false });
 });
 
 test('at the last level, a star does not suggest a next level', () => {
@@ -33,6 +34,59 @@ test('at the last level, a star does not suggest a next level', () => {
   const r = recordAnswer(p, 'memory', true);
   assert.equal(r.star, true);
   assert.equal(r.suggestNext, false);
+});
+
+test('a star before the last step of a level does not go to the next level', () => {
+  const p = normalizeProgress({ games: { numbers: { level: 1, step: 2, streak: 4 } } });
+  const r = recordAnswer(p, 'numbers', true);
+  assert.equal(r.star, true);
+  assert.equal(r.suggestNext, false);
+});
+
+test('good answers move the step up, and hard answers move it down', () => {
+  let p = normalizeProgress(null);
+  let r;
+  for (let i = 0; i < UP_AFTER - 1; i++) {
+    r = moveStep(p, 'numbers', true);
+    assert.equal(r.change, null);
+    p = r.progress;
+  }
+  r = moveStep(p, 'numbers', true);
+  assert.equal(r.change, 'up');
+  p = r.progress;
+  assert.equal(getStep(p, 'numbers'), 2);
+  // One hard answer is not enough. A good answer between two hard answers starts the count again.
+  p = moveStep(p, 'numbers', false).progress;
+  p = moveStep(p, 'numbers', true).progress;
+  p = moveStep(p, 'numbers', false).progress;
+  assert.equal(getStep(p, 'numbers'), 2);
+  r = moveStep(p, 'numbers', false);
+  assert.equal(r.change, 'down');
+  assert.equal(getStep(r.progress, 'numbers'), 1);
+  assert.equal(DOWN_AFTER, 2);
+});
+
+test('the step stays in the steps of the level, and null changes nothing', () => {
+  let p = normalizeProgress({ games: { numbers: { level: 1, step: 3 } } });
+  for (let i = 0; i < 10; i++) p = moveStep(p, 'numbers', true).progress;
+  assert.equal(getStep(p, 'numbers'), 3);
+  p = normalizeProgress({ games: { numbers: { level: 1, step: 1 } } });
+  for (let i = 0; i < 10; i++) p = moveStep(p, 'numbers', false).progress;
+  assert.equal(getStep(p, 'numbers'), 1);
+  assert.equal(moveStep(p, 'numbers', null).progress, p);
+  assert.equal(normalizeProgress({ games: { numbers: { level: 1, step: 99 } } }).games.numbers.step, 3);
+  assert.equal(stepsIn('oantuti', 1), 1);
+  for (const [game, list] of Object.entries(STEPS)) assert.equal(list.length, MAX_LEVELS[game], game);
+});
+
+test('a level that the game chose goes back when its first step is too hard', () => {
+  let p = setLevel(normalizeProgress(null), 'memory', 3, true);
+  p = moveStep(p, 'memory', false).progress;
+  assert.equal(moveStep(p, 'memory', false).change, 'levelDown');
+  // A level that a parent chose stays.
+  p = setLevel(normalizeProgress(null), 'memory', 3, false);
+  p = moveStep(p, 'memory', false).progress;
+  assert.equal(moveStep(p, 'memory', false).change, null);
 });
 
 test('levels stay in the range of each game', () => {
@@ -49,7 +103,7 @@ test('levels stay in the range of each game', () => {
 
 test('bad saved progress becomes a clean progress', () => {
   const p = normalizeProgress({ games: { numbers: { level: -3, streak: 'a', stars: null } }, extra: 1 });
-  assert.deepEqual(p.games.numbers, { level: 1, streak: 0, stars: 0 });
+  assert.deepEqual(p.games.numbers, { level: 1, streak: 0, stars: 0, step: 1, up: 0, down: 0, auto: false });
   assert.deepEqual(Object.keys(p.games).sort(), Object.keys(MAX_LEVELS).sort());
 });
 

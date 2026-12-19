@@ -1,6 +1,16 @@
 // Level progress for each game. These functions do not use the DOM.
+//
+// Each level has one or more steps. A step makes the same game a little harder,
+// for example larger numbers or a faster hand. The steps follow the child:
+// - After UP_AFTER good answers in a row, the game goes one step up.
+// - After DOWN_AFTER hard answers in a row, the game goes one step down.
+// This holds most answers correct, with some effort (near 80 to 85 percent).
+// At the last step of a level, a star takes the child to the next level. The child does not choose.
+// If the child came to a level this way and the first step is too hard, the game goes back one level.
 
 export const STREAK_FOR_STAR = 5;
+export const UP_AFTER = 3;
+export const DOWN_AFTER = 2;
 
 export const MAX_LEVELS = Object.freeze({
   coloring: 1,
@@ -30,6 +40,38 @@ export const MAX_LEVELS = Object.freeze({
   rongran: 2,
 });
 
+// The number of steps in each level. A game that is not in this list has 1 step in each level.
+export const STEPS = Object.freeze({
+  numbers: [3, 3, 3, 3, 4],
+  patterns: [2, 2, 2, 2, 2, 2, 2, 2, 2],
+  sorting: [2, 2],
+  letters: [1, 2, 3],
+  tones: [1, 1, 3],
+  memory: [1, 1, 1, 3],
+  shapes: [1, 3, 3],
+  market: [2, 2, 3, 3],
+  share: [2, 2, 3],
+  taptamvong: [1, 3, 4],
+  chichi: [2, 4],
+  choichuyen: [1, 1, 3],
+  nuna: [1, 3],
+  loco: [2, 2],
+  bitmat: [2, 3],
+  rongran: [2, 3],
+  oanquan: [1, 2, 3],
+});
+
+/** The number of steps in a level of a game. */
+export function stepsIn(game, level) {
+  const list = STEPS[game];
+  return (list && list[clampLevel(game, level) - 1]) || 1;
+}
+
+export function clampStep(game, level, step) {
+  const n = Math.floor(Number(step) || 1);
+  return Math.min(stepsIn(game, level), Math.max(1, n));
+}
+
 export function emptyProgress() {
   return { games: {} };
 }
@@ -39,13 +81,22 @@ export function normalizeProgress(raw) {
   const games = raw && typeof raw === 'object' && raw.games && typeof raw.games === 'object' ? raw.games : {};
   for (const id of Object.keys(MAX_LEVELS)) {
     const g = games[id] || {};
+    const level = clampLevel(id, g.level);
     progress.games[id] = {
-      level: clampLevel(id, g.level),
-      streak: Math.max(0, Math.floor(Number(g.streak) || 0)),
-      stars: Math.max(0, Math.floor(Number(g.stars) || 0)),
+      level,
+      streak: count(g.streak),
+      stars: count(g.stars),
+      step: clampStep(id, level, g.step),
+      up: count(g.up),
+      down: count(g.down),
+      auto: g.auto === true,
     };
   }
   return progress;
+}
+
+function count(value) {
+  return Math.max(0, Math.floor(Number(value) || 0));
 }
 
 export function clampLevel(game, level) {
@@ -55,25 +106,75 @@ export function clampLevel(game, level) {
 }
 
 function gameState(progress, game) {
-  return progress.games[game] || { level: 1, streak: 0, stars: 0 };
+  return progress.games[game] || { level: 1, streak: 0, stars: 0, step: 1, up: 0, down: 0, auto: false };
 }
 
 export function getLevel(progress, game) {
   return clampLevel(game, gameState(progress, game).level);
 }
 
-export function setLevel(progress, game, level) {
+export function getStep(progress, game) {
   const g = gameState(progress, game);
+  return clampStep(game, g.level, g.step);
+}
+
+/**
+ * Set the level of a game, for example from the settings. The game starts at step 1.
+ * @param {boolean} auto true when the game changed the level by itself, not a parent.
+ * @param {number} step the step in the new level.
+ */
+export function setLevel(progress, game, level, auto = false, step = 1) {
+  const g = gameState(progress, game);
+  const l = clampLevel(game, level);
   return {
     ...progress,
-    games: { ...progress.games, [game]: { ...g, level: clampLevel(game, level), streak: 0 } },
+    games: {
+      ...progress.games,
+      [game]: { ...g, level: l, streak: 0, step: clampStep(game, l, step), up: 0, down: 0, auto },
+    },
   };
+}
+
+/**
+ * Move the step of a game after one answer or one round.
+ * @param {boolean|null} good true for a good answer, false for a hard answer, null for no change.
+ * @returns {{progress: object, change: 'up'|'down'|'levelDown'|null}}
+ *   levelDown: the child came to this level by a star, and step 1 is too hard.
+ *   Then the caller sets the previous level.
+ */
+export function moveStep(progress, game, good) {
+  if (good !== true && good !== false) return { progress, change: null };
+  const g = gameState(progress, game);
+  const level = clampLevel(game, g.level);
+  let step = clampStep(game, level, g.step);
+  let up = good ? (g.up || 0) + 1 : 0;
+  let down = good ? 0 : (g.down || 0) + 1;
+  let change = null;
+  if (up >= UP_AFTER) {
+    up = 0;
+    if (step < stepsIn(game, level)) {
+      step += 1;
+      change = 'up';
+    }
+  }
+  if (down >= DOWN_AFTER) {
+    down = 0;
+    if (step > 1) {
+      step -= 1;
+      change = 'down';
+    } else if (g.auto && level > 1) {
+      change = 'levelDown';
+    }
+  }
+  return { progress: { ...progress, games: { ...progress.games, [game]: { ...g, level, step, up, down } } }, change };
 }
 
 /**
  * Record one answer.
  * A wrong answer sets the streak to 0. It does not take away stars.
  * After STREAK_FOR_STAR correct answers in a row, the child gets a star.
+ * suggestNext is true when the star comes at the last step of a level that is not the last level.
+ * Then the game goes to the next level.
  * @returns {{progress: object, star: boolean, suggestNext: boolean}}
  */
 export function recordAnswer(progress, game, correct) {
@@ -87,9 +188,10 @@ export function recordAnswer(progress, game, correct) {
     streak = 0;
   }
   const level = clampLevel(game, g.level);
-  const suggestNext = star && level < (MAX_LEVELS[game] || 1);
+  const atTop = clampStep(game, level, g.step) >= stepsIn(game, level);
+  const suggestNext = star && atTop && level < (MAX_LEVELS[game] || 1);
   return {
-    progress: { ...progress, games: { ...progress.games, [game]: { level, streak, stars } } },
+    progress: { ...progress, games: { ...progress.games, [game]: { ...g, level, streak, stars } } },
     star,
     suggestNext,
   };
