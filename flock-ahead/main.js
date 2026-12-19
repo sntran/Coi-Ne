@@ -19,7 +19,8 @@ import { makeScript, makeSimSpeed } from "./drive.js";
 import { makeFlock } from "./flock.js";
 import { makeGuess, judge, swipeOf } from "./rules.js";
 import * as sound from "./sound.js";
-import { makeVoice } from "./voice.js";
+import { makeVoice, NUMBERS } from "./voice.js";
+import { makeLaunch, HOLD } from "./launch.js";
 
 const art = await (await fetch("./art.config.json")).json();
 // Each colour of the palette is { hex, role }: here only the hex is needed.
@@ -607,6 +608,40 @@ const headingDeg = () => THREE.MathUtils.radToDeg(car.heading);
 let liftUntil = 0;
 // The voice tells a small child what the game is about (voice.js).
 const voice = makeVoice();
+// The red light: the counting on the wire and the green-light launch (launch.js).
+const launch = makeLaunch();
+let parked = false; // the car stands and the birds sit on the wire
+let stops = 0; // the count of stops, for the voice
+let startedAt = -100; // the time the car last started
+let pushFor = 0; // seconds that the tablet has felt a push along the road
+let earlySaid = 0;
+const readyEl = document.getElementById("ready");
+const tallyEl = document.getElementById("tally");
+const tallyN = document.getElementById("tally-n");
+// The numbers over the counted birds.
+const tagsEl = document.getElementById("tags");
+const tagProj = new THREE.Vector3();
+function showTags() {
+  const want = rest > 0.5 ? flock.birds.filter((b) => b.counted) : [];
+  while (tagsEl.childElementCount < want.length) tagsEl.append(document.createElement("span"));
+  [...tagsEl.children].forEach((el, k) => {
+    const b = want[k];
+    if (!b) {
+      el.hidden = true;
+      return;
+    }
+    tagProj.set(b.p.x, b.p.y + 0.9, b.p.z).applyMatrix4(rig.matrixWorld).project(camera);
+    el.hidden = false;
+    el.textContent = String(b.counted);
+    el.style.left = `${((tagProj.x + 1) / 2) * innerWidth}px`;
+    el.style.top = `${((1 - tagProj.y) / 2) * innerHeight}px`;
+  });
+}
+function showTally() {
+  const t = flock.tally;
+  tallyN.textContent = `${t.n} / ${t.of}`;
+  tallyEl.hidden = false;
+}
 let lastTalk = 0; // the time of the last guess or line, for the line that asks for a guess
 function setGuess(kind, from = "swipe") {
   guess = makeGuess(kind, headingDeg(), driveTime);
@@ -1094,11 +1129,38 @@ document.addEventListener("visibilitychange", () => {
 const downs = new Map();
 canvas.addEventListener("pointerdown", (e) => {
   firstTouch();
-  downs.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now() });
+  const d = { x: e.clientX, y: e.clientY, t: performance.now(), lx: e.clientX, ly: e.clientY };
+  downs.set(e.pointerId, d);
+  // At a red light, a finger that stays still gets the flock ready for the green light.
+  if (parked) {
+    setTimeout(() => {
+      if (downs.get(e.pointerId) !== d || multi || !parked || Math.hypot(d.lx - d.x, d.ly - d.y) > 24) return;
+      d.hold = true;
+      launch.hold();
+      flock.ready(1);
+      sound.flap(0.4);
+      readyEl.style.left = `${d.x}px`;
+      readyEl.style.top = `${d.y}px`;
+      readyEl.className = "on";
+    }, HOLD * 1000);
+  }
+});
+canvas.addEventListener("pointermove", (e) => {
+  const d = downs.get(e.pointerId);
+  if (d) {
+    d.lx = e.clientX;
+    d.ly = e.clientY;
+  }
 });
 canvas.addEventListener("pointerup", (e) => {
   const d = downs.get(e.pointerId);
   downs.delete(e.pointerId);
+  if (d && d.hold) {
+    // Let go: the flock waits, set, for the car to start.
+    launch.release(time());
+    readyEl.className = "set";
+    return;
+  }
   if (!d || multi) return;
   const dx = e.clientX - d.x;
   const dy = e.clientY - d.y;
@@ -1110,7 +1172,15 @@ canvas.addEventListener("pointerup", (e) => {
   }
   if (Math.hypot(dx, dy) < 24) tap(e.clientX, e.clientY);
 });
-canvas.addEventListener("pointercancel", (e) => downs.delete(e.pointerId));
+canvas.addEventListener("pointercancel", (e) => {
+  const d = downs.get(e.pointerId);
+  downs.delete(e.pointerId);
+  if (d && d.hold) {
+    launch.reset();
+    flock.ready(0);
+    readyEl.className = "";
+  }
+});
 // No page scroll, no zoom, no menu: the screen is the game.
 for (const t of ["touchmove", "gesturestart", "contextmenu"]) document.addEventListener(t, (e) => e.preventDefault(), { passive: false });
 
@@ -1128,7 +1198,21 @@ function tap(x, y) {
       best = i;
     }
   }
-  if (best >= 0) {
+  // At a red light a tap on a bird of the front wire counts it.
+  const counted = best >= 0 ? flock.count(best) : null;
+  if (counted) {
+    sound.chirp();
+    voice.number(counted.n);
+    showTally();
+    if (counted.n === counted.of) {
+      setTimeout(() => {
+        const w = NUMBERS[voice.lang][counted.n] || String(counted.n);
+        voice.say("counted", { interrupt: false, params: { n: w[0].toUpperCase() + w.slice(1) } });
+        flock.flutter();
+        sound.join();
+      }, 900);
+    }
+  } else if (best >= 0) {
     flock.poke(best);
     sound.chirp();
   } else {
@@ -1176,9 +1260,47 @@ function step(now) {
     signal.green();
   }
   const restWant = standing > 1.5 && time() > liftUntil ? 1 : 0;
-  // The voice: at the first red light, what to do there; and now and then, when the car
-  // drives and the child has made no guess for two minutes, a question about the road.
-  if (woke && standing > 2.5 && mode !== "wait") voice.say("red", { once: true });
+
+  // A red light: the birds sit on the wire. The first stop tells how to count them; the
+  // second, how to take off on green. When the car starts, the flock takes off: right
+  // after a release on green, with a burst and one more bird.
+  const nowS = time();
+  if (mode === "real") pushFor = motion.push > 0.9 ? pushFor + dt : 0;
+  const armed = standing > 1.5 && nowS - startedAt > 6 && mode !== "wait";
+  if (armed && !parked) {
+    parked = true;
+    stops++;
+    tallyEl.hidden = true;
+  }
+  if (parked) {
+    const started = mode === "sim" ? simSpeed.speed > 0.1 : speedNow > 1.2 || pushFor > 0.25;
+    if (started) {
+      parked = false;
+      startedAt = nowS;
+      liftUntil = nowS + 4;
+      const how = launch.start(nowS);
+      flock.launch(how === "perfect");
+      readyEl.className = "";
+      tallyEl.hidden = true;
+      if (how === "perfect") {
+        flock.add(0);
+        sound.join();
+        save();
+        showCount(true);
+        voice.say("perfect", { interrupt: true });
+        lastTalk = nowS;
+      }
+    } else if (launch.tick(nowS) === "early") {
+      flock.ready(0);
+      readyEl.className = "";
+      if (earlySaid !== stops) voice.say("early", { interrupt: true });
+      earlySaid = stops;
+    }
+    if (woke && standing > 2.5) {
+      if (stops === 1) voice.say("red", { once: true });
+      else if (stops >= 2) voice.say("launch", { once: true });
+    }
+  }
   if (woke && !guess && speedNow > 5 && time() - lastTalk > 120) {
     voice.say("idle");
     lastTalk = time();
@@ -1240,6 +1362,7 @@ function step(now) {
   sun.target.position.set(car.x + fx * 50, 0, car.z + fz * 50);
 
   flock.update(dt, turnDraw, speedNow, rest);
+  showTags();
   checkGuess();
   marker.update(dt);
   signal.update(dt);
@@ -1260,6 +1383,23 @@ requestAnimationFrame(step);
 
 // For the play-tests in a browser: a look at the state, and nothing that changes it.
 window.flockAhead = {
+  get parked() {
+    return parked;
+  },
+  get sim() {
+    return { wait: simSpeed.wait, react: simSpeed.react, toLight: simSpeed.light - car.dist };
+  },
+  birdOnScreen(i) {
+    const b = flock.birds[i];
+    const v = b.p.clone().applyMatrix4(rig.matrixWorld).project(camera);
+    return { x: ((v.x + 1) / 2) * innerWidth, y: ((1 - v.y) / 2) * innerHeight, front: b.front, counted: b.counted };
+  },
+  get tally() {
+    return flock.tally;
+  },
+  get launchState() {
+    return launch.state;
+  },
   get said() {
     return voice.last;
   },

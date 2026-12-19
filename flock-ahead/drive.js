@@ -66,6 +66,7 @@ export const CRUISE = 20; // m/s, about 45 mph
 const BRAKE = 2.5; // m/s², slowing down
 const SPEED_UP = 2; // m/s², after a stop
 const SIDE = 2.6; // m/s²: the most push to the side in a bend
+export const REACT = 1.2; // seconds from green to the start of the car
 
 export function makeSimSpeed(script, random = Math.random) {
   const between = (a, b) => a + (b - a) * random();
@@ -74,6 +75,8 @@ export function makeSimSpeed(script, random = Math.random) {
     standing: 0, // seconds that the car has stood
     light: between(600, 1400), // the distance of the next red light
     wait: 0, // seconds left at the light
+    react: 0, // seconds left after the light turns green, before the car starts
+    green: false, // the light of the last stop is green
   };
 
   // The safe speed for the bends in the next stretch of road.
@@ -89,7 +92,18 @@ export function makeSimSpeed(script, random = Math.random) {
       p.wait -= dt;
       p.speed = 0;
       p.standing += dt;
-      if (p.wait <= 0) p.light = s + between(600, 1400);
+      if (p.wait <= 0) {
+        // Green: the driver starts after a short time, as a real driver does.
+        p.light = s + between(600, 1400);
+        p.green = true;
+        p.react = REACT;
+      }
+      return p.speed;
+    }
+    if (p.react > 0) {
+      p.react -= dt;
+      p.speed = 0;
+      p.standing += dt;
       return p.speed;
     }
     let want = bendLimit(s);
@@ -98,6 +112,7 @@ export function makeSimSpeed(script, random = Math.random) {
     if (toLight <= 0.5) {
       p.speed = 0;
       p.wait = between(6, 14);
+      p.green = false;
       p.standing = 0;
       return p.speed;
     }

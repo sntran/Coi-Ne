@@ -6,6 +6,8 @@
 //
 //   yaw   The turn of the car, in degrees each second. Positive is a turn to the left.
 //   bump  A short push up or down: a bump in the road.
+//   push  The push along the road or to the side (m/s², smooth): a car that starts to move
+//         pushes the tablet before the GPS knows it.
 //
 // The sensors (the frame of the device: x to the right of the screen, y to the top of
 // the screen, z out of the screen):
@@ -54,6 +56,7 @@ export function makeMotion({ onBump = () => {}, speed = () => SPEED } = {}) {
     hasOrientation: false,
     raw: 0,
     lateral: 0,
+    push: 0,
     lastBump: -1e9,
     last: null,
   };
@@ -109,6 +112,16 @@ export function makeMotion({ onBump = () => {}, speed = () => SPEED } = {}) {
     }
     m.raw = raw;
     m.yaw += (raw - m.yaw) * (1 - Math.exp(-dt / 0.35));
+
+    // The push in the plane of the road: the push with no gravity in it, less its part along "up".
+    let lin = null;
+    if (acc && acc.x != null) lin = [acc.x, acc.y, acc.z];
+    else if (haveG) lin = [aig.x - m.gravity[0], aig.y - m.gravity[1], aig.z - m.gravity[2]].map((v) => v * sign);
+    if (lin) {
+      const along = dot(lin, m.up);
+      const flat = Math.hypot(lin[0] - along * m.up[0], lin[1] - along * m.up[1], lin[2] - along * m.up[2]);
+      m.push += (flat - m.push) * (1 - Math.exp(-dt / 0.15));
+    }
 
     // A bump: a push along "up", with no gravity in it.
     let vertical = null;

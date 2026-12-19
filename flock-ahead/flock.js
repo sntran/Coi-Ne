@@ -8,9 +8,10 @@
 // birds near you, stay with the group) and one more: stay near a point ahead of the car.
 // The first bird is the leader: it has the amber colour, the colour of "look here".
 //
-// When the car stands (a red light), the flock lands on the road ahead: the birds fold
-// their wings, turn this way and that, and hop a little. When the car goes again, they
-// take off and fly on.
+// When the car stands (a red light), the flock lands on a power line over the road ahead:
+// the birds fold their wings, turn this way and that, and hop a little. Up to WIRE_SEATS
+// birds sit on the front wire, where a small child can tap each one to count it; the rest
+// sit on a second wire behind. When the car goes again, they take off and fly on.
 
 import * as THREE from "./three/three.module.js";
 
@@ -18,8 +19,29 @@ export const MAX = 60;
 const FAR = 26; // metres ahead of the car
 const HIGH = 7.5; // metres over the road
 const MAX_SPEED = 9; // metres each second, relative to the car
-const LAND_FAR = 20; // metres ahead of the car, on the road, when the car stands
 const GROUND = 0.2; // the height of a bird that sits on the road
+// The power lines, in the frame of the car (metres).
+export const WIRE_SEATS = 10; // birds on the front wire: a small child counts to ten
+const WIRES = [
+  { z: -16, y: 5.2, half: 9.5, sag: 0.55 }, // the front wire
+  { z: -23, y: 6.8, half: 13, sag: 0.7 }, // the wire behind, for the other birds
+];
+const wireY = (w, x) => w.y - w.sag * (1 - (x / w.half) ** 2);
+
+// The place on the wires of bird i of n.
+export function seatOf(i, n, out) {
+  const front = Math.min(n, WIRE_SEATS);
+  const onFront = i < front;
+  const w = onFront ? WIRES[0] : WIRES[1];
+  const k = onFront ? i : i - front;
+  const count = onFront ? front : n - front;
+  const span = Math.min(w.half * 1.7, count * 1.6);
+  // The leader (bird 0) sits in the middle; the others to the left and right of it.
+  const order = onFront ? (k === 0 ? Math.floor(count / 2) : k <= Math.floor(count / 2) ? k - 1 : k) : k;
+  const x = -span / 2 + (span * (order + 0.5)) / count;
+  out.set(x, wireY(w, x) + 0.22, w.z);
+  return onFront;
+}
 
 function bodyGeometry() {
   // A small spindle: a beak at the front, a short tail at the back.
@@ -65,6 +87,30 @@ export function makeFlock(art, saved, shadowMap) {
     group.add(m);
   }
 
+  // The power lines and their poles: they show only while the car stands.
+  const wireMat = new THREE.MeshStandardMaterial({ color: P.signal ? P.signal.box : 0x2b3035, roughness: 0.8, transparent: true, opacity: 0 });
+  const wires = new THREE.Group();
+  for (const w of WIRES) {
+    const pts = [];
+    for (let k = 0; k <= 24; k++) {
+      const x = -w.half - 0.4 + ((2 * w.half + 0.8) * k) / 24;
+      pts.push(new THREE.Vector3(x, wireY(w, THREE.MathUtils.clamp(x, -w.half, w.half)), w.z));
+    }
+    wires.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.035, 5), wireMat));
+    for (const side of [-1, 1]) {
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.14, w.y + 0.6, 7).translate(0, (w.y + 0.6) / 2, 0), wireMat);
+      pole.position.set(side * (w.half + 0.4), 0, w.z);
+      wires.add(pole);
+      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.2, 0.1, 0.1), wireMat);
+      bar.position.set(side * (w.half + 0.4), w.y + 0.05, w.z);
+      wires.add(bar);
+    }
+  }
+  wires.visible = false;
+  group.add(wires);
+  let tally = 0; // birds counted at this red light
+  let ready = 0; // 0 to 1: the flock crouches, ready to take off on green
+
   const feather = new THREE.Color(P.neutral.feather);
   const featherLight = new THREE.Color(P.neutral.featherLight);
   const amber = new THREE.Color(P.accent.amber);
@@ -92,6 +138,9 @@ export function makeFlock(art, saved, shadowMap) {
       shade: Math.random(),
       glide: Math.random() * 10,
       slot: slotOf(i),
+      seat: new THREE.Vector3(0, -100, 0), // the place on the wire, at a red light
+      front: false, // true: the seat is on the front wire
+      counted: 0, // at a red light: the number that the child gave it by a tap, or 0
     };
     if (from) b.p.set(from * 42, HIGH + 5, -FAR + 10);
     else b.p.set((Math.random() - 0.5) * 8, HIGH + (Math.random() - 0.5) * 3, -FAR + (Math.random() - 0.5) * 8);
@@ -116,6 +165,9 @@ export function makeFlock(art, saved, shadowMap) {
       shade: Math.random(),
       glide: 0,
       slot: slotOf(birds.length),
+      seat: new THREE.Vector3(0, -100, 0),
+      front: false,
+      counted: 0,
       target: null, // where it waits: in the frame of the flock
       leave: 0, // seconds since it began to fly away; 0: it does not leave
       side,
@@ -158,9 +210,14 @@ export function makeFlock(art, saved, shadowMap) {
       for (const b of birds) {
         b.flap = 2.6;
         b.v.y += 2 + Math.random() * 2;
+        b.counted = 0;
       }
+      tally = 0;
+      ready = 0;
     }
     rest = restNow;
+    wires.visible = rest > 0.02;
+    wireMat.opacity = Math.min(1, rest * 1.6);
     const steps = Math.max(1, Math.ceil(dt / 0.034));
     for (let k = 0; k < steps; k++) {
       move(dt / steps, turn);
@@ -169,8 +226,8 @@ export function makeFlock(art, saved, shadowMap) {
     draw(speed);
   }
 
-  // How much a bird sits on the road: 0 in the air, 1 on the road.
-  const landed = (b) => rest * THREE.MathUtils.clamp(1 - (b.p.y - GROUND) / 1.5, 0, 1);
+  // How much a bird sits on its seat on the wire: 0 in the air, 1 on the wire.
+  const landed = (b) => rest * THREE.MathUtils.clamp(1 - b.p.distanceTo(b.seat) / 1.5, 0, 1);
 
   function move(dt, turn) {
     // The flock leans to the inside of a turn. On the road, it waits ahead of the car.
@@ -181,9 +238,9 @@ export function makeFlock(art, saved, shadowMap) {
     swoopX *= fade;
     swoopY *= fade;
     anchor.x += (lean + (follow + swoopX) * (1 - rest) - anchor.x) * Math.min(1, dt * 2.2);
-    anchor.y = HIGH + (GROUND - HIGH) * rest + swoopY * (1 - rest);
-    anchor.z = -FAR + (FAR - LAND_FAR) * rest;
-    const floor = 3.5 + (GROUND - 3.5) * rest;
+    anchor.y = HIGH + swoopY * (1 - rest);
+    anchor.z = -FAR;
+    const floor = 3.5 * (1 - rest) + GROUND * rest;
     const n = birds.length;
     for (let i = 0; i < n; i++) {
       const b = birds[i];
@@ -197,7 +254,7 @@ export function makeFlock(art, saved, shadowMap) {
         const d2 = tmp.lengthSq();
         if (d2 > 36) continue;
         near++;
-        if (d2 < 3.2) sep.addScaledVector(tmp, 1 / Math.max(0.05, d2));
+        if (d2 < 3.2) sep.addScaledVector(tmp, (1 - landed(b)) / Math.max(0.05, d2));
         ali.add(o.v);
       }
       const acc = tmp.set(0, 0, 0);
@@ -207,12 +264,13 @@ export function makeFlock(art, saved, shadowMap) {
       // ahead of the car. Thus the flock has a shape, and it stays in view.
       const want = coh.copy(i === 0 ? anchor : birds[0].p);
       if (i !== 0) {
-        // On the road, the birds stand side by side: no one over another.
-        want.x += b.slot.x * (1 - 0.35 * rest);
-        want.y += b.slot.y * (1 - rest);
-        want.z += b.slot.z * (1 - 0.5 * rest);
-        if (rest > 0) want.y = Math.max(want.y, GROUND);
+        want.x += b.slot.x;
+        want.y += b.slot.y;
+        want.z += b.slot.z;
       }
+      // At a red light, each bird has its seat on a wire.
+      b.front = seatOf(i, n, b.seat);
+      if (rest > 0) want.lerp(b.seat, rest);
       want.sub(b.p);
       // On the road a bird moves to its place only in a hop.
       const onRoad = landed(b) > 0.8 && b.hop === 0;
@@ -297,8 +355,8 @@ export function makeFlock(art, saved, shadowMap) {
       look.lookAt(tmp.set(0, 0, 0), dir, up);
       q.setFromRotationMatrix(look);
       const roll = (THREE.MathUtils.clamp(-b.v.x * 0.06, -0.5, 0.5) + b.spin * b.spin * Math.PI * 2) * (1 - l);
-      // A bird that sits holds its head up.
-      q.multiply(q2.setFromEuler(e.set(0.45 * l, 0, roll)));
+      // A bird that sits holds its head up; a bird that is ready to go leans forward.
+      q.multiply(q2.setFromEuler(e.set((0.45 - 0.75 * ready) * l, 0, roll)));
       const hop = Math.sin(b.hop * Math.PI) * 2.2 * (1 - 0.85 * l);
       tmp.set(b.p.x, b.p.y + hop, b.p.z);
       m4.compose(tmp, q, b === hope ? hopeSize : i === 0 ? big : scale);
@@ -308,8 +366,8 @@ export function makeFlock(art, saved, shadowMap) {
       const burst = Math.max(0, Math.sin(b.glide * 2.2)) ** 0.5;
       const power = Math.min(2, b.flap) - 1;
       // On the road the wings fold in along the body.
-      const beat = (Math.sin(b.phase) * (0.12 + 0.3 * burst + 0.35 * power) + 0.08) * (1 - l) + 0.9 * l;
-      const fold = 1 - 0.75 * l;
+      const beat = (Math.sin(b.phase) * (0.12 + 0.3 * burst + 0.35 * power) + 0.08) * (1 - l) + (0.9 - 0.55 * ready + 0.08 * ready * Math.sin(b.phase * 2)) * l;
+      const fold = 1 - (0.75 - 0.4 * ready) * l;
       w4.makeRotationZ(beat).multiply(w5.makeScale(fold, 1, 1));
       left.setMatrixAt(i, w4.premultiply(m4));
       w4.makeRotationZ(-beat).multiply(w5.makeScale(fold, 1, 1));
@@ -321,7 +379,7 @@ export function makeFlock(art, saved, shadowMap) {
 
       // The bird that a guess can win is light, so that it shows on the amber sign.
       if (b === hope) color.copy(paint);
-      else if (i === 0) color.copy(amber);
+      else if (i === 0 || b.counted) color.copy(amber);
       else color.copy(feather).lerp(featherLight, b.shade * 0.6).lerp(amber, b.fresh);
       body.setColorAt(i, color);
       left.setColorAt(i, color);
@@ -436,6 +494,35 @@ export function makeFlock(art, saved, shadowMap) {
         hope.leave = 0.001;
         hope.flap = 2.8;
       }
+    },
+    // A tap on bird i at a red light: it gets the next number, if it sits on the front wire
+    // and has none yet. Returns { n, of } or null.
+    count(i) {
+      const b = birds[i];
+      if (!b || rest < 0.8 || !b.front || b.counted || landed(b) < 0.6) return null;
+      b.counted = ++tally;
+      b.hop = 0.45;
+      b.flap = 2.4;
+      return { n: tally, of: Math.min(birds.length, WIRE_SEATS) };
+    },
+    get tally() {
+      return { n: tally, of: Math.min(birds.length, WIRE_SEATS) };
+    },
+    // At a red light: the flock crouches, ready to take off (0 to 1).
+    ready(level) {
+      ready = THREE.MathUtils.clamp(level, 0, 1);
+    },
+    // The car starts: the birds take off. A perfect start is a big burst forward.
+    launch(perfect) {
+      ready = 0;
+      for (const b of birds) {
+        b.flap = 3;
+        b.v.y += perfect ? 6 + Math.random() * 2 : 2 + Math.random() * 2;
+        b.v.z -= perfect ? 5 : 0;
+        b.counted = 0;
+      }
+      tally = 0;
+      if (perfect) swoopY = 6;
     },
     get hoping() {
       return hope ? (hope.leave > 0 ? "leaving" : hope.perch > 0.8 ? "waiting" : "flying") : null;
