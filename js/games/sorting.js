@@ -28,7 +28,8 @@ export function mount(screen) {
     const round = makeRound(level, Math.random, gameStep('sorting'));
     let left = round.items.length;
     let mistakes = 0;
-    const pool = el('div', { class: 'sort-pool' });
+    // Many things: the things are a little smaller, so that all of them fit on a small screen.
+    const pool = el('div', { class: `sort-pool ${round.items.length > 8 ? 'is-many' : ''}` });
     const boxes = el('div', { class: `sort-boxes is-${round.boxes.length}` });
     round.boxes.forEach((box, i) => {
       const label = el('div', { class: 'sort-label', html: boxLabel(box) });

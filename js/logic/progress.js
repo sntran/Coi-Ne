@@ -6,7 +6,8 @@
 // - After DOWN_AFTER hard answers in a row, the game goes one step down.
 // This holds most answers correct, with some effort (near 80 to 85 percent).
 // At the last step of a level, a star takes the child to the next level. The child does not choose.
-// If the child came to a level this way and the first step is too hard, the game goes back one level.
+// If the child came to a level this way and its first step is too hard (DOWN_AFTER + 1 hard answers
+// in a row), the game goes back to the last step of the level before.
 
 export const STREAK_FOR_STAR = 5;
 export const UP_AFTER = 3;
@@ -158,11 +159,15 @@ export function moveStep(progress, game, good) {
     }
   }
   if (down >= DOWN_AFTER) {
-    down = 0;
     if (step > 1) {
       step -= 1;
+      down = 0;
       change = 'down';
-    } else if (g.auto && level > 1) {
+    } else if (!(g.auto && level > 1)) {
+      down = 0;
+    } else if (down > DOWN_AFTER) {
+      // A new level gets one more try before the game goes back.
+      down = 0;
       change = 'levelDown';
     }
   }

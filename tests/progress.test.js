@@ -82,11 +82,15 @@ test('the step stays in the steps of the level, and null changes nothing', () =>
 test('a level that the game chose goes back when its first step is too hard', () => {
   let p = setLevel(normalizeProgress(null), 'memory', 3, true);
   p = moveStep(p, 'memory', false).progress;
+  p = moveStep(p, 'memory', false).progress;
   assert.equal(moveStep(p, 'memory', false).change, 'levelDown');
   // A level that a parent chose stays.
   p = setLevel(normalizeProgress(null), 'memory', 3, false);
-  p = moveStep(p, 'memory', false).progress;
-  assert.equal(moveStep(p, 'memory', false).change, null);
+  for (let i = 0; i < 5; i++) {
+    const r = moveStep(p, 'memory', false);
+    assert.equal(r.change, null);
+    p = r.progress;
+  }
 });
 
 test('levels stay in the range of each game', () => {

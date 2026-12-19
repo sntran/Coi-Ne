@@ -23,10 +23,12 @@ export function mount(screen) {
     const cols = columns(count, landscape.matches);
     const rows = Math.ceil(count / cols);
     const box = screen.stage.getBoundingClientRect();
-    const gap = 12;
+    // Many cards: a smaller gap, so that 20 cards of 80 px fit on a small phone.
+    const gap = count >= 16 ? 8 : 12;
     const size = Math.max(80, Math.floor(Math.min((box.width - 24 - gap * (cols - 1)) / cols, (box.height - 24 - gap * (rows - 1)) / rows, 200)));
     grid.style.setProperty('--cols', String(cols));
     grid.style.setProperty('--size', `${size}px`);
+    grid.style.setProperty('--gap', `${gap}px`);
   }
 
   function start() {

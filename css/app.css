@@ -935,6 +935,7 @@ svg { display: block; }
 .sort-item { width: 96px; height: 96px; border-radius: 26px; background: #fff; box-shadow: 0 5px 0 #e7d7c3; display: grid; place-items: center; cursor: grab; position: relative; z-index: 2; }
 .sort-item svg { width: 82%; height: 82%; pointer-events: none; }
 .sort-item.is-dragging { z-index: 10; box-shadow: 0 12px 24px rgb(59 42 42 / 0.2); }
+.sort-pool.is-many .sort-item:not(.is-sorted) { width: 84px; height: 84px; }
 .sort-item.is-sorted { width: 56px; height: 56px; border-radius: 16px; box-shadow: none; cursor: default; animation: pop 0.4s ease; }
 .sort-boxes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; flex: none; }
 .sort-boxes.is-3 { grid-template-columns: repeat(3, 1fr); }
@@ -959,6 +960,8 @@ svg { display: block; }
   .sort-pool { gap: 8px; }
   .sort-label { width: 64px; height: 64px; }
   .sort-item { width: 84px; height: 84px; }
+  .sort-pool.is-many { gap: 6px; }
+  .sort-pool.is-many .sort-item:not(.is-sorted) { width: 66px; height: 66px; }
 }
 
 /* Letters */
@@ -1010,7 +1013,7 @@ svg { display: block; }
 /* Memory pairs */
 
 .memory-layout { flex: 1; min-height: 0; display: grid; place-items: center; }
-.memory-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--size, 150px)); gap: 12px; justify-content: center; }
+.memory-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--size, 150px)); gap: var(--gap, 12px); justify-content: center; }
 .memory-card { position: relative; width: var(--size, 150px); height: var(--size, 150px); perspective: 800px; }
 .card-inner { position: absolute; inset: 0; transition: transform 0.45s ease; transform-style: preserve-3d; }
 .memory-card.is-open .card-inner { transform: rotateY(180deg); }
@@ -1231,6 +1234,8 @@ svg { display: block; }
   .market-bags { flex-wrap: nowrap; gap: 8px; }
   .market-bag { max-width: 104px; padding: 12px 5px 5px; gap: 3px; }
   .market-bag .market-slot { width: 28px; height: 28px; border-width: 2px; }
+  /* Four bags: two slots in each line of a bag, so that the four bags fit in one row. */
+  .market-bags:has(> .market-bag:nth-child(4)) .market-bag { max-width: 70px; }
   .market-need:has(.market-bags) { padding-left: 0; gap: 6px; }
   .market-need:has(.market-bags) .market-need-pic { width: 44px; height: 44px; }
   .market-need:has(.market-bags) .market-need-pic .lang-badge { left: -8px; right: auto; top: auto; bottom: -26px; }
