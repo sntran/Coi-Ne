@@ -3,6 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test",
+    "audit": "node tools/browser/audit.mjs",
+    "play": "node tools/browser/play.mjs",
+    "offline": "node tools/browser/offline.mjs"
   }
 }

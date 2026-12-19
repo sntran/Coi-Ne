@@ -1,0 +1,510 @@
+// Play-through test: play one round of each game like a child, at several screen sizes.
+// Usage: node tools/browser/play.mjs [sizes] [runs]
+//   sizes a list such as 412x750,740x360 (default: PLAY_SIZES in common.mjs)
+//   runs  a list such as numbers:3,share:2,music (default: all runs below)
+// Each run taps the place of each control, as a finger does, so a covered control does not work.
+// A run passes when the game records a correct answer, or, for free play, when the action shows.
+// The layout check also runs during play. The tool ends with exit code 1 when a run fails.
+
+import { layoutCheck } from './check.mjs';
+import { loadPlaywright, startServer, newContext, pool, shot, PLAY_SIZES } from './common.mjs';
+
+const [sizesArg, runsArg] = process.argv.slice(2);
+const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
+const RUNS = [
+  'coloring', 'numbers:1', 'numbers:2', 'numbers:3', 'numbers:4', 'numbers:5', 'share:1', 'share:2', 'share:3',
+  'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
+  'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
+  'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
+  'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
+];
+const runs = runsArg ? runsArg.split(',') : RUNS;
+
+const { chromium } = await loadPlaywright();
+const server = await startServer();
+const browser = await chromium.launch();
+
+async function playOne(size, run) {
+  const [game, lv = '1'] = run.split(':');
+  const level = Number(lv);
+  const ctx = await newContext(browser, size);
+  await ctx.addInitScript(([g, L]) => {
+    if (sessionStorage.getItem('set')) return;
+    sessionStorage.setItem('set', '1');
+    localStorage.setItem('coine.progress', JSON.stringify({ games: { [g]: { level: L } } }));
+    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
+  }, [game.split('-')[0], level]);
+  const pg = await ctx.newPage();
+  const errors = [];
+  pg.on('pageerror', (e) => errors.push(e.message));
+  pg.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  const layout = new Set();
+  const t0 = Date.now();
+
+  // Helpers.
+  const wait = (ms) => pg.waitForTimeout(ms);
+  const score = (g) => pg.evaluate((g) => { const p = JSON.parse(localStorage.getItem('coine.progress') || '{}'); const x = (p.games || {})[g] || {}; return (x.streak || 0) + (x.stars || 0) * 100; }, g);
+  const visible = async (sel) => {
+    const all = await pg.locator(sel).all();
+    const out = [];
+    for (const l of all) { const bb = await l.boundingBox().catch(() => null); if (bb && bb.width > 2 && bb.height > 2) out.push(l); }
+    return out;
+  };
+  // A tap at the middle of the element, as a finger does. A covered element does not get it.
+  const tapAt = async (loc) => {
+    const bb = await loc.boundingBox();
+    if (!bb) return false;
+    await pg.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
+    return true;
+  };
+  const tapXY = (x, y) => pg.touchscreen.tap(x, y);
+  const drag = async (from, to, steps = 12) => {
+    await pg.mouse.move(from.x, from.y);
+    await pg.mouse.down();
+    await pg.mouse.move(from.x + 15, from.y + 15, { steps: 3 });
+    await pg.mouse.move(to.x, to.y, { steps });
+    await pg.mouse.up();
+  };
+  const center = async (loc) => { const bb = await loc.boundingBox(); return bb && { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; };
+  const check = async (step) => {
+    const found = await pg.evaluate(layoutCheck, { route: game, mayScroll: false });
+    for (const f of found) layout.add(`${step}: ${f}`);
+  };
+  const dismissStar = async () => {
+    const no = pg.locator('.answer-no');
+    if (await no.count()) { await no.first().dispatchEvent('pointerdown'); await no.first().dispatchEvent('pointerup'); }
+  };
+  const scored = async (g, before, ms = 20000) => {
+    const end = Date.now() + ms;
+    while (Date.now() < end) {
+      if ((await score(g)) > before) { await dismissStar(); return true; }
+      await wait(300);
+    }
+    return false;
+  };
+  // Try each choice until the game records a correct answer.
+  const tryChoices = async (g, sel, ms = 2600) => {
+    const before = await score(g);
+    for (let attempt = 0; attempt < 8; attempt++) {
+      const choices = await visible(sel);
+      for (const c of choices) {
+        if (!(await tapAt(c))) continue;
+        await wait(ms);
+        if ((await score(g)) > before) { await dismissStar(); return true; }
+      }
+      await wait(800);
+    }
+    return false;
+  };
+  const go = async (hash) => {
+    await pg.evaluate((h) => { location.hash = h; }, hash);
+    await wait(900);
+    for (let k = 0; k < 2; k++) {
+      const s = pg.locator('.story-skip');
+      if (await s.count()) { await s.first().dispatchEvent('pointerdown'); await s.first().dispatchEvent('pointerup'); await wait(500); }
+    }
+    await wait(700);
+  };
+
+  let ok = false;
+  let note = '';
+  try {
+    await pg.goto(server.url);
+    await pg.locator('.play-btn').click({ force: true });
+    await wait(500);
+    const g = game.split('-')[0];
+    const before = await score(g);
+
+    if (game === 'coloring') {
+      await go('#/play/coloring/pic/fish');
+      await check('start');
+      const sw = await visible('.swatch');
+      await tapAt(sw[3]);
+      const areas = await pg.$$eval('.outline-area', (as) => as.map((a) => { const r = a.getBoundingClientRect(); return r.width * r.height; }));
+      const biggest = areas.indexOf(Math.max(...areas));
+      const target = await pg.evaluate((i) => {
+        const a = document.querySelectorAll('.outline-area')[i];
+        const svg = a.ownerSVGElement; const m = svg.getScreenCTM(); const bb = a.getBBox();
+        for (let k = 0; k < 200; k++) {
+          const x = bb.x + bb.width * (0.2 + 0.6 * Math.random()); const y = bb.y + bb.height * (0.2 + 0.6 * Math.random());
+          const p = new DOMPoint(x, y).matrixTransform(m);
+          if (document.elementFromPoint(p.x, p.y) === a) return { x: p.x, y: p.y };
+        }
+        return null;
+      }, biggest);
+      if (!target) throw new Error('no free point in the picture');
+      await tapXY(target.x, target.y);
+      await wait(400);
+      const filled = await pg.evaluate((i) => document.querySelectorAll('.outline-area')[i].getAttribute('fill'), biggest);
+      const gallery0 = await pg.evaluate(() => (JSON.parse(localStorage.getItem('coine.gallery') || '[]')).length);
+      const save = pg.locator('[aria-label="Lưu tranh"]').first();
+      await tapAt(save);
+      await wait(1500);
+      const gallery1 = await pg.evaluate(() => (JSON.parse(localStorage.getItem('coine.gallery') || '[]')).length);
+      ok = filled && filled !== '#fff' && filled !== '#ffffff' && gallery1 > gallery0;
+      note = `fill ${filled}, gallery ${gallery0}->${gallery1}`;
+    } else if (game === 'numbers') {
+      await go('#/play/numbers');
+      await check('start');
+      if (level === 3) {
+        for (const t of await visible('.count-thing')) await tapAt(t);
+        ok = await scored(g, before);
+      } else {
+        if (level === 2) await wait(4000);
+        ok = await tryChoices(g, '.group-card, .digit-choice');
+      }
+    } else if (game === 'share') {
+      await go('#/play/share');
+      await check('start');
+      if (level === 1) {
+        const cards = await visible('.share-card');
+        for (let i = 0; i < 12 && !(await pg.locator('.share-pool.is-empty').count()); i++) { await tapAt(cards[i % cards.length]); await wait(250); }
+        ok = await scored(g, before);
+      } else if (level === 2) {
+        const cards = await visible('.share-card');
+        for (const c of cards) for (let k = 0; k < 6; k++) { await tapAt(c); await wait(150); }
+        await wait(1200);
+        await check('ask');
+        ok = await tryChoices(g, '.share-ask .digit-choice', 6000);
+      } else {
+        for (const h of await visible('.share-hole')) { await tapAt(h); await wait(120); }
+        await wait(1500);
+        await check('ask');
+        ok = await tryChoices(g, '.share-ask .digit-choice', 9000);
+      }
+    } else if (game === 'patterns') {
+      await go('#/play/patterns');
+      await check('start');
+      ok = await tryChoices(g, '.pattern-choice');
+    } else if (game === 'shapes') {
+      await go('#/play/shapes');
+      await check('start');
+      // For each piece, read each slot (center and turn) from the outline. Turn the piece to the
+      // slot's turn, and drag it to the slot's center.
+      const slots = await pg.$$eval('.sb-outline > g', (ns) => ns.map((n) => {
+        const t = n.getAttribute('transform');
+        const [x, y] = t.match(/translate\(([-\d.]+) ([-\d.]+)\)/).slice(1).map(Number);
+        const rot = Number(t.match(/rotate\(([-\d.]+)\)/)[1]);
+        const q = new DOMPoint(x, y).matrixTransform(n.ownerSVGElement.getScreenCTM());
+        return { x: q.x, y: q.y, rot: ((rot % 360) + 360) % 360 };
+      }));
+      const norm = (r) => ((Math.round(r) % 360) + 360) % 360;
+      for (let guard = 0; guard < 12; guard++) {
+        const p = await pg.$('.sb-piece:not(.is-placed)');
+        if (!p) break;
+        let placed = false;
+        for (const sl of slots) {
+          for (let k = 0; k < 4 && norm(parseFloat(await p.evaluate((n) => n.style.getPropertyValue('--rot')))) !== sl.rot; k++) { await tapAt(p); await wait(400); }
+          // Wait until the piece is back in the tray: it slides there after a wrong drop.
+          await wait(900);
+          await drag(await center(p), { x: sl.x, y: sl.y });
+          await wait(400);
+                if ((await p.getAttribute('class')).includes('is-placed')) { placed = true; break; }
+        }
+        if (!placed) { note = 'a piece did not fit'; break; }
+      }
+      ok = await scored(g, before, 5000);
+    } else if (game === 'sorting') {
+      await go('#/play/sorting');
+      await check('start');
+      for (let guard = 0; guard < 20; guard++) {
+        const it = await pg.$('.sort-item:not(.is-sorted)');
+        if (!it) break;
+        for (const box of await visible('.sort-box')) {
+          await drag(await center(it), await center(box));
+          await wait(500);
+          if ((await it.getAttribute('class')).includes('is-sorted')) break;
+        }
+      }
+      ok = await scored(g, before);
+    } else if (game === 'letters') {
+      await go('#/play/letters');
+      await check('start');
+      ok = await tryChoices(g, '.letter-choice');
+    } else if (game === 'tones') {
+      await go('#/play/tones');
+      await check('start');
+      ok = await tryChoices(g, level === 2 ? '.tone-pic-choice' : '.tone-card');
+    } else if (game === 'trace') {
+      await go('#/play/trace');
+      await check('start');
+      for (let s = 0; s < 6 && (await score(g)) <= before; s++) {
+        const pts = await pg.evaluate(() => {
+          const guides = [...document.querySelectorAll('.trace-guide')];
+          const svg = document.querySelector('.trace-svg'); const m = svg.getScreenCTM();
+          // The stroke to draw is the first one that is not done.
+          const out = [];
+          for (const gd of guides) {
+            const len = gd.getTotalLength(); const pts = [];
+            for (let d = 0; d <= len; d += Math.max(1, len / 40)) { const p = gd.getPointAtLength(d); const q = new DOMPoint(p.x, p.y).matrixTransform(m); pts.push({ x: q.x, y: q.y }); }
+            out.push(pts);
+          }
+          return out;
+        });
+        const stroke = pts[s];
+        if (!stroke) break;
+        await pg.mouse.move(stroke[0].x, stroke[0].y);
+        await pg.mouse.down();
+        for (const p of stroke) await pg.mouse.move(p.x, p.y, { steps: 2 });
+        await pg.mouse.up();
+        await wait(700);
+      }
+      ok = await scored(g, before, 8000);
+    } else if (game === 'dots') {
+      await go('#/play/dots');
+      await check('start');
+      for (let i = 0; i < 30 && (await score(g)) <= before; i++) {
+        const p = await pg.evaluate(() => { const d = document.querySelector('.dot.is-next circle'); if (!d) return null; const r = d.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+        if (!p) break;
+        await tapXY(p.x, p.y);
+        await wait(350);
+      }
+      ok = await scored(g, before, 8000);
+    } else if (game === 'memory') {
+      await go('#/play/memory');
+      await check('start');
+      const srcs = await pg.$$eval('.memory-card', (cs) => cs.map((c) => c.querySelector('.card-front img')?.getAttribute('src') || c.querySelector('.card-front')?.innerHTML.slice(0, 120)));
+      const cards = await pg.locator('.memory-card').all();
+      const done = new Set();
+      for (let i = 0; i < srcs.length; i++) {
+        if (done.has(i)) continue;
+        const j = srcs.findIndex((s, k) => k !== i && !done.has(k) && s === srcs[i]);
+        if (j < 0) continue;
+        await tapAt(cards[i]); await wait(400); await tapAt(cards[j]); await wait(1400);
+        done.add(i); done.add(j);
+      }
+      ok = await scored(g, before, 8000);
+    } else if (game === 'where') {
+      await go('#/play/where');
+      await check('start');
+      if (level === 3) {
+        const piece = pg.locator('.where-piece').first();
+        const board = await pg.locator('.where-board, .where-drag-scene').first().boundingBox();
+        for (let k = 0; k < 40 && (await score(g)) <= before; k++) {
+          const x = board.x + board.width * (0.1 + 0.8 * ((k % 8) / 7)); const y = board.y + board.height * (0.15 + 0.7 * (Math.floor(k / 8) / 4));
+          const c = await center(piece);
+          if (!c) break;
+          await drag(c, { x, y });
+          await wait(1500);
+        }
+        ok = await scored(g, before, 3000);
+      } else {
+        ok = await tryChoices(g, '.where-place, .where-board .is-hiding, .where-spot');
+      }
+    } else if (game === 'feelings') {
+      await go('#/play/feelings');
+      await check('start');
+      if (level === 3) {
+        for (let k = 0; k < 6 && (await score(g)) <= before; k++) { const bl = pg.locator('.feel-balloon'); if (await bl.count()) await tapAt(bl.first()); await wait(4000); }
+        ok = await scored(g, before, 20000);
+      } else ok = await tryChoices(g, '.feel-face');
+    } else if (game === 'oanquan') {
+      await go('#/play/oanquan');
+      await check('start');
+      const cell = pg.locator('.oaq-cell[data-pos="9"]');
+      await tapAt(cell);
+      await wait(600);
+      await check('arrows');
+      const arrows = await visible('.oaq-arrow');
+      await tapAt(arrows[0]);
+      ok = await scored(g, before, level === 1 ? 20000 : 1000);
+      if (level > 1) {
+        // A real game does not score after one move. The move and Sỏi's answer must work.
+        await pg.waitForSelector('.oaq-hand.is-soi.is-on', { timeout: 60000 });
+        ok = true; note = 'Sỏi moved';
+      }
+    } else if (game === 'taptamvong') {
+      await go('#/play/taptamvong');
+      for (let k = 0; k < 6 && !ok; k++) {
+        await pg.waitForFunction(() => document.querySelector('.ttv-table') && !document.querySelector('.ttv-table.is-singing') && !document.querySelector('.ttv-table.is-hidden'), null, { timeout: 60000 });
+        await wait(600);
+        await check('guess');
+        // Choose the item with the candy, as a child who watched well.
+        const before2 = await score(g);
+        await tapAt(pg.locator('.ttv-item[data-has-candy="true"]').first());
+        await wait(3500);
+        ok = (await score(g)) > before2;
+        await dismissStar();
+      }
+    } else if (game === 'oantuti') {
+      await go('#/play/oantuti');
+      await check('start');
+      // Oẳn tù tì is a game of chance, so it does not record answers. A round must show both hands.
+      for (let k = 0; k < 3; k++) {
+        await pg.waitForFunction(() => !document.querySelector('.ott-arena.is-shaking'), null, { timeout: 30000 });
+        await wait(400);
+        const ch = await visible('.ott-choice');
+        await tapAt(ch[k % ch.length]);
+        await wait(600);
+        ok = (await pg.locator('.ott-arena.is-shown').count()) > 0;
+        if (!ok) break;
+        await wait(6000);
+      }
+      note = 'three rounds';
+    } else if (game === 'choichuyen') {
+      await go('#/play/choichuyen');
+      await check('start');
+      for (let k = 0; k < 30 && (await score(g)) <= before; k++) {
+        await pg.waitForFunction(() => !document.querySelector('.cc-ball.is-up'), null, { timeout: 15000 }).catch(() => {});
+        await wait(600);
+        await tapAt(pg.locator('.cc-ball'));
+        await pg.waitForSelector('.cc-ball.is-up', { timeout: 8000 }).catch(() => {});
+        await wait(1500);
+        const sticks = await visible('.cc-stick:not(.is-picked)');
+        if (!sticks.length) break;
+        await tapAt(sticks[0]);
+        await wait(2200);
+      }
+      ok = await scored(g, before, 8000);
+    } else if (game === 'chichi') {
+      await go('#/play/chichi');
+      await check('start');
+      const r = await pg.locator('.chichi-hand').boundingBox();
+      await pg.mouse.move(r.x + r.width / 2, r.y + r.height * 0.65);
+      await pg.mouse.down();
+      await pg.waitForSelector('.chichi-hand.is-closing', { timeout: 40000 });
+      await wait(200);
+      await pg.mouse.up();
+      ok = await scored(g, before);
+    } else if (game === 'nuna') {
+      await go('#/play/nuna');
+      await check('start');
+      for (let i = 0; i < 40; i++) { await tapAt(pg.locator('.nuna-leg.is-next').first()); await wait(60); }
+      ok = await scored(g, before, 30000);
+    } else if (game === 'loco') {
+      await go('#/play/loco');
+      await check('start');
+      await tapAt(pg.locator('.loco-pebble'));
+      await wait(3500);
+      await check('hop');
+      for (let i = 0; i < 16 && (await score(g)) <= before; i++) {
+        let next = pg.locator('.loco-square.is-next');
+        if (!(await next.count())) {
+          // Level 2 shows the next square only after a mistake: tap the pebble square to get the hint.
+          await tapAt(pg.locator('.loco-square.has-pebble'));
+          await wait(600);
+          next = pg.locator('.loco-square.is-next');
+        }
+        if (!(await next.count())) break;
+        await tapAt(next.first());
+        await wait(level === 2 ? 1800 : 500);
+      }
+      ok = await scored(g, before, 15000);
+    } else if (game === 'bitmat') {
+      await go('#/play/bitmat');
+      await pg.waitForSelector('.bitmat-goat:not(.bitmat-demo)', { timeout: 30000 });
+      await check('start');
+      const f = await pg.locator('.bitmat-field').boundingBox();
+      const goats = await pg.$$eval('.bitmat-goat:not(.bitmat-demo)', (ns) => ns.map((n) => [parseFloat(n.style.left), parseFloat(n.style.top)]));
+      for (const [x, y] of goats) {
+        await pg.mouse.move(f.x + 20, f.y + 20);
+        await pg.mouse.down();
+        await pg.mouse.move(f.x + (f.width * x) / 100, f.y + (f.height * y) / 100, { steps: 8 });
+        await wait(1500);
+        await pg.mouse.up();
+        await wait(2500);
+      }
+      ok = await scored(g, before);
+    } else if (game === 'rongran') {
+      await go('#/play/rongran');
+      await check('start');
+      for (let i = 0; i < 4; i++) { await tapAt(pg.locator('.rr-friend:not(.is-joined)').first()); await wait(2500); }
+      for (let n = 1; n <= 10; n++) {
+        await pg.waitForSelector('.rr-number.is-next', { timeout: 40000 });
+        if (n === 1) await check('numbers');
+        await tapAt(pg.locator('.rr-number.is-next'));
+      }
+      await pg.waitForSelector('.rr-yard.is-chase', { timeout: 90000 });
+      // Keep the head between the doctor and the tail: run in a circle.
+      const y = await pg.locator('.rr-yard').boundingBox();
+      await pg.mouse.move(y.x + y.width * 0.5, y.y + y.height * 0.5);
+      await pg.mouse.down();
+      for (let k = 0; k < 160 && (await score(g)) <= before; k++) {
+        const a = k / 7;
+        await pg.mouse.move(y.x + y.width * (0.5 + 0.35 * Math.cos(a)), y.y + y.height * (0.5 + 0.35 * Math.sin(a)));
+        await wait(120);
+      }
+      await pg.mouse.up();
+      ok = await scored(g, before, 20000);
+    } else if (game === 'market') {
+      await go('#/play/market');
+      await wait(level === 1 ? 7000 : 2000);
+      await check('start');
+      const need = await pg.$$eval('.market-need-pic img', (is) => is.map((i) => i.getAttribute('src')));
+      const boats = await pg.locator('.market-boat').all();
+      for (const src of need) {
+        for (const boat of boats) {
+          const html = await boat.innerHTML();
+          if (!html.includes(src)) continue;
+          await tapAt(boat);
+          await wait(800);
+          await check('tray');
+          for (let k = 0; k < 10; k++) {
+            const fr = await visible('.market-fruit:not(.is-taken)');
+            if (!fr.length) break;
+            await tapAt(fr[0]);
+            await wait(500);
+          }
+          break;
+        }
+      }
+      ok = await scored(g, before, 20000);
+    } else if (game === 'music') {
+      for (const inst of ['trung', 'trong', 'sao', 'bau']) {
+        await go(`#/play/music/${inst}`);
+        await check(inst);
+        const target = await visible('.trung-tube, .drum-svg, .flute-hole, .bau-string, .bau-board');
+        if (!target.length) throw new Error(`no part to play in ${inst}`);
+        await tapAt(target[0]);
+        await wait(300);
+      }
+      ok = true; note = 'played 4 instruments';
+    } else if (game === 'festival-mam') {
+      await go('#/play/festival/tet/mam');
+      await check('start');
+      const fruits = await visible('.fest-fruit');
+      for (const f of fruits) { await tapAt(f); await wait(1600); if ((await score('festival')) > before) break; }
+      ok = await scored('festival', before, 10000);
+    } else if (game === 'festival-lixi') {
+      await go('#/play/festival/tet/lixi');
+      await check('start');
+      for (const e of await visible('.fest-envelope')) { await tapAt(e); await wait(900); if ((await score('festival')) > before) break; }
+      ok = await scored('festival', before, 10000);
+    } else if (game === 'festival-lanterns') {
+      await go('#/play/festival/trungthu/lanterns');
+      await check('start');
+      for (const l of await visible('.fest-lantern')) { await tapAt(l); await wait(600); }
+      ok = await scored('festival', before, 30000);
+    } else if (game === 'stickers') {
+      await go('#/play/stickers');
+      await check('start');
+      const n0 = await pg.locator('.sticker-placed').count();
+      const item = (await visible('.sticker-item:not(.sticker-locked)'))[0];
+      const board = await center(pg.locator('.sticker-board'));
+      await drag(await center(item), board);
+      await wait(800);
+      const n1 = await pg.locator('.sticker-placed').count();
+      ok = n1 > n0; note = `stickers ${n0}->${n1}`;
+    }
+    await check('end');
+  } catch (e) {
+    note = `${note} EXCEPTION ${e.message.split('\n')[0]}`;
+  }
+  const secs = Math.round((Date.now() - t0) / 1000);
+  const result = (`${ok && !errors.length ? 'PASS' : 'FAIL'} ${size} ${run} (${secs}s) ${note}${errors.length ? ' ERRORS ' + [...new Set(errors)].slice(0, 2).join(' | ') : ''}${layout.size ? '\n    LAYOUT ' + [...layout].join('\n    LAYOUT ') : ''}`);
+  console.log(result);
+  if (!ok || layout.size) await shot(pg, `play-${size}-${run}`);
+  await ctx.close();
+  return result;
+
+}
+
+// Three runs at the same time. More can make the timing of the games too slow.
+const jobs = sizes.flatMap((size) => runs.map((run) => ({ size, run })));
+const results = await pool(jobs, 3, ({ size, run }) => playOne(size, run));
+await browser.close();
+server.close();
+const failed = results.filter((r) => !r.startsWith('PASS') || r.includes('LAYOUT'));
+console.log(`\n${results.length - failed.length} of ${results.length} runs passed.`);
+if (failed.length) console.log(failed.join('\n'));
+process.exit(failed.length ? 1 : 0);

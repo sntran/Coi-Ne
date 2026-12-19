@@ -218,6 +218,34 @@ The tests check:
 - That each picture has an entry in `credits.json`.
 - That the service worker keeps all the files of the site.
 
+## Check the games in a browser
+
+Three more checks open the site in a real browser (Chromium) and play it like a child. They need
+Playwright, which is not part of the site. Install it one time:
+
+```sh
+npm install --no-save playwright
+npx playwright install chromium
+```
+
+| Command | What it does |
+| --- | --- |
+| `npm run audit` | Opens every screen at every level, at 11 screen sizes from 360x640 to 1180x820, in portrait and in landscape. It finds controls that are too small, outside the screen, or under other controls, and pictures under controls. |
+| `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
+| `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
+
+You can give sizes and other limits, for example:
+
+```sh
+npm run audit -- 360x640,740x360 1,2 coloring   # sizes, levels, and only the Coloring screens
+npm run play -- 412x750 share:2,market:4        # sizes, and only these games and levels
+npm run offline -- https://sntran.github.io/Coi-Ne/
+```
+
+Set `SHOTS=folder` to save a picture of each screen with a problem. When the network cannot reach the
+Tailwind CDN, set `TAILWIND_FILE` to a local copy of the Tailwind script. Each check ends with exit code 1
+when it finds a problem. Run `npm run audit` and `npm run play` after you change the layout of a game.
+
 ## Deploy to GitHub Pages
 
 The workflow `.github/workflows/pages.yml` runs on each push to `main`. It runs the tests first.
@@ -340,4 +368,4 @@ All saved data (settings, levels, and the Gallery) stays in the `localStorage` o
 | `audio/` | Recorded voice files. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |
 | `tests/` | The unit tests. |
-| `tools/` | Tools for the parent. They are not part of the site. |
+| `tools/` | Tools for the parent. They are not part of the site. `tools/browser/` has the browser checks. |

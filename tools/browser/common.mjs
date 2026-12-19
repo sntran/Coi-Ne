@@ -1,0 +1,82 @@
+// Shared parts of the browser checks: a small static server, Playwright, and the screen sizes.
+// The checks need Playwright. They are not part of the site, and the site has no dependencies.
+// Install it one time: npm install --no-save playwright && npx playwright install chromium
+
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+
+// Small phones, large phones, and tablets, in portrait and in landscape.
+export const ALL_SIZES = ['360x640', '412x750', '375x667', '390x844', '768x1024', '820x1180', '1024x768', '1180x820', '640x360', '740x360', '844x390'];
+export const PLAY_SIZES = ['412x750', '740x360', '820x1180'];
+
+const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
+const TYPES = {
+  '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
+  '.svg': 'image/svg+xml', '.png': 'image/png', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg', '.m4a': 'audio/mp4',
+};
+
+/** Load Playwright, or stop with the steps to install it. */
+export async function loadPlaywright() {
+  try {
+    return await import('playwright');
+  } catch {
+    console.error('These checks need Playwright. Install it one time:\n  npm install --no-save playwright\n  npx playwright install chromium');
+    process.exit(2);
+  }
+}
+
+/** Serve the site from the repository on a free port. */
+export function startServer() {
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url, 'http://localhost');
+    let file = path.join(ROOT, decodeURIComponent(url.pathname));
+    if (!file.startsWith(ROOT)) { res.writeHead(403); res.end(); return; }
+    if (fs.existsSync(file) && fs.statSync(file).isDirectory()) file = path.join(file, 'index.html');
+    fs.readFile(file, (err, body) => {
+      if (err) { res.writeHead(404); res.end(); return; }
+      res.writeHead(200, { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream', 'cache-control': 'no-store' });
+      res.end(body);
+    });
+  });
+  return new Promise((resolve) => {
+    server.listen(0, '127.0.0.1', () => resolve({ url: `http://localhost:${server.address().port}/`, close: () => server.close() }));
+  });
+}
+
+/**
+ * A browser context like a phone or a tablet.
+ * When the network cannot reach the CDN, set TAILWIND_FILE to a local copy of the Tailwind script.
+ */
+export async function newContext(browser, size, options = {}) {
+  const [width, height] = size.split('x').map(Number);
+  const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: width < 900, deviceScaleFactor: 1, ...options });
+  if (process.env.TAILWIND_FILE) {
+    const body = fs.readFileSync(process.env.TAILWIND_FILE);
+    await ctx.route(TAILWIND_URL, (r) => (ctx.offline ? r.abort('internetdisconnected') : r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body })));
+  }
+  return ctx;
+}
+
+/** Run the tasks with at most `limit` of them at the same time. */
+export async function pool(items, limit, fn) {
+  const out = [];
+  let next = 0;
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, async () => {
+    while (next < items.length) {
+      const i = next++;
+      out[i] = await fn(items[i], i);
+    }
+  }));
+  return out;
+}
+
+/** Save a picture of the screen when SHOTS names a folder. */
+export async function shot(page, name) {
+  if (!process.env.SHOTS) return;
+  fs.mkdirSync(process.env.SHOTS, { recursive: true });
+  await page.screenshot({ path: path.join(process.env.SHOTS, `${name.replace(/[^\w.-]+/g, '_')}.png`) });
+}

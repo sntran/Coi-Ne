@@ -1,0 +1,92 @@
+// The layout check. It runs in the page, and returns a list of problems.
+// It finds controls that are too small, outside the screen, or covered by other controls, and
+// pictures that controls cover. Some overlaps are on purpose: placed pieces, stickers, sticks.
+export const layoutCheck = ({ route, mayScroll }) => {
+      const res = [];
+      for (const n of document.querySelectorAll('#caption, .caption, .burst, .soi-pop')) n.style.display = 'none';
+      const de = document.documentElement;
+      if (!mayScroll && (de.scrollHeight > innerHeight + 2 || de.scrollWidth > innerWidth + 2)) res.push(`page scrolls ${de.scrollWidth}x${de.scrollHeight}`);
+      const shown = (n) => {
+        const r = n.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return false;
+        for (let p = n; p && p.nodeType === 1; p = p.parentElement) {
+          const cs = getComputedStyle(p);
+          if (cs.display === 'none' || cs.visibility === 'hidden' || Number(cs.opacity) < 0.05) return false;
+        }
+        return true;
+      };
+      const name = (n) => (n.className && typeof n.className === 'string' ? n.className.split(' ').filter(Boolean).slice(0, 2).join('.') : n.tagName.toLowerCase()) || n.tagName.toLowerCase();
+      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled);
+      const isControl = (n) => n && n.closest && n.closest('button, [role=button], a[href]');
+      for (const c of controls) {
+        const r = c.getBoundingClientRect();
+        const badge = c.classList.contains('lang-badge');
+        // The pebble in a lò cò square is only a picture in the square.
+        if (!badge && !c.matches('.loco-square .loco-pebble') && (r.width < 56 || r.height < 56)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        // A placed piece is done: only its shape shows, and its box can reach past the edge.
+        if (c.matches('.is-placed')) continue;
+        if (r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2) {
+          if (!(mayScroll && r.bottom > innerHeight)) res.push(`outside ${name(c)}`);
+          continue;
+        }
+        // A large control (for example a picture to color) gets a grid of points.
+        const big = r.width * r.height > 20000;
+        const pts = big
+          ? Array.from({ length: 25 }, (_, k) => [0.1 + 0.2 * (k % 5), 0.1 + 0.2 * Math.floor(k / 5)])
+          : [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]];
+        let covered = 0;
+        let by = '';
+        for (const [fx, fy] of pts) {
+          const x = r.left + r.width * fx; const y = r.top + r.height * fy;
+          const hit = document.elementFromPoint(x, y);
+          if (!hit || c.contains(hit) || hit.contains(c)) continue;
+          const hc = isControl(hit);
+          if (hc && hc !== c && !c.contains(hc)) {
+            if (hc.classList.contains('lang-badge') || c.classList.contains('lang-badge')) continue;
+            covered += 1; by = name(hc);
+          }
+        }
+        if (c.matches('.is-placed, .cc-stick')) covered = 0;
+        if (covered >= 2) res.push(`covered ${name(c)} ${covered}/${pts.length} by ${by}`);
+      }
+      // Geometric overlap, whatever is on top.
+      const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
+      const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
+      const boxes = controls.filter((c) => !c.classList.contains('lang-badge')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+        const a = boxes[i]; const bb = boxes[j];
+        if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;
+        if (a.c.matches('.is-placed') && bb.c.matches('.is-placed')) continue;
+        // Any stick is a right answer in Chơi chuyền, so sticks may touch.
+        if (a.c.matches('.cc-stick') && bb.c.matches('.cc-stick')) continue;
+        const o = inter(a.r, bb.r);
+        if (o > 0.12 * Math.min(area(a.r), area(bb.r))) res.push(`overlap ${name(a.c)} / ${name(bb.c)}`);
+      }
+      // Pictures in the stage: the painted box (an svg can paint outside its box).
+      const stage = document.querySelector('.stage');
+      if (stage) {
+        for (const pic of stage.querySelectorAll('svg, img, canvas')) {
+          if (pic.ownerSVGElement || !shown(pic) || isControl(pic)) continue;
+          let r = pic.getBoundingClientRect();
+          if (area(r) < 8000) continue;
+          if (pic.tagName.toLowerCase() === 'svg') {
+            try {
+              const g = pic.getBBox(); const m = pic.getScreenCTM();
+              if (m && g.width) {
+                const p = { left: m.e + g.x * m.a, top: m.f + g.y * m.d, right: m.e + (g.x + g.width) * m.a, bottom: m.f + (g.y + g.height) * m.d };
+                if (p.bottom > r.bottom + 12 || p.top < r.top - 12 || p.left < r.left - 12 || p.right > r.right + 12) res.push(`drawing outside its box ${name(pic.parentElement)}`);
+                r = { left: Math.min(r.left, p.left), top: Math.min(r.top, p.top), right: Math.max(r.right, p.right), bottom: Math.max(r.bottom, p.bottom) };
+              }
+            } catch {}
+          }
+          if (r.top < -2 || r.left < -2 || r.bottom > innerHeight + 2 || r.right > innerWidth + 2) res.push(`picture off screen ${name(pic.parentElement)}`);
+          for (const { c, r: cr } of boxes) {
+            if (c.contains(pic) || pic.contains(c)) continue;
+            // Pieces and stickers lie on their board on purpose.
+            if (c.matches('.sb-piece, .sticker-placed, .sort-item.is-sorted, .rr-number, .oaq-arrow, .nuna-leg')) continue;
+            if (inter(r, cr) > 0.12 * area(cr)) res.push(`picture ${name(pic.parentElement)} overlaps ${name(c)}`);
+          }
+        }
+      }
+      return [...new Set(res)];
+    };
