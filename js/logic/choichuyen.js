@@ -49,9 +49,9 @@ export function stickLayout(rand = Math.random, count = STICKS, cols = 5) {
     out.push({
       col: c,
       row: r,
-      x: (c + 0.5) / cols + (rand() - 0.5) * 0.06,
-      y: (r + 0.5) / rows + (rand() - 0.5) * 0.12,
-      angle: Math.round((rand() - 0.5) * 70),
+      x: (c + 0.5) / cols + (rand() - 0.5) * 0.04,
+      y: (r + 0.5) / rows + (rand() - 0.5) * 0.08,
+      angle: Math.round((rand() - 0.5) * 40),
     });
   }
   return out;

@@ -53,6 +53,11 @@ export function mount(screen) {
     // A tall mat has 3 columns of sticks. A wide mat has 5 columns.
     const box = mat.getBoundingClientRect();
     const cols = box.width && box.width < box.height * 1.2 ? 3 : 5;
+    // Each stick fits in its cell of the mat, so the sticks do not lie on top of each other.
+    const rows = Math.ceil(STICKS / cols);
+    const stickW = Math.max(64, Math.min(130, (box.width / cols) * 0.86));
+    mat.style.setProperty('--stick-w', `${Math.round(stickW)}px`);
+    mat.style.setProperty('--stick-h', `${Math.round(Math.max(60, Math.min(84, (box.height / rows) * 0.9)))}px`);
     for (const s of stickLayout(Math.random, STICKS, cols)) {
       const b = el('button', { class: 'cc-stick', html: STICK, attrs: { type: 'button', 'aria-label': t('choichuyen.stick') } });
       b.style.left = `${s.x * 100}%`;

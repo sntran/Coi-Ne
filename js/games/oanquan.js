@@ -69,7 +69,7 @@ export function mount(screen) {
   const cellsG = svgEl('g');
   const handText = svgEl('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 24, 'font-weight': 900, fill: INK });
   const handFace = svgEl('g', {}, [handText]);
-  const handG = svgEl('g', { class: 'oaq-hand' }, [
+  const handG = svgEl('g', { class: 'oaq-hand', transform: 'translate(360 160)' }, [
     svgEl('circle', { r: 27, class: 'oaq-hand-ring', 'stroke-width': 5 }),
     svgEl('ellipse', { cx: 0, cy: 16, rx: 9, ry: 7, fill: '#9aa6b4', stroke: INK, 'stroke-width': 1.5 }),
     handFace,
