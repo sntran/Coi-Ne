@@ -28,7 +28,8 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
    The first group has the learning games. The second group has the folk games (Trò chơi dân gian).
-   The third group has the explore games: the floating market, the instruments, and the festivals.
+   The third group has the explore games: the floating market, the instruments, the festivals,
+   and Flock Ahead, a game for the car.
    The **sticker book** button is at the left of Sỏi.
 3. Tap a game. The voice says the name of the game, and then the game opens.
 4. In each game:
@@ -119,6 +120,26 @@ one leg is out. In Coi Nè, a game has one or two songs, because each word is on
 | Chợ nổi (Floating market) | Mom asks for fruit. Find the boat with the fruit on its pole, and tap the fruit. 1: 1 to 3 of one fruit. 2: 1 to 5. 3: two kinds of fruit. 4: equal bags, for example 3 bags with 2 mangoes in each bag. Sỏi counts by bags. |
 | Nhạc cụ (Musical instruments) | Free play with eight instruments. Four are Vietnamese: the t'rưng, the drum, the bamboo flute (sáo trúc), and the đàn bầu. Four are for a band: the đàn tranh (16 strings; slide a finger across the strings), the keyboard, the drum set, and the guitar (tap a chord to strum it, or slide across the strings). The t'rưng, the flute, and the đàn tranh use the Vietnamese five-note scale, so all notes sound good together. Each instrument has a small studio, like GarageBand for small children: the red button records up to 20 seconds, the green button plays the recording (also on another instrument), and the drum button plays a drum beat to play along with. |
 | Lễ hội (Festivals) | Tết: a short story, the five-fruit tray (cầu vừa đủ xài), lucky money, and coloring. Trung Thu: a short story, the lantern parade with the đồng dao "Ông giẳng ông giăng", and coloring. |
+
+| Đàn chim đoán đường (Flock Ahead) | A game for the back seat of the car. The child swipes, or waves a hand, the way the road will bend. When the car turns that way, a new bird comes to the flock. At a red light the birds land on the road. It is a separate app in the folder `flock-ahead/`; see below. |
+
+### Flock Ahead, in its own folder
+
+Flock Ahead is not a game inside Coi Nè. It is a 3D app (three.js) with its own page, its own
+service worker, and its own caches, in the folder `flock-ahead/`. The home screen opens it with
+`flock-ahead/?home=../`, and its round Home button comes back to Coi Nè.
+
+- The source is in mkfifo/games, in the folder `workers/flock-ahead/public`. I change the game
+  there, and then copy that folder here again (without the file `_headers`). The game also runs
+  alone at its own address on Cloudflare.
+- `APPS` in `tools/site.js` lists the folder. The deploy copies it, but the service worker of
+  Coi Nè does not keep its files and does not answer for them, so the 22 MB hand tracker is not
+  in the cache of Coi Nè. Open Flock Ahead one time with the network before the trip. Then it
+  works offline.
+- The game asks for the motion sensors, the location (only for the speed of the car), and the
+  camera (for the hand waves). All of it stays in the tablet.
+- To test it at home, hold three fingers on the screen for a second and a half, and turn on
+  **Pretend drive**.
 
 ### The sticker book (Sổ nhãn dán)
 
@@ -343,6 +364,7 @@ The About page in the app shows the source and the license of each picture. The 
 
 There are no ads, no analytics, no cookies, no accounts, and no data collection.
 The site sends no requests to other sites, except the one request for the Tailwind CSS script.
+Flock Ahead uses the camera, the location, and the motion sensors in the tablet. Nothing leaves the tablet.
 All saved data (settings, levels, and the Gallery) stays in the `localStorage` of the browser.
 
 ## Technology

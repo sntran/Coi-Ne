@@ -2,9 +2,11 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'b4ebfba20732';
+const VERSION = 'c7e82cc9ff19';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
+// Apps in their own folder have their own service worker. This one does not answer for them.
+const APPS = ['flock-ahead'];
 
 const FILES = [
   './',
@@ -279,6 +281,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  const base = new URL('./', self.location.href).pathname;
+  if (APPS.some((app) => url.origin === self.location.origin && url.pathname.startsWith(`${base}${app}/`))) return;
   if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);

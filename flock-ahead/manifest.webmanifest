@@ -1,0 +1,52 @@
+{
+  "id": "./",
+  "name": "Flock Ahead",
+  "short_name": "Flock Ahead",
+  "description": "A road-trip game: guess the bends of the road and grow a flock of birds.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#9cbcc4",
+  "theme_color": "#9cbcc4",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screens/wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "The flock leans into a bend of the road"
+    },
+    {
+      "src": "screens/narrow.jpg",
+      "sizes": "768x1024",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "A tap makes a bird jump and sing"
+    }
+  ],
+  "categories": [
+    "games",
+    "kids"
+  ]
+}

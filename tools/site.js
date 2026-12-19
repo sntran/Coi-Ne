@@ -22,6 +22,11 @@ export const SITE_ITEMS = [
   'audio',
 ];
 
+// Apps in their own folder, with their own service worker. They go to GitHub Pages, but the
+// service worker of Coi Nè does not keep them and does not answer for them. The source of
+// flock-ahead is the folder workers/flock-ahead/public in mkfifo/games.
+export const APPS = ['flock-ahead'];
+
 // The Tailwind script is the only file from another site. The service worker keeps it in the cache.
 export const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 
@@ -48,6 +53,13 @@ export function siteFiles(root = ROOT) {
     if (isDir) walk(full, out);
     else out.push(full);
   }
+  return out.map((f) => relative(root, f).split(sep).join('/'));
+}
+
+/** The files of the apps in their own folders (APPS), as paths relative to the root. */
+export function appFiles(root = ROOT) {
+  const out = [];
+  for (const app of APPS) walk(join(root, app), out);
   return out.map((f) => relative(root, f).split(sep).join('/'));
 }
 

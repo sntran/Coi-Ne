@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#9cbcc4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Flock Ahead">
+<title>Flock Ahead</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #9cbcc4; }
+  body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  #view { position: fixed; inset: 0; width: 100%; height: 100%; display: block; }
+
+  /* The count of birds: a small flat panel, shown for a few seconds after a change. */
+  #count {
+    position: fixed; top: calc(14px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left));
+    display: flex; align-items: center; gap: 8px; padding: 7px 12px 7px 10px;
+    background: color-mix(in srgb, var(--panel, #1d2a33) calc(var(--panelAlpha, 0.82) * 100%), transparent); border: 1px solid var(--seam, #8c857b); border-radius: 4px;
+    color: var(--text, #ece4d3); font: 600 22px/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    opacity: 0; transform: translateY(-6px); transition: opacity .4s, transform .4s; pointer-events: none;
+  }
+  #count.on { opacity: 1; transform: none; }
+  #count.pop svg { animation: pop .5s ease-out; }
+  @keyframes pop { 40% { transform: scale(1.35); } }
+  #count svg { width: 28px; height: 20px; }
+
+  /* Before the first swipe: soft arrows that show the three swipes. Not buttons. */
+  #hint { position: fixed; left: 0; right: 0; bottom: calc(10vh + env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 15vw; pointer-events: none; transition: opacity .8s; }
+  #hint svg { width: 54px; height: 54px; opacity: .0; animation: hint 2.4s ease-in-out infinite; }
+  #hint .l { animation-name: hint-l; }
+  #hint .r { animation-name: hint-r; }
+  #hint .u { animation-delay: .4s; }
+  body.played #hint { opacity: 0; }
+  @keyframes hint { 0%, 100% { opacity: 0; transform: none; } 50% { opacity: .7; transform: translateY(-14px); } }
+  @keyframes hint-l { 0%, 100% { opacity: 0; transform: none; } 50% { opacity: .7; transform: translateX(-14px); } }
+  @keyframes hint-r { 0%, 100% { opacity: 0; transform: none; } 50% { opacity: .7; transform: translateX(14px); } }
+
+  /* A guess came through: a soft amber light at the edge, on the side of the guess. */
+  #glow { position: fixed; inset: 0; pointer-events: none; opacity: 0; transition: opacity .9s ease-out; }
+  #glow.on { opacity: 1; animation: glow 1s ease-out forwards; }
+  #glow.left { background: linear-gradient(to right, color-mix(in srgb, var(--accent, #f2a541) 55%, transparent), transparent 28%); }
+  #glow.right { background: linear-gradient(to left, color-mix(in srgb, var(--accent, #f2a541) 55%, transparent), transparent 28%); }
+  #glow.straight { background: linear-gradient(to bottom, color-mix(in srgb, var(--accent, #f2a541) 55%, transparent), transparent 30%); }
+  @keyframes glow { 0% { opacity: 1; } 100% { opacity: 0; } }
+
+  /* The hand that the camera sees: a ring at the bottom that follows it. */
+  #hand { position: fixed; bottom: calc(4vh + env(safe-area-inset-bottom)); left: 50%; width: 58px; height: 58px; margin-left: -29px;
+    border-radius: 50%; border: 3px solid var(--accent, #f2a541); box-sizing: border-box; opacity: 0; pointer-events: none;
+    transition: opacity .3s, left .12s linear; display: grid; place-items: center; }
+  #hand.on { opacity: .85; }
+  #hand.pop { animation: handpop .5s ease-out; }
+  @keyframes handpop { 40% { transform: scale(1.5); } }
+  #hand svg, #cam svg { width: 30px; height: 30px; }
+  /* The camera: a dim hand in the corner when it waits for a hand, a slow pulse while the tracker loads. */
+  #cam { position: fixed; right: calc(14px + env(safe-area-inset-right)); bottom: calc(14px + env(safe-area-inset-bottom)); opacity: 0; pointer-events: none; transition: opacity .6s; }
+  #cam.on { opacity: .4; }
+  #cam.wait { animation: wait 1.6s ease-in-out infinite; }
+  @keyframes wait { 50% { opacity: .3; } }
+
+  /* Home: only when another app on the site opened the game (?home=). Big enough for a small hand. */
+  #home { position: fixed; top: calc(12px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left));
+    width: 80px; height: 80px; padding: 14px; border-radius: 50%; border: 0; cursor: pointer; box-sizing: border-box;
+    background: #fff8ec; box-shadow: 0 5px 0 #e7d7c3, 0 8px 16px rgb(59 42 42 / 0.15); }
+  #home[hidden] { display: none; }
+  #home svg { width: 100%; height: 100%; display: block; }
+  body.has-home #count { left: calc(106px + env(safe-area-inset-left)); top: calc(34px + env(safe-area-inset-top)); }
+
+  /* For the grown-up: Install, only while the game runs in the browser. */
+  #install { position: fixed; top: calc(14px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right));
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px 8px 10px; border-radius: 4px; cursor: pointer;
+    background: color-mix(in srgb, var(--panel, #1d2a33) calc(var(--panelAlpha, 0.82) * 100%), transparent); border: 1px solid var(--seam, #8c857b);
+    color: var(--text, #ece4d3); font: 600 17px/1 system-ui, sans-serif; }
+  #install[hidden] { display: none; }
+  #install svg { width: 20px; height: 20px; }
+
+  /* For the grown-up: a label while the pretend drive is on, and the panel to turn it off. */
+  #pretend { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; transform: translateX(-50%);
+    padding: 7px 12px; border-radius: 4px; cursor: pointer; border: 1px solid var(--seam, #8c857b);
+    background: color-mix(in srgb, var(--panel, #1d2a33) calc(var(--panelAlpha, 0.82) * 100%), transparent);
+    color: var(--accent, #f2a541); font: 600 15px/1 system-ui, sans-serif; letter-spacing: .02em; }
+  #pretend[hidden], #grown[hidden] { display: none; }
+  #grown { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); min-width: 280px; padding: 18px 20px 14px;
+    border-radius: 4px; border: 1px solid var(--seam, #8c857b); background: color-mix(in srgb, var(--panel, #1d2a33) 94%, transparent);
+    color: var(--text, #ece4d3); font: 16px/1.4 system-ui, sans-serif; }
+  #grown h2 { margin: 0 0 12px; font-size: 15px; font-weight: 600; color: var(--textSoft, #a9a397); letter-spacing: .04em; text-transform: uppercase; }
+  #grown label { display: flex; align-items: center; gap: 12px; padding: 10px 0; cursor: pointer; }
+  #grown label small { display: block; color: var(--textSoft, #a9a397); font-size: 13px; }
+  #grown input { width: 22px; height: 22px; accent-color: var(--accent, #f2a541); }
+  #grown button { margin-top: 8px; width: 100%; padding: 10px; border-radius: 4px; border: 1px solid var(--seam, #8c857b);
+    background: transparent; color: var(--text, #ece4d3); font: 600 15px/1 system-ui, sans-serif; cursor: pointer; }
+
+  /* For tests (?debug): what the game senses. */
+  #debug { position: fixed; top: calc(60px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left)); margin: 0; padding: 8px 10px; border-radius: 4px;
+    background: color-mix(in srgb, var(--panel, #1d2a33) 82%, transparent); color: var(--text, #ece4d3); font: 13px/1.45 ui-monospace, Menlo, Consolas, monospace; pointer-events: none; white-space: pre; }
+  #debug[hidden] { display: none; }
+</style>
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="count" aria-live="polite">
+  <svg viewBox="0 0 28 20" aria-hidden="true"><path d="M1 9 L10 6 L14 10 L18 6 L27 9 L18 9 L14 14 L10 9 Z" style="fill: var(--accent, #f2a541)"/></svg>
+  <span id="count-n">5</span>
+</div>
+<div id="hint" aria-hidden="true">
+  <svg class="l" viewBox="0 0 54 54"><path d="M33 12 L18 27 L33 42" fill="none" style="stroke: var(--text, #ece4d3)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="u" viewBox="0 0 54 54"><path d="M12 33 L27 18 L42 33" fill="none" style="stroke: var(--text, #ece4d3)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  <svg class="r" viewBox="0 0 54 54"><path d="M21 12 L36 27 L21 42" fill="none" style="stroke: var(--text, #ece4d3)" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</div>
+<div id="glow"></div>
+<div id="hand" aria-hidden="true"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 16 V8.5 a1.8 1.8 0 0 1 3.6 0 V14 M13.6 13 V6.5 a1.8 1.8 0 0 1 3.6 0 V13 M17.2 13 V8 a1.8 1.8 0 0 1 3.6 0 V17 c0 5 -3 8 -7 8 c-3 0 -5 -1.5 -6.5 -4 L5 17.5 a1.8 1.8 0 0 1 3 -2 L10 18" fill="none" style="stroke: var(--accent, #f2a541)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<div id="cam" aria-hidden="true"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M10 16 V8.5 a1.8 1.8 0 0 1 3.6 0 V14 M13.6 13 V6.5 a1.8 1.8 0 0 1 3.6 0 V13 M17.2 13 V8 a1.8 1.8 0 0 1 3.6 0 V17 c0 5 -3 8 -7 8 c-3 0 -5 -1.5 -6.5 -4 L5 17.5 a1.8 1.8 0 0 1 3 -2 L10 18" fill="none" style="stroke: var(--accent, #f2a541)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+<button id="home" hidden aria-label="Home"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M10 30 L32 11 L54 30" fill="none" stroke="#3b2a2a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 28 V52 H48 V28" fill="#ffd166" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/><path d="M27 52 V39 H37 V52" fill="#e0463c" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/></svg></button>
+<button id="install" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3 V13 M5.5 8.5 L10 13 L14.5 8.5 M4 16.5 H16" fill="none" style="stroke: var(--text, #ece4d3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Install</button>
+<pre id="debug" hidden></pre>
+<div id="pretend" hidden>Pretend drive</div>
+<div id="grown" hidden role="dialog" aria-label="Settings for grown-ups">
+  <h2>For grown-ups</h2>
+  <label><input type="checkbox" id="pretend-on"><span>Pretend drive<small>A road with bends, bumps and red lights, for a try at home</small></span></label>
+  <label><input type="checkbox" id="debug-on"><span>Show what it senses<small>Turn, speed, GPS and camera, in a small panel</small></span></label>
+  <button id="grown-close">Close</button>
+</div>
+<script type="module" src="./main.js"></script>
+</body>
+</html>

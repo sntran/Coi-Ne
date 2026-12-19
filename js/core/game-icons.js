@@ -135,9 +135,20 @@ export const gameIcons = {
     <path d="M18 96 L50 80 M30 104 L72 92 M56 102 L96 84 M78 106 L104 96 M40 90 L82 100" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
     <path d="M18 96 L50 80 M30 104 L72 92 M56 102 L96 84 M78 106 L104 96 M40 90 L82 100" fill="none" stroke="#d9b36a" stroke-width="4" stroke-linecap="round"/>
     <path d="M60 44 V62 M52 54 L60 62 L68 54" fill="none" ${st}/>`),
+  flock: w(`
+    <rect x="8" y="8" width="104" height="104" rx="20" fill="#8fd3f4"/>
+    <path d="M8 76 Q40 62 60 70 Q86 80 112 66 V112 H8 Z" fill="#7cb87a"/>
+    <path d="M34 112 Q50 86 62 76 Q72 68 92 62 L100 66 Q80 74 74 82 Q64 94 62 112 Z" fill="#aab8cc" ${st}/>
+    <path d="M54 104 Q60 92 66 86 M74 78 Q80 73 86 70" fill="none" stroke="#fff8ec" stroke-width="3" stroke-linecap="round"/>
+    ${[[40, 40, 1], [62, 28, 1.25], [84, 42, 1]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-14 2 L-6 -4 L0 2 L6 -4 L14 2 L6 0 L0 6 L-6 0 Z" fill="#ffd166" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}`),
 };
+
+// Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
+// ?home=../ gives the app a Home button that comes back here.
+export const APP_LINKS = { flock: 'flock-ahead/' };
 
 export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'feelings'];
 export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'chichi', 'nuna', 'loco', 'bitmat', 'rongran'];
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
+export const EXPLORE_APPS = ['flock'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...FOLK_GAMES, ...EXPLORE_GAMES];

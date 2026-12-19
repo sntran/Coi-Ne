@@ -5,7 +5,7 @@ import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, onTap, wait } from './ui.js';
 import { mascot, setExpression } from './mascot.js';
-import { gameIcons, LEARNING_GAMES, FOLK_GAMES, EXPLORE_GAMES } from './game-icons.js';
+import { gameIcons, LEARNING_GAMES, FOLK_GAMES, EXPLORE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
 import { settingsButton } from './settings.js';
 import { icons } from './icons.js';
 
@@ -25,7 +25,8 @@ function gameButton(id) {
     // Speak the name of the game, then open it. Do not wait too long.
     await Promise.race([speak(`game.${id}.name`), wait(2500)]);
     opening = false;
-    location.hash = `#/play/${id}`;
+    if (APP_LINKS[id]) location.href = `${APP_LINKS[id]}?home=..%2F`;
+    else location.hash = `#/play/${id}`;
   });
   return b;
 }
@@ -66,7 +67,7 @@ export function renderHome(container) {
     el('div', { class: 'home-groups' }, [
       group('home.learning', LEARNING_GAMES, 'group-learning'),
       group('home.folk', FOLK_GAMES, 'group-folk'),
-      group('home.explore', EXPLORE_GAMES, 'group-explore'),
+      group('home.explore', [...EXPLORE_GAMES, ...EXPLORE_APPS], 'group-explore'),
     ]),
   ]);
   container.replaceChildren(root);

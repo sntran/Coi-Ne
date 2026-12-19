@@ -3,14 +3,14 @@
 
 import { mkdirSync, copyFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { ROOT, siteFiles } from './site.js';
+import { ROOT, siteFiles, appFiles } from './site.js';
 
 const target = process.argv[2];
 if (!target) {
   console.error('Give the name of the target folder.');
   process.exit(1);
 }
-const files = siteFiles();
+const files = [...siteFiles(), ...appFiles()];
 for (const f of files) {
   const to = join(target, f);
   mkdirSync(dirname(to), { recursive: true });
