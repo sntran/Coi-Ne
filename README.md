@@ -284,7 +284,14 @@ After you add, remove, or change a file of the site, run:
 node tools/build-sw.js
 ```
 
-This writes the list of files and a new version into `sw.js`. The tests fail if you forget it.
+This writes the list of files and a new version into `sw.js`, with the date of the day. The tests fail if you forget it.
+
+How a new version gets to the tablet:
+
+- The app opens with the saved copy and asks for a new version in the background, also each time it comes back on the screen.
+- On the Play screen, a small green ring at the top left fills while the new version downloads. Then Sỏi jumps and the app reloads.
+- While a child plays, the new version waits until a break of 15 minutes or more. The parent settings show the version, its date, and **Update now** when a new version waits.
+- When Chrome can install the app, an **Install** button shows on the Play screen and in the parent settings. On an iPad, the settings show the steps (Share, then Add to Home Screen).
 
 ## Add pictures to the Coloring game
 

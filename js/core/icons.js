@@ -5,6 +5,8 @@ const s = (body, vb = '0 0 64 64') =>
   `<svg viewBox="${vb}" aria-hidden="true" focusable="false" class="icon">${body}</svg>`;
 
 export const icons = {
+  install: s(`<path d="M32 8 V36 M20 25 L32 37 L44 25" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M12 42 V52 H52 V42" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`),
   home: s(`<path d="M10 30 L32 11 L54 30" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M16 28 V52 H48 V28" fill="#ffd166" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
     <path d="M27 52 V39 H37 V52" fill="#e0463c" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>`),

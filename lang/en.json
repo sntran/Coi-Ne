@@ -964,5 +964,18 @@
   "rongran.safe": "The doctor did not catch the tail! The dragon wins!",
   "rongran.caught": "The doctor caught the tail! Let's play again.",
   "rongran.friend": "a friend",
-  "rongran.doctor": "the doctor"
+  "rongran.doctor": "the doctor",
+  "settings.app": "The app",
+  "settings.version": "Version",
+  "settings.versionValue": "From {built} (code {version}).",
+  "settings.versionUnknown": "Not known yet. Open Coi Nè again with the network to see it.",
+  "settings.updateLoading": "A new version downloads: {n}%.",
+  "settings.updateWaiting": "A new version is ready. It opens after the child rests, or tap Update now.",
+  "settings.updateNow": "Update now",
+  "settings.install": "Add to the home screen",
+  "settings.installHint": "Coi Nè then opens like an app, also with no network.",
+  "settings.installButton": "Install",
+  "settings.installDone": "Coi Nè is installed on this device.",
+  "settings.installIos": "On an iPad: tap the Share button, then tap \"Add to Home Screen\".",
+  "settings.installMenu": "Open the ⋮ menu of Chrome, then tap \"Install app\" or \"Add to Home screen\"."
 }

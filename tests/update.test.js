@@ -20,8 +20,26 @@ test('a new version while a child plays: wait for a long break', () => {
 });
 
 test('the app asks for a new version when it comes back on the screen', () => {
-  const app = readText('js/app.js');
-  assert.match(app, /controllerchange/);
-  assert.match(app, /\.update\(\)/);
-  assert.match(app, /shouldReload/);
+  const src = readText('js/core/update.js');
+  assert.match(src, /controllerchange/);
+  assert.match(src, /\.update\(\)/);
+  assert.match(src, /shouldReload/);
+  assert.match(readText('js/app.js'), /watchUpdates\(\(\) => started\)/);
+  assert.match(readText('js/app.js'), /\nboot\(\);\s*$/, 'the app starts');
+});
+
+test('the service worker tells the version, its date, and the progress of a download', () => {
+  const sw = readText('sw.js');
+  assert.match(sw, /const BUILT = '\d{4}-\d{2}-\d{2}';/);
+  assert.match(sw, /type: 'coine-version', version: VERSION, built: BUILT/);
+  assert.match(sw, /type: 'coine-progress', version: VERSION, done, total/);
+  assert.match(sw, /cache: 'no-cache'/);
+});
+
+test('the app shows Install only when the browser can install it', () => {
+  const src = readText('js/core/install.js');
+  assert.match(src, /beforeinstallprompt/);
+  assert.match(src, /preventDefault\(\)/);
+  assert.match(src, /appinstalled/);
+  assert.match(readText('js/app.js'), /attrs: \{ type: 'button', hidden: '' \}/);
 });

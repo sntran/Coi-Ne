@@ -12,7 +12,8 @@ import { getSettings } from './core/state.js';
 import { ALL_GAMES } from './core/game-icons.js';
 import { loadImages } from './core/images.js';
 import { startRestClock } from './core/rest.js';
-import { shouldReload } from './logic/update.js';
+import { watchUpdates, onUpdate, onReady } from './core/update.js';
+import { onInstall, promptInstall } from './core/install.js';
 
 const GAMES = new Set([...ALL_GAMES, 'stickers']);
 const app = document.getElementById('app');
@@ -45,12 +46,44 @@ function showStart() {
     html: icons.play,
     attrs: { type: 'button', 'aria-label': t('ui.play') },
   });
+  const soi = mascot('curious', 'start-soi');
+  // For the parents: a ring that fills while a new version downloads, and Install.
+  const ring = el('div', {
+    class: 'update-ring',
+    html: '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="16" class="update-ring-back"/><circle cx="20" cy="20" r="16" class="update-ring-fill" pathLength="100"/></svg>',
+  });
+  const fill = ring.querySelector('.update-ring-fill');
+  const install = el('button', {
+    class: 'install-btn',
+    html: icons.install,
+    attrs: { type: 'button', hidden: '' },
+  }, [el('span', { text: t('settings.installButton') })]);
+  onTap(install, () => promptInstall());
   const start = el('div', { class: 'screen start-screen' }, [
-    mascot('curious', 'start-soi'),
+    ring,
+    install,
+    soi,
     play,
     dedication('start-dedication'),
   ]);
   app.replaceChildren(start);
+  const stopUpdate = onUpdate((u) => {
+    if (!start.isConnected && started) return stopUpdate();
+    const on = u.total > 0;
+    ring.classList.toggle('is-on', on);
+    if (on) fill.style.strokeDashoffset = String(100 - (100 * u.done) / u.total);
+  });
+  const stopInstall = onInstall((s) => {
+    if (!start.isConnected && started) return stopInstall();
+    install.hidden = !s.can;
+  });
+  // A new version is ready: Sỏi jumps, then the app reloads.
+  onReady(() => {
+    soi.classList.remove('bounce');
+    void soi.offsetWidth;
+    soi.classList.add('bounce');
+    ring.classList.add('is-done');
+  });
   const begin = () => {
     if (started) return;
     started = true;
@@ -90,40 +123,7 @@ async function boot() {
   showStart();
   waitForVoices();
   // The service worker keeps the files for offline use.
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) watchUpdates();
-}
-
-// Updates: look for a new version at the start and each time the app comes back on the screen.
-// When the new version takes control, reload at a good time (see logic/update.js).
-function watchUpdates() {
-  const sw = navigator.serviceWorker;
-  // With no controller, this is the first install: the files are new already.
-  let ready = false;
-  const hadController = Boolean(sw.controller);
-  let hiddenSince = null;
-  let reloading = false;
-  const tryReload = (hiddenMs = 0) => {
-    if (reloading || !shouldReload({ ready, started, hiddenMs })) return;
-    reloading = true;
-    location.reload();
-  };
-  sw.addEventListener('controllerchange', () => {
-    if (!hadController) return;
-    ready = true;
-    tryReload();
-  });
-  sw.register('sw.js').then((reg) => {
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        hiddenSince = Date.now();
-        return;
-      }
-      const hiddenMs = hiddenSince == null ? 0 : Date.now() - hiddenSince;
-      hiddenSince = null;
-      tryReload(hiddenMs);
-      reg.update().catch(() => {});
-    });
-  }).catch(() => {});
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) watchUpdates(() => started);
 }
 
 boot();

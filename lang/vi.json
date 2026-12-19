@@ -964,5 +964,18 @@
   "rongran.safe": "Thầy thuốc không bắt được đuôi! Rồng rắn thắng rồi!",
   "rongran.caught": "Thầy thuốc bắt được đuôi rồi! Mình chơi lại nha.",
   "rongran.friend": "một bạn",
-  "rongran.doctor": "thầy thuốc"
+  "rongran.doctor": "thầy thuốc",
+  "settings.app": "Ứng dụng",
+  "settings.version": "Phiên bản",
+  "settings.versionValue": "Ra ngày {built} (mã {version}).",
+  "settings.versionUnknown": "Chưa biết. Mở lại Coi Nè có mạng để xem.",
+  "settings.updateLoading": "Đang tải bản mới: {n}%.",
+  "settings.updateWaiting": "Bản mới đã sẵn sàng. Bản mới sẽ mở khi bé nghỉ, hoặc bấm Cập nhật ngay.",
+  "settings.updateNow": "Cập nhật ngay",
+  "settings.install": "Cài lên màn hình chính",
+  "settings.installHint": "Mở Coi Nè như một ứng dụng, cũng chơi được khi không có mạng.",
+  "settings.installButton": "Cài vào máy",
+  "settings.installDone": "Coi Nè đã được cài trên máy này.",
+  "settings.installIos": "Trên iPad: bấm nút Chia sẻ, rồi chọn \"Thêm vào MH chính\".",
+  "settings.installMenu": "Mở menu ⋮ của Chrome, rồi chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"."
 }
