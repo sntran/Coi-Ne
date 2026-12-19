@@ -1233,4 +1233,32 @@ window.flockAhead = {
   rig,
 };
 
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) navigator.serviceWorker.register("./sw.js");
+// Updates: the service worker opens the game from the saved copy and gets a new version in the
+// background. When the new version takes control, reload at a good time: in the first seconds
+// after the start (nothing is lost yet), or when the game comes back after a long break. Each
+// time the game comes back on the screen, it asks for a new version.
+const UPDATE_START_MS = 15000;
+const UPDATE_BREAK_MS = 15 * 60 * 1000;
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  const sw = navigator.serviceWorker;
+  const hadController = Boolean(sw.controller); // none: the first install, the files are new already
+  let updateReady = false;
+  let hiddenSince = null;
+  sw.addEventListener("controllerchange", () => {
+    if (!hadController) return;
+    updateReady = true;
+    if (performance.now() < UPDATE_START_MS) location.reload();
+  });
+  sw.register("./sw.js").then((reg) => {
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        hiddenSince = Date.now();
+        return;
+      }
+      const away = hiddenSince == null ? 0 : Date.now() - hiddenSince;
+      hiddenSince = null;
+      if (updateReady && away >= UPDATE_BREAK_MS) location.reload();
+      else reg.update().catch(() => {});
+    });
+  }).catch(() => {});
+}

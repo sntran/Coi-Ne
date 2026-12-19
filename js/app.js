@@ -12,6 +12,7 @@ import { getSettings } from './core/state.js';
 import { ALL_GAMES } from './core/game-icons.js';
 import { loadImages } from './core/images.js';
 import { startRestClock } from './core/rest.js';
+import { shouldReload } from './logic/update.js';
 
 const GAMES = new Set([...ALL_GAMES, 'stickers']);
 const app = document.getElementById('app');
@@ -89,9 +90,40 @@ async function boot() {
   showStart();
   waitForVoices();
   // The service worker keeps the files for offline use.
-  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
+  if ('serviceWorker' in navigator && location.protocol.startsWith('http')) watchUpdates();
+}
+
+// Updates: look for a new version at the start and each time the app comes back on the screen.
+// When the new version takes control, reload at a good time (see logic/update.js).
+function watchUpdates() {
+  const sw = navigator.serviceWorker;
+  // With no controller, this is the first install: the files are new already.
+  let ready = false;
+  const hadController = Boolean(sw.controller);
+  let hiddenSince = null;
+  let reloading = false;
+  const tryReload = (hiddenMs = 0) => {
+    if (reloading || !shouldReload({ ready, started, hiddenMs })) return;
+    reloading = true;
+    location.reload();
+  };
+  sw.addEventListener('controllerchange', () => {
+    if (!hadController) return;
+    ready = true;
+    tryReload();
+  });
+  sw.register('sw.js').then((reg) => {
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        hiddenSince = Date.now();
+        return;
+      }
+      const hiddenMs = hiddenSince == null ? 0 : Date.now() - hiddenSince;
+      hiddenSince = null;
+      tryReload(hiddenMs);
+      reg.update().catch(() => {});
+    });
+  }).catch(() => {});
 }
 
 boot();

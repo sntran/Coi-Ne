@@ -2,13 +2,14 @@
 // and plays with no network (in the car).
 //
 // A file comes from the copy at once. When the network is there, a new copy comes in at
-// the same time, for the next start. Change VERSION when the list of files changes.
+// the same time, for the next start. Change VERSION for each new version of the game, so that
+// the game sees the update and reloads at a good time (see main.js).
 //
 // The files of the hand tracker (about 22 MB) have a cache of their own, HANDS, so that a
 // new VERSION of the game does not load them again. Change HANDS only when they change.
 // They come in after the game files, so that a slow network does not hold up the game.
 
-const VERSION = "flock-ahead-5";
+const VERSION = "flock-ahead-6";
 const HANDS = "flock-ahead-hands-1";
 const HAND_FILES = [
   "./mediapipe/vision_bundle.mjs",

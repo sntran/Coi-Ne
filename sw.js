@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'c7e82cc9ff19';
+const VERSION = 'c2a269e9602d';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 // Apps in their own folder have their own service worker. This one does not answer for them.
@@ -92,6 +92,7 @@ const FILES = [
   './js/logic/taptamvong.js',
   './js/logic/tones.js',
   './js/logic/trace.js',
+  './js/logic/update.js',
   './js/logic/where.js',
   './lang/en.json',
   './lang/vi.json',
