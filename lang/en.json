@@ -1060,5 +1060,17 @@
   "spot.found.turn": "Here, the {o} is upside down!",
   "spot.found.size": "Here, the {o} is bigger!",
   "spot.hint": "Look at the place that shines.",
-  "spot.allFound": "You found all of them!"
+  "spot.allFound": "You found all of them!",
+  "game.seek.name": "Tìm đồ: Find it",
+  "settings.levels.seek": "1: find 3 things in 10 things · 2: 18 things on top of each other · 3: 26 smaller things, find 4 · 4: find Sỏi, who hides in the pile",
+  "seek.scene": "The pile of things",
+  "seek.list": "Things to find",
+  "seek.intro": "So many things! Help Sỏi find these things.",
+  "seek.find": "Find the {o}.",
+  "seek.found": "You found the {o}!",
+  "seek.notThis": "This is the {o}.",
+  "seek.hint": "Look at the thing that shines.",
+  "seek.allFound": "You found all of them!",
+  "seek.soiIntro": "Sỏi hides in the pile. Find Sỏi!",
+  "seek.soiFound": "Ha ha, you found Sỏi!"
 }

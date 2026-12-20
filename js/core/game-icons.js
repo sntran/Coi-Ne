@@ -171,13 +171,19 @@ export const gameIcons = {
     <circle cx="24" cy="48" r="8" fill="#ffd166" ${st}/><circle cx="78" cy="48" r="8" fill="#ffd166" ${st}/>
     <path d="M38 58 l6 -12 l6 12 z" fill="#e0463c" ${st}/><path d="M92 58 l6 -12 l6 12 z" fill="#3f6fd8" ${st}/>
     <circle cx="98" cy="52" r="15" fill="none" stroke="#e0463c" stroke-width="5"/>`),
+  seek: w(`
+    <circle cx="30" cy="84" r="14" fill="#e0463c" ${st}/><rect x="56" y="76" width="26" height="22" rx="4" fill="#ffd166" ${st} transform="rotate(-12 69 87)"/>
+    <path d="M86 100 l10 -22 l10 22 z" fill="#7cb87a" ${st}/><circle cx="40" cy="104" r="8" fill="#8fd3f4" ${st}/>
+    <circle cx="52" cy="44" r="26" fill="#fff8ec" stroke="${INK}" stroke-width="7"/>
+    <path d="M42 40 l6 6 l14 -14" fill="none" stroke="#7cb87a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M71 63 L94 86" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
 // ?home=../ gives the app a Home button that comes back here. ?lang= gives the language of Coi Nè.
 export const APP_LINKS = { flock: 'flock-ahead/', smash: 'smashterpiece/' };
 
-export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'spot', 'feelings'];
+export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'spot', 'seek', 'feelings'];
 export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'chichi', 'nuna', 'loco', 'bitmat', 'rongran'];
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];

@@ -1060,5 +1060,17 @@
   "spot.found.turn": "Chỗ này: {o} bị lộn ngược!",
   "spot.found.size": "Chỗ này: {o} to hơn!",
   "spot.hint": "Con nhìn chỗ sáng sáng nè.",
-  "spot.allFound": "Con tìm ra hết rồi!"
+  "spot.allFound": "Con tìm ra hết rồi!",
+  "game.seek.name": "Tìm đồ",
+  "settings.levels.seek": "1: tìm 3 món trong 10 món · 2: 18 món chồng lên nhau · 3: 26 món nhỏ hơn, tìm 4 món · 4: tìm Sỏi trốn trong đống đồ",
+  "seek.scene": "Đống đồ",
+  "seek.list": "Mấy món cần tìm",
+  "seek.intro": "Có nhiều đồ quá! Con tìm giúp Sỏi mấy món này nha.",
+  "seek.find": "Tìm {o}.",
+  "seek.found": "Con tìm ra {o} rồi!",
+  "seek.notThis": "Đây là {o}.",
+  "seek.hint": "Con nhìn chỗ sáng sáng nè.",
+  "seek.allFound": "Tìm đủ hết rồi!",
+  "seek.soiIntro": "Sỏi trốn trong đống đồ. Con tìm Sỏi nha!",
+  "seek.soiFound": "Ha ha, con tìm ra Sỏi rồi!"
 }

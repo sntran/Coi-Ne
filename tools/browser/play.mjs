@@ -16,7 +16,7 @@ const RUNS = [
   'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
-  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3',
+  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
@@ -543,6 +543,23 @@ async function playOne(size, run) {
       await check('found');
       ok = await scored(g, before, 15000);
       note = `${diffs.length} differences`;
+    } else if (game === 'seek') {
+      // Tap a corner, then each thing of the list in the pile.
+      await go('#/play/seek');
+      await check('start');
+      await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 20000 }).catch(() => {});
+      const scene = pg.locator('.seek-scene');
+      const targets = JSON.parse(await scene.getAttribute('data-targets'));
+      const bb = await scene.boundingBox();
+      await tapXY(bb.x + 4, bb.y + 4);
+      await wait(500);
+      for (const [fx, fy] of targets) {
+        await tapXY(bb.x + fx * bb.width, bb.y + fy * bb.height);
+        await wait(1200);
+      }
+      await check('found');
+      ok = await scored(g, before, 15000);
+      note = `${targets.length} found`;
     } else if (game === 'festival-mam') {
       await go('#/play/festival/tet/mam');
       await check('start');

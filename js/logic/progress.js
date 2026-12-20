@@ -42,6 +42,7 @@ export const MAX_LEVELS = Object.freeze({
   go: 6,
   chess: 4,
   spot: 3,
+  seek: 4,
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.

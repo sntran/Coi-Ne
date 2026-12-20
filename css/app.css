@@ -1843,3 +1843,24 @@ svg { display: block; }
 .spot-dots { display: flex; gap: 10px; flex: none; }
 .spot-dot { width: 26px; height: 26px; border-radius: 50%; border: 4px solid #e0463c; background: #fff; }
 .spot-dot.is-on { background: #e0463c; animation: pop 0.3s ease; }
+
+/* Tìm đồ: the list of things to find, and a pile of pictures. */
+.seek-layout { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
+.seek-list { display: flex; gap: 10px; flex: none; }
+.seek-slot { position: relative; width: 64px; height: 64px; padding: 6px; border-radius: 16px; background: #fff; box-shadow: 0 4px 0 #e7d7c3; display: grid; place-items: center; }
+.seek-slot .pic, .seek-slot svg { width: 100%; height: 100%; display: block; }
+.seek-slot.is-found { background: #eaf7e6; box-shadow: 0 4px 0 var(--bamboo, #7cb87a); }
+.seek-slot.is-found::after { content: ''; position: absolute; right: -6px; bottom: -6px; width: 26px; height: 26px; border-radius: 50%;
+  background: #7cb87a url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12 L10 17 L19 7' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 80% no-repeat;
+  box-shadow: 0 0 0 3px #fff; }
+.seek-scene { --w: min(100cqw - 4px, (100cqh - 76px) * var(--ar)); position: relative; flex: none; width: var(--w); aspect-ratio: var(--ar); padding: 0; overflow: hidden;
+  border-radius: 18px; background: #fff8ec; box-shadow: 0 0 0 4px #fff, 0 6px 0 4px #e7d7c3; touch-action: manipulation; }
+@container (orientation: landscape) {
+  .seek-layout { flex-direction: row; gap: 14px; }
+  .seek-list { flex-direction: column; }
+  .seek-scene { --w: min(100cqw - 90px, 100cqh * var(--ar)); }
+}
+.seek-item { position: absolute; pointer-events: none; object-fit: contain; }
+.seek-soi svg { width: 100%; height: 100%; display: block; }
+.seek-item.is-found { z-index: 5; filter: drop-shadow(0 0 0 #fff) drop-shadow(0 0 5px #7cb87a) drop-shadow(0 0 3px #7cb87a); animation: pop 0.35s ease; }
+.seek-item.is-hint { z-index: 4; filter: drop-shadow(0 0 6px #ffd166) drop-shadow(0 0 6px #ffd166); }
