@@ -28,7 +28,8 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
    The first group has the learning games. The second group has the folk games (Trò chơi dân gian).
-   The third group has the explore games: the floating market, the instruments, and the festivals.
+   The third group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles.
+   The last group has the explore games: the floating market, the instruments, and the festivals.
    The **sticker book** button is at the left of Sỏi.
 3. Tap a game. The voice says the name of the game, and then the game opens.
 4. In each game:
@@ -111,6 +112,30 @@ The sound of the goat in Bịt mắt bắt dê also goes to the left or the righ
 also hear where the goat is. The sound comes from the device, not from a file. On a device with no sound,
 the goat shows a little after 3 seconds. In the real game of Nu na nu nống, the children sing until only
 one leg is out. In Coi Nè, a game has one or two songs, because each word is one tap.
+
+### Thinking games (Trò chơi trí tuệ)
+
+These games are small puzzles. The child thinks before a move. The boards have 5 x 5 places,
+so each place is large enough for a small finger.
+
+| Game | Levels |
+| --- | --- |
+| Cờ vây (Go with castles) | A stone is a castle tower. Towers that touch (up, down, left, or right) make a fort. The empty places next to a fort are its roads, and a fort with no road falls. Dashed rings show the roads, and a fort with one road shakes. 1: one red tower stands alone; build on all its roads (2 in a corner, 3 on an edge, 4 in the middle). 2: catch a red tower in 1 move. 3: save the blue fort in 1 move: get more roads, join another blue tower, or catch a red tower. 4: catch or save in 2 or 3 moves; Red answers each move. After a wrong move, Red plays to show why, and then the board goes back. After 2 wrong moves, the answer place glows. |
+| Cờ vua (Chess) | The child learns how each piece moves. Dots show the squares that the piece can go to. 1: the rook, the bishop, the king, or the queen picks up 2 stars; each star is one move away. 2: the knight comes too, with 3 stars. 3: rocks block the way, and the child picks up the stars in the fewest moves (the green dots show the moves that are left). 4: two or three white pieces and one black pawn; only one piece can take the pawn. Tap a piece to see its moves, then tap the pawn. |
+
+The Go puzzles, the rules, and the solver come from
+[Tower Go](https://github.com/sntran/Go), a Go teacher for children with the same castles. The file
+`data/go-puzzles.json` has the 5 x 5 puzzles of its puzzle bank. To make the file again from a new bank, run:
+
+```sh
+node tools/go-bank.mjs ../Go/priv/puzzles/bank.etf
+```
+
+The solver in `js/logic/go.js` reads each fight to the end, and the tests check each puzzle: the answer is a
+good move, and in a puzzle of one move, it is the only good move.
+
+Chess openings (for example, as [Rank and File](https://rankandfile.app/) teaches them) are for older
+children. Coi Nè starts before that: how the pieces move.
 
 ### Explore games (Khám phá)
 
@@ -364,7 +389,7 @@ All saved data (settings, levels, and the Gallery) stays in the `localStorage` o
 | `js/core/` | Voice, sounds, Sỏi, the home screen, the settings, and shared parts. |
 | `js/games/` | One module for each game. |
 | `js/logic/` | The rules of the games, without the DOM. |
-| `data/` | The picture list, the Coloring groups, and the letters. |
+| `data/` | The picture list, the Coloring groups, the letters, and the Go puzzles. |
 | `pictures/` | The picture files. |
 | `audio/` | Recorded voice files. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |

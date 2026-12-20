@@ -16,6 +16,7 @@ const RUNS = [
   'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
+  'go:1', 'go:2', 'go:3', 'go:4', 'chess:1', 'chess:2', 'chess:3', 'chess:4',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
@@ -470,6 +471,61 @@ async function playOne(size, run) {
       const playing = await pg.locator('.studio-play.is-on').count();
       if (!playing) throw new Error('the recording does not play');
       ok = true; note = `played ${INSTRUMENTS.length} instruments, recorded, and played back`;
+    } else if (game === 'go') {
+      // Read the board and the goal, and play the good move from the rules of the game.
+      const rules = await import('../../js/logic/go.js');
+      await go('#/play/go');
+      await check('start');
+      for (let k = 0; k < 8 && !ok; k++) {
+        await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
+        const st = await pg.evaluate(() => {
+          const b = document.querySelector('.go-board');
+          return { goal: b.dataset.goal, left: Number(b.dataset.left), s: [...document.querySelectorAll('.go-spot')].map((x) => x.dataset.color || '') };
+        });
+        const [type, target] = st.goal.split(':');
+        const n = Math.round(Math.sqrt(st.s.length));
+        const board = { n, s: st.s, ko: -1 };
+        let move;
+        if (type === 'surround') move = rules.group(board, Number(target)).libs[0];
+        else move = rules.goodMoves({ type, target: Number(target) }, board, st.left)[0];
+        if (move === undefined) throw new Error(`no good move for ${st.goal}`);
+        await tapAt(pg.locator('.go-spot').nth(move));
+        await wait(1800);
+        if ((await score(g)) > before) { ok = true; await dismissStar(); }
+        else await check(`move ${k}`);
+      }
+      ok = ok || await scored(g, before, 6000);
+    } else if (game === 'chess') {
+      // Read the board, and play the moves of the shortest way from the rules of the game.
+      const rules = await import('../../js/logic/chess.js');
+      await go('#/play/chess');
+      await check('start');
+      const sqOf = (sel) => pg.$$eval(sel, (xs) => xs.map((x) => Number(x.dataset.sq ?? [...x.parentElement.children].indexOf(x))));
+      for (let k = 0; k < 10 && !ok; k++) {
+        await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
+        if (level >= 4) {
+          const whites = await pg.$$eval('.chess-piece[data-white]', (xs) => xs.map((x) => ({ piece: x.dataset.piece, at: Number(x.dataset.sq) })));
+          const pawn = Number(await pg.getAttribute('.chess-piece.is-black', 'data-sq'));
+          const taker = whites.find((w) => rules.canTake(w, pawn, whites));
+          await tapAt(pg.locator('.chess-sq').nth(taker.at));
+          await wait(400);
+          await check('chosen');
+          await tapAt(pg.locator('.chess-sq').nth(pawn));
+        } else {
+          const piece = await pg.getAttribute('.chess-piece', 'data-piece');
+          const at = Number(await pg.getAttribute('.chess-piece', 'data-sq'));
+          const stars = await sqOf('.chess-sq.has-star');
+          const rocks = (await pg.$$eval('.chess-sq', (xs) => xs.map((x, i) => (x.querySelector('.chess-rock') ? i : -1)))).filter((i) => i >= 0);
+          const blocked = new Set(rocks);
+          const need = rules.fewestMoves(piece, at, stars, { blocked });
+          const next = rules.moves(piece, at, { blocked }).find((to) => rules.fewestMoves(piece, to, stars.filter((s) => s !== to), { blocked }) === need - 1);
+          await tapAt(pg.locator('.chess-sq').nth(next));
+        }
+        await wait(1500);
+        if ((await score(g)) > before) { ok = true; await dismissStar(); }
+        else await check(`move ${k}`);
+      }
+      ok = ok || await scored(g, before, 6000);
     } else if (game === 'festival-mam') {
       await go('#/play/festival/tet/mam');
       await check('start');

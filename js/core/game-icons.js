@@ -135,9 +135,26 @@ export const gameIcons = {
     <path d="M18 96 L50 80 M30 104 L72 92 M56 102 L96 84 M78 106 L104 96 M40 90 L82 100" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
     <path d="M18 96 L50 80 M30 104 L72 92 M56 102 L96 84 M78 106 L104 96 M40 90 L82 100" fill="none" stroke="#d9b36a" stroke-width="4" stroke-linecap="round"/>
     <path d="M60 44 V62 M52 54 L60 62 L68 54" fill="none" ${st}/>`),
+  go: w(`
+    <rect x="10" y="10" width="100" height="100" rx="14" fill="#cfe8b0" ${st}/>
+    <path d="M30 30 V90 M60 30 V90 M90 30 V90 M30 30 H90 M30 60 H90 M30 90 H90" stroke="#a7894f" stroke-width="4" stroke-linecap="round"/>
+    <g transform="translate(60 60)"><rect x="-13" y="-8" width="26" height="22" rx="2" fill="#e0463c" ${st}/><path d="M-13 -8 v-7 h7 v7 M-3.5 -8 v-7 h7 v7 M6 -8 v-7 h7 v7" fill="#e0463c" ${st}/></g>
+    <g transform="translate(30 60)"><rect x="-12" y="-7" width="24" height="20" rx="2" fill="#3f7fd8" ${st}/><path d="M-12 -7 v-6 h6 v6 M-3 -7 v-6 h6 v6 M6 -7 v-6 h6 v6" fill="#3f7fd8" ${st}/></g>
+    <g transform="translate(60 30)"><rect x="-12" y="-7" width="24" height="20" rx="2" fill="#3f7fd8" ${st}/><path d="M-12 -7 v-6 h6 v6 M-3 -7 v-6 h6 v6 M6 -7 v-6 h6 v6" fill="#3f7fd8" ${st}/></g>
+    <g transform="translate(60 90)"><rect x="-12" y="-7" width="24" height="20" rx="2" fill="#3f7fd8" ${st}/><path d="M-12 -7 v-6 h6 v6 M-3 -7 v-6 h6 v6 M6 -7 v-6 h6 v6" fill="#3f7fd8" ${st}/></g>
+    <circle cx="90" cy="60" r="11" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="5 4"/>`),
+  chess: w(`
+    <rect x="10" y="62" width="100" height="48" rx="10" fill="#f4e4c1" ${st}/>
+    <path d="M35 62 V110 M60 62 V110 M85 62 V110" stroke="#d1b98a" stroke-width="3"/>
+    <path d="M30 98 h40 l-4 -10 h-32 z M38 88 l4 -34 h16 l4 34 z" fill="#fff8ec" ${st}/>
+    <path d="M36 54 v-14 h7 v6 h6 v-6 h6 v6 h6 v-6 h7 v14 z" fill="#fff8ec" ${st}/>
+    <path d="M78 98 h28 l-3 -9 h-22 z M82 89 q-2 -16 6 -24 q-10 2 -12 -6 l12 -12 q10 -6 18 4 q6 12 -2 38 z" fill="#3b2a2a" ${st}/>
+    <circle cx="90" cy="54" r="2.4" fill="#fff"/>
+    <path d="M100 18 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1 z" fill="#ffd166" ${st}/>`),
 };
 
 export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'feelings'];
 export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'chichi', 'nuna', 'loco', 'bitmat', 'rongran'];
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
-export const ALL_GAMES = [...LEARNING_GAMES, ...FOLK_GAMES, ...EXPLORE_GAMES];
+export const THINKING_GAMES = ['go', 'chess'];
+export const ALL_GAMES = [...LEARNING_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

@@ -201,6 +201,7 @@ svg { display: block; }
 .group-learning { background: rgb(143 211 244 / 0.18); border: 3px dashed rgb(143 211 244 / 0.7); }
 .group-folk { background: rgb(247 168 196 / 0.16); border: 3px dashed rgb(229 107 154 / 0.45); }
 .group-explore { background: rgb(124 184 122 / 0.14); border: 3px dashed rgb(79 143 90 / 0.4); }
+.group-thinking { background: rgb(155 107 214 / 0.12); border: 3px dashed rgb(124 88 190 / 0.4); }
 .group-title {
   margin: 0 0 10px 8px;
   font-size: 18px;
@@ -1743,3 +1744,52 @@ svg { display: block; }
   .music-studio .studio-btn { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
   .music-piano, .music-trung { gap: 3px; padding: 3px 2px; }
 }
+
+/* Cờ vây and Cờ vua: a square board as large as the stage, and Sỏi beside it. */
+.go-layout, .chess-layout { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.go-board, .chess-board { --size: min(100cqw, 100cqh - 84px, 640px); position: relative; flex: none; width: var(--size); height: var(--size); }
+.go-soi, .chess-soi { width: 72px; height: 72px; flex: none; pointer-events: none; }
+@container (orientation: landscape) {
+  .go-layout, .chess-layout { flex-direction: row; gap: 16px; }
+  .go-board, .chess-board { --size: min(100cqh, 100cqw - 110px, 640px); }
+  .chess-side { flex-direction: column; }
+}
+
+.go-board { border-radius: 22px; background: #cfe8b0; box-shadow: inset 0 0 0 5px rgb(167 137 79 / 0.35), 0 8px 0 #a9c98a; }
+.go-lines, .go-lines svg, .go-grid { position: absolute; inset: 0; width: 100%; height: 100%; }
+.go-grid { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); }
+.go-spot { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: transparent; touch-action: manipulation; }
+.go-spot.is-road::before { content: ''; position: absolute; width: 58%; height: 58%; border-radius: 50%; border: 4px dashed rgb(59 42 42 / 0.75); background: rgb(255 255 255 / 0.35); animation: breathe 1.4s ease-in-out infinite; }
+.go-spot.is-hint::after { content: ''; position: absolute; width: 78%; height: 78%; border-radius: 50%; box-shadow: 0 0 0 5px #ffd166, 0 0 18px 6px rgb(255 209 102 / 0.9); animation: breathe 1s ease-in-out infinite; }
+.go-tower { position: relative; width: 86%; height: 86%; pointer-events: none; animation: pop 0.3s ease; }
+.go-tower svg { width: 100%; height: 100%; display: block; }
+.go-spot.is-danger .go-tower { animation: go-shake 0.7s ease-in-out infinite; }
+.go-spot.is-new .go-tower { animation: go-drop 0.4s ease; }
+.go-tower.is-falling { position: absolute; inset: 7%; width: auto; height: auto; animation: go-fall 0.9s ease forwards; }
+@keyframes go-shake { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+@keyframes go-drop { 0% { transform: translateY(-30%) scale(1.1); opacity: 0.4; } 100% { transform: none; opacity: 1; } }
+@keyframes go-fall { 30% { transform: rotate(-12deg); } 100% { transform: translateY(30%) rotate(-30deg) scale(0.3); opacity: 0; } }
+
+.chess-board { border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 6px #9c6b43, 0 10px 0 6px #7a5233; }
+.chess-squares, .chess-pieces { position: absolute; inset: 0; }
+.chess-squares { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-template-rows: repeat(var(--n), minmax(0, 1fr)); }
+.chess-pieces { pointer-events: none; }
+.chess-sq { position: relative; display: grid; place-items: center; padding: 0; border: 0; background: #fff1d6; touch-action: manipulation; }
+.chess-sq.is-dark { background: #b9d98f; }
+.chess-sq.is-dot::after { content: ''; position: absolute; width: 26%; height: 26%; border-radius: 50%; background: rgb(59 42 42 / 0.35); }
+.chess-sq.has-star.is-dot::after { width: 86%; height: 86%; background: none; border: 4px dashed rgb(59 42 42 / 0.5); }
+.chess-sq.is-target::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 5px solid #e0463c; animation: breathe 1s ease-in-out infinite; }
+.chess-sq.is-chosen { box-shadow: inset 0 0 0 6px #ffd166; }
+.chess-thing { width: 64%; height: 64%; pointer-events: none; }
+.chess-thing svg { width: 100%; height: 100%; display: block; }
+.chess-star { animation: breathe 1.6s ease-in-out infinite; }
+.chess-piece { position: absolute; display: grid; place-items: center; width: calc(100% / var(--n)); height: calc(100% / var(--n)); left: calc(var(--c) * 100% / var(--n)); top: calc(var(--r) * 100% / var(--n)); transition: left 0.35s ease, top 0.35s ease; }
+.chess-piece svg { width: 86%; height: 86%; display: block; }
+.chess-piece .eye { fill: var(--eye); stroke: none; }
+.chess-piece.is-jump svg { animation: chess-jump 0.35s ease; }
+.chess-piece.is-taken { animation: go-fall 0.6s ease forwards; }
+@keyframes chess-jump { 50% { transform: translateY(-24%) scale(1.08); } }
+.chess-side { display: flex; align-items: center; gap: 10px; }
+.chess-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100px; }
+.chess-step { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #3b2a2a; background: #fff; }
+.chess-step.is-left { background: #7cb87a; }

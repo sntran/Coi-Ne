@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'b4ebfba20732';
+const VERSION = '2059c566b7db';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 
@@ -32,12 +32,14 @@ const FILES = [
   './js/core/ui.js',
   './js/core/where-scenes.js',
   './js/games/bitmat.js',
+  './js/games/chess.js',
   './js/games/chichi.js',
   './js/games/choichuyen.js',
   './js/games/coloring.js',
   './js/games/dots.js',
   './js/games/feelings.js',
   './js/games/festival.js',
+  './js/games/go.js',
   './js/games/letters.js',
   './js/games/loco.js',
   './js/games/market.js',
@@ -59,6 +61,7 @@ const FILES = [
   './js/games/trace.js',
   './js/games/where.js',
   './js/logic/bitmat.js',
+  './js/logic/chess.js',
   './js/logic/chichi.js',
   './js/logic/choichuyen.js',
   './js/logic/coloring.js',
@@ -67,6 +70,7 @@ const FILES = [
   './js/logic/dots.js',
   './js/logic/feelings.js',
   './js/logic/festival.js',
+  './js/logic/go.js',
   './js/logic/letters.js',
   './js/logic/loco.js',
   './js/logic/market.js',
@@ -94,6 +98,7 @@ const FILES = [
   './lang/en.json',
   './lang/vi.json',
   './data/coloring.json',
+  './data/go-puzzles.json',
   './data/images.json',
   './data/letters.json',
   './data/strokes.json',

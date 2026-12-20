@@ -84,6 +84,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
             if (c.contains(pic) || pic.contains(c)) continue;
             // Pieces and stickers lie on their board on purpose.
             if (c.matches('.sb-piece, .sticker-placed, .sort-item.is-sorted, .rr-number, .oaq-arrow, .nuna-leg')) continue;
+            // The lines of the Go board and the chess pieces lie on the board squares. Taps go through them.
+            if (pic.closest('.go-lines, .chess-piece')) continue;
             if (inter(r, cr) > 0.12 * area(cr)) res.push(`picture ${name(pic.parentElement)} overlaps ${name(c)}`);
           }
         }

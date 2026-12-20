@@ -7,8 +7,9 @@ const NOT_SPOKEN = new Set([
   'letters.grid', 'taptamvong.hand', 'taptamvong.cup', 'soi.name', 'share.plate', 'share.hole', 'numbers.quickLook',
   'chichi.hand', 'nuna.leg', 'loco.stone', 'bitmat.field', 'rongran.friend', 'rongran.doctor',
   'music.record', 'music.playBack', 'music.beat', 'music.string',
+  'go.board', 'go.spot', 'chess.board', 'chess.square', 'chess.rock', 'chess.pawn',
 ]);
-const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.'];
+const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'chess.piece.'];
 
 export const GROUPS = ['common', 'games', 'instructions', 'colors', 'numbers', 'letters', 'pictures', 'rhymes'];
 
