@@ -45,7 +45,7 @@ export const MAX_LEVELS = Object.freeze({
   seek: 4,
   cards: 3,
   fish: 3,
-  lessons: 5,
+  lessons: 7,
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.
@@ -67,6 +67,8 @@ export const STEPS = Object.freeze({
   bitmat: [2, 3],
   rongran: [2, 3],
   oanquan: [1, 2, 3],
+  // The lessons of each unit of Học đàn (LESSON_COUNTS in lessons.js).
+  lessons: [6, 6, 6, 6, 6, 6, 5],
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc

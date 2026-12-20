@@ -46,6 +46,11 @@ export function gameStep(game) {
   return getStep(progress, game);
 }
 
+/** The good rounds in a row at this step (0 to 2). The piano lessons use it for the three plays of a song. */
+export function goodRun(game) {
+  return progress.games[game]?.up || 0;
+}
+
 /**
  * Set the level of a game. A parent sets it in the settings. The game sets it after a star (auto).
  * @param {number} [step] the step in the new level, 1 if not given

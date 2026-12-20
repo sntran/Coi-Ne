@@ -2,6 +2,7 @@
 // Usage: node tools/browser/play.mjs [sizes] [runs]
 //   sizes a list such as 412x750,740x360 (default: PLAY_SIZES in common.mjs)
 //   runs  a list such as numbers:3,share:2,music (default: all runs below)
+//         game:level.step.up starts at a step of the level, after some good rounds (lessons:5.3.1).
 // Each run taps the place of each control, as a finger does, so a covered control does not work.
 // A run passes when the game records a correct answer, or, for free play, when the action shows.
 // The layout check also runs during play. The tool ends with exit code 1 when a run fails.
@@ -17,7 +18,7 @@ const RUNS = [
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
   'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
-  'lessons:1', 'lessons:3', 'lessons:5',
+  'lessons:1', 'lessons:1.2', 'lessons:2.3', 'lessons:3.1', 'lessons:5.3.1', 'lessons:6.2.2', 'lessons:7.5',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
@@ -28,14 +29,14 @@ const browser = await chromium.launch();
 
 async function playOne(size, run) {
   const [game, lv = '1'] = run.split(':');
-  const level = Number(lv);
+  const [level, step = 1, up = 0] = lv.split('.').map(Number);
   const ctx = await newContext(browser, size);
-  await ctx.addInitScript(([g, L]) => {
+  await ctx.addInitScript(([g, L, S, U]) => {
     if (sessionStorage.getItem('set')) return;
     sessionStorage.setItem('set', '1');
-    localStorage.setItem('coine.progress', JSON.stringify({ games: { [g]: { level: L } } }));
+    localStorage.setItem('coine.progress', JSON.stringify({ games: { [g]: { level: L, step: S, up: U } } }));
     localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
-  }, [game.split('-')[0], level]);
+  }, [game.split('-')[0], level, step, up]);
   const pg = await ctx.newPage();
   const errors = [];
   pg.on('pageerror', (e) => errors.push(e.message));
@@ -562,29 +563,62 @@ async function playOne(size, run) {
       ok = await scored(g, before, 15000);
       note = `${diffs.length} differences`;
     } else if (game === 'lessons') {
-      // Play one wrong key, then the key that each part asks for, until the star.
+      // Keys: play one wrong key, then the key that each part asks for. Find: the first key that
+      // has the note. Drum: one tap that is not the rhythm, then the taps of the rhythm on time.
       await go('#/play/lessons');
       await check('start');
-      const keys = pg.locator('.lessons-keys');
       let taps = 0;
-      let wrongDone = false;
+      let wrongKey = false;
+      let wrongDrum = false;
+      let kind = '';
       const end = Date.now() + 240000;
       while (Date.now() < end && !ok) {
         if ((await score(g)) > before) { ok = await scored(g, before, 2000); break; }
-        const st = await keys.evaluate((k) => ({ phase: k.dataset.phase, expect: k.dataset.expect })).catch(() => ({}));
-        if (st.phase !== 'play' || !st.expect) { await wait(250); continue; }
-        let m = st.expect;
-        if (!wrongDone) {
-          const other = await pg.locator('.lessons-key').evaluateAll((ks, e) => ks.map((k) => k.dataset.midi).find((x) => x !== e), st.expect);
-          if (other) m = other;
-          wrongDone = true;
+        const st = await pg.evaluate(() => {
+          const k = document.querySelector('.lessons-main .lessons-keys');
+          const d = document.querySelector('.lessons-main .lessons-drum');
+          if (k) return { kind: k.classList.contains('is-plain') ? 'find' : 'keys', phase: k.dataset.phase, expect: k.dataset.expect };
+          if (d) return { kind: 'drum', phase: d.dataset.phase, rhythm: d.dataset.rhythm, beat: d.dataset.beat };
+          return {};
+        });
+        kind = st.kind || kind;
+        if (st.phase !== 'play') { await wait(200); continue; }
+        if (st.kind === 'drum') {
+          const drum = pg.locator('.lessons-main .lessons-drum');
+          if (!wrongDrum) {
+            wrongDrum = true;
+            await tapAt(drum);
+            await wait(2800);
+            continue;
+          }
+          await check('drum');
+          // The taps of the rhythm, at the beat of Sỏi, in the page so that the times are exact.
+          await drum.evaluate((d, [on, beat]) => new Promise((resolve) => {
+            const t0 = performance.now();
+            on.forEach((o, i) => setTimeout(() => {
+              d.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1 }));
+              if (i === on.length - 1) resolve();
+            }, Math.max(0, t0 + o * beat - performance.now())));
+          }), [JSON.parse(st.rhythm), Number(st.beat)]);
+          taps += JSON.parse(st.rhythm).length;
+          await wait(700);
+          continue;
         }
-        await tapAt(pg.locator(`.lessons-key[data-midi="${m}"]`));
+        if (!st.expect) { await wait(200); continue; }
+        const want = st.expect.split(',');
+        let m = want[0];
+        if (!wrongKey) {
+          const other = await pg.locator('.lessons-key').evaluateAll((ks, w) => ks.map((k) => k.dataset.midi).find((x) => !w.includes(x)), want);
+          if (other) m = other;
+          wrongKey = true;
+          await check(st.kind);
+        }
+        await tapAt(pg.locator(`.lessons-main .lessons-key[data-midi="${m}"]`));
         taps += 1;
         await wait(300);
       }
       ok = ok || await scored(g, before, 20000);
-      note = `${taps} keys`;
+      note = `${kind}, ${taps} taps`;
     } else if (game === 'seek') {
       // Tap a corner, then each thing of the list in the pile.
       await go('#/play/seek');
