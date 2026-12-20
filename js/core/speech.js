@@ -18,6 +18,22 @@ let captionHandler = () => {};
 
 const synth = typeof speechSynthesis === 'undefined' ? null : speechSynthesis;
 
+// The languages for which a set voice failed, but the language alone worked.
+// For these languages, the device picks the voice.
+const langOnly = new Set();
+// The errors that tell that the voice cannot speak, not that a new text stopped it.
+const FAILED = new Set(['synthesis-failed', 'synthesis-unavailable', 'voice-unavailable', 'language-unavailable']);
+const TAGS = { vi: 'vi-VN', en: 'en-US' };
+
+/** A text for the device voice. Some devices give the language as "vi_VN". The web needs "vi-VN". */
+function utterance(text, lang, voice) {
+  const u = new SpeechSynthesisUtterance(text);
+  if (voice) u.voice = voice;
+  u.lang = (voice?.lang || TAGS[lang] || lang).replace('_', '-');
+  u.rate = options.rate;
+  return u;
+}
+
 function refreshVoices() {
   if (synth) voices = synth.getVoices();
 }
@@ -60,10 +76,7 @@ export function setSpeechOptions(next) {
 export function testVoice(key, lang, voice) {
   stopSpeech();
   if (!synth || !voice) return;
-  const u = new SpeechSynthesisUtterance(t(key, undefined, lang));
-  u.voice = voice;
-  u.lang = voice.lang;
-  u.rate = options.rate;
+  const u = utterance(t(key, undefined, lang), lang, voice);
   watch(u, voice, true);
   synth.speak(u);
 }
@@ -231,14 +244,10 @@ async function speakText(text, lang, my) {
   if (since < AFTER_CANCEL_MS) await wait(AFTER_CANCEL_MS - since);
   return new Promise((resolve) => {
     if (my !== token) return resolve();
-    const u = new SpeechSynthesisUtterance(text);
-    const voice = findVoice(lang);
-    u.voice = voice;
-    u.lang = voice ? voice.lang : lang;
-    u.rate = options.rate;
     let finished = false;
     let started = false;
     let shown = false;
+    let endTimer = 0;
     const readMs = Math.min(4000, 700 + text.length * 45);
     const showText = () => {
       if (shown || my !== token) return;
@@ -248,6 +257,7 @@ async function speakText(text, lang, my) {
     const done = () => {
       if (finished) return;
       finished = true;
+      clearTimeout(endTimer);
       if (!started && my === token) silent += 1;
       resolve();
     };
@@ -256,30 +266,51 @@ async function speakText(text, lang, my) {
       showText();
       setTimeout(done, readMs);
     };
-    if (voiceIsSilent()) showText();
-    u.onstart = () => {
-      started = true;
-      silent = 0;
+    // Some browsers do not send the end event. Stop to wait after a time.
+    const waitForEnd = () => {
+      clearTimeout(endTimer);
+      endTimer = setTimeout(done, START_MS + Math.max(readMs, (text.length * 110) / options.rate));
     };
-    // An end with no start (for example at once) means that the child heard nothing.
-    u.onend = () => (started ? done() : notHeard());
-    u.onerror = (e) => {
-      // A new text stops the old one. That is no fault of the voice.
-      if (e && (e.error === 'interrupted' || e.error === 'canceled')) {
+    const attempt = (plain) => {
+      const voice = plain ? null : findVoice(lang);
+      const u = utterance(text, lang, voice);
+      u.onstart = () => {
         started = true;
-        return done();
+        silent = 0;
+      };
+      // An end with no start (for example at once) means that the child heard nothing.
+      u.onend = () => (started ? done() : notHeard());
+      u.onerror = (e) => {
+        const error = e && e.error;
+        // A new text stops the old one. That is no fault of the voice.
+        if (error === 'interrupted' || error === 'canceled') {
+          started = true;
+          return done();
+        }
+        // Some Android devices cannot speak with a set voice, but they can speak with the
+        // language alone. Try one time more, and let the device pick the voice.
+        if (!plain && !started && my === token && FAILED.has(error)) {
+          langOnly.add(lang);
+          waitForEnd();
+          return attempt(true);
+        }
+        if (plain && !started) langOnly.delete(lang);
+        notHeard();
+      };
+      if (plain) {
+        u.addEventListener('start', () => langOnly.add(lang));
       }
-      notHeard();
+      watch(u, voice);
+      // A voice that the system paused (for example after the app was in the background) cannot speak.
+      if (synth.paused) synth.resume();
+      synth.speak(u);
     };
+    if (voiceIsSilent()) showText();
     setTimeout(() => {
       if (!started && !finished) showText();
     }, START_MS);
-    // Some browsers do not send the end event. Stop to wait after a time.
-    setTimeout(done, START_MS + Math.max(readMs, (text.length * 110) / options.rate));
-    watch(u, voice);
-    // A voice that the system paused (for example after the app was in the background) cannot speak.
-    if (synth.paused) synth.resume();
-    synth.speak(u);
+    waitForEnd();
+    attempt(langOnly.has(lang));
   });
 }
 
