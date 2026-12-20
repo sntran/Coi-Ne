@@ -147,9 +147,17 @@ function silentWav() {
   return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
 }
 
+// The time of the last cancel. Some browsers (Safari on iPad) drop an utterance that starts
+// right after a cancel, with no sound and no end event. Thus a new utterance waits a little.
+let lastCancel = -Infinity;
+const AFTER_CANCEL_MS = 150;
+
 export function stopSpeech() {
   token += 1;
-  if (synth) synth.cancel();
+  if (synth) {
+    synth.cancel();
+    lastCancel = performance.now();
+  }
   if (player && !player.paused) player.pause();
 }
 
@@ -168,7 +176,9 @@ function playFile(url, my) {
   });
 }
 
-function speakText(text, lang, my) {
+async function speakText(text, lang, my) {
+  const since = performance.now() - lastCancel;
+  if (since < AFTER_CANCEL_MS) await wait(AFTER_CANCEL_MS - since);
   return new Promise((resolve) => {
     if (my !== token) return resolve();
     const u = new SpeechSynthesisUtterance(text);

@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '24a9abe09803';
+const VERSION = 'ca216999b6b2';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-20';
 const CACHE = `coine-${VERSION}`;

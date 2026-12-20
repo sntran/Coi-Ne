@@ -164,17 +164,18 @@ one leg is out. In Coi Nè, a game has one or two songs, because each word is on
 
 ### Thinking games (Trò chơi trí tuệ)
 
-These games are small puzzles. The child thinks before a move. The boards have 5 x 5 places,
-so each place is large enough for a small finger.
+These games are small puzzles. The child thinks before a move. Most boards have 5 x 5 places,
+so each place is large enough for a small finger. The last two levels of Cờ vây have 7 x 7 places,
+for older children.
 
 | Game | Levels |
 | --- | --- |
-| Cờ vây (Go with castles) | A stone is a castle tower. Towers that touch (up, down, left, or right) make a fort. The empty places next to a fort are its roads, and a fort with no road falls. Dashed rings show the roads, and a fort with one road shakes. 1: one red tower stands alone; build on all its roads (2 in a corner, 3 on an edge, 4 in the middle). 2: catch a red tower in 1 move. 3: save the blue fort in 1 move: get more roads, join another blue tower, or catch a red tower. 4: catch or save in 2 or 3 moves; Red answers each move. After a wrong move, Red plays to show why, and then the board goes back. After 2 wrong moves, the answer place glows. |
-| Cờ vua (Chess) | The child learns how each piece moves. Dots show the squares that the piece can go to. 1: the rook, the bishop, the king, or the queen picks up 2 stars; each star is one move away. 2: the knight comes too, with 3 stars. 3: rocks block the way, and the child picks up the stars in the fewest moves (the green dots show the moves that are left). 4: two or three white pieces and one black pawn; only one piece can take the pawn. Tap a piece to see its moves, then tap the pawn. |
+| Cờ vây (Go with castles) | A stone is a castle tower. Towers that touch (up, down, left, or right) make a fort. The empty places next to a fort are its roads, and a fort with no road falls. Dashed rings show the roads, and a fort with one road shakes. 1: one red tower stands alone; build on all its roads (2 in a corner, 3 on an edge, 4 in the middle). 2: catch a red tower in 1 move. 3: save the blue fort in 1 move: get more roads, join another blue tower, or catch a red tower. 4: catch or save in 2 or 3 moves; Red answers each move. 5: a board of 7 x 7, catch or save in 1 or 2 moves. 6: a board of 7 x 7, catch or save in 3 moves (ladders and nets); some nets show no rings, and the child counts the roads. After a wrong move, Red plays to show why, and then the board goes back. After 2 wrong moves, the answer place glows. |
+| Cờ vua (Chess) | The child learns how each piece moves. At the first round, the piece shows two of its moves while the voice tells how it moves. Dots show the squares that the piece can go to. 1: the rook, the bishop, the king, or the queen picks up 2 stars; each star is one move away. 2: the knight comes too, with 3 stars. 3: rocks block the way, and the child picks up the stars in the fewest moves (the green dots show the moves that are left). 4: two or three white pieces and one black pawn; only one piece can take the pawn. Tap a piece to see its moves, then tap the pawn. |
 
 The Go puzzles, the rules, and the solver come from
 [Tower Go](https://github.com/sntran/Go), a Go teacher for children with the same castles. The file
-`data/go-puzzles.json` has the 5 x 5 puzzles of its puzzle bank. To make the file again from a new bank, run:
+`data/go-puzzles.json` has the 5 x 5 and 7 x 7 puzzles of its puzzle bank (the 9 x 9 places are too small on a phone). To make the file again from a new bank, run:
 
 ```sh
 node tools/go-bank.mjs ../Go/priv/puzzles/bank.etf

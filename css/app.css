@@ -1792,6 +1792,8 @@ svg { display: block; }
 .chess-sq.has-star.is-dot::after { width: 86%; height: 86%; background: none; border: 4px dashed rgb(59 42 42 / 0.5); }
 .chess-sq.is-target::after { content: ''; position: absolute; inset: 6%; border-radius: 50%; border: 5px solid #e0463c; animation: breathe 1s ease-in-out infinite; }
 .chess-sq.is-chosen { box-shadow: inset 0 0 0 6px #ffd166; }
+.chess-sq.is-shown { box-shadow: inset 0 0 0 6px #8fd3f4; }
+.chess-piece.is-demo svg { filter: drop-shadow(0 6px 4px rgb(59 42 42 / 0.3)); }
 .chess-thing { width: 64%; height: 64%; pointer-events: none; }
 .chess-thing svg { width: 100%; height: 100%; display: block; }
 .chess-star { animation: breathe 1.6s ease-in-out infinite; }

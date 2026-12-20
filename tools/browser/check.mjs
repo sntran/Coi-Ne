@@ -22,7 +22,10 @@ export const layoutCheck = ({ route, mayScroll }) => {
         const r = c.getBoundingClientRect();
         const badge = c.classList.contains('lang-badge');
         // The pebble in a lò cò square is only a picture in the square.
-        if (!badge && !c.matches('.loco-square .loco-pebble') && (r.width < 56 || r.height < 56)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        // The 7 x 7 Go board is for older children (levels 5 and 6). Its places can be 44 px, the usual
+        // smallest touch size, so that the board fits on a phone.
+        const min = c.matches('.go-board.is-large .go-spot') ? 44 : 56;
+        if (!badge && !c.matches('.loco-square .loco-pebble') && (r.width < min || r.height < min)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
         // A placed piece is done: only its shape shows, and its box can reach past the edge.
         if (c.matches('.is-placed')) continue;
         if (r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2) {

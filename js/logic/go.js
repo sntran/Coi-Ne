@@ -372,14 +372,20 @@ export function surroundRound(n = 5, rand = Math.random, kind = null) {
 
 /**
  * The puzzles of one level. Level 1 has no puzzle list (see surroundRound).
- * Level 2: catch a red tower in 1 move. Level 3: save the blue fort in 1 move.
- * Level 4: catch or save in 2 or 3 moves.
+ * Levels 2 to 4 have a board of 5 x 5. Level 2: catch a red tower in 1 move. Level 3: save the
+ * blue fort in 1 move. Level 4: catch or save in 2 or 3 moves.
+ * Levels 5 and 6 have a board of 7 x 7. Level 5: catch or save in 1 or 2 moves.
+ * Level 6: catch or save in 3 moves, with ladders and nets. Some nets do not show the roads.
  */
 export function levelPuzzles(bank, level) {
   if (level <= 1) return [];
-  if (level === 2) return bank.filter((p) => p.goal.type === 'capture' && p.goal.moves === 1);
-  if (level === 3) return bank.filter((p) => p.goal.type === 'escape' && p.goal.moves === 1);
-  return bank.filter((p) => p.goal.moves >= 2);
+  const small = bank.filter((p) => p.size === 5);
+  const large = bank.filter((p) => p.size === 7);
+  if (level === 2) return small.filter((p) => p.goal.type === 'capture' && p.goal.moves === 1);
+  if (level === 3) return small.filter((p) => p.goal.type === 'escape' && p.goal.moves === 1);
+  if (level === 4) return small.filter((p) => p.goal.moves >= 2);
+  if (level === 5) return large.filter((p) => p.goal.moves <= 2);
+  return large.filter((p) => p.goal.moves >= 3);
 }
 
 /** The start board of a puzzle from the bank. */

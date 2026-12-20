@@ -45,6 +45,7 @@ export function mount(screen) {
   let state = null;
   let chosen = -1;
   let lastPiece = '';
+  let introDone = false;
 
   const squares = el('div', { class: 'chess-squares', attrs: { role: 'group', 'aria-label': t('chess.board') } });
   const pieces = el('div', { class: 'chess-pieces', attrs: { 'aria-hidden': 'true' } });
@@ -131,17 +132,59 @@ export function mount(screen) {
         pieceNode('pawn', round.pawn, true),
       );
       drawTake();
+      if (!introDone) {
+        introDone = true;
+        await speak('chess.introTake');
+        if (!alive) return;
+      }
       await screen.say(['chess.take']);
     } else {
       state = startState(round);
       pieces.replaceChildren(pieceNode(round.piece, round.start));
       drawStars();
-      const how = round.piece !== lastPiece ? [`chess.how.${round.piece}`] : [];
-      lastPiece = round.piece;
       const goal = round.limit !== null ? { key: 'chess.limit', params: { n: round.limit } } : 'chess.stars';
-      await screen.say([...how, goal]);
+      screen.setInstruction([`chess.how.${round.piece}`, goal]);
+      if (!introDone) {
+        // The first time: Sỏi shows the board, and the piece shows how it moves.
+        introDone = true;
+        lastPiece = round.piece;
+        await speak('chess.intro');
+        if (!alive) return;
+        await Promise.all([speak(`chess.how.${round.piece}`), showMoves()]);
+        if (!alive) return;
+        await screen.say([goal]);
+        screen.setInstruction([`chess.how.${round.piece}`, goal]);
+      } else {
+        const how = round.piece !== lastPiece ? [`chess.how.${round.piece}`] : [];
+        lastPiece = round.piece;
+        await screen.say([...how, goal]);
+      }
     }
     if (alive) busy = false;
+  }
+
+  /** The piece goes to two of its squares and comes back. It picks up no star. */
+  async function showMoves() {
+    const pieceEl = pieces.firstChild;
+    const free = moves(state.piece, state.at, { n: state.n, blocked: new Set(state.rocks) }).filter((sq) => !state.stars.includes(sq));
+    // The squares far from the start show the move best.
+    const far = (sq) => Math.abs(Math.floor(sq / state.n) - Math.floor(state.at / state.n)) + Math.abs((sq % state.n) - (state.at % state.n));
+    const show = free.sort((a, b) => far(b) - far(a)).slice(0, 2);
+    pieceEl.classList.add('is-demo');
+    pieceEl.classList.toggle('is-jump', state.piece === 'knight');
+    for (const sq of show) {
+      await wait(500);
+      if (!alive) return;
+      squares.children[sq].classList.add('is-shown');
+      place(pieceEl, sq);
+      sfx.pebble();
+      await wait(800);
+      if (!alive) return;
+      place(pieceEl, state.at);
+      squares.children[sq].classList.remove('is-shown');
+    }
+    await wait(400);
+    pieceEl.classList.remove('is-demo');
   }
 
   function tapSquare(sq, b) {

@@ -73,6 +73,7 @@ export function mount(screen) {
 
   function buildGrid(n) {
     boardBox.style.setProperty('--n', n);
+    boardBox.classList.toggle('is-large', n > 5);
     drawLines(n);
     grid.replaceChildren(...Array.from({ length: n * n }, (_, p) => {
       const spot = el('button', { class: 'go-spot', attrs: { type: 'button', 'aria-label': t('go.spot') }, dataset: { p: String(p) } });
@@ -83,7 +84,8 @@ export function mount(screen) {
 
   /** The roads that show as rings: the roads of the target fort. */
   function roads() {
-    if (!board || !goal) return [];
+    // In some nets of level 6, the child counts the roads without the rings.
+    if (!board || !goal || puzzle?.hideRoads) return [];
     const g = group(board, goal.target);
     return g ? g.libs : [];
   }
@@ -115,8 +117,11 @@ export function mount(screen) {
 
   function instruction() {
     if (goal.type === 'surround') return !introDone ? ['go.intro'] : ['go.surround'];
-    if (goal.moves === 1) return [goal.type === 'capture' ? 'go.catch' : 'go.save'];
-    return goal.type === 'capture' ? [{ key: 'go.catchMore', params: { n: goal.moves } }] : ['go.saveMore'];
+    // On the first puzzle of a large board, Sỏi tells about the board.
+    const first = !introDone && board.n > 5 ? ['go.bigBoard'] : [];
+    const hidden = puzzle?.hideRoads ? ['go.noRings'] : [];
+    if (goal.moves === 1) return [...first, goal.type === 'capture' ? 'go.catch' : 'go.save', ...hidden];
+    return [...first, goal.type === 'capture' ? { key: 'go.catchMore', params: { n: goal.moves } } : 'go.saveMore', ...hidden];
   }
 
   function sayInstruction() {

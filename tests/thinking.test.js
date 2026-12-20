@@ -49,18 +49,26 @@ test('Go: level 1 puts one red tower in a corner, on an edge, or in the middle',
   }
 });
 
-test('Go: the bank has the puzzles of levels 2 to 4', () => {
-  assert.ok(bank.length >= 40);
+test('Go: the bank has the puzzles of levels 2 to 6', () => {
+  assert.ok(bank.length >= 80);
   for (const p of bank) {
-    assert.equal(p.size, 5);
+    assert.ok([5, 7].includes(p.size), p.id);
     assert.ok(['capture', 'escape'].includes(p.goal.type));
     const board = go.puzzleBoard(p);
     assert.equal(board.s[p.goal.target], p.goal.type === 'capture' ? go.RED : go.BLUE, p.id);
     assert.equal(board.s[p.answer], '', p.id);
   }
-  assert.ok(go.levelPuzzles(bank, 2).length >= 10);
-  assert.ok(go.levelPuzzles(bank, 3).length >= 10);
-  assert.ok(go.levelPuzzles(bank, 4).length >= 10);
+  for (const level of [2, 3, 4]) {
+    const list = go.levelPuzzles(bank, level);
+    assert.ok(list.length >= 10, `level ${level}`);
+    assert.ok(list.every((p) => p.size === 5 && !p.hideRoads), `level ${level}`);
+  }
+  const five = go.levelPuzzles(bank, 5);
+  const six = go.levelPuzzles(bank, 6);
+  assert.ok(five.length >= 15 && five.every((p) => p.size === 7 && p.goal.moves <= 2 && !p.hideRoads));
+  assert.ok(six.length >= 10 && six.every((p) => p.size === 7 && p.goal.moves === 3));
+  // Only the hardest level hides the roads.
+  assert.ok(six.some((p) => p.hideRoads));
   assert.deepEqual(go.levelPuzzles(bank, 1), []);
 });
 
@@ -76,12 +84,13 @@ test('Go: in a puzzle of one move, only the answer is good', () => {
   }
 });
 
-test('Go: the solver plays a whole puzzle of two moves to the end', () => {
-  for (const p of bank.filter((x) => x.goal.moves === 2).slice(0, 4)) {
+test('Go: the solver plays whole puzzles of two and three moves to the end', () => {
+  const ids = ['capture-07', 'escape_connect-07', 'ladder_swapped-02', 'edge_chase-01', 'ladder-03', 'net-02', 'escape-08'];
+  for (const p of bank.filter((x) => ids.includes(x.id))) {
     let board = go.puzzleBoard(p);
     let left = p.goal.moves;
     let move = p.answer;
-    for (let turn = 0; turn < 4; turn++) {
+    for (let turn = 0; turn < 5; turn++) {
       assert.ok(go.isGoodMove(p.goal, board, left, move), `${p.id} turn ${turn}`);
       board = go.play(board, go.BLUE, move).board;
       left = go.afterBlue(p.goal, left);

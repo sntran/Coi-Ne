@@ -39,7 +39,7 @@ export const MAX_LEVELS = Object.freeze({
   loco: 2,
   bitmat: 2,
   rongran: 2,
-  go: 4,
+  go: 6,
   chess: 4,
 });
 

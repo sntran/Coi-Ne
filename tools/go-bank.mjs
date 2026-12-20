@@ -3,8 +3,9 @@
 //
 //   node tools/go-bank.mjs ../Go/priv/puzzles/bank.etf
 //
-// The tool keeps only the 5 x 5 puzzles with roads that show: a small board is easy to touch.
-// It keeps the board, the goal and the answer. Coi Nè has its own texts for the puzzles.
+// The tool keeps the puzzles of 5 x 5 and 7 x 7 places. A larger board is too small to touch on a phone.
+// It keeps the board, the goal, the answer, and hideRoads (the game does not show the roads).
+// Coi Nè has its own texts for the puzzles.
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { inflateSync } from 'node:zlib';
@@ -68,7 +69,7 @@ export function convert(bank) {
   const out = [];
   for (const p of get(bank, 'puzzles')) {
     const n = get(p, 'size');
-    if (n !== 5 || get(p, 'hide_roads')) continue;
+    if (n !== 5 && n !== 7) continue;
     const goal = get(p, 'goal');
     out.push({
       id: name(get(p, 'id')),
@@ -78,9 +79,10 @@ export function convert(bank) {
       red: get(p, 'red').map((t) => pt(n, t)).sort((a, b) => a - b),
       goal: { type: name(get(goal, 'type')), target: pt(n, get(goal, 'target')), moves: get(goal, 'moves') },
       answer: pt(n, get(p, 'answer')),
+      ...(get(p, 'hide_roads') ? { hideRoads: true } : {}),
     });
   }
-  return out.sort((a, b) => a.goal.moves - b.goal.moves || a.goal.type.localeCompare(b.goal.type) || a.id.localeCompare(b.id));
+  return out.sort((a, b) => a.size - b.size || a.goal.moves - b.goal.moves || a.goal.type.localeCompare(b.goal.type) || a.id.localeCompare(b.id));
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
