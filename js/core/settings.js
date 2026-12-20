@@ -4,6 +4,7 @@
 import { t, loadedTexts } from './i18n.js';
 import {
   speak, speakAll, findVoice, listVoices, testVoice, setSpeechOptions, stopSpeech, noteClip, hasClip,
+  voiceReport, onVoiceReport,
 } from './speech.js';
 import { putClip, deleteClip } from './clips.js';
 import { canRecord, startRecording, releaseMicrophone } from './recorder.js';
@@ -92,7 +93,33 @@ function voiceStatus() {
       pills,
     ]));
   }
+  box.append(voiceReportLine());
   return box;
+}
+
+/**
+ * What the device voice did with the last text, for example "spoke" or "did not start". It helps
+ * the parent see why a device does not speak, for example in an app on the home screen.
+ */
+function voiceReportLine() {
+  const line = el('p', { class: 'set-hint voice-report' });
+  let stop = () => {};
+  const show = (r) => {
+    // The settings closed or drew again: this line is gone.
+    if (!line.isConnected && line.dataset.drawn) return stop();
+    line.dataset.drawn = '1';
+    if (!r.state) {
+      line.textContent = '';
+      return;
+    }
+    const why = r.state === 'error' ? t('settings.voiceWhyError', { error: r.error || '?' }) : t(`settings.voiceWhy.${r.state}`);
+    const where = t(r.fromTap ? 'settings.voiceFromTap' : 'settings.voiceFromGame');
+    line.textContent = t('settings.voiceLast', { voice: r.voice, where, why });
+    line.classList.toggle('voice-warn', r.state !== 'spoke' && r.state !== 'waiting');
+  };
+  show(voiceReport());
+  stop = onVoiceReport(show);
+  return line;
 }
 
 function levelRows() {

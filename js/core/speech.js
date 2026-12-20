@@ -64,7 +64,44 @@ export function testVoice(key, lang, voice) {
   u.voice = voice;
   u.lang = voice.lang;
   u.rate = options.rate;
+  watch(u, voice, true);
   synth.speak(u);
+}
+
+// What the device voice did with the last text. The settings show it, to help the parent find
+// why a device does not speak. state: 'waiting', 'spoke', 'error', 'silent' (no start), or 'quiet'
+// (an end with no start).
+const report = { state: null, error: '', voice: '', fromTap: false, listeners: new Set() };
+
+/** Call fn at each change of the report. Returns a function that stops the calls. */
+export function onVoiceReport(fn) {
+  report.listeners.add(fn);
+  return () => report.listeners.delete(fn);
+}
+
+export function voiceReport() {
+  return { state: report.state, error: report.error, voice: report.voice, fromTap: report.fromTap };
+}
+
+function setReport(state, error = '') {
+  report.state = state;
+  report.error = error;
+  for (const fn of [...report.listeners]) fn(voiceReport());
+}
+
+/** Follow the events of an utterance for the report. */
+function watch(u, voice, fromTap = false) {
+  let started = false;
+  report.voice = voice ? `${voice.name} (${voice.lang})` : u.lang;
+  report.fromTap = fromTap;
+  setReport('waiting');
+  u.addEventListener('start', () => { started = true; setReport('spoke'); });
+  u.addEventListener('end', () => { if (!started) setReport('quiet'); });
+  u.addEventListener('error', (e) => {
+    if (e && (e.error === 'interrupted' || e.error === 'canceled')) return;
+    setReport('error', (e && e.error) || '');
+  });
+  setTimeout(() => { if (!started && report.state === 'waiting') setReport('silent'); }, 1500);
 }
 
 /** All the voices of the device for a language. */
@@ -239,6 +276,7 @@ async function speakText(text, lang, my) {
     }, START_MS);
     // Some browsers do not send the end event. Stop to wait after a time.
     setTimeout(done, START_MS + Math.max(readMs, (text.length * 110) / options.rate));
+    watch(u, voice);
     // A voice that the system paused (for example after the app was in the background) cannot speak.
     if (synth.paused) synth.resume();
     synth.speak(u);
