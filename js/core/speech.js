@@ -176,6 +176,19 @@ function playFile(url, my) {
   });
 }
 
+// If the device voice does not start in this time, the text shows as a caption.
+const START_MS = 1500;
+// After this many utterances in a row that did not start, the caption shows at once with each text.
+// Some installed apps (PWA) find a voice, but the voice never speaks. The app still tries the voice,
+// and one utterance that starts turns the captions off again.
+const MAX_SILENT = 2;
+let silent = 0;
+
+/** True when the device voice did not start for the last utterances. */
+export function voiceIsSilent() {
+  return silent >= MAX_SILENT;
+}
+
 async function speakText(text, lang, my) {
   const since = performance.now() - lastCancel;
   if (since < AFTER_CANCEL_MS) await wait(AFTER_CANCEL_MS - since);
@@ -187,11 +200,47 @@ async function speakText(text, lang, my) {
     u.lang = voice ? voice.lang : lang;
     u.rate = options.rate;
     let finished = false;
-    const done = () => { if (!finished) { finished = true; resolve(); } };
-    u.onend = done;
-    u.onerror = done;
+    let started = false;
+    let shown = false;
+    const readMs = Math.min(4000, 700 + text.length * 45);
+    const showText = () => {
+      if (shown || my !== token) return;
+      shown = true;
+      captionHandler(text, lang);
+    };
+    const done = () => {
+      if (finished) return;
+      finished = true;
+      if (!started && my === token) silent += 1;
+      resolve();
+    };
+    // The voice did not speak: show the text, and give the child time to see it.
+    const notHeard = () => {
+      showText();
+      setTimeout(done, readMs);
+    };
+    if (voiceIsSilent()) showText();
+    u.onstart = () => {
+      started = true;
+      silent = 0;
+    };
+    // An end with no start (for example at once) means that the child heard nothing.
+    u.onend = () => (started ? done() : notHeard());
+    u.onerror = (e) => {
+      // A new text stops the old one. That is no fault of the voice.
+      if (e && (e.error === 'interrupted' || e.error === 'canceled')) {
+        started = true;
+        return done();
+      }
+      notHeard();
+    };
+    setTimeout(() => {
+      if (!started && !finished) showText();
+    }, START_MS);
     // Some browsers do not send the end event. Stop to wait after a time.
-    setTimeout(done, 1500 + (text.length * 110) / options.rate);
+    setTimeout(done, START_MS + Math.max(readMs, (text.length * 110) / options.rate));
+    // A voice that the system paused (for example after the app was in the background) cannot speak.
+    if (synth.paused) synth.resume();
     synth.speak(u);
   });
 }
