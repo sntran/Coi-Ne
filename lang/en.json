@@ -611,6 +611,7 @@
   "settings.voiceWhy.silent": "the voice did not start. The games show the text in its place.",
   "settings.voiceWhy.quiet": "the voice ended with no sound. The games show the text in its place.",
   "settings.voiceWhyError": "the voice gave the error \"{error}\". The games show the text in its place.",
+  "settings.voiceInstallData": "The device may not have the data of this voice yet. On Android: open Settings, System, Languages, Text-to-speech output, tap the gear of \"Speech Services by Google\", choose Install voice data, and download Vietnamese.",
   "rec.open": "Record your own voice",
   "rec.intro": "Your recorded voice replaces the voice of the device. Tap the red button to record, then tap it again to stop. The recording is saved at once, and it also works offline.",
   "rec.keepNote": "The recordings stay only on this device. On an iPad or iPhone, add Coi Nè to the Home Screen, so that Safari does not delete the recordings.",

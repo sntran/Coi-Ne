@@ -114,7 +114,9 @@ function voiceReportLine() {
     }
     const why = r.state === 'error' ? t('settings.voiceWhyError', { error: r.error || '?' }) : t(`settings.voiceWhy.${r.state}`);
     const where = t(r.fromTap ? 'settings.voiceFromTap' : 'settings.voiceFromGame');
-    line.textContent = t('settings.voiceLast', { voice: r.voice, where, why });
+    // These errors mostly mean that the voice is in the list, but its data is not on the device.
+    const missingData = r.state === 'error' && ['synthesis-failed', 'language-unavailable', 'voice-unavailable'].includes(r.error);
+    line.textContent = t('settings.voiceLast', { voice: r.voice, where, why }) + (missingData ? ` ${t('settings.voiceInstallData')}` : '');
     line.classList.toggle('voice-warn', r.state !== 'spoke' && r.state !== 'waiting');
   };
   show(voiceReport());

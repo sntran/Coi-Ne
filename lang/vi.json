@@ -611,6 +611,7 @@
   "settings.voiceWhy.silent": "giọng không bắt đầu nói. Trò chơi hiện chữ thay cho giọng.",
   "settings.voiceWhy.quiet": "giọng kết thúc mà không nói. Trò chơi hiện chữ thay cho giọng.",
   "settings.voiceWhyError": "giọng báo lỗi \"{error}\". Trò chơi hiện chữ thay cho giọng.",
+  "settings.voiceInstallData": "Có thể máy chưa tải dữ liệu của giọng này. Trên Android: mở Cài đặt, Hệ thống, Ngôn ngữ, Đầu ra chuyển văn bản sang lời nói, bấm nút bánh răng của \"Dịch vụ lời nói của Google\", chọn Cài đặt dữ liệu giọng nói, rồi tải tiếng Việt.",
   "rec.open": "Ghi âm giọng của ba mẹ",
   "rec.intro": "Giọng ghi âm của ba mẹ sẽ thay cho giọng của thiết bị. Chạm vô nút đỏ để ghi, rồi chạm lần nữa để dừng. Bản ghi được lưu ngay và dùng được khi không có mạng.",
   "rec.keepNote": "Các bản ghi chỉ lưu trên thiết bị này. Trên iPad và iPhone, hãy thêm Coi Nè vô Màn hình chính, để Safari không xóa các bản ghi.",

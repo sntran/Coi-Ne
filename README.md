@@ -108,6 +108,11 @@ Hold the gear button on the home screen for 3 seconds. The settings let you chan
 The settings also show if the device has a voice for Vietnamese and for English.
 If a voice is missing, the games show the text with a speaker icon.
 On an iPad, you can add a Vietnamese voice in **Settings → Accessibility → Spoken Content → Voices**.
+On an Android phone, the list can show a Vietnamese voice before its data is on the phone. Then the voice
+does not speak, and the games show the text. The last line of the voice settings tells what the voice did
+with the last text, for example the error `synthesis-failed`. To get the data, open **Settings → System →
+Languages → Text-to-speech output**, tap the gear of **Speech Services by Google**, choose **Install voice
+data**, and download Vietnamese.
 
 ## The games
 
