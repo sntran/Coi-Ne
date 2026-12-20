@@ -1081,7 +1081,11 @@ svg { display: block; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .tone-layout { flex-direction: row; }
-  .tone-grid { grid-template-columns: repeat(6, minmax(0, 120px)); }
+  /* Three columns and two rows. Six cards in one row are too small on a phone, and the badge goes off the screen. */
+  .tone-grid { grid-template-columns: repeat(3, min(130px, calc((100cqh - 12px) / 2))); gap: 12px; }
+  .tone-card { padding: 6px; gap: 2px; }
+  .tone-card .tone-gesture-wrap { width: 62%; }
+  .choice .tone-pic { width: 34px; height: 34px; }
   .tone-word { font-size: 30px; }
   .tone-card.is-plain { width: 110px; }
   .tone-pic-choice { width: 130px; height: 130px; }
