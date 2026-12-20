@@ -189,13 +189,20 @@ export const gameIcons = {
     <rect x="44" y="30" width="34" height="46" rx="6" fill="#fff" ${st} transform="rotate(-10 61 53)"/>
     <path d="M48 54 q8 -10 18 0 q-10 10 -18 0 Z M66 54 l8 -6 v12 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-10 61 53)"/>
     <path d="M24 90 q6 -6 12 0 M84 96 q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
+  lessons: w(`
+    <rect x="10" y="44" width="100" height="62" rx="8" fill="#fff" ${st}/>
+    ${['#e0463c', '#f7923a', '#ffd166', '#7cb87a', '#4fb3a9', '#3f6fd8'].map((c, i) => `<rect x="${14 + i * 15.5}" y="48" width="13" height="54" rx="3" fill="${i === 2 ? '#fff4c2' : '#fff'}" stroke="${INK}" stroke-width="2"/><rect x="${14 + i * 15.5}" y="92" width="13" height="10" rx="2" fill="${c}"/>`).join('')}
+    ${[0, 1, 3, 4].map((i) => `<rect x="${24 + i * 15.5}" y="48" width="8" height="30" rx="2" fill="${INK}"/>`).join('')}
+    <circle cx="51" cy="82" r="11" fill="none" stroke="#ffd166" stroke-width="5"/>
+    <path d="M78 34 A6 6 0 1 1 78 33.9 Z M84 34 V8 L100 4 V12 L84 16" fill="#e56b9a" stroke="#e56b9a" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M30 34 A5 5 0 1 1 30 33.9 Z M35 34 V14" fill="#3f6fd8" stroke="#3f6fd8" stroke-width="3"/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
 // ?home=../ gives the app a Home button that comes back here. ?lang= gives the language of Coi Nè.
 export const APP_LINKS = { flock: 'flock-ahead/', smash: 'smashterpiece/' };
 
-export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'spot', 'seek', 'feelings'];
+export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shapes', 'sorting', 'letters', 'tones', 'trace', 'dots', 'memory', 'where', 'spot', 'seek', 'feelings', 'lessons'];
 export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'chichi', 'nuna', 'loco', 'bitmat', 'rongran'];
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];

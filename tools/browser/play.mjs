@@ -17,6 +17,7 @@ const RUNS = [
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
   'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
+  'lessons:1', 'lessons:3', 'lessons:5',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
@@ -560,6 +561,30 @@ async function playOne(size, run) {
       await check('found');
       ok = await scored(g, before, 15000);
       note = `${diffs.length} differences`;
+    } else if (game === 'lessons') {
+      // Play one wrong key, then the key that each part asks for, until the star.
+      await go('#/play/lessons');
+      await check('start');
+      const keys = pg.locator('.lessons-keys');
+      let taps = 0;
+      let wrongDone = false;
+      const end = Date.now() + 240000;
+      while (Date.now() < end && !ok) {
+        if ((await score(g)) > before) { ok = await scored(g, before, 2000); break; }
+        const st = await keys.evaluate((k) => ({ phase: k.dataset.phase, expect: k.dataset.expect })).catch(() => ({}));
+        if (st.phase !== 'play' || !st.expect) { await wait(250); continue; }
+        let m = st.expect;
+        if (!wrongDone) {
+          const other = await pg.locator('.lessons-key').evaluateAll((ks, e) => ks.map((k) => k.dataset.midi).find((x) => x !== e), st.expect);
+          if (other) m = other;
+          wrongDone = true;
+        }
+        await tapAt(pg.locator(`.lessons-key[data-midi="${m}"]`));
+        taps += 1;
+        await wait(300);
+      }
+      ok = ok || await scored(g, before, 20000);
+      note = `${taps} keys`;
     } else if (game === 'seek') {
       // Tap a corner, then each thing of the list in the pile.
       await go('#/play/seek');

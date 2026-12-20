@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '31c1554b3ca0';
+const VERSION = 'f6d7319741eb';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-20';
 const CACHE = `coine-${VERSION}`;
@@ -48,6 +48,7 @@ const FILES = [
   './js/games/festival.js',
   './js/games/fish.js',
   './js/games/go.js',
+  './js/games/lessons.js',
   './js/games/letters.js',
   './js/games/loco.js',
   './js/games/market.js',
@@ -83,6 +84,7 @@ const FILES = [
   './js/logic/festival.js',
   './js/logic/fish.js',
   './js/logic/go.js',
+  './js/logic/lessons.js',
   './js/logic/letters.js',
   './js/logic/loco.js',
   './js/logic/market.js',

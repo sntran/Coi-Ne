@@ -89,7 +89,7 @@ logic module of the game, for example `RANGES` in `js/logic/numbers.js`.
 | Ô ăn quan | Sỏi plays better. |
 
 Tô màu, Nhạc cụ, and Lễ hội are free play. Oẳn tù tì is a game of chance. These games have no steps.
-Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Tìm đồ, Cảm xúc, Cờ vây, Cờ vua, Bài trái cây, and Câu cá have no steps yet. Their levels change the game,
+Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Tìm đồ, Cảm xúc, Học đàn, Cờ vây, Cờ vua, Bài trái cây, and Câu cá have no steps yet. Their levels change the game,
 but inside a level each round is the same.
 
 ### Settings for parents
@@ -134,6 +134,7 @@ data**, and download Vietnamese.
 | Sỏi trốn đâu? (Where is Sỏi hiding?) | Words for places: on, under, in, behind, in front of, next to. 1: find Sỏi. 2: choose the right picture. 3: drag Sỏi to the place. |
 | Tìm điểm khác (Spot the difference) | Two pictures look the same, but some things are not the same. Tap each difference on either picture. A red ring marks it, and Sỏi tells what changed. 1: 3 differences: a thing is missing, or a thing is another thing. 2: 4 differences, and a thing can have new colors or be upside down. 3: 5 differences in smaller pictures, and a thing can be bigger. After 3 wrong taps, one difference shines. |
 | Tìm đồ (Find it) | A pile of pictures. The list shows the things to find. A tap on another thing says its name, so the child learns words too. 1: find 3 things in 10 things that do not touch. 2: 18 things on top of each other. 3: 26 smaller things, find 4. 4: Sỏi hides in a pile of 30 things, and only a part of Sỏi shows. After 3 wrong taps, the thing shines. |
+| Học đàn (Piano lessons) | Sỏi plays, the child listens, and then the child plays the same notes on large keys with a color and a name for each note. The lessons follow two well-known ways to teach music to young children. The Kodály way: hear and sing before reading, and learn the notes in this order: Sol and Mi (the "cuckoo" call), then La, then the five notes Đô Rê Mi Sol La (Vietnamese folk songs use a five-note scale too). The Suzuki way: listen first, copy by ear, and learn a song part by part. 1: echo Sol and Mi. 2: echo Sol, Mi, and La. 3: echo the five notes. 4: first songs (Hot Cross Buns, Mary Had a Little Lamb). 5: longer songs (Twinkle, Twinkle, Little Star; Lightly Row; Ode to Joy). In a song the next key shines. A wrong key only plays its note: in an echo, Sỏi plays the pattern again, and after a second mistake the keys shine. At the end of a song, Sỏi plays the whole song. All the songs are old folk songs or old music, free for all to use. |
 | Cảm xúc (Feelings) | 1: meet 6 faces of Sỏi. 2: a short story, then choose how Sỏi feels. 3: breathe slowly with Sỏi. |
 
 ### Before the times table
