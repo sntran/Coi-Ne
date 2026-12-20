@@ -1,23 +1,32 @@
 // Thinking game: Cờ vây (Go) with castles. A stone is a tower, and towers that touch make a fort.
 // The empty places next to a fort are its roads. A fort with no road falls.
 // The puzzles come from Tower Go (github.com/sntran/Go). See js/logic/go.js.
+// Each level has steps from easy to hard. A puzzle that the child solved well is kept on the device,
+// and the new puzzles come first. Each puzzle is turned or mirrored, so an old idea looks new.
 
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
+import { el, onTap, answer, tryAgain, wait, reloadGame } from '../core/ui.js';
 import { mascot } from '../core/mascot.js';
-import { gameLevel } from '../core/state.js';
-import { shuffle } from '../logic/random.js';
+import { gameLevel, gameStep, readData, writeData } from '../core/state.js';
 import {
   BLUE, RED, play, group, inDanger, isGoodMove, isReached, afterBlue, afterRed, redMove, punishLine,
-  surroundRound, levelPuzzles, puzzleBoard,
+  surroundRound, levelPuzzles, puzzleBoard, nextPuzzle, turnPuzzle, SURROUND_KINDS,
 } from '../logic/go.js';
 
 const INK = '#3b2a2a';
 const COLORS = { b: ['#3f7fd8', '#23508f'], r: ['#e0463c', '#9e2a22'] };
 // After this many wrong moves on one puzzle, the answer place glows.
 const HINT_AFTER = 2;
+// A puzzle with not more than this many wrong moves was a good round, and the child solved it well.
+const GOOD_WRONGS = 1;
+// The ids of the puzzles that the child solved well.
+const SOLVED = 'go-solved';
+const solvedIds = () => {
+  const list = readData(SOLVED, []);
+  return Array.isArray(list) ? list.filter((x) => typeof x === 'string') : [];
+};
 
 let bankPromise = null;
 function loadBank() {
@@ -49,7 +58,7 @@ export function mount(screen) {
   let wrongs = 0;
   let firstMove = true;
   let lastRed = -1;
-  let queue = [];
+  let lastId = null;
   let introDone = false;
 
   const grid = el('div', { class: 'go-grid', attrs: { role: 'group', 'aria-label': t('go.board') } });
@@ -135,19 +144,19 @@ export function mount(screen) {
     wrongs = 0;
     firstMove = true;
     lastRed = -1;
+    const step = gameStep('go');
     if (level <= 1) {
-      const r = surroundRound(5);
+      const r = surroundRound(5, Math.random, SURROUND_KINDS[step - 1]);
       puzzle = null;
       board = r.board;
       goal = r.goal;
       left = Infinity;
     } else {
-      if (!queue.length) {
-        const bank = await loadBank();
-        if (!alive) return;
-        queue = shuffle(Math.random, levelPuzzles(bank, level));
-      }
-      puzzle = queue.shift();
+      const bank = await loadBank();
+      if (!alive) return;
+      const base = nextPuzzle(levelPuzzles(bank, level, step), solvedIds(), Math.random, lastId);
+      lastId = base.id;
+      puzzle = turnPuzzle(base, Math.floor(Math.random() * 8));
       board = puzzleBoard(puzzle);
       goal = puzzle.goal;
       left = goal.moves;
@@ -156,6 +165,7 @@ export function mount(screen) {
     if (grid.children.length !== board.n * board.n) buildGrid(board.n);
     // The goal is on the board for the browser checks (tools/browser/play.mjs).
     boardBox.dataset.goal = `${goal.type}:${goal.target}`;
+    boardBox.dataset.puzzle = puzzle ? puzzle.id : '';
     draw();
     await sayInstruction();
     if (alive) busy = false;
@@ -235,11 +245,10 @@ export function mount(screen) {
     const fell = goal.type === 'escape' && board.s[goal.target] !== BLUE;
     await speak(goal.type === 'capture' ? 'go.escaped' : fell ? 'go.lost' : 'go.danger');
     if (!alive) return;
+    // A wrong move is not a lost round. The round ends when the child solves the puzzle.
     wrongs += 1;
-    const res = await answer('go', false, spot);
+    await tryAgain(spot);
     if (!alive) return;
-    // After some hard rounds in a row, the game goes back to an easier level.
-    if (res.levelUp) return reloadGame();
     board = before;
     lastRed = -1;
     draw();
@@ -249,6 +258,7 @@ export function mount(screen) {
 
   async function surroundTap(p, spot) {
     if (!roads().includes(p)) {
+      wrongs += 1;
       spot.classList.remove('wiggle');
       void spot.offsetWidth;
       spot.classList.add('wiggle');
@@ -271,7 +281,13 @@ export function mount(screen) {
     sfx.pop();
     await wait(700);
     if (!alive) return;
-    const res = await answer('go', true, spot, [goal.type === 'escape' ? 'go.saved' : 'go.fell']);
+    // Few wrong moves: a good round, and the puzzle is kept as solved. Else it comes again later.
+    const good = wrongs <= GOOD_WRONGS;
+    if (good && puzzle) {
+      const solved = solvedIds();
+      if (!solved.includes(puzzle.id)) writeData(SOLVED, [...solved, puzzle.id]);
+    }
+    const res = await answer('go', true, spot, [goal.type === 'escape' ? 'go.saved' : 'go.fell'], good);
     if (!alive) return;
     if (res.levelUp) return reloadGame();
     await wait(300);

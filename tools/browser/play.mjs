@@ -17,7 +17,8 @@ const RUNS = [
   'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
-  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
+  'go:1', 'go:1.3', 'go:2', 'go:3.3', 'go:4.3', 'go:5', 'go:6', 'go:6.2',
+  'chess:1', 'chess:2.3', 'chess:3.3', 'chess:4.3', 'chess:5', 'chess:5.3', 'chess:6', 'chess:6.3', 'chess:7', 'chess:7.3', 'chess:8', 'chess:8.3', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
   'lessons:1', 'lessons:1.2', 'lessons:2.3', 'lessons:3.1', 'lessons:5.3.1', 'lessons:6.2.2', 'lessons:7.5',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
@@ -493,6 +494,7 @@ async function playOne(size, run) {
     } else if (game === 'go') {
       // Read the board and the goal, and play the good move from the rules of the game.
       const rules = await import('../../js/logic/go.js');
+      let puzzleId = '';
       await go('#/play/go');
       await check('start');
       for (let k = 0; k < 8 && !ok; k++) {
@@ -508,43 +510,80 @@ async function playOne(size, run) {
         if (type === 'surround') move = rules.group(board, Number(target)).libs[0];
         else move = rules.goodMoves({ type, target: Number(target) }, board, st.left)[0];
         if (move === undefined) throw new Error(`no good move for ${st.goal}`);
+        puzzleId = await pg.getAttribute('.go-board', 'data-puzzle');
         await tapAt(pg.locator('.go-spot').nth(move));
         await wait(1800);
         if ((await score(g)) > before) { ok = true; await dismissStar(); }
         else await check(`move ${k}`);
       }
       ok = ok || await scored(g, before, 6000);
+      // A puzzle with no wrong move is kept as solved on the device.
+      if (ok && puzzleId) {
+        const kept = await pg.evaluate(() => JSON.parse(localStorage.getItem('coine.go-solved') || '[]'));
+        if (!kept.includes(puzzleId)) { ok = false; note = `${puzzleId} is not kept`; } else note = `${puzzleId} kept`;
+      }
     } else if (game === 'chess') {
-      // Read the board, and play the moves of the shortest way from the rules of the game.
+      // Read the round from the board, and play the moves of the shortest way from the rules of the
+      // game. In the move rounds, play one wrong move first. In the safe rounds, try one square in danger.
       const rules = await import('../../js/logic/chess.js');
       await go('#/play/chess');
       await check('start');
-      const sqOf = (sel) => pg.$$eval(sel, (xs) => xs.map((x) => Number(x.dataset.sq ?? [...x.parentElement.children].indexOf(x))));
-      for (let k = 0; k < 10 && !ok; k++) {
+      let wrongDone = false;
+      let mode = '';
+      const tapSq = (sq) => tapAt(pg.locator('.chess-sq').nth(sq));
+      for (let k = 0; k < 16 && !ok; k++) {
         await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
-        if (level >= 4) {
-          const whites = await pg.$$eval('.chess-piece[data-white]', (xs) => xs.map((x) => ({ piece: x.dataset.piece, at: Number(x.dataset.sq) })));
-          const pawn = Number(await pg.getAttribute('.chess-piece.is-black', 'data-sq'));
-          const taker = whites.find((w) => rules.canTake(w, pawn, whites));
-          await tapAt(pg.locator('.chess-sq').nth(taker.at));
+        const st = await pg.evaluate(() => {
+          const b = document.querySelector('.chess-board');
+          return { round: JSON.parse(b.dataset.round), at: Number(b.dataset.at), picked: b.dataset.picked ? b.dataset.picked.split(',').map(Number) : [] };
+        });
+        const r = st.round;
+        mode = r.mode;
+        if (r.mode === 'take') {
+          await tapSq(r.whites[r.taker].at);
           await wait(400);
           await check('chosen');
-          await tapAt(pg.locator('.chess-sq').nth(pawn));
+          await tapSq(r.pawn);
+        } else if (r.mode === 'check' || r.mode === 'mate') {
+          const good = rules.goodWhiteMoves(r);
+          let move = good[0];
+          if (!wrongDone) {
+            wrongDone = true;
+            for (let i = 0; i < r.whites.length && move === good[0]; i++) {
+              const to = rules.legalMoves(r, i).find((sq) => !good.some((g) => g.i === i && g.to === sq));
+              if (to !== undefined) move = { i, to };
+            }
+          }
+          await tapSq(r.whites[move.i].at);
+          await wait(400);
+          await check('chosen');
+          await tapSq(move.to);
+          if (move !== good[0]) { await wait(3500); continue; }
         } else {
-          const piece = await pg.getAttribute('.chess-piece', 'data-piece');
-          const at = Number(await pg.getAttribute('.chess-piece', 'data-sq'));
-          const stars = await sqOf('.chess-sq.has-star');
-          const rocks = (await pg.$$eval('.chess-sq', (xs) => xs.map((x, i) => (x.querySelector('.chess-rock') ? i : -1)))).filter((i) => i >= 0);
-          const blocked = new Set(rocks);
-          const need = rules.fewestMoves(piece, at, stars, { blocked });
-          const next = rules.moves(piece, at, { blocked }).find((to) => rules.fewestMoves(piece, to, stars.filter((s) => s !== to), { blocked }) === need - 1);
-          await tapAt(pg.locator('.chess-sq').nth(next));
+          const state = { ...rules.startState(r), at: st.at, picked: st.picked };
+          const left = r.stars.filter((sq) => !st.picked.includes(sq));
+          const danger = r.mode === 'safe' ? rules.dangerOf(r) : new Map();
+          const opts = { blocked: new Set([...r.rocks, ...r.guards.map((x) => x.at)]), avoid: new Set(danger.keys()), takes: r.mode === 'pawns' };
+          const options = rules.moves(r.piece, st.at, { blocked: opts.blocked });
+          const bad = options.find((sq) => danger.has(sq));
+          if (r.mode === 'safe' && !wrongDone && bad !== undefined) {
+            wrongDone = true;
+            await tapSq(bad);
+            await wait(3000);
+            await check('danger');
+            continue;
+          }
+          const need = rules.fewestMoves(r.piece, st.at, left, opts);
+          const next = rules.stateMoves(state).filter((sq) => !danger.has(sq))
+            .find((to) => rules.fewestMoves(r.piece, to, left.filter((sq) => sq !== to), opts) === need - 1);
+          await tapSq(next);
         }
         await wait(1500);
         if ((await score(g)) > before) { ok = true; await dismissStar(); }
         else await check(`move ${k}`);
       }
       ok = ok || await scored(g, before, 6000);
+      note = mode;
     } else if (game === 'spot') {
       // Tap one place with no difference, then each difference on the right picture.
       await go('#/play/spot');

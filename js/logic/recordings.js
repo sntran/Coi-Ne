@@ -9,7 +9,7 @@ const NOT_SPOKEN = new Set([
   'music.record', 'music.playBack', 'music.beat', 'music.string', 'music.keyboard', 'music.map', 'music.lower',
   'music.higher', 'music.soundButton', 'music.labelsButton', 'music.zoomButton', 'music.tempoButton', 'music.resetBeat',
   'music.clearBeat', 'music.cell', 'music.mute', 'music.unmute', 'music.deleteTrack',
-  'go.board', 'go.spot', 'chess.board', 'chess.square', 'chess.rock', 'chess.pawn',
+  'go.board', 'go.spot', 'chess.board', 'chess.square', 'chess.rock', 'chess.pawn', 'chess.blackPiece', 'chess.blackKing',
   'spot.picture', 'seek.scene', 'seek.list', 'cards.deck', 'cards.pile', 'cards.card', 'fish.pond', 'fish.noButton',
   'lessons.replay', 'lessons.keys', 'lessons.notes', 'lessons.drum', 'lessons.key',
 ]);

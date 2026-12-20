@@ -5,6 +5,7 @@ import { seeded } from '../js/logic/random.js';
 import * as go from '../js/logic/go.js';
 import * as chess from '../js/logic/chess.js';
 import { decodeTerm } from '../tools/go-bank.mjs';
+import { MAX_LEVELS, STEPS } from '../js/logic/progress.js';
 
 const bank = readJson('data/go-puzzles.json');
 const P = (r, c) => go.point(5, r, c);
@@ -70,6 +71,87 @@ test('Go: the bank has the puzzles of levels 2 to 6', () => {
   // Only the hardest level hides the roads.
   assert.ok(six.some((p) => p.hideRoads));
   assert.deepEqual(go.levelPuzzles(bank, 1), []);
+});
+
+test('Go: each puzzle has one level and one step, and the steps go from easy to hard', () => {
+  assert.deepEqual(go.GO_STEPS, STEPS.go);
+  assert.equal(go.GO_STEPS.length, MAX_LEVELS.go);
+  assert.equal(go.SURROUND_KINDS.length, go.GO_STEPS[0]);
+  let count = 0;
+  for (let level = 2; level <= MAX_LEVELS.go; level++) {
+    for (let step = 1; step <= go.GO_STEPS[level - 1]; step++) {
+      const list = go.levelPuzzles(bank, level, step);
+      assert.ok(list.length >= 3, `level ${level} step ${step}`);
+      count += list.length;
+      // Fewer towers first.
+      for (let i = 1; i < list.length; i++) assert.ok(list[i].blue.length + list[i].red.length >= list[i - 1].blue.length + list[i - 1].red.length);
+    }
+    assert.equal(go.levelPuzzles(bank, level).length, go.levelPuzzles(bank, level, null).length);
+  }
+  assert.equal(count, bank.length);
+  // A later step never has fewer moves than the step before it in the same level.
+  for (let level = 2; level <= MAX_LEVELS.go; level++) {
+    const most = (step) => Math.max(...go.levelPuzzles(bank, level, step).map((p) => p.goal.moves));
+    for (let step = 2; step <= go.GO_STEPS[level - 1]; step++) assert.ok(most(step) >= most(step - 1));
+  }
+  // The roads are hidden only in the last step.
+  assert.ok(bank.filter((p) => p.hideRoads).every((p) => go.puzzlePlace(p).join() === '6,2'));
+});
+
+test('Go: the next puzzle is a new one, and an old one comes again when all are solved', () => {
+  const list = go.levelPuzzles(bank, 3, 3);
+  const rand = seeded(5);
+  const solved = [];
+  let last = null;
+  for (let i = 0; i < list.length; i++) {
+    const p = go.nextPuzzle(list, solved, rand, last);
+    assert.ok(!solved.includes(p.id), 'a new puzzle first');
+    // One of the two easiest new puzzles.
+    assert.ok(list.filter((x) => !solved.includes(x.id)).slice(0, 2).includes(p));
+    solved.push(p.id);
+    last = p.id;
+  }
+  for (let i = 0; i < 20; i++) {
+    const p = go.nextPuzzle(list, solved, rand, last);
+    assert.ok(list.includes(p));
+    assert.notEqual(p.id, last);
+    last = p.id;
+  }
+  assert.equal(go.nextPuzzle([], [], rand), null);
+});
+
+test('Go: a turned or mirrored puzzle has the same answer at its new place', () => {
+  const n = 5;
+  for (let k = 0; k < 8; k++) {
+    const seen = new Set();
+    for (let p = 0; p < n * n; p++) seen.add(go.turnPoint(n, p, k));
+    assert.equal(seen.size, n * n, `turn ${k} moves each point to its own place`);
+  }
+  assert.equal(go.turnPoint(5, 0, 0), 0);
+  assert.equal(go.turnPoint(5, 0, 1), 4);
+  assert.equal(go.turnPoint(5, 0, 2), 24);
+  // The capture puzzles are fast to check. The escape puzzles need the deep search, so only some.
+  const quick = bank.filter((p) => p.goal.type === 'capture');
+  for (const p of quick) {
+    for (let k = 0; k < 8; k++) {
+      const q = go.turnPuzzle(p, k);
+      assert.ok(go.isGoodMove(q.goal, go.puzzleBoard(q), q.goal.moves, q.answer), `${p.id} turn ${k}`);
+    }
+  }
+  for (const id of ['escape_capture-01', 'escape_extend-06']) {
+    const p = bank.find((x) => x.id === id);
+    const q = go.turnPuzzle(p, 5);
+    assert.deepEqual(go.goodMoves(q.goal, go.puzzleBoard(q), 1), [q.answer], id);
+  }
+});
+
+test('Go: level 1 has a step for each kind of place', () => {
+  const roads = { corner: 2, edge: 3, middle: 4 };
+  go.SURROUND_KINDS.forEach((kind) => {
+    const r = go.surroundRound(5, seeded(3), kind);
+    assert.equal(r.kind, kind);
+    assert.equal(go.group(r.board, r.goal.target).libs.length, roads[kind]);
+  });
 });
 
 test('Go: the answer of each puzzle is a good move', () => {
@@ -149,32 +231,41 @@ test('Chess: the fewest moves to pick up all the stars', () => {
 test('Chess: in levels 1 and 2, each star is one move from the last one', () => {
   const rand = seeded(3);
   for (const level of [1, 2]) {
-    for (let i = 0; i < 40; i++) {
-      const r = chess.starRound(level, rand);
-      assert.equal(r.stars.length, level === 1 ? 2 : 3);
-      let at = r.start;
-      for (const s of r.stars) {
-        assert.ok(chess.canMove(r.piece, at, s), `${r.piece} ${at} -> ${s}`);
-        at = s;
+    for (let step = 1; step <= 3; step++) {
+      for (let i = 0; i < 30; i++) {
+        const r = chess.makeRound(level, step, rand);
+        assert.equal(r.mode, 'stars');
+        assert.equal(r.stars.length, level === 1 ? step : step + 1);
+        let at = r.start;
+        for (const s of r.stars) {
+          assert.ok(chess.canMove(r.piece, at, s), `${r.piece} ${at} -> ${s}`);
+          at = s;
+        }
+        if (level === 1) assert.notEqual(r.piece, 'knight');
+        if (level === 2 && step !== 2) assert.equal(r.piece, 'knight');
       }
-      if (level === 1) assert.notEqual(r.piece, 'knight');
     }
   }
 });
 
 test('Chess: in level 3, the limit is the fewest moves, and rocks block the way', () => {
   const rand = seeded(5);
-  for (let i = 0; i < 40; i++) {
-    const r = chess.starRound(3, rand);
-    assert.equal(r.rocks.length, 3);
-    assert.ok(r.limit >= 3 && r.limit <= 4);
-    assert.equal(chess.fewestMoves(r.piece, r.start, r.stars, { blocked: new Set(r.rocks) }), r.limit);
-    assert.ok(!r.rocks.includes(r.start) && r.stars.every((s) => !r.rocks.includes(s)));
+  const want = [[2, 2, 3, 3], [3, 2, 3, 4], [3, 3, 4, 5]];
+  for (let step = 1; step <= 3; step++) {
+    const [rocks, stars, low, high] = want[step - 1];
+    for (let i = 0; i < 30; i++) {
+      const r = chess.makeRound(3, step, rand);
+      assert.equal(r.rocks.length, rocks);
+      assert.equal(r.stars.length, stars);
+      assert.ok(r.limit >= low && r.limit <= high);
+      assert.equal(chess.fewestMoves(r.piece, r.start, r.stars, { blocked: new Set(r.rocks) }), r.limit);
+      assert.ok(!r.rocks.includes(r.start) && r.stars.every((s) => !r.rocks.includes(s)));
+    }
   }
 });
 
 test('Chess: a star round ends when all the stars are picked up, or when no move is left', () => {
-  let s = chess.startState({ n: 5, piece: 'rook', start: 0, stars: [4, 24], rocks: [], limit: 2 });
+  let s = chess.startState({ mode: 'stars', n: 5, piece: 'rook', start: 0, stars: [4, 24], rocks: [], limit: 2 });
   let r = chess.stepTo(s, 6);
   assert.equal(r.ok, false);
   r = chess.stepTo(s, 4);
@@ -182,18 +273,152 @@ test('Chess: a star round ends when all the stars are picked up, or when no move
   assert.equal(r.done, false);
   r = chess.stepTo(r.state, 24);
   assert.equal(r.done, true);
-  s = chess.startState({ n: 5, piece: 'rook', start: 0, stars: [4, 24], rocks: [], limit: 2 });
+  s = chess.startState({ mode: 'stars', n: 5, piece: 'rook', start: 0, stars: [4, 24], rocks: [], limit: 2 });
   r = chess.stepTo(chess.stepTo(s, 1).state, 2);
   assert.equal(r.out, true);
 });
 
 test('Chess: in level 4, exactly one white piece can take the black pawn', () => {
   const rand = seeded(11);
-  for (let i = 0; i < 60; i++) {
-    const r = chess.takeRound(rand);
-    const takers = r.whites.filter((w) => chess.canTake(w, r.pawn, r.whites));
-    assert.equal(takers.length, 1);
-    assert.equal(r.whites.indexOf(takers[0]), r.taker);
-    assert.equal(new Set([r.pawn, ...r.whites.map((w) => w.at)]).size, r.whites.length + 1);
+  for (let step = 1; step <= 3; step++) {
+    for (let i = 0; i < 40; i++) {
+      const r = chess.makeRound(4, step, rand);
+      assert.equal(r.whites.length, step + 1);
+      const takers = r.whites.filter((w) => chess.canTake(w, r.pawn, r.whites));
+      assert.equal(takers.length, 1);
+      assert.equal(r.whites.indexOf(takers[0]), r.taker);
+      assert.equal(new Set([r.pawn, ...r.whites.map((w) => w.at)]).size, r.whites.length + 1);
+    }
   }
+});
+
+test('Chess: a pawn stops a sliding piece, and a taken pawn goes away', () => {
+  // A rook at 0 and pawns at 2 and 4 in the top row: it must take 2 first, then 4.
+  assert.equal(chess.fewestMoves('rook', 0, [2, 4], { takes: true }), 2);
+  assert.equal(chess.fewestMoves('rook', 0, [4, 2], { takes: true }), 2);
+  let s = chess.startState({ mode: 'pawns', n: 5, piece: 'rook', start: 0, stars: [2, 4], rocks: [], limit: 2 });
+  assert.equal(chess.stepTo(s, 4).ok, false, 'the pawn at 2 is in the way');
+  const r = chess.stepTo(s, 2);
+  assert.ok(r.ok && r.got);
+  s = r.state;
+  assert.ok(chess.stepTo(s, 4).done);
+  // A rock between the pawns: the rook goes around it.
+  assert.equal(chess.fewestMoves('rook', 0, [2, 4], { takes: true, blocked: new Set([3]) }), 4);
+});
+
+test('Chess: in level 5, the limit is the fewest moves to take all the pawns', () => {
+  const rand = seeded(13);
+  const want = [[2, 0, 2, 3], [3, 0, 3, 4], [3, 2, 4, 5]];
+  for (let step = 1; step <= 3; step++) {
+    const [pawns, rocks, low, high] = want[step - 1];
+    for (let i = 0; i < 30; i++) {
+      const r = chess.makeRound(5, step, rand);
+      assert.equal(r.mode, 'pawns');
+      assert.equal(r.stars.length, pawns);
+      assert.equal(r.rocks.length, rocks);
+      assert.ok(r.limit >= low && r.limit <= high);
+      assert.equal(chess.fewestMoves(r.piece, r.start, r.stars, { blocked: new Set(r.rocks), takes: true }), r.limit);
+      assert.equal(new Set([r.start, ...r.stars, ...r.rocks]).size, 1 + pawns + rocks);
+    }
+  }
+});
+
+test('Chess: the squares that black pieces can take', () => {
+  const C = (r, c) => r * 5 + c;
+  const map = chess.attackMap([{ piece: 'rook', at: C(0, 0) }, { piece: 'bishop', at: C(0, 2) }]);
+  // The rook stops at the bishop (it guards it), and the bishop goes down both diagonals.
+  assert.ok(map.has(C(0, 1)) && map.has(C(0, 2)) && !map.has(C(0, 3)));
+  assert.ok(map.has(C(4, 0)) && map.has(C(1, 1)) && map.has(C(2, 4)));
+  assert.ok(!map.has(C(2, 2)));
+  // A rock stops the rook.
+  assert.ok(!chess.attackMap([{ piece: 'rook', at: 0 }], 5, new Set([5])).has(10));
+});
+
+test('Chess: in level 6, the king walks to the star by safe squares', () => {
+  const rand = seeded(17);
+  for (let step = 1; step <= 3; step++) {
+    for (let i = 0; i < 30; i++) {
+      const r = chess.makeRound(6, step, rand);
+      assert.equal(r.mode, 'safe');
+      assert.equal(r.piece, 'king');
+      assert.equal(r.guards.length, step);
+      const danger = chess.dangerOf(r);
+      assert.ok(!danger.has(r.start) && r.stars.every((s) => !danger.has(s)));
+      const blocked = new Set(r.guards.map((g) => g.at));
+      assert.equal(chess.fewestMoves('king', r.start, r.stars, { blocked, avoid: new Set(danger.keys()) }), r.limit);
+      assert.ok(chess.fewestMoves('king', r.start, r.stars, { blocked }) < r.limit, 'the danger makes the way longer');
+      // A step to a square in danger is not allowed, and it names the black piece.
+      const s = chess.startState(r);
+      for (const to of chess.moves('king', r.start, { blocked })) {
+        const m = chess.stepTo(s, to);
+        assert.equal(m.ok, !danger.has(to));
+        if (!m.ok) assert.equal(m.guard, danger.get(to));
+      }
+    }
+  }
+});
+
+test('Chess: check, escape, checkmate, and stalemate', () => {
+  const C = (r, c) => r * 5 + c;
+  // The black king in the corner. The white king and a queen.
+  const round = { mode: 'mate', n: 5, king: C(0, 0), rocks: [], whites: [{ piece: 'king', at: C(2, 2) }, { piece: 'queen', at: C(4, 1) }] };
+  assert.ok(!chess.inCheck(round.whites, round.king));
+  // Queen to b4 (1, 1): the white king guards it. Checkmate.
+  const mate = chess.judgeMove(round, 1, C(1, 1));
+  assert.ok(mate.check && mate.mate);
+  // Queen to (0, 1): check, but no guard. The king takes the queen.
+  const take = chess.judgeMove(round, 1, C(0, 1));
+  assert.ok(take.check && !take.mate);
+  assert.equal(take.escape, C(0, 1));
+  // Queen to (2, 1): no check, and the king has no square. Stalemate.
+  const draw = chess.judgeMove(round, 1, C(2, 1));
+  assert.ok(!draw.check && draw.stalemate);
+  // The white king cannot go next to the black king.
+  assert.ok(!chess.legalMoves(round, 0).includes(C(1, 1)));
+  // A piece cannot take the black king.
+  const r2 = { ...round, whites: [{ piece: 'king', at: C(4, 4) }, { piece: 'rook', at: C(0, 3) }] };
+  assert.ok(!chess.legalMoves(r2, 1).includes(C(0, 0)));
+});
+
+test('Chess: in level 7, the white pieces do not give check, and a move can', () => {
+  const rand = seeded(19);
+  for (let step = 1; step <= 3; step++) {
+    for (let i = 0; i < 30; i++) {
+      const r = chess.makeRound(7, step, rand);
+      assert.equal(r.mode, 'check');
+      assert.equal(r.whites.length, step);
+      assert.ok(!chess.inCheck(r.whites, r.king, 5, r.rocks));
+      const good = chess.goodWhiteMoves(r);
+      assert.ok(good.length >= 1);
+      if (step === 3) assert.ok(good.length <= 2);
+      for (const { i: k, to } of good) assert.ok(chess.inCheck(chess.moveWhite(r, k, to), r.king, 5, r.rocks));
+    }
+  }
+});
+
+test('Chess: in level 8, one move gives checkmate', () => {
+  const rand = seeded(23);
+  for (let step = 1; step <= 3; step++) {
+    for (let i = 0; i < 25; i++) {
+      const r = chess.makeRound(8, step, rand);
+      assert.equal(r.mode, 'mate');
+      assert.equal(r.whites[0].piece, 'king');
+      assert.equal(r.whites.length, step === 3 ? 3 : 2);
+      if (step === 1) assert.equal(r.whites[1].piece, 'queen');
+      if (step === 2) assert.equal(r.whites[1].piece, 'rook');
+      const n = 5;
+      const near = (a, b) => Math.max(Math.abs(Math.floor(a / n) - Math.floor(b / n)), Math.abs((a % n) - (b % n))) <= 1;
+      assert.ok(!near(r.whites[0].at, r.king));
+      assert.ok(!chess.inCheck(r.whites, r.king));
+      assert.ok(chess.escapes(r.whites, r.king).length >= 1, 'the black king can move now');
+      const good = chess.goodWhiteMoves(r);
+      assert.ok(good.length >= 1 && good.length <= (step === 3 ? 1 : 2));
+      for (const { i: k, to } of good) assert.ok(chess.judgeMove(r, k, to).mate);
+    }
+  }
+});
+
+test('Chess: each level has 3 steps', () => {
+  assert.deepEqual(chess.CHESS_STEPS, STEPS.chess);
+  assert.equal(chess.CHESS_STEPS.length, MAX_LEVELS.chess);
 });

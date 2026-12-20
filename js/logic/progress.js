@@ -40,7 +40,7 @@ export const MAX_LEVELS = Object.freeze({
   bitmat: 2,
   rongran: 2,
   go: 6,
-  chess: 4,
+  chess: 8,
   spot: 3,
   seek: 4,
   cards: 3,
@@ -69,6 +69,10 @@ export const STEPS = Object.freeze({
   oanquan: [1, 2, 3],
   // The lessons of each unit of Học đàn (LESSON_COUNTS in lessons.js).
   lessons: [6, 6, 6, 6, 6, 6, 5],
+  // The steps of Cờ vây (GO_STEPS in go.js).
+  go: [3, 2, 3, 3, 3, 2],
+  // The steps of Cờ vua (CHESS_STEPS in chess.js).
+  chess: [3, 3, 3, 3, 3, 3, 3, 3],
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc

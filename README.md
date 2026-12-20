@@ -88,9 +88,11 @@ logic module of the game, for example `RANGES` in `js/logic/numbers.js`.
 | Rồng rắn lên mây | The doctor runs faster. |
 | Ô ăn quan | Sỏi plays better. |
 | Học đàn | Each step is the next lesson of the unit. See the row of Học đàn below. |
+| Cờ vây | Each step is a new idea, from easy to hard. See the row of Cờ vây below. |
+| Cờ vua | Each level has 3 steps, from easy to hard. See the row of Cờ vua below. |
 
 Tô màu, Nhạc cụ, and Lễ hội are free play. Oẳn tù tì is a game of chance. These games have no steps.
-Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Tìm đồ, Cảm xúc, Cờ vây, Cờ vua, Bài trái cây, and Câu cá have no steps yet. Their levels change the game,
+Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Tìm đồ, Cảm xúc, Bài trái cây, and Câu cá have no steps yet. Their levels change the game,
 but inside a level each round is the same.
 
 ### Settings for parents
@@ -173,15 +175,19 @@ one leg is out. In Coi Nè, a game has one or two songs, because each word is on
 
 ### Thinking games (Trò chơi trí tuệ)
 
-These games are small puzzles and card games. The child thinks before a move. Most boards have 5 x 5 places,
+These games are small puzzles and card games. The child thinks before a move. In Cờ vây and Cờ vua,
+each level has steps from easy to hard. The level and the step stay on the device, so the next time the
+child plays, the puzzles start at the same place, not at the start. One round is one puzzle: a wrong
+move only gets a kind "Thử lại nha", and a puzzle with not more than 1 wrong move is a good round.
+After 3 good rounds the step goes up, and after 2 hard rounds it goes down. Most boards have 5 x 5 places,
 so each place is large enough for a small finger. The last two levels of Cờ vây have 7 x 7 places,
 for older children. In the card games, Sỏi is the other player. Sỏi does not always play the best
 card, so a young child can win too.
 
 | Game | Levels |
 | --- | --- |
-| Cờ vây (Go with castles) | A stone is a castle tower. Towers that touch (up, down, left, or right) make a fort. The empty places next to a fort are its roads, and a fort with no road falls. Dashed rings show the roads, and a fort with one road shakes. 1: one red tower stands alone; build on all its roads (2 in a corner, 3 on an edge, 4 in the middle). 2: catch a red tower in 1 move. 3: save the blue fort in 1 move: get more roads, join another blue tower, or catch a red tower. 4: catch or save in 2 or 3 moves; Red answers each move. 5: a board of 7 x 7, catch or save in 1 or 2 moves. 6: a board of 7 x 7, catch or save in 3 moves (ladders and nets); some nets show no rings, and the child counts the roads. After a wrong move, Red plays to show why, and then the board goes back. After 2 wrong moves, the answer place glows. |
-| Cờ vua (Chess) | The child learns how each piece moves. At the first round, the piece shows two of its moves while the voice tells how it moves. Dots show the squares that the piece can go to. 1: the rook, the bishop, the king, or the queen picks up 2 stars; each star is one move away. 2: the knight comes too, with 3 stars. 3: rocks block the way, and the child picks up the stars in the fewest moves (the green dots show the moves that are left). 4: two or three white pieces and one black pawn; only one piece can take the pawn. Tap a piece to see its moves, then tap the pawn. |
+| Cờ vây (Go with castles) | A stone is a castle tower. Towers that touch (up, down, left, or right) make a fort. The empty places next to a fort are its roads, and a fort with no road falls. Dashed rings show the roads, and a fort with one road shakes. The 83 puzzles have levels and steps by their idea. 1: one red tower stands alone; build on all its roads. Steps: a corner (2 roads), an edge (3), the middle (4). 2: catch a red tower in 1 move. Steps: few towers, more towers. 3: save the blue fort in 1 move. Steps: get more roads, join another blue tower, catch a red tower. 4: 2 or 3 moves; Red answers each move. Steps: chase on the edge, other 2-move puzzles, 3 moves. 5: a board of 7 x 7. Steps: save in 1 move by running or joining, save by a catch or catch in 2 moves, save in 2 moves. 6: a board of 7 x 7, 3 moves. Steps: chases and ladders, then nets; some nets show no rings, and the child counts the roads. A puzzle that the child solves with not more than 1 wrong move is kept on the device, and the puzzles that the child has not solved come first. Each puzzle is turned or mirrored at random, so an old idea looks new. After a wrong move, Red plays to show why, and then the board goes back. After 2 wrong moves, the answer place glows. |
+| Cờ vua (Chess) | The child learns chess one idea at a time. At the first round of a level, Sỏi tells the idea, and in levels 1 to 3 the piece shows two of its moves. Dots show the squares that a piece can go to. Each level has 3 steps. 1: the rook, the bishop, the king, or the queen picks up stars; each star is one move away (1, 2, then 3 stars). 2: the knight (2 stars, any piece with 3 stars, then the knight with 4 stars). 3: rocks block the way, and the child picks up the stars in the fewest moves; the green dots show the moves that are left (3 moves, 3 or 4, then 3 stars in 4 or 5). 4: only one white piece can take the black pawn (2, 3, then 4 white pieces). Tap a piece to see its moves, then tap the pawn. 5: one piece takes all the black pawns in the fewest moves; a pawn stops a rook, a bishop, or a queen (2 pawns, 3 pawns, then 3 pawns and rocks). 6: the white king walks to the star, and it must not go to a square that a black piece can take (1, 2, then 3 black pieces). In step 1, the squares in danger show red from the start. In steps 2 and 3, a square in danger shows red only after the king tries it, and after 2 wrong moves all of them show. 7: check: move one white piece so that it can take the black king on the next move (1, 2, then 3 white pieces with rocks). 8: checkmate in one move: the black king is in check and has no safe square (king and queen, king and rook, then king and two pieces with only one good move). After a wrong move, the black king runs away, and the board goes back. After 2 wrong moves, the piece of the answer shines. The puzzles are made new each time by the rules, and each one is checked to have an answer. |
 | Bài trái cây (Fruit cards) | A card has 1 to 5 pictures of one fruit. Put a card on the middle card when it has the same fruit, or (from level 2) the same number. A Sỏi card goes on any card, and then the player chooses the next fruit. With no card that matches, take a card from the pile. When the two players take a card, one after the other, a new middle card with another fruit comes (or, when all those cards are in the hands, only the fruit changes), so that a game cannot go on forever. Sỏi sometimes does not see a card that matches, but not when its hand is much larger than the hand of the child. The first player with no cards wins. 1: 2 fruits, numbers to 3, the same fruit. 2: 3 fruits, the same fruit or the same number. 3: 4 fruits, numbers to 5. The rules come from the old card games of the Crazy Eights family. |
 | Câu cá (Go fish) | Each water animal has two cards, and two cards that are the same make a pair. Tap a card to ask Sỏi for that animal. If Sỏi does not have it: "Đi câu!" Tap the pond to take a card. When Sỏi asks, give the card, or tap "Không có" (I do not have it). If the child has the card, Sỏi asks the child kindly to look again. At the end, Sỏi and the child count their pairs. 1: 4 animals. 2: 6 animals. 3: 8 animals, and Sỏi remembers what the child asked for. |
 
@@ -478,7 +484,7 @@ The About page in the app shows the source and the license of each picture. The 
 There are no ads, no analytics, no cookies, no accounts, and no data collection.
 The site sends no requests to other sites, except the one request for the Tailwind CSS script.
 Flock Ahead uses the camera, the location, and the motion sensors in the tablet. Nothing leaves the tablet.
-All saved data (settings, levels, and the Gallery) stays in the `localStorage` of the browser.
+All saved data (settings, levels and steps, the solved Go puzzles, and the Gallery) stays in the `localStorage` of the browser.
 
 ## Technology
 

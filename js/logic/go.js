@@ -349,9 +349,15 @@ export function inDanger(board) {
   return out.sort((a, b) => a - b);
 }
 
+// Each level has steps. A step is a new idea, and the steps go from easy to hard.
+// Level 1: corner, edge, then middle. Levels 2 to 6: see puzzlePlace.
+export const GO_STEPS = [3, 2, 3, 3, 3, 2];
+export const SURROUND_KINDS = ['corner', 'edge', 'middle'];
+
 // Level 1: one red tower stands alone. Red does not move. The child builds on all of its roads.
+// A tower in the corner has 2 roads, on an edge 3, and in the middle 4.
 export function surroundRound(n = 5, rand = Math.random, kind = null) {
-  const kinds = ['corner', 'edge', 'middle'];
+  const kinds = SURROUND_KINDS;
   const k = kind || kinds[Math.floor(rand() * kinds.length)];
   const pick = (list) => list[Math.floor(rand() * list.length)];
   const last = n - 1;
@@ -371,21 +377,86 @@ export function surroundRound(n = 5, rand = Math.random, kind = null) {
 }
 
 /**
- * The puzzles of one level. Level 1 has no puzzle list (see surroundRound).
- * Levels 2 to 4 have a board of 5 x 5. Level 2: catch a red tower in 1 move. Level 3: save the
- * blue fort in 1 move. Level 4: catch or save in 2 or 3 moves.
- * Levels 5 and 6 have a board of 7 x 7. Level 5: catch or save in 1 or 2 moves.
- * Level 6: catch or save in 3 moves, with ladders and nets. Some nets do not show the roads.
+ * The level and the step of a puzzle from the bank.
+ * Level 2 (5 x 5): catch in 1 move. Step 1: few towers. Step 2: more towers.
+ * Level 3 (5 x 5): save in 1 move. Step 1: run away (extend). Step 2: join a friend (connect).
+ *   Step 3: catch a red tower to save the fort.
+ * Level 4 (5 x 5): 2 or 3 moves. Step 1: chase on the edge. Step 2: the other 2-move puzzles.
+ *   Step 3: 3 moves.
+ * Level 5 (7 x 7): Step 1: save in 1 move by running away or by joining a friend.
+ *   Step 2: save in 1 move by a catch, or catch in 2 moves. Step 3: save in 2 moves.
+ * Level 6 (7 x 7): 3 moves. Step 1: chases and ladders. Step 2: nets, and some nets do not show the roads.
+ * @returns {[number, number]}
  */
-export function levelPuzzles(bank, level) {
+export function puzzlePlace(p) {
+  const { type, moves } = p.goal;
+  const t = p.template;
+  if (p.size <= 5) {
+    if (moves === 1 && type === 'capture') return [2, p.blue.length + p.red.length <= 5 ? 1 : 2];
+    if (moves === 1) return [3, t === 'escape_extend' ? 1 : t === 'escape_connect' ? 2 : 3];
+    if (moves === 2) return [4, t.startsWith('edge_chase') ? 1 : 2];
+    return [4, 3];
+  }
+  if (moves === 1 && type === 'escape' && (t === 'escape_extend' || t === 'escape_connect')) return [5, 1];
+  if (moves === 1 || (moves === 2 && type === 'capture')) return [5, 2];
+  if (moves === 2) return [5, 3];
+  return [6, t === 'net' ? 2 : 1];
+}
+
+/**
+ * The puzzles of one level, or of one step of a level, from easy to hard: fewer towers first.
+ * Level 1 has no puzzle list (see surroundRound).
+ */
+export function levelPuzzles(bank, level, step = null) {
   if (level <= 1) return [];
-  const small = bank.filter((p) => p.size === 5);
-  const large = bank.filter((p) => p.size === 7);
-  if (level === 2) return small.filter((p) => p.goal.type === 'capture' && p.goal.moves === 1);
-  if (level === 3) return small.filter((p) => p.goal.type === 'escape' && p.goal.moves === 1);
-  if (level === 4) return small.filter((p) => p.goal.moves >= 2);
-  if (level === 5) return large.filter((p) => p.goal.moves <= 2);
-  return large.filter((p) => p.goal.moves >= 3);
+  const size = (p) => p.blue.length + p.red.length;
+  return bank
+    .filter((p) => {
+      const [l, s] = puzzlePlace(p);
+      return l === level && (step === null || s === step);
+    })
+    .sort((a, b) => size(a) - size(b) || (a.id < b.id ? -1 : 1));
+}
+
+/**
+ * The next puzzle. A puzzle that the child has not solved well comes first, so that each time
+ * the child plays, the puzzles are new. When the child solved all of them, an old one comes again.
+ * @param {string[]} solved the ids of the puzzles that the child solved well (kept on the device).
+ */
+export function nextPuzzle(list, solved, rand = Math.random, lastId = null) {
+  if (!list.length) return null;
+  const done = new Set(solved);
+  const fresh = list.filter((p) => !done.has(p.id) && p.id !== lastId);
+  // Some change in the order: one of the first two new puzzles.
+  if (fresh.length) return fresh[Math.floor(rand() * Math.min(2, fresh.length))];
+  const old = list.filter((p) => p.id !== lastId);
+  const from = old.length ? old : list;
+  return from[Math.floor(rand() * from.length)];
+}
+
+/** A point after a turn or a mirror of the board. k is 0 to 7, and 0 makes no change. */
+export function turnPoint(n, p, k) {
+  const r = Math.floor(p / n);
+  const c = p % n;
+  const z = n - 1;
+  const [r2, c2] = [[r, c], [c, z - r], [z - r, z - c], [z - c, r], [r, z - c], [c, r], [z - r, c], [z - c, z - r]][k];
+  return r2 * n + c2;
+}
+
+/**
+ * The same puzzle, turned or mirrored. The rules of Go do not change, so the answer is the same
+ * move, at its new place. The child sees a new picture of an old idea.
+ */
+export function turnPuzzle(p, k) {
+  const f = (q) => turnPoint(p.size, q, k);
+  return {
+    ...p,
+    blue: p.blue.map(f),
+    red: p.red.map(f),
+    goal: { ...p.goal, target: f(p.goal.target) },
+    answer: f(p.answer),
+    turn: k,
+  };
 }
 
 /** The start board of a puzzle from the bank. */
