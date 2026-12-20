@@ -8,7 +8,7 @@ const NOT_SPOKEN = new Set([
   'chichi.hand', 'nuna.leg', 'loco.stone', 'bitmat.field', 'rongran.friend', 'rongran.doctor',
   'music.record', 'music.playBack', 'music.beat', 'music.string',
   'go.board', 'go.spot', 'chess.board', 'chess.square', 'chess.rock', 'chess.pawn',
-  'spot.picture', 'seek.scene', 'seek.list',
+  'spot.picture', 'seek.scene', 'seek.list', 'cards.deck', 'cards.pile', 'cards.card', 'fish.pond', 'fish.noButton',
 ]);
 const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'chess.piece.'];
 

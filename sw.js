@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '1e999df85111';
+const VERSION = '8a3a8c8e6c5f';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-20';
 const CACHE = `coine-${VERSION}`;
@@ -38,6 +38,7 @@ const FILES = [
   './js/core/update.js',
   './js/core/where-scenes.js',
   './js/games/bitmat.js',
+  './js/games/cards.js',
   './js/games/chess.js',
   './js/games/chichi.js',
   './js/games/choichuyen.js',
@@ -45,6 +46,7 @@ const FILES = [
   './js/games/dots.js',
   './js/games/feelings.js',
   './js/games/festival.js',
+  './js/games/fish.js',
   './js/games/go.js',
   './js/games/letters.js',
   './js/games/loco.js',
@@ -69,6 +71,7 @@ const FILES = [
   './js/games/trace.js',
   './js/games/where.js',
   './js/logic/bitmat.js',
+  './js/logic/cards.js',
   './js/logic/chess.js',
   './js/logic/chichi.js',
   './js/logic/choichuyen.js',
@@ -78,6 +81,7 @@ const FILES = [
   './js/logic/dots.js',
   './js/logic/feelings.js',
   './js/logic/festival.js',
+  './js/logic/fish.js',
   './js/logic/go.js',
   './js/logic/letters.js',
   './js/logic/loco.js',

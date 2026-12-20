@@ -28,7 +28,7 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
    The first group has the learning games. The second group has the folk games (Trò chơi dân gian).
-   The third group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles.
+   The third group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles, and two card games.
    The last group has the explore games: the floating market, the instruments, the festivals,
    Flock Ahead, a game for the car, and Smashterpiece, a game to carve a statue from a block of stone.
    The **sticker book** button is at the left of Sỏi.
@@ -89,7 +89,7 @@ logic module of the game, for example `RANGES` in `js/logic/numbers.js`.
 | Ô ăn quan | Sỏi plays better. |
 
 Tô màu, Nhạc cụ, and Lễ hội are free play. Oẳn tù tì is a game of chance. These games have no steps.
-Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Tìm đồ, Cảm xúc, Cờ vây, and Cờ vua have no steps yet. Their levels change the game,
+Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Tìm đồ, Cảm xúc, Cờ vây, Cờ vua, Bài trái cây, and Câu cá have no steps yet. Their levels change the game,
 but inside a level each round is the same.
 
 ### Settings for parents
@@ -171,14 +171,17 @@ one leg is out. In Coi Nè, a game has one or two songs, because each word is on
 
 ### Thinking games (Trò chơi trí tuệ)
 
-These games are small puzzles. The child thinks before a move. Most boards have 5 x 5 places,
+These games are small puzzles and card games. The child thinks before a move. Most boards have 5 x 5 places,
 so each place is large enough for a small finger. The last two levels of Cờ vây have 7 x 7 places,
-for older children.
+for older children. In the card games, Sỏi is the other player. Sỏi does not always play the best
+card, so a young child can win too.
 
 | Game | Levels |
 | --- | --- |
 | Cờ vây (Go with castles) | A stone is a castle tower. Towers that touch (up, down, left, or right) make a fort. The empty places next to a fort are its roads, and a fort with no road falls. Dashed rings show the roads, and a fort with one road shakes. 1: one red tower stands alone; build on all its roads (2 in a corner, 3 on an edge, 4 in the middle). 2: catch a red tower in 1 move. 3: save the blue fort in 1 move: get more roads, join another blue tower, or catch a red tower. 4: catch or save in 2 or 3 moves; Red answers each move. 5: a board of 7 x 7, catch or save in 1 or 2 moves. 6: a board of 7 x 7, catch or save in 3 moves (ladders and nets); some nets show no rings, and the child counts the roads. After a wrong move, Red plays to show why, and then the board goes back. After 2 wrong moves, the answer place glows. |
 | Cờ vua (Chess) | The child learns how each piece moves. At the first round, the piece shows two of its moves while the voice tells how it moves. Dots show the squares that the piece can go to. 1: the rook, the bishop, the king, or the queen picks up 2 stars; each star is one move away. 2: the knight comes too, with 3 stars. 3: rocks block the way, and the child picks up the stars in the fewest moves (the green dots show the moves that are left). 4: two or three white pieces and one black pawn; only one piece can take the pawn. Tap a piece to see its moves, then tap the pawn. |
+| Bài trái cây (Fruit cards) | A card has 1 to 5 pictures of one fruit. Put a card on the middle card when it has the same fruit, or (from level 2) the same number. A Sỏi card goes on any card, and then the player chooses the next fruit. With no card that matches, take a card from the pile. When the two players take a card, one after the other, a new middle card with another fruit comes (or, when all those cards are in the hands, only the fruit changes), so that a game cannot go on forever. Sỏi sometimes does not see a card that matches, but not when its hand is much larger than the hand of the child. The first player with no cards wins. 1: 2 fruits, numbers to 3, the same fruit. 2: 3 fruits, the same fruit or the same number. 3: 4 fruits, numbers to 5. The rules come from the old card games of the Crazy Eights family. |
+| Câu cá (Go fish) | Each water animal has two cards, and two cards that are the same make a pair. Tap a card to ask Sỏi for that animal. If Sỏi does not have it: "Đi câu!" Tap the pond to take a card. When Sỏi asks, give the card, or tap "Không có" (I do not have it). If the child has the card, Sỏi asks the child kindly to look again. At the end, Sỏi and the child count their pairs. 1: 4 animals. 2: 6 animals. 3: 8 animals, and Sỏi remembers what the child asked for. |
 
 The Go puzzles, the rules, and the solver come from
 [Tower Go](https://github.com/sntran/Go), a Go teacher for children with the same castles. The file

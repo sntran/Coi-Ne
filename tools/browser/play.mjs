@@ -16,7 +16,7 @@ const RUNS = [
   'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
-  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4',
+  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
@@ -560,6 +560,53 @@ async function playOne(size, run) {
       await check('found');
       ok = await scored(g, before, 15000);
       note = `${targets.length} found`;
+    } else if (game === 'cards') {
+      // Play like a child who knows the rule: a card that matches, else a card from the pile.
+      await go('#/play/cards');
+      await check('start');
+      let turns = 0;
+      const end = Date.now() + 300000;
+      while (!ok && Date.now() < end) {
+        await wait(500);
+        if (await pg.locator('.cards-pick-btn').count()) { await tapAt(pg.locator('.cards-pick-btn').first()); continue; }
+        const st = await pg.evaluate(() => {
+          const p = document.querySelector('.cards-pile');
+          return { fruit: p?.dataset.fruit, n: p?.dataset.n, turn: p?.dataset.turn, hand: [...document.querySelectorAll('.cards-card')].map((b) => b.dataset.card), caption: Boolean(document.querySelector('.caption.is-open')) };
+        });
+        if (st.turn !== '0') continue;
+        const i = st.hand.findIndex((c) => c === 'wild' || c.split(':')[0] === st.fruit || (level > 1 && st.n && c.split(':')[1] === st.n));
+        if (i >= 0) await tapAt(pg.locator('.cards-card').nth(i));
+        else await tapAt(pg.locator('.cards-deck'));
+        turns += 1;
+        await wait(1200);
+        if (turns === 2) await check('play');
+        if ((await score(g)) > before) { ok = true; await dismissStar(); }
+      }
+      note = `${turns} turns`;
+    } else if (game === 'fish') {
+      // Ask with the first card, fish when Sỏi says no, and answer Sỏi with the truth.
+      await go('#/play/fish');
+      await check('start');
+      let acts = 0;
+      const end = Date.now() + 300000;
+      while (!ok && Date.now() < end) {
+        await wait(600);
+        const st = await pg.evaluate(() => {
+          const h = document.querySelector('.fish-hand');
+          return { phase: h?.dataset.phase, asking: h?.dataset.asking, kinds: [...document.querySelectorAll('.fish-card')].map((b) => b.dataset.kind) };
+        });
+        if (st.phase === 'ask') await tapAt(pg.locator('.fish-card').first());
+        else if (st.phase === 'fish') await tapAt(pg.locator('.fish-pond'));
+        else if (st.phase === 'answer') {
+          const i = st.kinds.indexOf(st.asking);
+          await tapAt(i >= 0 ? pg.locator('.fish-card').nth(i) : pg.locator('.fish-no'));
+        } else continue;
+        acts += 1;
+        if (acts === 2 || acts === 6) await check(`act ${acts}`);
+        await wait(900);
+        if ((await score(g)) > before) { ok = true; await dismissStar(); }
+      }
+      note = `${acts} actions`;
     } else if (game === 'festival-mam') {
       await go('#/play/festival/tet/mam');
       await check('start');

@@ -177,6 +177,18 @@ export const gameIcons = {
     <circle cx="52" cy="44" r="26" fill="#fff8ec" stroke="${INK}" stroke-width="7"/>
     <path d="M42 40 l6 6 l14 -14" fill="none" stroke="#7cb87a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M71 63 L94 86" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>`),
+  cards: w(`
+    <rect x="14" y="28" width="46" height="66" rx="8" fill="#fff" stroke="#3f9b4f" stroke-width="5" transform="rotate(-16 37 61)"/>
+    <rect x="62" y="28" width="46" height="66" rx="8" fill="#fff" stroke="#e0463c" stroke-width="5" transform="rotate(16 85 61)"/>
+    <rect x="37" y="20" width="46" height="66" rx="8" fill="#fff" stroke="#e0a800" stroke-width="5"/>
+    <path d="M48 46 Q52 72 76 66 Q60 62 58 44 Z" fill="#ffd166" ${st}/>
+    <text x="42" y="36" font-size="14" font-weight="900" fill="#e0a800" font-family="sans-serif">1</text>`),
+  fish: w(`
+    <ellipse cx="60" cy="86" rx="52" ry="24" fill="#8fd3f4" ${st}/>
+    <path d="M100 8 L66 62" stroke="#9c6b43" stroke-width="6" stroke-linecap="round"/><path d="M66 62 V74" stroke="${INK}" stroke-width="2.5"/>
+    <rect x="44" y="30" width="34" height="46" rx="6" fill="#fff" ${st} transform="rotate(-10 61 53)"/>
+    <path d="M48 54 q8 -10 18 0 q-10 10 -18 0 Z M66 54 l8 -6 v12 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-10 61 53)"/>
+    <path d="M24 90 q6 -6 12 0 M84 96 q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
@@ -187,5 +199,5 @@ export const LEARNING_GAMES = ['coloring', 'numbers', 'share', 'patterns', 'shap
 export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'chichi', 'nuna', 'loco', 'bitmat', 'rongran'];
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
-export const THINKING_GAMES = ['go', 'chess'];
+export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];
