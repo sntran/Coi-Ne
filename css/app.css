@@ -688,7 +688,7 @@ svg { display: block; }
   aspect-ratio: 1;
   translate: -50% 0;
   border-radius: 40px;
-  transition: left 0.7s ease, transform 0.35s ease, opacity 0.4s ease;
+  transition: left var(--swap, 0.7s) ease, transform 0.35s ease, opacity 0.4s ease;
   display: grid;
   place-items: center;
 }
@@ -936,8 +936,10 @@ svg { display: block; }
 .sort-item { width: 96px; height: 96px; border-radius: 26px; background: #fff; box-shadow: 0 5px 0 #e7d7c3; display: grid; place-items: center; cursor: grab; position: relative; z-index: 2; }
 .sort-item svg { width: 82%; height: 82%; pointer-events: none; }
 .sort-item.is-dragging { z-index: 10; box-shadow: 0 12px 24px rgb(59 42 42 / 0.2); }
+.sort-pool.is-many .sort-item:not(.is-sorted) { width: 84px; height: 84px; }
 .sort-item.is-sorted { width: 56px; height: 56px; border-radius: 16px; box-shadow: none; cursor: default; animation: pop 0.4s ease; }
 .sort-boxes { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; flex: none; }
+.sort-boxes.is-3 { grid-template-columns: repeat(3, 1fr); }
 .sort-boxes.is-4 { grid-template-columns: repeat(4, 1fr); }
 .sort-box { position: relative; min-height: 170px; border-radius: 28px; background: #fbeee0; border: 4px solid #e2c9a8; display: flex; flex-direction: column; align-items: center; padding: 10px; gap: 8px; }
 .sort-label { width: 84px; height: 84px; background: #fff; border-radius: 22px; display: grid; place-items: center; }
@@ -947,10 +949,12 @@ svg { display: block; }
   .sort-boxes.is-4 { grid-template-columns: repeat(2, 1fr); }
   .sort-box { min-height: 140px; }
   .sort-item { width: 66px; height: 66px; border-radius: 20px; }
+  .sort-pool.is-many .sort-item:not(.is-sorted) { width: 66px; height: 66px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
   .sort-layout { flex-direction: row; }
   .sort-boxes { grid-template-columns: repeat(2, 150px); align-content: center; }
+  .sort-boxes.is-3 { grid-template-columns: repeat(3, 116px); }
   .sort-boxes.is-4 { grid-template-columns: repeat(2, 150px); }
   .sort-box { min-height: 0; height: 170px; padding: 6px; }
   .sort-boxes.is-4 { grid-template-columns: repeat(2, min(150px, calc((100cqh - 24px) / 2))); }
@@ -958,6 +962,8 @@ svg { display: block; }
   .sort-pool { gap: 8px; }
   .sort-label { width: 64px; height: 64px; }
   .sort-item { width: 84px; height: 84px; }
+  .sort-pool.is-many { gap: 6px; }
+  .sort-pool.is-many .sort-item:not(.is-sorted) { width: 66px; height: 66px; }
 }
 
 /* Letters */
@@ -1009,7 +1015,7 @@ svg { display: block; }
 /* Memory pairs */
 
 .memory-layout { flex: 1; min-height: 0; display: grid; place-items: center; }
-.memory-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--size, 150px)); gap: 12px; justify-content: center; }
+.memory-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--size, 150px)); gap: var(--gap, 12px); justify-content: center; }
 .memory-card { position: relative; width: var(--size, 150px); height: var(--size, 150px); perspective: 800px; }
 .card-inner { position: absolute; inset: 0; transition: transform 0.45s ease; transform-style: preserve-3d; }
 .memory-card.is-open .card-inner { transform: rotateY(180deg); }
@@ -1230,6 +1236,8 @@ svg { display: block; }
   .market-bags { flex-wrap: nowrap; gap: 8px; }
   .market-bag { max-width: 104px; padding: 12px 5px 5px; gap: 3px; }
   .market-bag .market-slot { width: 28px; height: 28px; border-width: 2px; }
+  /* Four bags: two slots in each line of a bag, so that the four bags fit in one row. */
+  .market-bags:has(> .market-bag:nth-child(4)) .market-bag { max-width: 70px; }
   .market-need:has(.market-bags) { padding-left: 0; gap: 6px; }
   .market-need:has(.market-bags) .market-need-pic { width: 44px; height: 44px; }
   .market-need:has(.market-bags) .market-need-pic .lang-badge { left: -8px; right: auto; top: auto; bottom: -26px; }
@@ -1793,3 +1801,18 @@ svg { display: block; }
 .chess-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100px; }
 .chess-step { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #3b2a2a; background: #fff; }
 .chess-step.is-left { background: #7cb87a; }
+/* Start screen: for the parents, a ring while a new version downloads, and Install. */
+.update-ring { position: absolute; top: calc(18px + var(--safe-top, 0px)); left: 18px; width: 44px; height: 44px; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
+.update-ring.is-on, .update-ring.is-done { opacity: 1; }
+.update-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.update-ring-back { fill: none; stroke: #e7d7c3; stroke-width: 5; }
+.update-ring-fill { fill: none; stroke: #7cb87a; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.2s; }
+.update-ring.is-done .update-ring-fill { stroke-dashoffset: 0; }
+.install-btn { position: absolute; top: calc(14px + var(--safe-top, 0px)); right: 14px; min-height: 80px; min-width: 80px; padding: 0 22px 0 16px;
+  display: flex; align-items: center; gap: 10px; border-radius: 40px; background: #fff; color: var(--ink); font-weight: 800; font-size: 20px;
+  box-shadow: 0 5px 0 #e7d7c3, 0 8px 16px rgb(59 42 42 / 0.1); }
+.install-btn[hidden] { display: none; }
+.install-btn .icon { width: 36px; height: 36px; }
+.install-btn.is-pressed { transform: translateY(4px); box-shadow: 0 1px 0 #e7d7c3; }
+.set-app-value { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 60%; text-align: right; }
+.set-app-value [hidden] { display: none; }

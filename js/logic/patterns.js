@@ -1,6 +1,7 @@
 // Pattern rules for the Patterns game. These functions do not use the DOM.
 // Levels 1-3: AB. Levels 4-6: AAB or ABB. Levels 7-9: ABC.
 // In each group of 3 levels: colors first, then shapes, then sizes.
+// Step 2 of each level shows one more choice, so a guess is right less often.
 
 import { pick, sample, shuffle } from './random.js';
 
@@ -40,7 +41,7 @@ export function sameItem(a, b) {
  * Make a pattern question.
  * @returns {{kind: string, attr: string, row: object[], answer: object, choices: object[]}}
  */
-export function makePattern(level, rand = Math.random) {
+export function makePattern(level, rand = Math.random, step = 1) {
   const info = levelInfo(level);
   const kind = pick(rand, info.kind);
   const unit = UNITS[kind];
@@ -66,11 +67,11 @@ export function makePattern(level, rand = Math.random) {
   const row = seq.slice(0, length);
 
   // Choices: the values of the pattern, and one more value if there are only two.
+  // Step 2: up to 4 choices. Then the size patterns also show the medium size.
   const choiceValues = [...values];
-  if (choiceValues.length < 3) {
-    const extra = all.filter((v) => !choiceValues.includes(v) && !(info.attr === 'size' && v === 'medium'));
-    if (extra.length) choiceValues.push(pick(rand, extra));
-  }
+  const want = step >= 2 ? 4 : 3;
+  const extra = shuffle(rand, all.filter((v) => !choiceValues.includes(v) && (step >= 2 || !(info.attr === 'size' && v === 'medium'))));
+  while (choiceValues.length < want && extra.length) choiceValues.push(extra.pop());
   const choices = shuffle(rand, choiceValues.map((v) => makeItem(info.attr, v, base)));
   return { kind, attr: info.attr, row, answer, choices };
 }

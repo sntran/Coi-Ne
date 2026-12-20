@@ -5,7 +5,7 @@ import {
   createStore, loadSettings, saveSettings, loadGallery, saveToGallery, removeFromGallery,
 } from '../logic/save.js';
 import {
-  normalizeProgress, getLevel, setLevel, recordAnswer,
+  normalizeProgress, getLevel, setLevel, recordAnswer, getStep, moveStep, stepsIn,
 } from '../logic/progress.js';
 import { normalizeBook } from '../logic/stickers.js';
 
@@ -41,10 +41,37 @@ export function gameLevel(game) {
   return getLevel(progress, game);
 }
 
-export function changeLevel(game, level) {
-  progress = setLevel(progress, game, level);
+/** The step of a game in its level. A higher step is a little harder. */
+export function gameStep(game) {
+  return getStep(progress, game);
+}
+
+/**
+ * Set the level of a game. A parent sets it in the settings. The game sets it after a star (auto).
+ * @param {number} [step] the step in the new level, 1 if not given
+ */
+export function changeLevel(game, level, auto = false, step = 1) {
+  progress = setLevel(progress, game, level, auto, step);
   store.write('progress', progress);
   return getLevel(progress, game);
+}
+
+/** The last step of the level before. The game goes back to it when a new level is too hard. */
+export function levelBack(game) {
+  const level = Math.max(1, gameLevel(game) - 1);
+  return changeLevel(game, level, false, stepsIn(game, level));
+}
+
+/**
+ * Move the step of a game up or down after an answer or a round.
+ * @param {boolean|null} good
+ * @returns {'up'|'down'|'levelDown'|null}
+ */
+export function rampStep(game, good) {
+  const result = moveStep(progress, game, good);
+  progress = result.progress;
+  store.write('progress', progress);
+  return result.change;
 }
 
 export function gameStars(game) {

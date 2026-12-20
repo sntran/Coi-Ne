@@ -186,8 +186,9 @@ export function mount(screen) {
     if (r.out) {
       await speak('chess.out');
       if (!alive) return;
-      await answer('chess', false, pieceEl);
+      const res = await answer('chess', false, pieceEl);
       if (!alive) return;
+      if (res.levelUp) return reloadGame();
       state = startState(round);
       place(pieceEl, state.at);
       await wait(380);
@@ -222,8 +223,10 @@ export function mount(screen) {
       shake(node);
       await speak('chess.cannot');
       if (!alive) return;
-      await answer('chess', false, node);
+      const res = await answer('chess', false, node);
       if (!alive) return;
+      // After some hard rounds in a row, the game goes back to an easier level.
+      if (res.levelUp) return reloadGame();
       chosen = -1;
       drawTake();
       busy = false;

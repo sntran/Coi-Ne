@@ -2,15 +2,25 @@
 // Sỏi covers the eyes of the child, and a goat hides. The child moves a finger on the dark screen.
 // Near the goat, the goat bleats louder and more often. A finger on the goat catches it.
 // The places are in the box from 0 to 1. Level 1: a large goat. Level 2: a small goat, and two goats.
+// A higher step has a smaller goat. Step 3 of level 2 has three goats.
 
-export function makeRound(level, rand = Math.random) {
-  const count = level >= 2 ? 2 : 1;
+// For each step of each level: the number of goats and the radius of a goat.
+export const GOATS = {
+  1: [{ count: 1, radius: 0.15 }, { count: 1, radius: 0.12 }],
+  2: [{ count: 2, radius: 0.1 }, { count: 2, radius: 0.085 }, { count: 3, radius: 0.085 }],
+};
+
+export function makeRound(level, rand = Math.random, step = 1) {
+  const list = GOATS[level >= 2 ? 2 : 1];
+  const { count, radius } = list[Math.min(list.length, Math.max(1, step)) - 1];
+  // The goats stand far from each other. Three goats need a little less room.
+  const room = count > 2 ? 0.34 : 0.4;
   const goats = [];
   while (goats.length < count) {
     const g = { x: 0.15 + rand() * 0.7, y: 0.15 + rand() * 0.7 };
-    if (goats.every((o) => Math.hypot(o.x - g.x, o.y - g.y) > 0.4)) goats.push(g);
+    if (goats.every((o) => Math.hypot(o.x - g.x, o.y - g.y) > room)) goats.push(g);
   }
-  return { level, radius: level >= 2 ? 0.1 : 0.15, goats, caught: [] };
+  return { level, radius, goats, caught: [] };
 }
 
 /** How near the finger is to the goat: 1 on the goat, 0 far away. */

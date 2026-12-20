@@ -6,7 +6,7 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge, iconButton } from '../core/ui.js';
 import { icons } from '../core/icons.js';
 import { picture } from '../core/images.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { TONES, makeQuestion, checkTone, wordKey } from '../logic/tones.js';
 
 const INK = '#3b2a2a';
@@ -78,7 +78,7 @@ export function mount(screen) {
 
   function ask() {
     busy = false;
-    const q = makeQuestion(level);
+    const q = makeQuestion(level, Math.random, gameStep('tones'));
     const prompt = q.level === 2
       ? [{ key: 'tones.pickWord' }, { key: q.answer.key, lang: 'vi' }]
       : [{ key: 'tones.pickTone' }, { key: wordKey(q.family.id, q.answer), lang: 'vi' }];

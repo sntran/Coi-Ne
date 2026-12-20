@@ -1,0 +1,214 @@
+{
+  "rule": "60 % the land and the sky at the end of the day, 30 % the road, the stones and the birds, 10 % the amber of the lead bird and of the next thing to do. Each color is a real material. No neon, no glow, no pure white, no saturated red.",
+  "palette": {
+    "ratios": [
+      0.6,
+      0.3,
+      0.1
+    ],
+    "base": {
+      "skyTop": {
+        "hex": "#5f8fa3",
+        "role": "the sky above, dusk teal"
+      },
+      "skyLow": {
+        "hex": "#9cbcc4",
+        "role": "the sky near the hills, and the fog"
+      },
+      "skyHorizon": {
+        "hex": "#e9d6b4",
+        "role": "the warm band at the horizon, near the sun"
+      },
+      "field": {
+        "hex": "#8aa36f",
+        "role": "dry grass of the fields"
+      },
+      "fieldDark": {
+        "hex": "#6f8a58",
+        "role": "the shade in the grass"
+      },
+      "hillFar": {
+        "hex": "#7f9c98",
+        "role": "the far hills, in the haze"
+      },
+      "hillNear": {
+        "hex": "#5d7d6f",
+        "role": "the near hills"
+      }
+    },
+    "neutral": {
+      "asphalt": {
+        "hex": "#6d6862",
+        "role": "the road"
+      },
+      "roadEdge": {
+        "hex": "#8c857b",
+        "role": "the dust at the edge of the road"
+      },
+      "paint": {
+        "hex": "#e8dcc2",
+        "role": "the old paint of the lines on the road"
+      },
+      "stone": {
+        "hex": "#c9c1b3",
+        "role": "rocks in the fields"
+      },
+      "bark": {
+        "hex": "#5a4a3c",
+        "role": "the trunks of the trees"
+      },
+      "leaf": {
+        "hex": "#4f6b4a",
+        "role": "the crowns of the trees"
+      },
+      "feather": {
+        "hex": "#2f3d44",
+        "role": "the birds of the flock"
+      },
+      "featherLight": {
+        "hex": "#4b5f69",
+        "role": "the lit side of a bird"
+      }
+    },
+    "accent": {
+      "amber": {
+        "hex": "#f2a541",
+        "role": "the lead bird, a new bird, the chevron of a call"
+      },
+      "amberDark": {
+        "hex": "#c97a1c",
+        "role": "the shade of the amber"
+      }
+    },
+    "ui": {
+      "panel": "#1d2a33",
+      "panelAlpha": 0.82,
+      "seam": "#8c857b",
+      "text": "#ece4d3",
+      "textSoft": "#a9a397",
+      "accent": "#f2a541",
+      "accentText": "#2b2a28"
+    },
+    "signal": {
+      "red": {
+        "hex": "#c4553f",
+        "role": "the lit red lamp of a traffic light: a brick red, not a saturated red"
+      },
+      "green": {
+        "hex": "#6fae86",
+        "role": "the lit green lamp of a traffic light: a soft sage green"
+      },
+      "dim": {
+        "hex": "#3a3632",
+        "role": "a lamp that is off"
+      },
+      "box": {
+        "hex": "#2b3035",
+        "role": "the box and the pole of a traffic light"
+      }
+    }
+  },
+  "materials": {
+    "field": {
+      "color": "field",
+      "roughness": 1.0,
+      "flat": true,
+      "where": "the ground"
+    },
+    "asphalt": {
+      "color": "asphalt",
+      "roughness": 0.9,
+      "where": "the road, with the paint in its texture"
+    },
+    "stone": {
+      "color": "stone",
+      "roughness": 0.85,
+      "flat": true,
+      "where": "rocks"
+    },
+    "bark": {
+      "color": "bark",
+      "roughness": 0.9,
+      "flat": true,
+      "where": "trunks"
+    },
+    "leaf": {
+      "color": "leaf",
+      "roughness": 0.95,
+      "flat": true,
+      "where": "tree crowns"
+    },
+    "hill": {
+      "color": "hillNear",
+      "roughness": 1.0,
+      "flat": true,
+      "where": "the ring of hills"
+    },
+    "feather": {
+      "color": "feather",
+      "roughness": 0.8,
+      "flat": true,
+      "where": "the birds"
+    },
+    "amber": {
+      "color": "amber",
+      "roughness": 0.7,
+      "flat": true,
+      "where": "the lead bird and the chevron"
+    }
+  },
+  "banned": [
+    "neon purple, neon green, neon cyan, neon pink, any hue above 80 % saturation, saturated red",
+    "a gradient that glows, a glow around a border, a glow as a drop shadow, a glass panel",
+    "a popup with round corners, a white border and a colored glow",
+    "a white border on a button, an area of pure white larger than a dot, pure black on a surface",
+    "flat full-bright light",
+    "a grid of lines on the land",
+    "an accent on a large surface",
+    "plastic shine",
+    "a button for an action: the player swipes and taps the world",
+    "a shake of the camera: the view moves only as the real car moves"
+  ],
+  "rules3d": {
+    "contactShadow": {
+      "radius": 1.18,
+      "strength": 0.55
+    },
+    "shadowMap": {
+      "desktop": 2048,
+      "tablet": 1024,
+      "slow": 512
+    }
+  },
+  "light": {
+    "sun": {
+      "elevation": 16,
+      "azimuth": 125,
+      "color": "#ffd9a8",
+      "intensity": 2.6
+    },
+    "sky": {
+      "sky": "#a9c4cc",
+      "ground": "#8a7a5c",
+      "intensity": 1.5
+    },
+    "fog": {
+      "color": "skyLow",
+      "near": 120,
+      "far": 720
+    }
+  },
+  "tone": {
+    "mapping": "ACESFilmic",
+    "exposure": 1.2
+  },
+  "grade": {
+    "saturation": 1.12,
+    "contrast": 1.05,
+    "warmHighlights": "#fff3e3",
+    "coolShadows": "#dce8f3",
+    "vignette": 0.2,
+    "saturationKnee": 0.62,
+    "saturationLimit": 0.78
+  }
+}

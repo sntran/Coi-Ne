@@ -231,8 +231,10 @@ export function mount(screen) {
     await speak(goal.type === 'capture' ? 'go.escaped' : fell ? 'go.lost' : 'go.danger');
     if (!alive) return;
     wrongs += 1;
-    await answer('go', false, spot);
+    const res = await answer('go', false, spot);
     if (!alive) return;
+    // After some hard rounds in a row, the game goes back to an easier level.
+    if (res.levelUp) return reloadGame();
     board = before;
     lastRed = -1;
     draw();

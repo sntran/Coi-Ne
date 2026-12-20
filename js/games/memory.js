@@ -3,11 +3,11 @@
 import { t } from '../core/i18n.js';
 import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
+import { el, onTap, answer, rampRound, wait, reloadGame, langBadge } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { mascotMarkup } from '../core/mascot.js';
-import { gameLevel } from '../core/state.js';
-import { deal, flip, closeOpen, columns } from '../logic/memory.js';
+import { gameLevel, gameStep } from '../core/state.js';
+import { deal, flip, closeOpen, columns, goodBoard, PICTURES } from '../logic/memory.js';
 
 export function mount(screen) {
   const level = gameLevel('memory');
@@ -23,14 +23,16 @@ export function mount(screen) {
     const cols = columns(count, landscape.matches);
     const rows = Math.ceil(count / cols);
     const box = screen.stage.getBoundingClientRect();
-    const gap = 12;
+    // Many cards: a smaller gap, so that 20 cards of 80 px fit on a small phone.
+    const gap = count >= 16 ? 8 : 12;
     const size = Math.max(80, Math.floor(Math.min((box.width - 24 - gap * (cols - 1)) / cols, (box.height - 24 - gap * (rows - 1)) / rows, 200)));
     grid.style.setProperty('--cols', String(cols));
     grid.style.setProperty('--size', `${size}px`);
+    grid.style.setProperty('--gap', `${gap}px`);
   }
 
   function start() {
-    state = deal(level);
+    state = deal(level, Math.random, PICTURES, gameStep('memory'));
     const grid = el('div', { class: 'memory-grid' });
     nodes = state.cards.map((card, i) => {
       const front = el('div', { class: 'card-face card-front' }, [picture(card.pic)]);
@@ -74,11 +76,14 @@ export function mount(screen) {
       }
     });
     waiting = true;
-    const res = await answer('memory', true, nodes[i], [{ key: `pic.${pic}` }]);
+    // Each pair gives a star after 5 pairs. The step moves after each board (see goodBoard).
+    const res = await answer('memory', true, nodes[i], [{ key: `pic.${pic}` }], null);
     waiting = false;
     if (!alive) return;
     if (res.levelUp) return reloadGame();
     if (r.done) {
+      if (await rampRound('memory', goodBoard(state))) return reloadGame();
+      if (!alive) return;
       await speakAll(['memory.done']);
       await wait(600);
       if (alive) start();

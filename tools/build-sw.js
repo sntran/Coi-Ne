@@ -8,8 +8,13 @@ import { ROOT, cachedFiles, contentVersion } from './site.js';
 const file = join(ROOT, 'sw.js');
 const text = readFileSync(file, 'utf8');
 const list = cachedFiles().map((f) => `  './${f}',`).join('\n');
+// A new version gets the date of today; the same files keep their date.
+const version = contentVersion();
+const old = text.match(/const VERSION = '([^']*)';/);
+const built = old && old[1] === version ? text.match(/const BUILT = '([^']*)';/)[1] : new Date().toISOString().slice(0, 10);
 const next = text
-  .replace(/const VERSION = '[^']*';/, `const VERSION = '${contentVersion()}';`)
+  .replace(/const VERSION = '[^']*';/, `const VERSION = '${version}';`)
+  .replace(/const BUILT = '[^']*';/, `const BUILT = '${built}';`)
   .replace(/const FILES = \[[\s\S]*?\n\];/, `const FILES = [\n  './',\n${list}\n];`);
 writeFileSync(file, next);
-console.log(`sw.js: ${cachedFiles().length} files, version ${contentVersion()}`);
+console.log(`sw.js: ${cachedFiles().length} files, version ${version}, built ${built}`);

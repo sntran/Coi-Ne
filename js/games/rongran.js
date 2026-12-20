@@ -9,7 +9,7 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { mascotMarkup } from '../core/mascot.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught, chaseTime, doctorSpeed } from '../logic/rongran.js';
 
 const INK = '#3b2a2a';
@@ -212,6 +212,7 @@ export function mount(screen) {
   let target = null;
   // After each catch, the doctor runs a little slower, so a small child can win.
   let slow = 1;
+  let caughts = 0;
   function chase() {
     phase = 'chase';
     busy = false;
@@ -221,6 +222,7 @@ export function mount(screen) {
     target = { ...chain[0] };
     screen.say(['rongran.chase']);
     const total = chaseTime(level);
+    const speed = doctorSpeed(level, gameStep('rongran'));
     timeBar.classList.add('is-on');
     let last = performance.now();
     const begin = last + 1200;
@@ -234,7 +236,7 @@ export function mount(screen) {
       chain = follow(chain, stepToward(chain[0], target, short * 1.1 * dt), gap);
       if (now > begin) {
         // The head and the body block the doctor. Only the tail can be caught.
-        doc = doctorMove(doc, chain, short * doctorSpeed(level) * slow * dt, gap * 0.9);
+        doc = doctorMove(doc, chain, short * speed * slow * dt, gap * 0.9);
       }
       line().forEach((node, i) => put(node, chain[i]));
       put(doctor, doc);
@@ -263,6 +265,7 @@ export function mount(screen) {
 
   async function caughtTail() {
     phase = 'caught';
+    caughts += 1;
     slow = Math.max(0.4, slow * 0.75);
     timeBar.classList.remove('is-on');
     sfx.down();
@@ -275,7 +278,8 @@ export function mount(screen) {
     phase = 'done';
     slow = 1;
     timeBar.classList.remove('is-on');
-    const res = await answer('rongran', true, head, ['rongran.safe']);
+    const res = await answer('rongran', true, head, ['rongran.safe'], caughts === 0);
+    caughts = 0;
     if (!alive) return;
     if (res.levelUp) return reloadGame();
     await wait(400);

@@ -7,7 +7,7 @@ import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
 import { mascot, setExpression, handMarkup } from '../core/mascot.js';
 import { picture } from '../core/images.js';
 import { playStory } from '../core/story.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, isCorrect } from '../logic/taptamvong.js';
 
 const STORY = [
@@ -43,6 +43,7 @@ export function mount(screen) {
   function build() {
     table.replaceChildren();
     table.style.setProperty('--n', String(round.count));
+    table.style.setProperty('--swap', `${round.moveMs - 50}ms`);
     items = [];
     slots = [];
     for (let k = 0; k < round.count; k++) {
@@ -77,7 +78,7 @@ export function mount(screen) {
       place(ia, b);
       place(ib, a);
       sfx.flip();
-      await wait(750);
+      await wait(round.moveMs);
       ia.classList.remove('is-moving-up');
       ib.classList.remove('is-moving-down');
       await wait(150);
@@ -94,7 +95,7 @@ export function mount(screen) {
   }
 
   async function playRound() {
-    round = makeRound(level);
+    round = makeRound(level, Math.random, gameStep('taptamvong'));
     accepting = false;
     build();
     setExpression(soi, 'happy');

@@ -6,7 +6,7 @@ import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { songWords, makeGame, tapLeg } from '../logic/nuna.js';
 
 const INK = '#3b2a2a';
@@ -21,6 +21,7 @@ const KIDS = [
   { shirt: '#e0463c', pants: '#3f6fd8', hair: 'buns' },
   { shirt: '#3fa35b', pants: '#9c6b43', hair: 'short' },
   { shirt: '#9b6bd6', pants: '#3f6fd8', hair: 'bob' },
+  { shirt: '#f0a23a', pants: '#2f8f8a', hair: 'short' },
 ];
 
 function bodyMarkup(kid) {
@@ -54,6 +55,7 @@ export function mount(screen) {
   const words = lineWords.flat();
   let state = makeGame(level);
   let hint = level < 2;
+  let mistakes = 0;
 
   const lyric = el('div', { class: 'nuna-lyric', attrs: { lang: 'vi' } });
   const row = el('div', { class: 'nuna-row' });
@@ -78,7 +80,8 @@ export function mount(screen) {
   }
 
   function build() {
-    state = makeGame(level);
+    state = makeGame(level, gameStep('nuna'));
+    mistakes = 0;
     legs.length = 0;
     row.replaceChildren(...Array.from({ length: state.kids }, (_, k) => {
       const kid = KIDS[k];
@@ -99,6 +102,7 @@ export function mount(screen) {
     if (busy || !state.out[index]) return;
     const r = tapLeg(state, index, words.length);
     if (r.event === 'wrong') {
+      mistakes += 1;
       hint = true;
       markNext();
       legs[index].classList.remove('wiggle');
@@ -137,7 +141,7 @@ export function mount(screen) {
       markNext();
       return;
     }
-    const res = await answer('nuna', true, row);
+    const res = await answer('nuna', true, row, [], mistakes <= 1);
     if (!alive) return;
     if (res.levelUp) return reloadGame();
     await wait(400);

@@ -3,6 +3,19 @@
 import { sample, shuffle } from './random.js';
 
 export const CARD_COUNTS = { 1: 4, 2: 6, 3: 8, 4: 12 };
+// Level 4 has steps: 12, then 16, then 20 cards.
+export const LEVEL4_CARDS = [12, 16, 20];
+
+/** The number of cards for a level and a step. */
+export function cardCount(level, step = 1) {
+  if (level >= 4) return LEVEL4_CARDS[Math.min(LEVEL4_CARDS.length, Math.max(1, step)) - 1];
+  return CARD_COUNTS[level] || 4;
+}
+
+/** A board was good when the child needed few moves: two moves for each pair, and one more. */
+export function goodBoard(state) {
+  return state.moves <= state.cards.length + 1;
+}
 
 export const PICTURES = [
   'cat', 'dog', 'duck', 'pig', 'rabbit', 'frog', 'goldfish', 'bear', 'lion', 'chick', 'cow2', 'elephant',
@@ -10,8 +23,8 @@ export const PICTURES = [
   'strawberry', 'grapes', 'orange', 'lotus', 'lantern',
 ];
 
-export function deal(level, rand = Math.random, pool = PICTURES) {
-  const count = CARD_COUNTS[level] || 4;
+export function deal(level, rand = Math.random, pool = PICTURES, step = 1) {
+  const count = cardCount(level, step);
   const pics = sample(rand, pool, count / 2);
   const cards = shuffle(rand, [...pics, ...pics]).map((pic, i) => ({ id: i, pic, matched: false }));
   return { cards, open: [], moves: 0 };
@@ -52,5 +65,7 @@ export function columns(count, landscape = false) {
   if (count <= 4) return 2;
   if (count === 6) return landscape ? 3 : 2;
   if (count === 8) return landscape ? 4 : 2;
+  if (count === 16) return landscape ? 6 : 4;
+  if (count === 20) return landscape ? 7 : 4;
   return landscape ? 4 : 3;
 }

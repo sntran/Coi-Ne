@@ -5,6 +5,8 @@
 // Level 3: count to 20. Each tap on a thing speaks the next number.
 // Level 4: which group has more (or fewer)?
 // Level 5: add two groups to 10 or less.
+// Each level has steps (see STEPS in progress.js). A higher step uses larger numbers,
+// numbers that are nearer together, or a shorter look.
 
 import { randInt, pick, shuffle } from './random.js';
 
@@ -43,33 +45,59 @@ export function nearbyChoices(rand, n, min, max, count = 3) {
   return shuffle(rand, [...set]);
 }
 
-export function makeQuestion(level, rand = Math.random) {
+// The numbers for each step of each level.
+export const RANGES = {
+  1: [[1, 5], [1, 10], [6, 10]],
+  2: [[1, 4], [1, 6], [1, 6]],
+  3: [[3, 10], [6, 15], [11, 20]],
+  4: [[1, 10], [1, 10], [8, 20]],
+  5: [[2, 5], [2, 10], [6, 15], [10, 20]],
+};
+
+// Quick look: the time in milliseconds that the pebbles show.
+export const QUICK_MS = [2000, 1500, 1000];
+
+// Which group has more: the smallest difference between the two groups.
+export const COMPARE_GAP = [3, 1, 1];
+
+function rangeFor(level, step) {
+  const list = RANGES[level] || RANGES[1];
+  return list[Math.min(list.length, Math.max(1, step)) - 1];
+}
+
+export function makeQuestion(level, rand = Math.random, step = 1) {
   const thing = pick(rand, THINGS);
+  const [min, max] = rangeFor(level, step);
   if (level === 1) {
-    const n = randInt(rand, 1, 10);
+    const n = randInt(rand, min, max);
     const counts = nearbyChoices(rand, n, 1, 10, 3);
     return { level, type: 'match', thing, n, choices: counts, answer: n };
   }
   if (level === 2) {
-    const n = randInt(rand, 1, 6);
+    const n = randInt(rand, min, max);
     const dots = rand() < 0.5 ? DICE[n] : turnQuarter(DICE[n]);
-    return { level, type: 'quick', n, dots, choices: nearbyChoices(rand, n, 1, 6, 3), answer: n };
+    const showMs = QUICK_MS[Math.min(QUICK_MS.length, Math.max(1, step)) - 1];
+    return { level, type: 'quick', n, dots, showMs, choices: nearbyChoices(rand, n, 1, 6, 3), answer: n };
   }
   if (level === 3) {
-    const n = randInt(rand, 6, 20);
+    const n = randInt(rand, min, max);
     return { level, type: 'count', thing, n, answer: n };
   }
   if (level === 4) {
-    const a = randInt(rand, 1, 10);
-    let b = randInt(rand, 1, 9);
-    if (b >= a) b += 1;
+    const gap = COMPARE_GAP[Math.min(COMPARE_GAP.length, Math.max(1, step)) - 1];
+    // Step 3: the difference is 1 or 2, so the child must look closely.
+    const most = step >= 3 ? 2 : max - min;
+    const d = randInt(rand, gap, Math.max(gap, Math.min(most, max - min)));
+    const low = randInt(rand, min, max - d);
+    const [a, b] = rand() < 0.5 ? [low, low + d] : [low + d, low];
     const ask = rand() < 0.7 ? 'more' : 'fewer';
     const answer = ask === 'more' ? (a > b ? 0 : 1) : (a < b ? 0 : 1);
     return { level, type: 'compare', ask, groups: [{ thing, n: a }, { thing, n: b }], answer };
   }
-  const a = randInt(rand, 1, 9);
-  const b = randInt(rand, 1, 10 - a);
-  return { level, type: 'add', thing, a, b, n: a + b, choices: nearbyChoices(rand, a + b, 1, 10, 3), answer: a + b };
+  const n = randInt(rand, min, max);
+  const a = randInt(rand, 1, n - 1);
+  const b = n - a;
+  return { level, type: 'add', thing, a, b, n, choices: nearbyChoices(rand, n, 1, Math.max(10, max), 3), answer: n };
 }
 
 export function checkAnswer(question, choice) {

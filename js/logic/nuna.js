@@ -4,6 +4,7 @@
 // This is counting one to one: one word, one leg.
 // Level 1: 2 children, one song. The next leg shines.
 // Level 2: 3 children and two songs. The next leg shines only after a mistake.
+// Step 2 of level 2: 4 children. (A third song is too many taps: each song has 40 words.)
 // (In the real game, children sing until one leg is out. That is too many taps for a small child.)
 
 /** The words of the đồng dao, without punctuation. */
@@ -11,9 +12,10 @@ export function songWords(lines) {
   return lines.join(' ').split(/\s+/).map((w) => w.replace(/[.,!?;:]/g, '')).filter(Boolean);
 }
 
-export function makeGame(level) {
-  const kids = level >= 2 ? 3 : 2;
-  return { level, kids, out: Array(kids * 2).fill(true), next: 0, word: 0 };
+export function makeGame(level, step = 1) {
+  const kids = level < 2 ? 2 : step >= 2 ? 4 : 3;
+  const songs = level < 2 ? 1 : 2;
+  return { level, kids, songs, out: Array(kids * 2).fill(true), next: 0, word: 0 };
 }
 
 /** The first leg that is still out, at `from` or after it. The row goes around to the start. */
@@ -26,8 +28,8 @@ export function nextOut(out, from) {
 }
 
 /** The number of songs in one game. */
-export function songsFor(level) {
-  return level >= 2 ? 2 : 1;
+export function songsFor(state) {
+  return state.songs || (state.level >= 2 ? 2 : 1);
 }
 
 export function legsOut(state) {
@@ -51,7 +53,7 @@ export function tapLeg(state, leg, total) {
   const out = state.out.slice();
   out[leg] = false;
   const next = { ...state, out, next: nextOut(out, leg + 1), word: 0 };
-  const done = next.out.length - legsOut(next) >= songsFor(state.level);
+  const done = next.out.length - legsOut(next) >= songsFor(state);
   return { state: next, event: 'fold', word, done };
 }
 

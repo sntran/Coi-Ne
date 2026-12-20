@@ -1,11 +1,11 @@
 // The home screen: Sỏi and one large picture button for each game.
 
-import { t } from './i18n.js';
+import { t, getLang } from './i18n.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, onTap, wait } from './ui.js';
 import { mascot, setExpression } from './mascot.js';
-import { gameIcons, LEARNING_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES } from './game-icons.js';
+import { gameIcons, LEARNING_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
 import { settingsButton } from './settings.js';
 import { icons } from './icons.js';
 
@@ -25,7 +25,8 @@ function gameButton(id) {
     // Speak the name of the game, then open it. Do not wait too long.
     await Promise.race([speak(`game.${id}.name`), wait(2500)]);
     opening = false;
-    location.hash = `#/play/${id}`;
+    if (APP_LINKS[id]) location.href = `${APP_LINKS[id]}?home=..%2F&lang=${getLang()}`;
+    else location.hash = `#/play/${id}`;
   });
   return b;
 }
@@ -67,7 +68,7 @@ export function renderHome(container) {
       group('home.learning', LEARNING_GAMES, 'group-learning'),
       group('home.folk', FOLK_GAMES, 'group-folk'),
       group('home.thinking', THINKING_GAMES, 'group-thinking'),
-      group('home.explore', EXPLORE_GAMES, 'group-explore'),
+      group('home.explore', [...EXPLORE_GAMES, ...EXPLORE_APPS], 'group-explore'),
     ]),
   ]);
   container.replaceChildren(root);

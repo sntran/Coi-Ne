@@ -14,6 +14,8 @@ import { getSettings, updateSettings, gameLevel, changeLevel, gameStars } from '
 import { MAX_LEVELS } from '../logic/progress.js';
 import { REST_OPTIONS } from '../logic/rest.js';
 import { ALL_GAMES } from './game-icons.js';
+import { onUpdate, applyUpdate } from './update.js';
+import { onInstall, promptInstall } from './install.js';
 
 export const HOLD_MS = 3000;
 let changeHandler = () => {};
@@ -247,6 +249,47 @@ function renderRecorder(lang) {
   panel.replaceChildren(card);
 }
 
+/** A day such as 2026-12-19, in the words of the language of the app. */
+function dayOf(iso) {
+  const d = new Date(`${iso}T12:00:00`);
+  if (Number.isNaN(d.getTime())) return iso;
+  return d.toLocaleDateString(getSettings().lang === 'en' ? 'en-US' : 'vi-VN', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+/** The version of the app and Install. The rows change while the settings are open. */
+function appRows() {
+  const versionValue = el('div', { class: 'set-hint' });
+  const updateNow = el('button', { class: 'set-pill is-on', text: t('settings.updateNow'), attrs: { type: 'button', hidden: '' } });
+  onTap(updateNow, applyUpdate);
+  const versionBox = el('div', { class: 'set-app-value' }, [versionValue, updateNow]);
+  const installValue = el('div', { class: 'set-hint' });
+  const installBtn = el('button', { class: 'set-pill is-on', text: t('settings.installButton'), attrs: { type: 'button', hidden: '' } });
+  onTap(installBtn, () => promptInstall());
+  const installBox = el('div', { class: 'set-app-value' }, [installValue, installBtn]);
+  const box = el('div', { class: 'set-app' }, [
+    el('h3', { class: 'set-sub', text: t('settings.app') }),
+    row('settings.version', versionBox),
+    row('settings.install', installBox, 'settings.installHint'),
+  ]);
+  const stopUpdate = onUpdate((u) => {
+    if (box.isConnected === false && box.dataset.shown) return stopUpdate();
+    const parts = [];
+    parts.push(u.version ? t('settings.versionValue', { built: dayOf(u.built), version: u.version.slice(0, 7) }) : t('settings.versionUnknown'));
+    if (u.total > 0) parts.push(t('settings.updateLoading', { n: Math.round((100 * u.done) / u.total) }));
+    if (u.waiting) parts.push(t('settings.updateWaiting'));
+    versionValue.textContent = parts.join(' ');
+    updateNow.hidden = !u.waiting;
+  });
+  const stopInstall = onInstall((s) => {
+    if (box.isConnected === false && box.dataset.shown) return stopInstall();
+    installBtn.hidden = !s.can;
+    installValue.textContent = s.installed ? t('settings.installDone')
+      : s.can ? '' : s.ios ? t('settings.installIos') : t('settings.installMenu');
+  });
+  requestAnimationFrame(() => { box.dataset.shown = '1'; });
+  return box;
+}
+
 function renderSettings() {
   const s = getSettings();
   const close = iconButton('close', 'ui.close', closeSettings, 'set-close');
@@ -283,6 +326,7 @@ function renderSettings() {
     voiceStatus(),
     el('h3', { class: 'set-sub', text: t('settings.levels') }),
     levelRows(),
+    appRows(),
     el('div', { class: 'set-foot' }, [
       (() => {
         const rec = el('button', { class: 'set-pill is-on', text: t('rec.open'), attrs: { type: 'button' } });

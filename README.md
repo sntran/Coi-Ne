@@ -29,7 +29,8 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
    The first group has the learning games. The second group has the folk games (Trò chơi dân gian).
    The third group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles.
-   The last group has the explore games: the floating market, the instruments, and the festivals.
+   The last group has the explore games: the floating market, the instruments, the festivals,
+   Flock Ahead, a game for the car, and Smashterpiece, a game to carve a statue from a block of stone.
    The **sticker book** button is at the left of Sỏi.
 3. Tap a game. The voice says the name of the game, and then the game opens.
 4. In each game:
@@ -37,11 +38,59 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
    - The **speaker** button speaks the instruction again.
    - The small **EN** button on a picture, a word, a color, a number, or a shape speaks the Vietnamese word
      and then the English word. In English mode, the button is **VI**.
-5. After 5 correct answers in a row, the child gets a star. If the game has a next level,
-   Sỏi asks to play a harder level. The child taps the green check for yes, or the round arrow for no.
+5. After 5 correct answers in a row, the child gets a star. The games also grow with the child
+   (see "How the games grow with the child" below). The child does not choose a level.
 6. Each star also gives a new sticker for the sticker book.
 7. After the rest time (20 minutes by default), Sỏi gets sleepy and asks the child to rest.
    A parent holds the button for 3 seconds to play again.
+
+### How the games grow with the child
+
+Each level has one or more **steps**. A higher step is the same game, a little harder:
+larger numbers, more choices, more cards, faster moves, or a better Sỏi.
+
+- After 3 good answers in a row, the game goes one step up.
+- After 2 hard answers in a row, the game goes one step down. A hard answer is a wrong answer,
+  or a round with many mistakes (for example a memory board with many turns, or a goat found only after the hint).
+- At the last step of a level, a star takes the child to the next level. Sỏi says so. There is no question.
+  In Cảm xúc and Tập viết, the next level is another kind of play (slow breaths, digits), not a harder one.
+  There Sỏi asks first, and the child taps the green check for yes or the round arrow for no.
+- If the new level is too hard (3 hard answers in a row at its first step), the game goes back to the
+  last step of the level before. Sỏi says "Mình chơi lại trò quen một chút nha!"
+- The child sees no step number and no "down". The next round is only a little easier.
+
+The steps keep most answers correct, with some effort. Learning is fastest near 85% correct answers
+([Wilson et al., 2019](https://pmc.ncbi.nlm.nih.gov/articles/PMC6831579)). A study of popular preschool apps found
+that most apps do not change the difficulty, and that children then drill the same skill with no progress.
+The study tells apps to make the game harder as the child learns, and easier when the child has difficulty
+([UC Irvine, 2018](https://news.uci.edu/2018/09/19/most-preschool-math-literacy-apps-not-designed-to-help-children-learn-uci-study-finds)).
+
+The steps of each game are in `STEPS` in `js/logic/progress.js`. The rules for each step are in the
+logic module of the game, for example `RANGES` in `js/logic/numbers.js`.
+
+| Game | What a higher step changes |
+| --- | --- |
+| Số đếm | Level 1: 1–5, then 1–10, then 6–10. Level 2: 1–4, then 1–6, and a shorter look. Level 3: count to 10, 15, then 20. Level 4: from a large difference to a difference of 1 or 2, up to 20. Level 5: add to 5, 10, 15, then 20. |
+| Quy luật | Step 2: 4 choices. |
+| Phân loại | Level 1 step 2: 3 boxes. Level 2 step 2: 12 things. |
+| Chữ cái | Level 2: 3, then 4 letters. Level 3: 4, 5, then 6 letters. |
+| Thanh điệu | Level 3: 3, 4, then 5 tones. |
+| Lật hình | Level 4: 12, 16, then 20 cards. |
+| Ghép hình | Levels 2 and 3: more pieces need a turn. |
+| Chợ nổi | More fruit, and at level 4 up to 4 bags. |
+| Chia đều | More things, more friends, and at level 3 up to 4 rows of 5. |
+| Tập tầm vông | More moves, faster moves, and at the top 4 cups. |
+| Chi chi chành chành | The hand closes faster. At the top, two tricks. |
+| Chơi chuyền | Level 3: 3, 4, then 5 sticks for each throw. |
+| Nu na nu nống | Level 2 step 2: 4 friends. |
+| Nhảy lò cò | Level 1 step 2: the next square shines only after a mistake. Level 2 step 2: the real rule. On the way back, pick up the pebble from the square before it. |
+| Bịt mắt bắt dê | Smaller goats, and at the top 3 goats. |
+| Rồng rắn lên mây | The doctor runs faster. |
+| Ô ăn quan | Sỏi plays better. |
+
+Tô màu, Nhạc cụ, and Lễ hội are free play. Oẳn tù tì is a game of chance. These games have no steps.
+Tập viết, Nối điểm, Sỏi trốn đâu?, Cảm xúc, Cờ vây, and Cờ vua have no steps yet. Their levels change the game,
+but inside a level each round is the same.
 
 ### Settings for parents
 
@@ -144,6 +193,46 @@ children. Coi Nè starts before that: how the pieces move.
 | Chợ nổi (Floating market) | Mom asks for fruit. Find the boat with the fruit on its pole, and tap the fruit. 1: 1 to 3 of one fruit. 2: 1 to 5. 3: two kinds of fruit. 4: equal bags, for example 3 bags with 2 mangoes in each bag. Sỏi counts by bags. |
 | Nhạc cụ (Musical instruments) | Free play with eight instruments. Four are Vietnamese: the t'rưng, the drum, the bamboo flute (sáo trúc), and the đàn bầu. Four are for a band: the đàn tranh (16 strings; slide a finger across the strings), the keyboard, the drum set, and the guitar (tap a chord to strum it, or slide across the strings). The t'rưng, the flute, and the đàn tranh use the Vietnamese five-note scale, so all notes sound good together. Each instrument has a small studio, like GarageBand for small children: the red button records up to 20 seconds, the green button plays the recording (also on another instrument), and the drum button plays a drum beat to play along with. |
 | Lễ hội (Festivals) | Tết: a short story, the five-fruit tray (cầu vừa đủ xài), lucky money, and coloring. Trung Thu: a short story, the lantern parade with the đồng dao "Ông giẳng ông giăng", and coloring. |
+
+| Đàn chim đoán đường (Flock Ahead) | A game for the back seat of the car. The child swipes, or waves a hand, the way the road will bend. When the car turns that way, a new bird comes to the flock. At a red light the birds land on the road. It is a separate app in the folder `flock-ahead/`; see below. |
+| Tạc tượng đá (Smashterpiece) | A 3D game. The child hits a block of stone with a hammer and chisels, and carves a statue, a shape, or a letter. Hidden treasures come out of the stone. The statues go to a Museum. It is a separate app in the folder `smashterpiece/`; see below. |
+
+### Flock Ahead, in its own folder
+
+Flock Ahead is not a game inside Coi Nè. It is a 3D app (three.js) with its own page, its own
+service worker, and its own caches, in the folder `flock-ahead/`. The home screen opens it with
+`flock-ahead/?home=../`, and its round Home button comes back to Coi Nè.
+
+- The source is in mkfifo/games, in the folder `workers/flock-ahead/public`. I change the game
+  there, and then copy that folder here again (without the file `_headers`). The game also runs
+  alone at its own address on Cloudflare.
+- `APPS` in `tools/site.js` lists the folder. The deploy copies it, but the service worker of
+  Coi Nè does not keep its files and does not answer for them, so the 22 MB hand tracker is not
+  in the cache of Coi Nè. Open Flock Ahead one time with the network before the trip. Then it
+  works offline.
+- The game asks for the motion sensors, the location (only for the speed of the car), and the
+  camera (for the hand waves). All of it stays in the tablet.
+- To test it at home, hold three fingers on the screen for a second and a half, and turn on
+  **Pretend drive**.
+
+### Smashterpiece, in its own folder
+
+Smashterpiece is not a game inside Coi Nè. It is a 3D app (three.js) with its own page, its own
+service worker, and its own caches, in the folder `smashterpiece/`. The home screen opens it with
+`smashterpiece/?home=..%2F&lang=vi` (or `lang=en`). Its start screen then shows a round Home
+button at the top left, and the game starts in the language of Coi Nè. A language that the child
+chose in the settings of Smashterpiece comes first.
+
+- The source is sntran/Smashterpiece. I change the game there. Then I copy the same files as its
+  deploy (`index.html`, `style.css`, `manifest.webmanifest`, `sw.js`, `src/`, `icons/`) to this
+  folder, and write the first 12 characters of the commit into `const VERSION = 'dev';` in
+  `smashterpiece/sw.js`. The game also runs alone at sntran.github.io/Smashterpiece.
+- The game alone and this copy are on the same site. Thus they show the same Museum, treasures,
+  and settings. Each copy keeps its files in caches with the name of its folder, so one copy does
+  not delete the files of the other.
+- The game gets three.js from cdn.jsdelivr.net. Open it one time with the network. Then it
+  works offline.
+- A new version comes in the background. The game shows it when the child is on its start screen.
 
 ### The sticker book (Sổ nhãn dán)
 
@@ -288,7 +377,14 @@ After you add, remove, or change a file of the site, run:
 node tools/build-sw.js
 ```
 
-This writes the list of files and a new version into `sw.js`. The tests fail if you forget it.
+This writes the list of files and a new version into `sw.js`, with the date of the day. The tests fail if you forget it.
+
+How a new version gets to the tablet:
+
+- The app opens with the saved copy and asks for a new version in the background, also each time it comes back on the screen.
+- On the Play screen, a small green ring at the top left fills while the new version downloads. Then Sỏi jumps and the app reloads.
+- While a child plays, the new version waits until a break of 15 minutes or more. The parent settings show the version, its date, and **Update now** when a new version waits.
+- When Chrome can install the app, an **Install** button shows on the Play screen and in the parent settings. On an iPad, the settings show the steps (Share, then Add to Home Screen).
 
 ## Add pictures to the Coloring game
 
@@ -368,6 +464,7 @@ The About page in the app shows the source and the license of each picture. The 
 
 There are no ads, no analytics, no cookies, no accounts, and no data collection.
 The site sends no requests to other sites, except the one request for the Tailwind CSS script.
+Flock Ahead uses the camera, the location, and the motion sensors in the tablet. Nothing leaves the tablet.
 All saved data (settings, levels, and the Gallery) stays in the `localStorage` of the browser.
 
 ## Technology

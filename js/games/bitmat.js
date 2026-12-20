@@ -7,7 +7,7 @@ import { sfx, bleat, hasSound } from '../core/sound.js';
 import { el, answer, wait, reloadGame, burst } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { mascot } from '../core/mascot.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, nearness, bleatGap, bleatGain, bleatPan, nearestGoat, isOnGoat, catchGoat } from '../logic/bitmat.js';
 
 const INK = '#3b2a2a';
@@ -77,13 +77,13 @@ export function mount(screen) {
     field.classList.add('is-open');
     const demo = round.goats.map((_, i) => {
       const goat = el('div', { class: 'bitmat-goat bitmat-demo', html: GOAT });
-      place(goat, { x: round.goats.length > 1 ? 0.35 + i * 0.3 : 0.5, y: 0.55 });
+      place(goat, { x: (i + 1) / (round.goats.length + 1), y: 0.55 });
       goat.style.setProperty('--size', '30%');
       field.append(goat);
       return goat;
     });
     bleat(0.6, 0);
-    await speak(round.goats.length > 1 ? 'bitmat.showTwo' : 'bitmat.show');
+    await speak(['bitmat.show', 'bitmat.show', 'bitmat.showTwo', 'bitmat.showThree'][round.goats.length]);
     if (!alive) return;
     field.classList.remove('is-open');
     demo.forEach((g) => g.classList.add('is-hiding'));
@@ -92,7 +92,7 @@ export function mount(screen) {
   }
 
   async function newRound() {
-    round = makeRound(level);
+    round = makeRound(level, Math.random, gameStep('bitmat'));
     busy = true;
     saidNear = false;
     field.querySelectorAll('.bitmat-goat').forEach((g) => g.remove());
@@ -190,7 +190,8 @@ export function mount(screen) {
     field.classList.add('is-open');
     await wait(400);
     if (!alive) return;
-    const res = await answer('bitmat', true, soi, ['bitmat.caught']);
+    // A round that needed the hint was hard. With no sound, the hint is a part of each round.
+    const res = await answer('bitmat', true, soi, ['bitmat.caught'], !hasSound() || !field.classList.contains('is-hint'));
     if (!alive) return;
     if (res.levelUp) return reloadGame();
     await wait(400);

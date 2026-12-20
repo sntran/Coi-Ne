@@ -5,7 +5,7 @@ import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
 import { picture } from '../core/images.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeQuestion, checkAnswer } from '../logic/numbers.js';
 import { shuffle } from '../logic/random.js';
 
@@ -50,7 +50,7 @@ export function mount(screen) {
 
   function ask() {
     busy = false;
-    const q = makeQuestion(level);
+    const q = makeQuestion(level, Math.random, gameStep('numbers'));
     if (q.type === 'match') return showMatch(q);
     if (q.type === 'quick') return showQuick(q);
     if (q.type === 'count') return showCount(q);
@@ -113,7 +113,7 @@ export function mount(screen) {
       el('div', { class: 'num-digits' }, choices),
     ]));
     screen.say(['numbers.quick']).then(() => {
-      if (alive && !busy && card.isConnected) show(1500);
+      if (alive && !busy && card.isConnected) show(q.showMs);
     });
   }
 

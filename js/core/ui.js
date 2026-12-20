@@ -5,9 +5,10 @@ import { speak, speakAll, speakBoth, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { icons } from './icons.js';
 import { mascot } from './mascot.js';
-import { record, changeLevel, gameLevel, totalStars } from './state.js';
+import { record, changeLevel, gameLevel, totalStars, rampStep, levelBack } from './state.js';
 import { picture } from './images.js';
 import { newSticker } from '../logic/stickers.js';
+import { ASK_NEXT } from '../logic/progress.js';
 
 /**
  * Make an element.
@@ -207,27 +208,58 @@ export function tryAgain(target) {
 
 /**
  * Record an answer, praise the child, and show a star after 5 correct answers in a row.
+ * The step of the game follows the child (see js/logic/progress.js). The child does not choose a level:
+ * a star at the last step of a level goes to the next level, and Sỏi says so.
+ * In the games of ASK_NEXT, the next level is another kind of play. There Sỏi asks first.
+ * @param {boolean|null} [good] for the steps: true for a good answer, false for a hard one,
+ *   null for no change. The default is the value of correct.
  * @returns {Promise<{levelUp: boolean, level: number}>}
+ *   levelUp is true when the level changed (up or back). Then the game opens again.
  */
-export async function answer(game, correct, anchor, extra = []) {
+export async function answer(game, correct, anchor, extra = [], good = correct) {
   const starsBefore = totalStars();
+  const change = rampStep(game, good);
   const result = record(game, correct);
   if (!correct) {
     await tryAgain(anchor);
+    if (change === 'levelDown') return easierLevel(game);
     return { levelUp: false, level: gameLevel(game) };
   }
   await celebrate(anchor, extra);
+  if (change === 'levelDown') return easierLevel(game);
   if (!result.star) return { levelUp: false, level: gameLevel(game) };
-  const yes = await starPrompt(result.suggestNext, newSticker(starsBefore, totalStars()));
-  if (yes) {
-    const level = changeLevel(game, gameLevel(game) + 1);
+  const ask = result.suggestNext && ASK_NEXT.has(game);
+  const go = await starPrompt(result.suggestNext, newSticker(starsBefore, totalStars()), ask);
+  if (result.suggestNext && go) {
+    const level = changeLevel(game, gameLevel(game) + 1, true);
     return { levelUp: true, level };
   }
   return { levelUp: false, level: gameLevel(game) };
 }
 
-/** Show a star, and the new sticker if there is one. If there is a next level, ask the child to play it. */
-export function starPrompt(suggestNext, sticker = null) {
+/**
+ * Move the step of a game after a round that has no answer of its own, for example a round
+ * with many mistakes. Returns true when the game must open again at an easier level.
+ */
+export async function rampRound(game, good) {
+  if (rampStep(game, good) !== 'levelDown') return false;
+  await easierLevel(game);
+  return true;
+}
+
+/** Go back to the last step of the level before. Sỏi says it kindly. */
+async function easierLevel(game) {
+  const level = levelBack(game);
+  await speak('praise.easier');
+  return { levelUp: true, level };
+}
+
+/**
+ * Show a star, and the new sticker if there is one. If there is a next level, Sỏi says that it comes now.
+ * With ask, Sỏi asks if the child wants the new game, and the child taps yes or no.
+ * @returns {Promise<boolean>} true when the game goes to the next level.
+ */
+export function starPrompt(nextLevel, sticker = null, ask = false) {
   return new Promise((resolve) => {
     const layer = overlay('star-layer');
     const star = el('div', { class: 'big-star', html: icons.star });
@@ -237,19 +269,23 @@ export function starPrompt(suggestNext, sticker = null) {
     const praise = sticker ? ['praise.star', 'stickers.new'] : ['praise.star'];
     layer.append(card);
     sfx.star();
+    let done = false;
     const finish = (value) => {
+      if (done) return;
+      done = true;
       closeOverlay(layer);
       resolve(value);
     };
-    if (!suggestNext) {
-      speakAll(praise).then(() => wait(400)).then(() => finish(false));
-      onTap(layer, () => finish(false));
+    if (nextLevel && ask) {
+      const yes = iconButton('check', 'ui.yes', () => { stopSpeech(); finish(true); }, 'answer-yes');
+      const no = iconButton('again', 'ui.no', () => { stopSpeech(); finish(false); }, 'answer-no');
+      card.append(el('div', { class: 'dialog-actions' }, [yes, no]));
+      speakAll([...praise, 'praise.newGame']);
       return;
     }
-    const yes = iconButton('check', 'ui.yes', () => { stopSpeech(); finish(true); }, 'answer-yes');
-    const no = iconButton('again', 'ui.no', () => { stopSpeech(); finish(false); }, 'answer-no');
-    card.append(el('div', { class: 'dialog-actions' }, [yes, no]));
-    speakAll([...praise, 'praise.nextLevel']);
+    if (nextLevel) praise.push('praise.nextLevel');
+    speakAll(praise).then(() => wait(400)).then(() => finish(nextLevel));
+    onTap(layer, () => finish(nextLevel));
   });
 }
 

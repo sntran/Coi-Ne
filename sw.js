@@ -2,9 +2,13 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '2059c566b7db';
+const VERSION = '4732512455bf';
+// The day this version came out. tools/build-sw.js changes it with VERSION.
+const BUILT = '2026-12-20';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
+// Apps in their own folder have their own service worker. This one does not answer for them.
+const APPS = ['flock-ahead', 'smashterpiece'];
 
 const FILES = [
   './',
@@ -20,6 +24,7 @@ const FILES = [
   './js/core/i18n.js',
   './js/core/icons.js',
   './js/core/images.js',
+  './js/core/install.js',
   './js/core/mascot.js',
   './js/core/recorder.js',
   './js/core/rest.js',
@@ -30,6 +35,7 @@ const FILES = [
   './js/core/state.js',
   './js/core/story.js',
   './js/core/ui.js',
+  './js/core/update.js',
   './js/core/where-scenes.js',
   './js/games/bitmat.js',
   './js/games/chess.js',
@@ -94,6 +100,7 @@ const FILES = [
   './js/logic/taptamvong.js',
   './js/logic/tones.js',
   './js/logic/trace.js',
+  './js/logic/update.js',
   './js/logic/where.js',
   './lang/en.json',
   './lang/vi.json',
@@ -247,10 +254,44 @@ const FILES = [
   './audio/vi/index.json',
 ];
 
+// Tell the open pages how far the download of a new version is, for the ring on the Play screen.
+async function tell(message) {
+  const pages = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  for (const page of pages) page.postMessage(message);
+}
+
+// Get the files a few at a time, and tell the pages after each one. "no-cache" asks the server
+// again, so that a copy in the HTTP cache of the browser cannot mix old and new files.
+async function download(cache) {
+  const total = FILES.length;
+  let next = 0;
+  let done = 0;
+  let told = 0;
+  const one = async () => {
+    while (next < total) {
+      const file = FILES[next++];
+      await cache.add(new Request(file, { cache: 'no-cache' }));
+      done++;
+      const now = Date.now();
+      if (done === total || now - told > 150) {
+        told = now;
+        tell({ type: 'coine-progress', version: VERSION, done, total });
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: 6 }, one));
+}
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'coine-version' && event.source) {
+    event.source.postMessage({ type: 'coine-version', version: VERSION, built: BUILT });
+  }
+});
+
 self.addEventListener('install', (event) => {
   event.waitUntil((async () => {
     const cache = await caches.open(CACHE);
-    await cache.addAll(FILES);
+    await download(cache);
     try {
       await cache.add(new Request(TAILWIND_URL, { mode: 'cors' }));
     } catch {
@@ -284,6 +325,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
+  const base = new URL('./', self.location.href).pathname;
+  if (APPS.some((app) => url.origin === self.location.origin && url.pathname.startsWith(`${base}${app}/`))) return;
   if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);

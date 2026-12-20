@@ -2,11 +2,13 @@
 // The child throws the ball up. While the ball is in the air, the child picks up sticks.
 // The ball waits until the child picks the sticks for this throw. There is no time limit.
 // Level 1: 1 stick for each throw. Level 2: 2 sticks. Level 3: 3 sticks.
+// Steps 2 and 3 of level 3: 4 and 5 sticks, as in the next rounds of the real game.
 
 export const STICKS = 10;
 
-export function createRound(level) {
-  const perThrow = Math.min(3, Math.max(1, level));
+export function createRound(level, step = 1) {
+  const l = Math.min(3, Math.max(1, level));
+  const perThrow = l < 3 ? l : Math.min(5, 2 + Math.max(1, step));
   return { perThrow, remaining: STICKS, picked: 0, inAir: false, throwPicked: 0, throws: 0 };
 }
 

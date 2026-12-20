@@ -7,8 +7,8 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { mascot } from '../core/mascot.js';
-import { gameLevel } from '../core/state.js';
-import { ROWS, SQUARES, makeRound, hopPath, hop } from '../logic/loco.js';
+import { gameLevel, gameStep } from '../core/state.js';
+import { ROWS, SQUARES, PICK, makeRound, hopPath, hop } from '../logic/loco.js';
 
 const STORY = [
   { scene: 'village', key: 'story.loco.1' },
@@ -25,6 +25,7 @@ export function mount(screen) {
   let round = null;
   let step = 0;
   let phase = 'throw';
+  let mistakes = 0;
 
   const squares = new Map();
   const board = el('div', { class: 'loco-board' });
@@ -47,12 +48,14 @@ export function mount(screen) {
 
   function markNext(show) {
     squares.forEach((sq) => sq.classList.remove('is-next'));
-    if (show && phase === 'hop') squares.get(hopPath(round)[step])?.classList.add('is-next');
+    const next = hopPath(round)[step];
+    if (show && phase === 'hop') squares.get(next === PICK ? round.pebble : next)?.classList.add('is-next');
   }
 
   function newRound() {
-    round = makeRound(level);
+    round = makeRound(level, Math.random, gameStep('loco'));
     step = 0;
+    mistakes = 0;
     phase = 'throw';
     squares.forEach((sq) => sq.classList.remove('has-pebble', 'is-visited', 'is-next'));
     start.replaceChildren(soi, pebble);
@@ -98,7 +101,7 @@ export function mount(screen) {
     await speakAll([{ key: 'loco.landed', params: { n: round.pebble } }]);
     if (!alive) return;
     screen.say(['loco.hop']);
-    if (level < 2) markNext(true);
+    markNext(round.hint);
   });
 
   async function tapSquare(n) {
@@ -106,11 +109,24 @@ export function mount(screen) {
     const r = hop(round, step, n);
     const sq = squares.get(n);
     if (r.event === 'pebble' || r.event === 'wrong') {
+      mistakes += 1;
       sq.classList.remove('wiggle');
       void sq.offsetWidth;
       sq.classList.add('wiggle');
-      speak(r.event === 'pebble' ? 'loco.pebble' : 'loco.which');
+      const mustPick = hopPath(round)[step] === PICK;
+      speak(r.event === 'pebble' ? 'loco.pebble' : mustPick ? 'loco.pick' : 'loco.which');
       markNext(true);
+      return;
+    }
+    if (r.event === 'pick') {
+      // The child bends down from the square before, and takes the pebble back.
+      step = r.step;
+      sq.classList.remove('has-pebble');
+      start.append(pebble);
+      pebble.animate([{ transform: 'scale(0.6)' }, { transform: 'scale(1)' }], { duration: 300, easing: 'ease-out' });
+      sfx.pebble();
+      markNext(round.hint);
+      speak('loco.picked');
       return;
     }
     step = r.step;
@@ -120,12 +136,12 @@ export function mount(screen) {
     void soi.offsetWidth;
     soi.classList.add('is-hop');
     sfx.pop();
-    markNext(level < 2);
+    markNext(round.hint);
     if (r.event === 'done') {
       phase = 'done';
       await speak(`num.${n}`);
       if (!alive) return;
-      const res = await answer('loco', true, board, ['loco.done']);
+      const res = await answer('loco', true, board, ['loco.done'], mistakes <= 1);
       if (!alive) return;
       if (res.levelUp) return reloadGame();
       await wait(400);
@@ -134,8 +150,9 @@ export function mount(screen) {
     }
     // The way up has one square less than the board, because the child jumps over the pebble.
     if (level >= 2 && step === SQUARES - 1) {
-      await speakAll([{ key: `num.${n}` }, 'loco.back']);
-      if (alive) screen.setInstruction(['loco.back']);
+      const back = round.pick ? 'loco.backPick' : 'loco.back';
+      await speakAll([{ key: `num.${n}` }, back]);
+      if (alive) screen.setInstruction([back]);
       return;
     }
     speak(`num.${n}`);

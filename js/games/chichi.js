@@ -7,8 +7,8 @@ import { sfx } from '../core/sound.js';
 import { el, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { mascot, setExpression } from '../core/mascot.js';
-import { gameLevel } from '../core/state.js';
-import { LINES, closeTime, makeRound, lift } from '../logic/chichi.js';
+import { gameLevel, gameStep } from '../core/state.js';
+import { LINES, makeRound, lift } from '../logic/chichi.js';
 
 const INK = '#3b2a2a';
 const SKIN = '#f2c7a5';
@@ -45,7 +45,8 @@ function handMarkup() {
 export function mount(screen) {
   const level = gameLevel('chichi');
   let alive = true;
-  let round = makeRound(level);
+  const newRound = () => makeRound(level, Math.random, gameStep('chichi'));
+  let round = newRound();
   let phase = 'idle';
   let line = 0;
   let holding = null;
@@ -57,14 +58,14 @@ export function mount(screen) {
     html: handMarkup(),
     attrs: { role: 'button', tabindex: '0', 'aria-label': t('chichi.hand') },
   });
-  hand.style.setProperty('--close', `${closeTime(level)}ms`);
   const soi = mascot('happy', 'chichi-soi');
   const layout = el('div', { class: 'chichi-layout' }, [el('div', { class: 'chichi-top' }, [soi, rhyme]), hand]);
 
   function reset() {
     phase = 'idle';
     line = 0;
-    round = makeRound(level);
+    round = newRound();
+    hand.style.setProperty('--close', `${round.closeMs}ms`);
     hand.classList.remove('is-closing', 'is-closed', 'is-held', 'is-trick');
     rhyme.classList.remove('is-on');
     setExpression(soi, 'happy');
@@ -81,7 +82,7 @@ export function mount(screen) {
       const finished = await speakAll([{ key, lang: 'vi' }]);
       if (!alive || phase !== 'song' || !finished) return;
       line += 1;
-      if (line - 1 === round.trickAfter) {
+      if (round.tricks.includes(line - 1)) {
         // The trick: the hand moves a little, but it does not close.
         hand.classList.add('is-trick');
         await wait(380);
@@ -101,7 +102,7 @@ export function mount(screen) {
       phase = 'closed';
       hand.classList.add('is-closed');
       if (holding !== null) caught();
-    }, closeTime(level));
+    }, round.closeMs);
   }
 
   async function caught() {
@@ -110,8 +111,9 @@ export function mount(screen) {
     sfx.snap();
     await speak('chichi.caught');
     if (!alive) return;
-    await answer('chichi', false, hand);
+    const r = await answer('chichi', false, hand);
     if (!alive) return;
+    if (r.levelUp) return reloadGame();
     await wait(600);
     if (alive) reset();
   }

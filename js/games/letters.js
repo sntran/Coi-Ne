@@ -5,7 +5,7 @@ import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { picture } from '../core/images.js';
-import { gameLevel } from '../core/state.js';
+import { gameLevel, gameStep } from '../core/state.js';
 import { makeQuestion, checkLetter, soundKey, wordKey } from '../logic/letters.js';
 
 let dataPromise = null;
@@ -55,7 +55,7 @@ export function mount(screen) {
 
   function ask() {
     busy = false;
-    const q = makeQuestion(level, letters);
+    const q = makeQuestion(level, letters, Math.random, gameStep('letters'));
     const top = el('div', { class: 'letter-question' });
     if (q.level === 2) {
       top.append(el('div', { class: 'letter-pic is-big' }, [picture(q.answer.pic), langBadge(wordKey(lang, q.answer))]));

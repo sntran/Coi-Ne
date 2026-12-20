@@ -228,6 +228,15 @@ function afterMove(s, events) {
  * The move of Sỏi. Sỏi does not always choose the best move.
  * @param {number} skill the chance (0 to 1) that Sỏi chooses the best move
  */
+// How often Sỏi takes the move that takes the most, for each step of levels 2 and 3.
+// At other times Sỏi chooses by chance. A higher step makes Sỏi play better.
+export const SOI_SKILL = { 2: [0.35, 0.5], 3: [0.55, 0.75, 0.9] };
+
+export function soiSkill(level, step = 1) {
+  const list = SOI_SKILL[Math.min(3, Math.max(2, level))];
+  return list[Math.min(list.length, Math.max(1, step)) - 1];
+}
+
 export function chooseMove(state, rand = Math.random, skill = 0.5) {
   const moves = legalMoves(state);
   if (!moves.length) return null;

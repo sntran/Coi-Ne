@@ -47,12 +47,16 @@ export function turn(rot) {
 /**
  * Make a round: a design and the pieces for the tray.
  * Level 1 pieces have the correct turn. At higher levels, some pieces need turns.
+ * A higher step turns more pieces: TURN_CHANCE has the chance for each step.
  */
-export function makeRound(level, rand = Math.random) {
+export const TURN_CHANCE = [0.3, 0.6, 1];
+
+export function makeRound(level, rand = Math.random, step = 1) {
   const design = pick(rand, DESIGNS[level] || DESIGNS[1]);
+  const chance = TURN_CHANCE[Math.min(TURN_CHANCE.length, Math.max(1, step)) - 1];
   const pieces = design.slots.map((slot, i) => {
     let rot = slot.rot;
-    if (level > 1 && slot.type !== 'circle' && slot.type !== 'square' && rand() < 0.6) {
+    if (level > 1 && slot.type !== 'circle' && slot.type !== 'square' && rand() < chance) {
       rot = (slot.rot + (slot.type === 'rectangle' ? 90 : 90 * (1 + Math.floor(rand() * 3)))) % 360;
     }
     return { id: i, type: slot.type, w: slot.w, h: slot.h, rot };
