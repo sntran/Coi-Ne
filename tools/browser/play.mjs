@@ -456,7 +456,7 @@ async function playOne(size, run) {
       for (const inst of INSTRUMENTS) {
         await go(`#/play/music/${inst}`);
         await check(inst);
-        const target = await visible('.trung-tube, .drum-skin, .flute-hole, .bau-string, .tranh-board, .piano-key, .drum-pad, .guitar-chord');
+        const target = await visible('.trung-tube, .drum-skin, .flute-hole, .bau-string, .tranh-board, .kb-white, .drum-pad, .guitar-chord');
         if (!target.length) throw new Error(`no part to play in ${inst}`);
         const notes0 = await pg.locator('.music-note').count();
         await tapAt(target[0]);
@@ -465,12 +465,29 @@ async function playOne(size, run) {
       }
       const studio = async (sel) => { const bb = await pg.locator(sel).boundingBox(); await tapXY(bb.x + bb.width / 2, bb.y + bb.height / 2); await wait(300); };
       await studio('.studio-record');
-      for (const k of (await visible('.drum-pad, .guitar-chord, .piano-key')).slice(0, 2)) { await tapAt(k); await wait(250); }
+      for (const k of (await visible('.drum-pad, .guitar-chord, .kb-white')).slice(0, 2)) { await tapAt(k); await wait(250); }
       await studio('.studio-record');
       await studio('.studio-play');
       const playing = await pg.locator('.studio-play.is-on').count();
       if (!playing) throw new Error('the recording does not play');
-      ok = true; note = `played ${INSTRUMENTS.length} instruments, recorded, and played back`;
+      // The studio shows the new track and plays it.
+      await go('#/play/music/studio');
+      await check('studio');
+      if ((await pg.locator('.studio-lane:not(.is-empty)').count()) < 1) throw new Error('no track in the studio');
+      await studio('.studio-play');
+      if (!(await pg.locator('.studio-play.is-on').count())) throw new Error('the studio does not play');
+      // The beat maker: turn a square on, and play the beat.
+      await go('#/play/music/beat');
+      await check('beat');
+      const cell = pg.locator('.beat-cell').nth(1);
+      const was = await cell.evaluate((c) => c.classList.contains('is-on'));
+      await tapAt(cell);
+      await wait(200);
+      if ((await cell.evaluate((c) => c.classList.contains('is-on'))) === was) throw new Error('the beat square does not change');
+      await studio('.studio-play');
+      await wait(600);
+      if (!(await pg.locator('.beat-cell.is-now').count())) throw new Error('the beat does not play');
+      ok = true; note = `played ${INSTRUMENTS.length} instruments, recorded, played the studio and the beat maker`;
     } else if (game === 'go') {
       // Read the board and the goal, and play the good move from the rules of the game.
       const rules = await import('../../js/logic/go.js');

@@ -366,3 +366,86 @@ Object.assign(instruments, {
     KIT[pad](ctx.currentTime, level);
   },
 });
+
+// The sounds of the keyboard. Each sound returns { stop() }: a key sounds while the finger is on it.
+// piano: a tone that becomes softer by itself, and stops soon after the finger goes up.
+// organ: a full tone that stays the same until the finger goes up.
+// musicbox: a small bright bell that rings after the finger goes up.
+// strings: a soft bowed tone with a slow start and a small shake (vibrato).
+export const KEY_SOUNDS = ['piano', 'organ', 'musicbox', 'strings'];
+
+function voice(freq, parts, { attack = 0.005, release = 0.12, gain = 0.2, type = 'sine', vibrato = 0, filter = 0, ring = false } = {}) {
+  if (!ctx) return { stop() {} };
+  const t0 = ctx.currentTime;
+  // Low notes are louder to the ear when they are a little stronger; high notes a little softer.
+  const level = gain * Math.min(1.4, Math.max(0.55, Math.sqrt(262 / freq)));
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, t0);
+  out.gain.exponentialRampToValueAtTime(level, t0 + attack);
+  let last = out;
+  if (filter) {
+    const f = ctx.createBiquadFilter();
+    f.type = 'lowpass';
+    f.frequency.value = Math.min(12000, freq * filter);
+    out.connect(f);
+    last = f;
+  }
+  last.connect(ctx.destination);
+  const oscs = [];
+  let vib = null;
+  if (vibrato) {
+    vib = ctx.createOscillator();
+    vib.frequency.value = 5.2;
+    vib.start(t0 + 0.25);
+  }
+  let longest = 0;
+  for (const [mult, g, decay] of parts) {
+    const osc = ctx.createOscillator();
+    osc.type = type;
+    osc.frequency.value = freq * mult;
+    if (vib) {
+      const depth = ctx.createGain();
+      depth.gain.value = freq * mult * vibrato;
+      vib.connect(depth).connect(osc.frequency);
+    }
+    const pg = ctx.createGain();
+    pg.gain.setValueAtTime(g, t0);
+    // A part with a decay becomes softer by itself; a part with no decay stays.
+    if (decay) pg.gain.exponentialRampToValueAtTime(0.0001, t0 + decay);
+    longest = Math.max(longest, decay || 0);
+    osc.connect(pg).connect(out);
+    osc.start(t0);
+    oscs.push(osc);
+  }
+  let stopped = false;
+  const end = (at) => {
+    for (const o of oscs) o.stop(at);
+    if (vib) vib.stop(at);
+  };
+  // A sound that ends by itself stops its parts when it is silent.
+  if (longest && ring) end(t0 + longest + 0.1);
+  return {
+    stop() {
+      if (stopped || ring) return;
+      stopped = true;
+      const t1 = ctx.currentTime;
+      if (out.gain.cancelAndHoldAtTime) out.gain.cancelAndHoldAtTime(t1);
+      else {
+        out.gain.cancelScheduledValues(t1);
+        out.gain.setValueAtTime(Math.max(0.0001, out.gain.value), t1);
+      }
+      out.gain.exponentialRampToValueAtTime(0.0001, t1 + release);
+      end(t1 + release + 0.05);
+    },
+  };
+}
+
+const KEYS = {
+  piano: (f) => voice(f, [[1, 0.55, 2.6], [2, 0.22, 1.4], [3, 0.1, 0.8], [4, 0.05, 0.5], [5.02, 0.02, 0.3]], { attack: 0.004, release: 0.18 }),
+  organ: (f) => voice(f, [[0.5, 0.25], [1, 0.45], [2, 0.3], [3, 0.12], [4, 0.1], [6, 0.05]], { attack: 0.02, release: 0.08, gain: 0.13 }),
+  musicbox: (f) => voice(f * 2, [[1, 0.6, 1.3], [3.01, 0.12, 0.4], [5.4, 0.05, 0.15]], { attack: 0.002, gain: 0.18, ring: true }),
+  strings: (f) => voice(f, [[1, 0.4], [1.004, 0.3]], { attack: 0.18, release: 0.35, gain: 0.12, type: 'sawtooth', vibrato: 0.006, filter: 5 }),
+};
+
+/** Play a key of the keyboard with a sound of KEY_SOUNDS. Returns { stop() }. */
+instruments.key = (sound, freq) => (KEYS[sound] || KEYS.piano)(freq);

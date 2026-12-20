@@ -8,7 +8,7 @@
 import { layoutCheck } from './check.mjs';
 import { loadPlaywright, startServer, newContext, pool, shot, ALL_SIZES } from './common.mjs';
 import { MAX_LEVELS } from '../../js/logic/progress.js';
-import { INSTRUMENTS } from '../../js/logic/music.js';
+import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
 
 const [sizesArg, levelsArg = '1,2,3,4,5', only = ''] = process.argv.slice(2);
@@ -20,7 +20,7 @@ const EXTRA = [
   '#/', '#/play/coloring/gallery', ...['animals', 'tet', 'vietnam'].map((g) => `#/play/coloring/group/${g}`),
   ...PICTURES.map((p) => `#/play/coloring/pic/${p}`),
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
-  ...INSTRUMENTS.map((i) => `#/play/music/${i}`),
+  ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
 ];
 // Lists may scroll on purpose.
 const MAY_SCROLL = ['#/', '#/play/coloring', '#/play/coloring/gallery', '#/play/coloring/group/'];

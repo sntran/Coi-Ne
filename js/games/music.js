@@ -1,14 +1,22 @@
 // Game: Musical instruments (Nhạc cụ). Free play with four Vietnamese instruments and four band
-// instruments. Each instrument has a small studio: record, play back, and a drum beat to play along.
+// instruments, like a small music studio:
+// - Each instrument records a track. While the child records a new track, the other tracks play,
+//   so the child can build a song part by part (up to 4 tracks).
+// - The studio screen shows the tracks. The child plays them together, mutes a track, or deletes it.
+// - The beat maker has 4 rows of drums and 8 steps. The drum beat of each instrument plays this pattern.
+// - The keyboard has all 88 keys of a piano, with black keys, and 4 sounds.
 
 import { t } from '../core/i18n.js';
 import { speak } from '../core/speech.js';
-import { SCALE, instruments } from '../core/sound.js';
-import { el, onTap, langBadge, iconButton } from '../core/ui.js';
+import { SCALE, instruments, KEY_SOUNDS } from '../core/sound.js';
+import { el, onTap, langBadge, iconButton, holdButton } from '../core/ui.js';
 import { icons } from '../core/icons.js';
+import { readData, writeData } from '../core/state.js';
 import {
-  INSTRUMENTS, NOTES, BAU_BASE, bendRatio, midiToFreq, TRANH, PIANO, CHORDS, CHORD_ORDER, PADS, BEAT, stepMs,
-  startTake, addToTake, takeLength,
+  INSTRUMENTS, MUSIC_SCREENS, NOTES, BAU_BASE, bendRatio, midiToFreq, TRANH, PIANO, CHORDS, CHORD_ORDER, PADS, stepMs,
+  startTake, addToTake, WHITE_KEYS, MIDDLE_C, clampStart, keyView, noteIndex, NOTE_COLORS, MAX_TRACKS,
+  normalizeTracks, addTrack, toggleMute, removeTrack, songLength, BEAT_ROWS, BEAT_STEPS, TEMPOS, normalizePattern,
+  defaultPattern, toggleStep, padsAt,
 } from '../logic/music.js';
 
 const INK = '#3b2a2a';
@@ -30,6 +38,10 @@ const PICTURES = {
   drums: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M70 20 L70 70" ${st}/><ellipse cx="70" cy="22" rx="30" ry="6" fill="#ffd166" ${st}/>
     <circle cx="44" cy="80" r="30" fill="#e0463c" ${st}/><circle cx="44" cy="80" r="20" fill="#f5deb3" ${st}/>
     <ellipse cx="94" cy="78" rx="18" ry="8" fill="#f5deb3" ${st}/><path d="M76 78 V98 Q94 108 112 98 V78" fill="#3f6fd8" ${st}/></svg>`,
+  beat: `<svg viewBox="0 0 120 120" aria-hidden="true">${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${14 + c * 24}" y="${14 + r * 24}" width="20" height="20" rx="5" fill="${[[1, 0, 1, 0], [1, 1, 1, 1], [0, 1, 0, 1], [1, 0, 0, 1]][r][c] ? ['#ffd166', '#f7923a', '#e0463c', '#3f6fd8'][r] : '#fff'}" stroke="${INK}" stroke-width="3"/>`).join('')).join('')}</svg>`,
+  studio: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="16" width="104" height="88" rx="12" fill="#fff8ec" ${st}/>
+    ${[0, 1, 2].map((r) => `<path d="M20 ${38 + r * 26} H100" stroke="#e7d7c3" stroke-width="10" stroke-linecap="round"/>${[0, 1, 2, 3].map((k) => `<circle cx="${30 + k * 20 + r * 6}" cy="${38 + r * 26}" r="5" fill="${['#e0463c', '#3f6fd8', '#7cb87a'][r]}"/>`).join('')}`).join('')}
+    <path d="M44 22 V96" stroke="#e56b9a" stroke-width="4"/></svg>`,
   guitar: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M64 58 L104 18" stroke="#9c6b43" stroke-width="10" stroke-linecap="round"/>
     <path d="M40 46 C56 40 70 52 64 64 C78 70 76 92 60 98 C42 106 18 98 16 80 C14 64 30 60 40 46 Z" fill="#f7923a" ${st}/>
     <circle cx="44" cy="76" r="9" fill="${INK}"/><path d="M28 92 L102 20" stroke="#f3dca6" stroke-width="2"/></svg>`,
@@ -44,7 +56,22 @@ const PADS_ART = {
 };
 const BEAT_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M18 56 L26 10 H38 L46 56 Z" fill="#f5deb3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M32 46 L44 18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="18" r="5" fill="#e0463c" stroke="${INK}" stroke-width="3"/></svg>`;
 const PLAY_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M22 14 L50 32 L22 50 Z" fill="#7cb87a" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
-const KEY_COLORS = ['#e0463c', '#f7923a', '#ffd166', '#7cb87a', '#4fb3a9', '#3f6fd8', '#9b6bd6', '#e56b9a'];
+// The pictures of the 4 sounds of the keyboard.
+const SOUND_ICONS = {
+  piano: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="6" fill="#fff" stroke="${INK}" stroke-width="4"/>${[18, 30, 42].map((x) => `<rect x="${x - 4}" y="14" width="8" height="22" fill="${INK}"/>`).join('')}</svg>`,
+  organ: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true">${[10, 22, 34, 46].map((x, i) => `<rect x="${x}" y="${14 + Math.abs(i - 1.5) * 8}" width="9" height="${40 - Math.abs(i - 1.5) * 8}" rx="4" fill="#ffd166" stroke="${INK}" stroke-width="3"/>`).join('')}<rect x="6" y="50" width="52" height="8" rx="3" fill="#9c6b43" stroke="${INK}" stroke-width="3"/></svg>`,
+  musicbox: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><rect x="8" y="26" width="40" height="28" rx="5" fill="#f7a8c4" stroke="${INK}" stroke-width="4"/><path d="M8 26 L14 14 H42 L48 26" fill="#f9c6d8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M48 40 H56 V30" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="40" r="5" fill="#ffd166" stroke="${INK}" stroke-width="3"/></svg>`,
+  strings: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M26 14 C18 14 18 26 24 28 C16 30 14 44 22 50 C28 54 36 54 42 50 C50 44 48 30 40 28 C46 26 46 14 38 14 Z" fill="#c2753d" stroke="${INK}" stroke-width="3.5"/><path d="M32 4 V46" stroke="${INK}" stroke-width="2.5"/><path d="M10 56 L54 22" stroke="#9c6b43" stroke-width="4" stroke-linecap="round"/></svg>`,
+};
+const LABEL_MODES = ['solfa', 'letter', 'none'];
+const ZOOM_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><circle cx="27" cy="27" r="17" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M40 40 L56 56" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M19 27 H35 M27 19 V35" stroke="#3f6fd8" stroke-width="5" stroke-linecap="round"/></svg>`;
+const MUTED_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M10 25 H20 L33 14 V50 L20 39 H10 Z" fill="#d8cfc4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M42 24 L56 40 M56 24 L42 40" stroke="#e0463c" stroke-width="5" stroke-linecap="round"/></svg>`;
+// The tempo of the beat maker: a turtle (slow), a duck (medium), and a rabbit (fast).
+const TEMPO_ICONS = {
+  slow: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><ellipse cx="30" cy="36" rx="20" ry="14" fill="#7cb87a" stroke="${INK}" stroke-width="4"/><circle cx="54" cy="36" r="7" fill="#a7d49b" stroke="${INK}" stroke-width="4"/><path d="M18 50 V56 M42 50 V56" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  mid: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M10 34 Q10 50 30 50 H44 Q54 50 54 40 Q54 32 46 32 L40 20 Q36 12 28 16 Q22 20 26 30 Z" fill="#ffd166" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M26 18 L16 20 L26 24 Z" fill="#f7923a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="21" r="2.5" fill="${INK}"/></svg>`,
+  fast: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><ellipse cx="30" cy="42" rx="18" ry="12" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="48" cy="34" r="9" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M46 26 Q42 8 48 6 Q54 8 52 26 M52 27 Q56 10 62 12" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M4 36 H12 M2 44 H10" stroke="#e0463c" stroke-width="4" stroke-linecap="round"/></svg>`,
+};
 const CHORD_COLORS = { C: '#e0463c', G: '#3f6fd8', Am: '#7cb87a', F: '#f7923a' };
 
 // The sound of each kind of note. A recording plays with the same functions.
@@ -54,13 +81,61 @@ const SOUNDS = {
   sao: (i, ms = 400) => { const s = instruments.flute(SCALE[NOTES.sao[i]]); setTimeout(() => s.stop(), ms); },
   bau: (position) => instruments.bau(BAU_BASE).bend(bendRatio(position)),
   tranh: (i) => instruments.tranh(midiToFreq(TRANH[i])),
-  piano: (i) => instruments.piano(midiToFreq(PIANO[i])),
+  // A key of the keyboard: {m, s} is the MIDI note and the sound. An old recording has a number.
+  piano: (arg, ms = 450) => {
+    const key = typeof arg === 'number' ? { m: PIANO[arg], s: 'piano' } : arg;
+    const h = instruments.key(key.s, midiToFreq(key.m));
+    setTimeout(() => h.stop(), ms);
+  },
   drums: (pad) => instruments.kit(pad),
   guitar: ({ notes, gap }) => instruments.guitar(notes.map(midiToFreq), gap),
 };
 
-// The recording stays while the app is open, so the child can play it on another instrument.
-let take = null;
+// The tracks of the studio and the pattern of the beat maker stay in the browser.
+let tracks = null;
+let pattern = null;
+let tempo = 'mid';
+function loadStudio() {
+  if (tracks) return;
+  tracks = normalizeTracks(readData('music-tracks', []));
+  pattern = normalizePattern(readData('music-beat', null));
+  tempo = TEMPOS[readData('music-tempo', 'mid')] ? readData('music-tempo', 'mid') : 'mid';
+}
+function saveTracks() {
+  writeData('music-tracks', tracks);
+}
+
+/**
+ * Play the tracks that are not muted. show(inst, arg, ms) shows a note on the screen.
+ * @returns {() => void} a function that stops the music.
+ */
+function playTracks(list, show, onEnd) {
+  const timers = [];
+  for (const tr of list) {
+    if (tr.muted) continue;
+    for (const ev of tr.events) {
+      timers.push(setTimeout(() => {
+        SOUNDS[ev.inst]?.(ev.arg, ev.ms);
+        show?.(ev.inst, ev.arg, ev.ms);
+      }, ev.t));
+    }
+  }
+  timers.push(setTimeout(() => onEnd?.(), songLength(list)));
+  return () => timers.forEach(clearTimeout);
+}
+
+/** Play the pattern of the beat maker again and again. onStep(step) shows the step. Returns a stop function. */
+function playBeat(onStep, level = 0.45) {
+  let step = 0;
+  const tick = () => {
+    for (const pad of padsAt(pattern, step)) instruments.kit(pad, level);
+    onStep?.(step % BEAT_STEPS);
+    step += 1;
+  };
+  tick();
+  const id = setInterval(tick, stepMs(TEMPOS[tempo]));
+  return () => clearInterval(id);
+}
 
 function floatNote(x, y) {
   const n = el('span', { class: 'music-note', html: `<svg viewBox="0 0 24 24"><path d="M9 18 A3 3 0 1 1 9 17.9 Z M12 18 V4 L20 2 V6 L12 8" fill="#e56b9a" stroke="#e56b9a" stroke-width="2" stroke-linejoin="round"/></svg>` });
@@ -118,15 +193,17 @@ function slideToPlay(area, rowAt, play) {
 }
 
 export function mount(screen, { path }) {
-  const which = INSTRUMENTS.includes(path) ? path : null;
+  loadStudio();
+  const which = MUSIC_SCREENS.includes(path) ? path : null;
   const cleanups = [];
 
   if (!which) {
-    const grid = el('div', { class: 'choice-grid music-choices' }, INSTRUMENTS.map((id) => {
-      const b = el('button', { class: 'choice music-choice', html: PICTURES[id], attrs: { type: 'button', 'aria-label': t(`music.${id}`) } });
-      b.append(langBadge(`music.${id}`));
+    const grid = el('div', { class: 'choice-grid music-choices' }, MUSIC_SCREENS.map((id) => {
+      const key = screenName(id);
+      const b = el('button', { class: 'choice music-choice', html: PICTURES[id], attrs: { type: 'button', 'aria-label': t(key) } });
+      b.append(langBadge(key));
       onTap(b, async () => {
-        await speak(`music.${id}`);
+        await speak(key);
         go(id);
       });
       return b;
@@ -137,13 +214,17 @@ export function mount(screen, { path }) {
   }
 
   screen.tools.replaceChildren(iconButton('pictures', 'music.other', () => go(''), 'tool-btn'));
-  const name = langBadge(`music.${which}`);
+  const name = langBadge(screenName(which));
   name.classList.add('inline');
   screen.tools.append(name);
+  if (which === 'beat') return beatMaker(screen);
+  if (which === 'studio') return studioScreen(screen);
+
   const area = el('div', { class: `music-area music-${which}` });
 
   // What a note looks like on this screen, for each kind of note. A recording uses it too.
   const visuals = {};
+  const show = (inst, arg, ms) => visuals[inst]?.(arg, ms);
   // The child plays a note: sound, picture, and the recording.
   let recording = null;
   function note(inst, arg, e, ms) {
@@ -156,64 +237,82 @@ export function mount(screen, { path }) {
       if (r.full) stopRecording();
     }
   }
+  // A held note (flute, keyboard) goes into the recording when it ends, with its time.
+  function heldNote(inst, arg, since) {
+    if (!recording) return;
+    const r = addToTake(recording, since, { inst, arg, ms: Math.max(60, Math.round(performance.now() - since)) });
+    recording = r.take;
+    if (r.full) stopRecording();
+  }
 
-  // The studio: record, play back, and the drum beat.
+  // The studio bar: record a new track, play all the tracks, and the drum beat.
   const recordBtn = iconButton('record', 'music.record', () => (recording ? stopRecording() : startRecording()), 'studio-btn studio-record');
-  const playBtn = iconButton(PLAY_ICON, 'music.playBack', () => (playing.length ? stopPlaying() : playBack()), 'studio-btn studio-play');
-  const beatBtn = iconButton(BEAT_ICON, 'music.beat', () => (beat ? stopBeat() : startBeat()), 'studio-btn studio-beat');
-  const studioBar = el('div', { class: 'music-studio' }, [recordBtn, playBtn, beatBtn]);
+  const playBtn = iconButton(PLAY_ICON, 'music.playBack', () => (stopSong ? stopPlaying() : playBack()), 'studio-btn studio-play');
+  const beatBtn = iconButton(BEAT_ICON, 'music.beat', () => (stopDrums ? stopBeat() : startBeat()), 'studio-btn studio-beat');
+  const count = el('span', { class: 'studio-count', attrs: { 'aria-hidden': 'true' } });
+  const studioBtn = iconButton(PICTURES.studio.replace('<svg ', '<svg class="icon" '), 'music.studio', () => go('studio'), 'studio-btn studio-open');
+  studioBtn.append(count);
+  const studioBar = el('div', { class: 'music-studio' }, [recordBtn, playBtn, beatBtn, studioBtn]);
   screen.stage.replaceChildren(el('div', { class: 'music-wrap' }, [studioBar, area]));
+  const showCount = () => { count.textContent = String(tracks.length); count.hidden = !tracks.length; };
+  showCount();
 
+  let stopSong = null;
   function startRecording() {
+    if (tracks.length >= MAX_TRACKS) {
+      speak('music.tracksFull');
+      return;
+    }
     stopPlaying();
     recording = startTake(performance.now());
     recordBtn.classList.add('is-recording');
     recordBtn.innerHTML = icons.stop;
-    speak('music.recording');
+    // The other tracks play while the child records, so that the parts fit together.
+    if (tracks.some((tr) => !tr.muted)) {
+      speak('music.recordingOver');
+      stopSong = playTracks(tracks, show, () => { stopSong = null; });
+    } else speak('music.recording');
   }
   function stopRecording() {
     if (!recording) return;
-    const played = recording.events.length > 0;
-    if (played) take = recording;
+    const take = recording;
     recording = null;
+    stopPlaying();
     recordBtn.classList.remove('is-recording');
     recordBtn.innerHTML = icons.record;
-    speak(played ? 'music.recorded' : 'music.empty');
+    if (!take.events.length) {
+      speak('music.empty');
+      return;
+    }
+    tracks = addTrack(tracks, take);
+    saveTracks();
+    showCount();
+    flash(studioBtn);
+    speak('music.recorded');
   }
-  let playing = [];
   function stopPlaying() {
-    playing.forEach(clearTimeout);
-    playing = [];
+    stopSong?.();
+    stopSong = null;
     playBtn.classList.remove('is-on');
   }
   function playBack() {
     if (recording) stopRecording();
-    if (!take) {
+    if (!tracks.some((tr) => !tr.muted)) {
       speak('music.noTake');
       return;
     }
     playBtn.classList.add('is-on');
-    playing = take.events.map((ev) => setTimeout(() => {
-      SOUNDS[ev.inst](ev.arg, ev.ms);
-      visuals[ev.inst]?.(ev.arg, ev.ms);
-    }, ev.t));
-    playing.push(setTimeout(stopPlaying, takeLength(take)));
+    stopSong = playTracks(tracks, show, stopPlaying);
   }
-  let beat = 0;
+  let stopDrums = null;
   function startBeat() {
-    let step = 0;
-    const tick = () => {
-      for (const pad of BEAT[step % BEAT.length]) instruments.kit(pad, 0.45);
-      step += 1;
-    };
-    tick();
-    beat = setInterval(tick, stepMs());
+    stopDrums = playBeat();
     beatBtn.classList.add('is-on');
     speak('music.beatOn');
   }
   function stopBeat() {
-    clearInterval(beat);
-    beat = 0;
+    stopDrums?.();
+    stopDrums = null;
     beatBtn.classList.remove('is-on');
   }
   cleanups.push(() => { stopBeat(); stopPlaying(); recording = null; });
@@ -247,11 +346,7 @@ export function mount(screen, { path }) {
         sound.stop();
         sound = null;
         hole.classList.remove('is-on');
-        // The flute note goes into the recording when it ends, with its time.
-        if (recording) {
-          const r = addToTake(recording, since, { inst: 'sao', arg: i, ms: Math.round(performance.now() - since) });
-          recording = r.take;
-        }
+        heldNote('sao', i, since);
       };
       hole.addEventListener('pointerdown', (e) => {
         hole.setPointerCapture?.(e.pointerId);
@@ -320,18 +415,7 @@ export function mount(screen, { path }) {
       return Math.min(TRANH.length - 1, Math.max(0, Math.floor(((r.bottom - y) / r.height) * TRANH.length)));
     }, (i, e) => note('tranh', i, e));
   } else if (which === 'piano') {
-    // The keyboard: eight colored keys. In portrait the low key is at the bottom.
-    const keys = PIANO.map((_, i) => {
-      const k = el('div', { class: 'piano-key', attrs: { role: 'button', 'aria-label': t('music.piano') } });
-      k.style.setProperty('--key', KEY_COLORS[i]);
-      area.append(k);
-      return k;
-    });
-    visuals.piano = (i) => flash(keys[i], 'is-on');
-    slideToPlay(area, (x, y) => keys.findIndex((k) => {
-      const r = k.getBoundingClientRect();
-      return x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
-    }), (i, e) => note('piano', i, e));
+    cleanups.push(keyboard(area, visuals, heldNote));
   } else if (which === 'drums') {
     const pads = Object.fromEntries(PADS.map((pad) => {
       const b = el('button', { class: `drum-pad pad-${pad}`, html: PADS_ART[pad], attrs: { type: 'button', 'aria-label': t(`music.pad.${pad}`) } });
@@ -381,4 +465,341 @@ export function mount(screen, { path }) {
   }
   screen.say([`music.${which}`, `music.how.${which}`]);
   return () => cleanups.forEach((fn) => fn());
+}
+
+/** The text key of the name of a screen. */
+function screenName(id) {
+  if (id === 'beat') return 'music.beatMaker';
+  if (id === 'studio') return 'music.studio';
+  return `music.${id}`;
+}
+
+/**
+ * The keyboard: all 88 keys of a piano. The view shows some keys; the map and the arrows move
+ * the view. More than one finger can play at the same time (chords), and a finger can slide.
+ * In a tall view the keys lie one above the other, with the low keys at the bottom.
+ * @returns {() => void} the cleanup
+ */
+function keyboard(area, visuals, heldNote) {
+  const saved = readData('music-piano', {});
+  const prefs = {
+    sound: KEY_SOUNDS.includes(saved.sound) ? saved.sound : 'piano',
+    labels: LABEL_MODES.includes(saved.labels) ? saved.labels : 'solfa',
+    zoom: Boolean(saved.zoom),
+    start: Number.isFinite(saved.start) ? saved.start : MIDDLE_C,
+  };
+  const save = () => writeData('music-piano', prefs);
+  const board = el('div', { class: 'kb', attrs: { role: 'application', 'aria-label': t('music.keyboard') } });
+  const windowBox = el('span', { class: 'kb-window' });
+  const map = el('div', { class: 'kb-map', attrs: { role: 'slider', 'aria-label': t('music.map') } }, [el('span', { class: 'kb-map-c' }), windowBox]);
+  map.querySelector('.kb-map-c').style.left = `${((MIDDLE_C + 0.5) / WHITE_KEYS.length) * 100}%`;
+  const lower = iconButton('left', 'music.lower', () => move(-7), 'kb-btn');
+  const higher = iconButton('right', 'music.higher', () => move(7), 'kb-btn');
+  const soundBtn = iconButton(SOUND_ICONS[prefs.sound], 'music.soundButton', () => {
+    prefs.sound = KEY_SOUNDS[(KEY_SOUNDS.indexOf(prefs.sound) + 1) % KEY_SOUNDS.length];
+    soundBtn.innerHTML = SOUND_ICONS[prefs.sound];
+    save();
+    speak(`music.sound.${prefs.sound}`);
+    const h = instruments.key(prefs.sound, midiToFreq(60));
+    setTimeout(() => h.stop(), 500);
+  }, 'kb-btn');
+  const labelBtn = el('button', { class: 'icon-btn kb-btn kb-label-btn', attrs: { type: 'button', 'aria-label': t('music.labelsButton') } });
+  const showLabelBtn = () => { labelBtn.textContent = t(`music.labels.${prefs.labels}`); };
+  showLabelBtn();
+  onTap(labelBtn, () => {
+    prefs.labels = LABEL_MODES[(LABEL_MODES.indexOf(prefs.labels) + 1) % LABEL_MODES.length];
+    showLabelBtn();
+    save();
+    draw();
+  });
+  const zoomBtn = iconButton(ZOOM_ICON, 'music.zoomButton', () => {
+    prefs.zoom = !prefs.zoom;
+    zoomBtn.classList.toggle('is-on', prefs.zoom);
+    save();
+    layout();
+  }, 'kb-btn');
+  zoomBtn.classList.toggle('is-on', prefs.zoom);
+  const nav = el('div', { class: 'kb-nav' }, [lower, map, higher]);
+  const opts = el('div', { class: 'kb-opts' }, [soundBtn, labelBtn, zoomBtn]);
+  area.append(el('div', { class: 'kb-bar' }, [nav, opts]), board);
+
+  let count = 8;
+  let tall = false;
+  let view = keyView(prefs.start, count);
+  const nodes = new Map();
+
+  function layout() {
+    const r = board.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    tall = r.height > r.width * 1.05;
+    const along = tall ? r.height : r.width;
+    const size = prefs.zoom ? 46 : (tall ? 64 : 70);
+    count = Math.max(5, Math.min(tall ? 18 : 30, Math.floor(along / size)));
+    draw();
+  }
+
+  function draw() {
+    prefs.start = clampStart(prefs.start, count);
+    view = keyView(prefs.start, count);
+    board.classList.toggle('is-tall', tall);
+    board.replaceChildren();
+    nodes.clear();
+    const step = 100 / count;
+    view.whites.forEach((m, i) => {
+      const k = el('div', { class: 'kb-white' });
+      const ni = noteIndex(m);
+      k.style.setProperty('--key', NOTE_COLORS[ni]);
+      k.style.setProperty(tall ? 'bottom' : 'left', `${i * step}%`);
+      k.style.setProperty(tall ? 'height' : 'width', `${step}%`);
+      if (prefs.labels !== 'none') k.append(el('span', { class: 'kb-name', text: t(`music.${prefs.labels === 'solfa' ? 'note' : 'letter'}.${ni}`) }));
+      if (m === 60) k.classList.add('is-middle');
+      board.append(k);
+      nodes.set(m, k);
+    });
+    for (const b of view.blacks) {
+      const k = el('div', { class: 'kb-black' });
+      k.style.setProperty(tall ? 'bottom' : 'left', `${(b.after + 1) * step - step * 0.31}%`);
+      k.style.setProperty(tall ? 'height' : 'width', `${step * 0.62}%`);
+      board.append(k);
+      nodes.set(b.midi, k);
+    }
+    windowBox.style.left = `${(prefs.start / WHITE_KEYS.length) * 100}%`;
+    windowBox.style.width = `${(count / WHITE_KEYS.length) * 100}%`;
+    lower.disabled = prefs.start <= 0;
+    higher.disabled = prefs.start >= WHITE_KEYS.length - count;
+  }
+
+  function move(by) {
+    prefs.start = clampStart(prefs.start + by, count);
+    save();
+    draw();
+  }
+
+  // The map: tap or slide to move the view.
+  let mapPointer = null;
+  const mapTo = (e) => {
+    const r = map.getBoundingClientRect();
+    const at = ((e.clientX - r.left) / r.width) * WHITE_KEYS.length;
+    prefs.start = clampStart(at - count / 2, count);
+    draw();
+  };
+  map.style.touchAction = 'none';
+  map.addEventListener('pointerdown', (e) => { mapPointer = e.pointerId; map.setPointerCapture?.(e.pointerId); mapTo(e); });
+  map.addEventListener('pointermove', (e) => { if (e.pointerId === mapPointer) mapTo(e); });
+  const mapEnd = (e) => { if (e.pointerId === mapPointer) { mapPointer = null; save(); } };
+  map.addEventListener('pointerup', mapEnd);
+  map.addEventListener('pointercancel', mapEnd);
+
+  /** The key at a point: a black key first, because it lies on the white keys. */
+  function keyAt(x, y) {
+    const r = board.getBoundingClientRect();
+    if (x < r.left || x > r.right || y < r.top || y > r.bottom) return null;
+    const along = tall ? (r.bottom - y) / r.height : (x - r.left) / r.width;
+    const across = tall ? (x - r.left) / r.width : (y - r.top) / r.height;
+    const pos = along * count;
+    if (across < 0.62) {
+      const b = view.blacks.find((k) => Math.abs(pos - (k.after + 1)) < 0.31);
+      if (b) return b.midi;
+    }
+    return view.whites[Math.min(count - 1, Math.max(0, Math.floor(pos)))] ?? null;
+  }
+
+  const active = new Map();
+  function press(id, m, e) {
+    const h = instruments.key(prefs.sound, midiToFreq(m));
+    active.set(id, { m, h, since: performance.now() });
+    nodes.get(m)?.classList.add('is-on');
+    if (e) floatNote(e.clientX, e.clientY);
+  }
+  function release(id) {
+    const a = active.get(id);
+    if (!a) return;
+    active.delete(id);
+    a.h.stop();
+    if (![...active.values()].some((o) => o.m === a.m)) nodes.get(a.m)?.classList.remove('is-on');
+    heldNote('piano', { m: a.m, s: prefs.sound }, a.since);
+  }
+  board.style.touchAction = 'none';
+  board.addEventListener('pointerdown', (e) => {
+    board.setPointerCapture?.(e.pointerId);
+    const m = keyAt(e.clientX, e.clientY);
+    if (m != null) press(e.pointerId, m, e);
+  });
+  board.addEventListener('pointermove', (e) => {
+    const a = active.get(e.pointerId);
+    if (!a) return;
+    const m = keyAt(e.clientX, e.clientY);
+    if (m === a.m) return;
+    release(e.pointerId);
+    if (m != null) press(e.pointerId, m, null);
+  });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((ev) => board.addEventListener(ev, (e) => release(e.pointerId)));
+
+  // A recording shows its keys when they are in the view.
+  visuals.piano = (arg, ms = 400) => {
+    const m = typeof arg === 'number' ? PIANO[arg] : arg.m;
+    const k = nodes.get(m);
+    if (!k) return;
+    k.classList.add('is-on');
+    setTimeout(() => k.classList.remove('is-on'), ms);
+  };
+
+  const ro = new ResizeObserver(() => layout());
+  ro.observe(board);
+  requestAnimationFrame(layout);
+  return () => {
+    ro.disconnect();
+    for (const id of [...active.keys()]) release(id);
+  };
+}
+
+/** The beat maker: 4 rows of drums and 8 steps. Tap a square to turn a drum on or off. */
+function beatMaker(screen) {
+  let stop = null;
+  let current = -1;
+  const cells = [];
+  const grid = el('div', { class: 'beat-grid', attrs: { role: 'group', 'aria-label': t('music.beatMaker') } });
+  BEAT_ROWS.forEach((pad, r) => {
+    const head = el('button', { class: 'beat-head', html: PADS_ART[pad], attrs: { type: 'button', 'aria-label': t(`music.pad.${pad}`) } });
+    head.style.setProperty('--r', String(r));
+    head.addEventListener('pointerdown', () => { instruments.kit(pad); flash(head); });
+    grid.append(head);
+    cells[r] = [];
+    for (let s = 0; s < BEAT_STEPS; s++) {
+      const c = el('button', { class: `beat-cell row-${pad}`, attrs: { type: 'button', 'aria-label': t('music.cell') } });
+      c.style.setProperty('--r', String(r));
+      c.style.setProperty('--s', String(s));
+      if (s % 2 === 0) c.classList.add('is-beat');
+      c.addEventListener('pointerdown', () => {
+        pattern = toggleStep(pattern, r, s);
+        writeData('music-beat', pattern);
+        paint();
+        if (pattern[r][s]) instruments.kit(pad, 0.7);
+      });
+      grid.append(c);
+      cells[r][s] = c;
+    }
+  });
+  function paint() {
+    cells.forEach((row, r) => row.forEach((c, s) => {
+      c.classList.toggle('is-on', pattern[r][s]);
+      c.classList.toggle('is-now', s === current);
+    }));
+  }
+  const playBtn = iconButton(PLAY_ICON, 'music.playBack', () => (stop ? halt() : start()), 'studio-btn studio-play');
+  const tempoBtn = el('button', { class: 'icon-btn studio-btn beat-tempo', attrs: { type: 'button', 'aria-label': t('music.tempoButton') } });
+  const showTempo = () => { tempoBtn.innerHTML = TEMPO_ICONS[tempo]; };
+  showTempo();
+  onTap(tempoBtn, () => {
+    const order = Object.keys(TEMPOS);
+    tempo = order[(order.indexOf(tempo) + 1) % order.length];
+    writeData('music-tempo', tempo);
+    showTempo();
+    speak(`music.tempo.${tempo}`);
+    if (stop) { halt(); start(); }
+  });
+  const resetBtn = holdButton('again', 'music.resetBeat', () => {
+    pattern = defaultPattern();
+    writeData('music-beat', pattern);
+    paint();
+  }, 'studio-btn', 1200);
+  const clearBtn = holdButton('clear', 'music.clearBeat', () => {
+    pattern = pattern.map((row) => row.map(() => false));
+    writeData('music-beat', pattern);
+    paint();
+  }, 'studio-btn', 1200);
+  function start() {
+    playBtn.classList.add('is-on');
+    stop = playBeat((s) => { current = s; paint(); }, 0.8);
+  }
+  function halt() {
+    stop?.();
+    stop = null;
+    current = -1;
+    playBtn.classList.remove('is-on');
+    paint();
+  }
+  paint();
+  screen.stage.replaceChildren(el('div', { class: 'music-wrap beat-wrap' }, [
+    el('div', { class: 'music-studio' }, [playBtn, tempoBtn, resetBtn, clearBtn]),
+    el('div', { class: 'music-area music-beat' }, [grid]),
+  ]));
+  screen.say(['music.beatMaker', 'music.how.beat']);
+  return () => halt();
+}
+
+/** The studio: the tracks of the song. Play them together, mute a track, or delete a track. */
+function studioScreen(screen) {
+  let stop = null;
+  let drums = null;
+  let started = 0;
+  let raf = 0;
+  const lanes = el('div', { class: 'studio-lanes' });
+  function render() {
+    const total = Math.max(4000, songLength(tracks.map((tr) => ({ ...tr, muted: false }))));
+    lanes.replaceChildren(...tracks.map((tr, i) => {
+      const line = el('div', { class: 'studio-line' }, [el('span', { class: 'studio-head' })]);
+      for (const ev of tr.events) {
+        const dot = el('span', { class: `studio-dot dot-${tr.inst}` });
+        dot.style.left = `${(ev.t / total) * 100}%`;
+        if (ev.ms) dot.style.width = `max(10px, ${(ev.ms / total) * 100}%)`;
+        line.append(dot);
+      }
+      const pic = el('div', { class: 'studio-inst', html: PICTURES[tr.inst] });
+      const mute = el('button', { class: `icon-btn studio-mute ${tr.muted ? 'is-muted' : ''}`, html: tr.muted ? MUTED_ICON : icons.speaker, attrs: { type: 'button', 'aria-label': t(tr.muted ? 'music.unmute' : 'music.mute') } });
+      onTap(mute, () => {
+        tracks = toggleMute(tracks, i);
+        saveTracks();
+        render();
+      });
+      const del = holdButton('clear', 'music.deleteTrack', () => {
+        halt();
+        tracks = removeTrack(tracks, i);
+        saveTracks();
+        render();
+        speak('music.trackDeleted');
+      }, 'studio-del', 1200);
+      return el('div', { class: `studio-lane ${tr.muted ? 'is-muted' : ''}` }, [pic, line, mute, del]);
+    }));
+    for (let k = tracks.length; k < MAX_TRACKS; k++) lanes.append(el('div', { class: 'studio-lane is-empty' }, [el('div', { class: 'studio-line' })]));
+  }
+  const playBtn = iconButton(PLAY_ICON, 'music.playBack', () => (stop ? halt() : start()), 'studio-btn studio-play');
+  const beatBtn = iconButton(BEAT_ICON, 'music.beat', () => {
+    if (drums) { drums(); drums = null; beatBtn.classList.remove('is-on'); return; }
+    drums = playBeat();
+    beatBtn.classList.add('is-on');
+  }, 'studio-btn studio-beat');
+  function start() {
+    if (!tracks.some((tr) => !tr.muted)) {
+      speak(tracks.length ? 'music.allMuted' : 'music.studioEmpty');
+      return;
+    }
+    playBtn.classList.add('is-on');
+    const total = Math.max(4000, songLength(tracks.map((tr) => ({ ...tr, muted: false }))));
+    stop = playTracks(tracks, null, halt);
+    started = performance.now();
+    lanes.classList.add('is-playing');
+    const tick = () => {
+      lanes.style.setProperty('--at', `${Math.min(100, ((performance.now() - started) / total) * 100)}%`);
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+  }
+  function halt() {
+    stop?.();
+    stop = null;
+    cancelAnimationFrame(raf);
+    lanes.classList.remove('is-playing');
+    playBtn.classList.remove('is-on');
+  }
+  render();
+  screen.stage.replaceChildren(el('div', { class: 'music-wrap' }, [
+    el('div', { class: 'music-studio' }, [playBtn, beatBtn]),
+    el('div', { class: 'music-area music-studio-area' }, [lanes]),
+  ]));
+  screen.say(['music.studio', tracks.length ? 'music.how.studio' : 'music.studioEmpty']);
+  return () => {
+    halt();
+    drums?.();
+  };
 }

@@ -114,3 +114,13 @@ export function saveStickerBook(book) {
   stickerBook = book;
   store.write('stickers', book);
 }
+
+/** Read saved data of a game, for example the songs of the studio. */
+export function readData(name, fallback) {
+  return store.read(name, fallback);
+}
+
+/** Save data of a game. Returns false when the browser cannot save. */
+export function writeData(name, value) {
+  return store.write(name, value);
+}

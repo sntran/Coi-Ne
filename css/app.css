@@ -1718,15 +1718,88 @@ svg { display: block; }
 .tranh-string.is-on::before { background: #ffd166; animation: line-shake 0.4s ease; }
 @keyframes line-shake { 25% { transform: translateY(calc(-50% - 3px)); } 50% { transform: translateY(calc(-50% + 3px)); } 75% { transform: translateY(calc(-50% - 1px)); } }
 
-/* The keyboard: colored keys, side by side in landscape and one above the other in portrait. */
-.music-piano { align-items: stretch; gap: 6px; padding: 8px; }
-.piano-key { flex: 1; min-width: 0; max-width: 120px; border-radius: 10px 10px 22px 22px; background: color-mix(in srgb, var(--key) 28%, #fff); border: 4px solid var(--ink);
-  box-shadow: 0 6px 0 rgb(59 42 42 / 0.25), inset 0 -26px 0 var(--key); transition: transform 0.08s ease; cursor: pointer; }
-.piano-key.is-on { transform: translateY(4px); background: color-mix(in srgb, var(--key) 60%, #fff); }
-@media (orientation: portrait) {
-  .music-piano { flex-direction: column-reverse; }
-  .piano-key { max-width: none; width: 100%; border-radius: 10px 22px 22px 10px; box-shadow: 0 5px 0 rgb(59 42 42 / 0.25), inset -26px 0 0 var(--key); }
+/* The keyboard: all 88 keys, in a view of some keys. The map shows where the view is.
+   In a tall view the keys lie one above the other, with the low keys at the bottom. */
+.music-piano { flex-direction: column; align-items: stretch; gap: 6px; padding: 6px; }
+.kb-bar { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; flex: none; }
+.kb-nav { display: flex; align-items: center; gap: 6px; flex: 1 1 250px; min-width: 0; max-width: 640px; }
+.kb-opts { display: flex; gap: 6px; flex: none; }
+.icon-btn.kb-btn { width: 56px; height: 56px; min-width: 56px; min-height: 56px; flex: none; }
+.kb-btn .icon { width: 62%; height: 62%; }
+.kb-btn:disabled { opacity: 0.35; }
+.kb-btn.is-on { background: #fff4c2; }
+.kb-label-btn { font-size: 21px; font-weight: 900; color: var(--ink); }
+.kb-map { position: relative; flex: 1; min-width: 72px; height: 44px; border-radius: 10px; border: 3px solid var(--ink); cursor: pointer; overflow: hidden;
+  background: repeating-linear-gradient(90deg, #fff 0, #fff calc(100% / 52 - 1px), #b9aa98 calc(100% / 52 - 1px), #b9aa98 calc(100% / 52)); }
+.kb-map-c { position: absolute; top: 0; bottom: 0; width: 4px; margin-left: -2px; background: #e56b9a; pointer-events: none; }
+.kb-window { position: absolute; top: 0; bottom: 0; box-sizing: border-box; border: 4px solid #3f6fd8; border-radius: 8px; background: rgb(63 111 216 / 0.2);
+  pointer-events: none; transition: left 0.15s ease; }
+.kb { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 14px; border: 4px solid var(--ink); background: var(--ink); user-select: none; -webkit-user-select: none; }
+.kb-white { position: absolute; top: 0; bottom: 0; box-sizing: border-box; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding-bottom: 22px;
+  border: 2px solid var(--ink); border-radius: 0 0 12px 12px; background: #fff; box-shadow: inset 0 -14px 0 var(--key); }
+.kb-white.is-on { background: color-mix(in srgb, var(--key) 45%, #fff); }
+.kb-white.is-middle::before { content: ''; position: absolute; top: 10px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #e56b9a; }
+.kb-name { font-size: clamp(14px, 4.2cqmin, 24px); font-weight: 900; color: color-mix(in srgb, var(--key) 70%, var(--ink)); pointer-events: none; }
+.kb-black { position: absolute; top: 0; height: 62%; z-index: 1; border-radius: 0 0 8px 8px; background: linear-gradient(#5a4848, #211818); box-shadow: 0 3px 0 rgb(0 0 0 / 0.4); }
+.kb-black.is-on { background: #8b7070; }
+.kb.is-tall .kb-white { top: auto; left: 0; right: 0; flex-direction: row; justify-content: flex-end; align-items: center; padding: 0 24px 0 0;
+  border-radius: 0 12px 12px 0; box-shadow: inset -14px 0 0 var(--key); }
+.kb.is-tall .kb-white.is-middle::before { top: 50%; left: 10px; margin: -6px 0 0; }
+.kb.is-tall .kb-black { top: auto; left: 0; width: 62%; border-radius: 0 8px 8px 0; }
+
+/* The beat maker: a row for each drum and a column for each step. In a tall view the rows are columns. */
+.music-beat { padding: 2px; }
+.beat-grid { display: grid; grid-template-columns: 56px repeat(8, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 4px;
+  width: 100%; height: 100%; max-width: 900px; max-height: 480px; }
+.beat-head { grid-column: 1; grid-row: calc(var(--r) + 1); display: grid; place-items: center; padding: 4px; border-radius: 14px; background: #fff; box-shadow: 0 4px 0 #e7d7c3; min-width: 0; min-height: 0; }
+.beat-head svg { width: 100%; height: 100%; max-width: 64px; max-height: 64px; }
+.beat-head.is-hit { animation: drum-hit 0.18s ease; }
+.beat-cell { grid-column: calc(var(--s) + 2); grid-row: calc(var(--r) + 1); min-width: 0; min-height: 0; border-radius: 12px; background: #fff; border: 3px solid #e7d7c3; transition: background 0.1s ease; }
+.beat-cell.is-beat { background: #fff8ec; }
+.beat-cell.row-crash { --c: #ffd166; }
+.beat-cell.row-hihat { --c: #f7923a; }
+.beat-cell.row-snare { --c: #e0463c; }
+.beat-cell.row-kick { --c: #3f6fd8; }
+.beat-cell.is-on { background: var(--c); border-color: var(--ink); }
+.beat-cell.is-now { box-shadow: 0 0 0 4px #e56b9a; }
+@container (orientation: portrait) {
+  .beat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: 56px repeat(8, minmax(0, 1fr)); max-height: none; max-width: 520px; }
+  .beat-head { grid-column: calc(var(--r) + 1); grid-row: 1; }
+  .beat-cell { grid-column: calc(var(--r) + 1); grid-row: calc(var(--s) + 2); }
 }
+
+/* A short screen: the buttons of the beat maker go where the grid has space to spare. */
+@media (orientation: landscape) and (max-height: 560px) {
+  .music-wrap.beat-wrap { flex-direction: column; }
+  .beat-wrap .music-studio { flex-direction: row; }
+  .beat-grid { column-gap: 3px; }
+}
+@media (orientation: portrait) and (max-height: 700px) {
+  .music-wrap.beat-wrap { flex-direction: row-reverse; }
+  .beat-wrap .music-studio { flex-direction: column; justify-content: center; }
+}
+
+/* The studio: a lane for each track, with its instrument, its notes, and its buttons. */
+.music-studio-area { align-items: stretch; }
+.studio-lanes { display: flex; flex-direction: column; gap: 6px; width: 100%; max-width: 900px; --at: 0%; }
+.studio-lane { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-height: 60px; max-height: 96px; padding: 4px 6px; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #e7d7c3; }
+.studio-lane.is-empty { background: transparent; box-shadow: none; border: 3px dashed #e7d7c3; }
+.studio-inst { width: 52px; height: 52px; flex: none; }
+.studio-inst svg { width: 100%; height: 100%; }
+.studio-line { position: relative; flex: 1; align-self: stretch; margin: 4px 0; min-width: 0; border-radius: 12px; background: #fff8ec; overflow: hidden; }
+.studio-lane.is-muted .studio-line, .studio-lane.is-muted .studio-inst { opacity: 0.35; }
+.studio-dot { position: absolute; top: 50%; height: 14px; min-width: 10px; margin-top: -7px; border-radius: 7px; background: #e56b9a; }
+.dot-trung { background: #7cb87a; } .dot-trong, .dot-drums { background: #e0463c; } .dot-sao { background: #d9a441; } .dot-bau { background: #9c6b43; }
+.dot-tranh { background: #c2753d; } .dot-piano { background: #3f6fd8; } .dot-guitar { background: #f7923a; }
+.studio-head { display: none; position: absolute; top: 0; bottom: 0; left: var(--at); width: 4px; margin-left: -2px; background: #e56b9a; }
+.studio-lanes.is-playing .studio-head { display: block; }
+.icon-btn.studio-mute, .icon-btn.studio-del { width: 56px; height: 56px; min-width: 56px; min-height: 56px; flex: none; }
+.studio-mute .icon, .studio-del .icon { width: 60%; height: 60%; }
+.studio-mute.is-muted { background: #ffe1de; }
+.studio-open { position: relative; }
+.studio-count { position: absolute; top: -6px; right: -6px; min-width: 26px; height: 26px; padding: 0 4px; box-sizing: border-box; border-radius: 13px; display: grid; place-items: center;
+  background: #e56b9a; color: #fff; font-size: 15px; font-weight: 900; border: 2px solid #fff; }
+.studio-open.is-hit { animation: drum-hit 0.3s ease; }
 
 /* The drum set: six pads. */
 .music-drums { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 12px; align-items: stretch; justify-items: stretch; }
@@ -1755,6 +1828,8 @@ svg { display: block; }
   .music-studio { gap: 10px; }
   .music-studio .studio-btn { width: 56px; height: 56px; min-width: 56px; min-height: 56px; }
   .music-piano, .music-trung { gap: 3px; padding: 3px 2px; }
+  .studio-lane { min-height: 56px; padding: 2px 6px; }
+  .studio-inst { width: 44px; height: 44px; }
 }
 
 /* Cờ vây and Cờ vua: a square board as large as the stage, and Sỏi beside it. */

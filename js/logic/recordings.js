@@ -6,11 +6,13 @@ const NOT_SPOKEN = new Set([
   'coloring.delete', 'numbers.group', 'numbers.plusSign', 'oanquan.kid', 'sorting.item', 'memory.card',
   'letters.grid', 'taptamvong.hand', 'taptamvong.cup', 'soi.name', 'share.plate', 'share.hole', 'numbers.quickLook',
   'chichi.hand', 'nuna.leg', 'loco.stone', 'bitmat.field', 'rongran.friend', 'rongran.doctor',
-  'music.record', 'music.playBack', 'music.beat', 'music.string',
+  'music.record', 'music.playBack', 'music.beat', 'music.string', 'music.keyboard', 'music.map', 'music.lower',
+  'music.higher', 'music.soundButton', 'music.labelsButton', 'music.zoomButton', 'music.tempoButton', 'music.resetBeat',
+  'music.clearBeat', 'music.cell', 'music.mute', 'music.unmute', 'music.deleteTrack',
   'go.board', 'go.spot', 'chess.board', 'chess.square', 'chess.rock', 'chess.pawn',
   'spot.picture', 'seek.scene', 'seek.list', 'cards.deck', 'cards.pile', 'cards.card', 'fish.pond', 'fish.noButton',
 ]);
-const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'chess.piece.'];
+const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'music.labels.', 'music.letter.', 'chess.piece.'];
 
 export const GROUPS = ['common', 'games', 'instructions', 'colors', 'numbers', 'letters', 'pictures', 'rhymes'];
 
