@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '2e8ec97c44df';
+const VERSION = '2618b6d1ee14';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-20';
 const CACHE = `coine-${VERSION}`;
@@ -61,6 +61,7 @@ const FILES = [
   './js/games/shapes.js',
   './js/games/share.js',
   './js/games/sorting.js',
+  './js/games/spot.js',
   './js/games/stickers.js',
   './js/games/taptamvong.js',
   './js/games/tones.js',
@@ -96,6 +97,7 @@ const FILES = [
   './js/logic/shapes.js',
   './js/logic/share.js',
   './js/logic/sorting.js',
+  './js/logic/spot.js',
   './js/logic/stickers.js',
   './js/logic/taptamvong.js',
   './js/logic/tones.js',

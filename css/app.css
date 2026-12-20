@@ -1822,3 +1822,24 @@ svg { display: block; }
 .install-btn.is-pressed { transform: translateY(4px); box-shadow: 0 1px 0 #e7d7c3; }
 .set-app-value { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; max-width: 60%; text-align: right; }
 .set-app-value [hidden] { display: none; }
+
+/* Tìm điểm khác: two pictures, side by side in landscape, one over the other in portrait. */
+.spot-layout { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; }
+.spot-pair { display: flex; flex-direction: column; gap: 10px; }
+.spot-panel { --w: min(100cqw - 8px, (100cqh - 54px) / 2 * 4 / 3, 640px); position: relative; flex: none; width: var(--w); height: calc(var(--w) * 3 / 4); padding: 0; overflow: hidden;
+  border-radius: 18px; background: #dff1fb; box-shadow: 0 0 0 4px #fff, 0 6px 0 4px #e7d7c3; touch-action: manipulation; }
+@container (orientation: landscape) {
+  .spot-pair { flex-direction: row; gap: 14px; }
+  .spot-panel { --w: min((100cqw - 22px) / 2, (100cqh - 54px) * 4 / 3, 640px); }
+}
+.spot-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.spot-pic { position: absolute; pointer-events: none; object-fit: contain; }
+.spot-pic.is-turned { transform: rotate(180deg); }
+.spot-ring { position: absolute; border-radius: 50%; pointer-events: none; box-sizing: border-box; }
+.spot-ring.is-found { border: 4px solid #e0463c; animation: pop 0.3s ease; }
+.spot-ring.is-hint { box-shadow: 0 0 0 5px #ffd166, 0 0 18px 6px rgb(255 209 102 / 0.9); animation: breathe 1s ease-in-out infinite; }
+.spot-miss { position: absolute; border-radius: 50%; border: 3px solid rgb(59 42 42 / 0.35); pointer-events: none; animation: spot-miss 0.6s ease forwards; box-sizing: border-box; }
+@keyframes spot-miss { to { transform: scale(1.8); opacity: 0; } }
+.spot-dots { display: flex; gap: 10px; flex: none; }
+.spot-dot { width: 26px; height: 26px; border-radius: 50%; border: 4px solid #e0463c; background: #fff; }
+.spot-dot.is-on { background: #e0463c; animation: pop 0.3s ease; }

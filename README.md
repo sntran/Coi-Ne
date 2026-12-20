@@ -89,7 +89,7 @@ logic module of the game, for example `RANGES` in `js/logic/numbers.js`.
 | Ô ăn quan | Sỏi plays better. |
 
 Tô màu, Nhạc cụ, and Lễ hội are free play. Oẳn tù tì is a game of chance. These games have no steps.
-Tập viết, Nối điểm, Sỏi trốn đâu?, Cảm xúc, Cờ vây, and Cờ vua have no steps yet. Their levels change the game,
+Tập viết, Nối điểm, Sỏi trốn đâu?, Tìm điểm khác, Cảm xúc, Cờ vây, and Cờ vua have no steps yet. Their levels change the game,
 but inside a level each round is the same.
 
 ### Settings for parents
@@ -132,6 +132,7 @@ data**, and download Vietnamese.
 | Nối điểm (Dot-to-dot) | Tap the dots in order. A picture comes. 1: 10 dots or fewer. 2: up to 20 dots. |
 | Lật hình (Memory pairs) | 4, then 6, then 8, then 12 cards. |
 | Sỏi trốn đâu? (Where is Sỏi hiding?) | Words for places: on, under, in, behind, in front of, next to. 1: find Sỏi. 2: choose the right picture. 3: drag Sỏi to the place. |
+| Tìm điểm khác (Spot the difference) | Two pictures look the same, but some things are not the same. Tap each difference on either picture. A red ring marks it, and Sỏi tells what changed. 1: 3 differences: a thing is missing, or a thing is another thing. 2: 4 differences, and a thing can have new colors or be upside down. 3: 5 differences in smaller pictures, and a thing can be bigger. After 3 wrong taps, one difference shines. |
 | Cảm xúc (Feelings) | 1: meet 6 faces of Sỏi. 2: a short story, then choose how Sỏi feels. 3: breathe slowly with Sỏi. |
 
 ### Before the times table

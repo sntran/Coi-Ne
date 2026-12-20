@@ -16,7 +16,7 @@ const RUNS = [
   'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
-  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4',
+  'go:1', 'go:2', 'go:3', 'go:4', 'go:5', 'go:6', 'chess:1', 'chess:2', 'chess:3', 'chess:4', 'spot:1', 'spot:3',
   'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
@@ -526,6 +526,23 @@ async function playOne(size, run) {
         else await check(`move ${k}`);
       }
       ok = ok || await scored(g, before, 6000);
+    } else if (game === 'spot') {
+      // Tap one place with no difference, then each difference on the right picture.
+      await go('#/play/spot');
+      await check('start');
+      await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
+      const panel = pg.locator('.spot-right');
+      const diffs = JSON.parse(await panel.getAttribute('data-diffs'));
+      const bb = await panel.boundingBox();
+      const empty = [[50, 2], [2, 2], [98, 2], [2, 73], [98, 73]].find(([x, y]) => diffs.every(([dx, dy]) => Math.hypot(dx - x, dy - y) > 20));
+      if (empty) { await tapXY(bb.x + (empty[0] / 100) * bb.width, bb.y + (empty[1] / 75) * bb.height); await wait(600); }
+      for (const [x, y] of diffs) {
+        await tapXY(bb.x + (x / 100) * bb.width, bb.y + (y / 75) * bb.height);
+        await wait(900);
+      }
+      await check('found');
+      ok = await scored(g, before, 15000);
+      note = `${diffs.length} differences`;
     } else if (game === 'festival-mam') {
       await go('#/play/festival/tet/mam');
       await check('start');

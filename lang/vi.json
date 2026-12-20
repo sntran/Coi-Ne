@@ -1048,5 +1048,17 @@
   "settings.installButton": "Cài vào máy",
   "settings.installDone": "Coi Nè đã được cài trên máy này.",
   "settings.installIos": "Trên iPad: bấm nút Chia sẻ, rồi chọn \"Thêm vào MH chính\".",
-  "settings.installMenu": "Mở menu ⋮ của Chrome, rồi chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\"."
+  "settings.installMenu": "Mở menu ⋮ của Chrome, rồi chọn \"Cài đặt ứng dụng\" hoặc \"Thêm vào màn hình chính\".",
+  "game.spot.name": "Tìm điểm khác",
+  "settings.levels.spot": "1: 3 chỗ khác, hình to · 2: 4 chỗ khác, đổi màu, lộn ngược · 3: 5 chỗ khác, hình nhỏ hơn, có hình to ra",
+  "spot.picture": "Hình",
+  "spot.intro": "Hai hình này gần giống nhau. Nhưng có vài chỗ khác nhau.",
+  "spot.find": "Con tìm {n} chỗ khác nhau nha. Chạm vô mỗi chỗ khác.",
+  "spot.found.missing": "Chỗ này: một hình không có {o}!",
+  "spot.found.changed": "Chỗ này: {a} đổi thành {b}!",
+  "spot.found.color": "Chỗ này: {o} đổi màu!",
+  "spot.found.turn": "Chỗ này: {o} bị lộn ngược!",
+  "spot.found.size": "Chỗ này: {o} to hơn!",
+  "spot.hint": "Con nhìn chỗ sáng sáng nè.",
+  "spot.allFound": "Con tìm ra hết rồi!"
 }
