@@ -93,7 +93,7 @@ export function bodySize(pose) {
  * The direction up the body, as a vector of length 1: from the hips to the neck. The nose is not
  * good for this, because a head that turns to the side moves the nose. Without the hips, it is up.
  */
-function upOf(pose) {
+export function upOf(pose) {
   const hips = [pose[P.leftHip], pose[P.rightHip]];
   if (!hips.every((h) => seen(h))) return { x: 0, y: -1 };
   const neck = neckOf(pose);
@@ -227,6 +227,62 @@ export function framing(pose, w, h) {
   }
   if (size < side * 0.07) return 'closer';
   return 'ok';
+}
+
+/**
+ * The leg that the child lifts, or null when both feet are on the ground. The lifted foot is higher
+ * than the other foot (or the lifted knee higher than the other knee) by a part of the body size.
+ * @returns {'left'|'right'|null}
+ */
+export function oneLegOf(pose) {
+  const up = upOf(pose);
+  const size = bodySize(pose);
+  const height = (pt) => pt.x * up.x + pt.y * up.y;
+  const pairs = [[P.leftAnkle, P.rightAnkle, 0.3], [P.leftKnee, P.rightKnee, 0.25]];
+  for (const [l, r, k] of pairs) {
+    const a = pose[l];
+    const b = pose[r];
+    if (!seen(a) || !seen(b)) continue;
+    const d = height(a) - height(b);
+    if (Math.abs(d) < size * k) return null;
+    return d > 0 ? 'left' : 'right';
+  }
+  return null;
+}
+
+// The points that show how much a child moves.
+const MOTION_POINTS = [P.nose, P.leftShoulder, P.rightShoulder, P.leftElbow, P.rightElbow, P.leftWrist, P.rightWrist,
+  P.leftHip, P.rightHip, P.leftKnee, P.rightKnee];
+
+/**
+ * How fast a child moves: the mean speed of the points that the camera sees in both poses, in body
+ * sizes for each second. A child that stands still has a speed near 0. A child that dances has 1 or more.
+ */
+export function motionOf(prev, next, seconds) {
+  if (!prev || !next || seconds <= 0) return 0;
+  const size = bodySize(next);
+  let sum = 0;
+  let n = 0;
+  for (const i of MOTION_POINTS) {
+    if (!seen(prev[i]) || !seen(next[i])) continue;
+    sum += dist(prev[i], next[i]);
+    n++;
+  }
+  return n ? sum / n / size / seconds : 0;
+}
+
+/**
+ * A hold, as for a statue or one leg: the time grows while the child does it, and goes down slowly
+ * when the child stops. So a small wobble does not start the hold again.
+ * @param {number} held the seconds of the hold now
+ * @param {boolean} doing the child does it now
+ * @param {number} seconds the time since the last look
+ * @param {number} need the seconds that the hold needs
+ * @returns {{held: number, done: boolean}}
+ */
+export function holdStep(held, doing, seconds, need) {
+  const next = doing ? held + seconds : Math.max(0, held - seconds * 1.5);
+  return { held: Math.min(need, next), done: next >= need };
 }
 
 /** A pose that moves to the new pose a part of the way. This makes the points calm. */

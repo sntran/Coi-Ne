@@ -2215,3 +2215,66 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .body-outline svg, .bp-spot { animation: none; }
 }
+
+/* A ring over the head of a child in the move games: it fills while the child holds a statue or
+   stands on one leg. In Bé làm tượng, a music note jumps over a child that dances. */
+.mv-marks { position: absolute; inset: 0; pointer-events: none; z-index: 4; }
+.mv-mark { position: absolute; left: 0; top: 0; width: 64px; height: 64px; will-change: transform; transition: opacity 0.2s; }
+.mv-mark.is-hidden { opacity: 0; }
+.mv-mark svg { width: 100%; height: 100%; overflow: visible; }
+.mv-ring-back { fill: rgb(255 255 255 / 0.3); stroke: rgb(255 255 255 / 0.85); stroke-width: 6; }
+.mv-ring { fill: none; stroke: var(--color); stroke-width: 7; stroke-linecap: round; transform: rotate(-90deg); transform-origin: 32px 32px;
+  stroke-dasharray: calc(var(--p, 0) * 1) 100; transition: stroke-dasharray 0.15s; }
+.mv-mark.is-done .mv-ring { stroke: var(--gold); stroke-dasharray: 100 0; }
+.mv-mark.is-done { animation: pop 0.4s ease; }
+.mv-note { display: none; fill: var(--color); stroke: #fff; stroke-width: 2.5; paint-order: stroke; }
+.mv-mark.is-dance .mv-note { display: inline; animation: note-bob 0.35s ease-in-out infinite alternate; transform-box: fill-box; }
+@keyframes note-bob { to { transform: translateY(-8px) rotate(10deg); } }
+.fz-marks .mv-mark:not(.is-freeze) circle { display: none; }
+
+/* Bé làm tượng */
+.fz-card { aspect-ratio: 172 / 206; }
+.fz-center { position: absolute; left: 50%; top: 45%; width: 1px; height: 1px; pointer-events: none; }
+.fz-soi { position: absolute; right: calc(12px + var(--safe-right)); bottom: calc(12px + var(--safe-bottom)); width: clamp(70px, 16cqmin, 120px); z-index: 2; pointer-events: none; }
+.fz-soi.is-dancing { animation: soi-dance 0.5s ease-in-out infinite alternate; }
+@keyframes soi-dance { from { transform: rotate(-8deg); } to { transform: rotate(8deg) translateY(-10px); } }
+.fz-choices { position: absolute; inset: 0; display: none; flex-wrap: wrap; align-content: center; justify-content: center; gap: 14px; padding: 16px; }
+.fz-choices.is-shown { display: flex; }
+.fz-choice { height: auto; width: clamp(110px, min(40cqw, 34cqh), 240px); padding: 8px; cursor: pointer; }
+.fz-choices.is-dancing .fz-choice { animation: fz-dance 0.5s ease-in-out infinite alternate; }
+.fz-choices.is-dancing .fz-choice:nth-child(2n) { animation-delay: -0.25s; }
+@keyframes fz-dance { from { transform: rotate(-5deg); } to { transform: rotate(5deg) translateY(-8px); } }
+.fz-choice.is-help { animation: card-call 1.2s ease-in-out 2; }
+.fz-choice.is-right { background: #d8f5d0; animation: pop 0.4s ease; }
+
+/* Con cò bay: one lane in the sky for each child, from the left to the rice field. */
+.sk-sky { position: absolute; top: 8px; left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); display: flex; flex-direction: column; gap: 6px;
+  z-index: 2; pointer-events: none; }
+.sk-lane { --h: clamp(60px, 12cqh, 110px); position: relative; height: var(--h); }
+.sk-path { position: absolute; left: calc(var(--h) * 0.7); right: calc(var(--h) * 1.2); top: 55%; border-top: 4px dashed rgb(255 255 255 / 0.85);
+  filter: drop-shadow(0 1px 1px rgb(0 0 0 / 0.25)); }
+.sk-field { position: absolute; right: 0; bottom: 0; width: calc(var(--h) * 1.4); height: calc(var(--h) * 0.98); }
+.sk-field svg, .sk-stork svg { display: block; width: 100%; height: 100%; }
+.sk-stork { position: absolute; top: 0; left: calc(var(--t) * (100% - var(--h) * 1.5)); width: calc(var(--h) * 1.45); height: var(--h);
+  transition: left 0.4s ease-out; filter: drop-shadow(0 3px 3px rgb(0 0 0 / 0.25)); }
+.sk-wing { transform-box: fill-box; transform-origin: 50% 100%; }
+.sk-stork.is-flap .sk-wing { animation: sk-flap 0.4s ease; }
+@keyframes sk-flap { 50% { transform: scaleY(-0.75); } }
+.sk-stork .sk-leg-up { display: none; }
+.sk-stork.is-leg .sk-leg-up { display: inline; }
+.sk-stork.is-leg .sk-leg-b { display: none; }
+.sk-cloud { position: absolute; top: 4%; left: calc(var(--h) * 0.4 + var(--at) * (100% - var(--h) * 1.9));
+  /* With many clouds on a narrow lane, the clouds are narrower, so that they do not touch. */
+  width: min(var(--h) * 0.52, (100% - var(--h) * 1.9) / var(--n, 1) - 4px); height: calc(var(--h) * 0.38);
+  border-radius: 999px; background: rgb(255 255 255 / 0.92); display: grid; place-items: center; font-weight: 900; font-size: calc(var(--h) * 0.25);
+  box-shadow: 0 2px 6px rgb(0 0 0 / 0.2); transition: background 0.3s; z-index: 1; pointer-events: none; }
+.sk-cloud.is-passed { background: var(--gold); }
+/* The clouds with numbers are in a row above the flight path, so that the stork does not hide a number. */
+.sk-lane.has-clouds { margin-top: calc(var(--h) * 0.44); }
+.sk-lane.has-clouds .sk-cloud { top: calc(var(--h) * -0.42); }
+.body-stage.is-touch .sk-sky { top: 50%; transform: translateY(-50%); }
+.body-stage.is-touch .sk-lane { --h: clamp(96px, min(26cqh, 22cqw), 190px); }
+.body-stage.is-touch .sk-stork { pointer-events: auto; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .fz-soi.is-dancing, .fz-choices.is-dancing .fz-choice, .mv-mark.is-dance .mv-note { animation: none; }
+}

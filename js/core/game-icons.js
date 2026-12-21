@@ -215,6 +215,30 @@ export const gameIcons = {
     <path d="M86 62 q4 -6 10 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
     <path d="M40 108 V80 Q40 74 46 74 Q52 74 52 80 V66 Q52 60 58 60 Q64 60 64 66 V82 Q74 76 78 84 L66 108 Z" fill="#f6c9a0" ${st}/>
     <path d="M58 44 l4 -8 M68 50 l8 -4 M50 46 l-4 -8" stroke="#ffb238" stroke-width="4" stroke-linecap="round"/>`),
+  // A child stands still on a stone base, as a statue, and a music note that stops.
+  freeze: w(`
+    <rect x="26" y="96" width="56" height="12" rx="3" fill="#c9ccd6" ${st}/><rect x="32" y="88" width="44" height="10" rx="2" fill="#dde0e8" ${st}/>
+    <path d="M47 62 L45 88 M61 62 L63 88" stroke="#f6c9a0" stroke-width="9" stroke-linecap="round"/>
+    <path d="M38 42 Q54 36 70 42 L72 66 H36 Z" fill="#ffb238" ${st}/>
+    <path d="M40 46 Q26 40 14 30 M68 46 Q82 40 94 30" fill="none" stroke="#f6c9a0" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="54" cy="26" r="13" fill="#f6c9a0" ${st}/>
+    <path d="M41 24 Q42 12 54 12 Q66 12 67 24 Q61 18 54 18 Q47 18 41 24Z" fill="${INK}"/>
+    <circle cx="49" cy="27" r="2" fill="${INK}"/><circle cx="59" cy="27" r="2" fill="${INK}"/>
+    <path d="M88 52 a5 4 0 1 1 0 -0.1 Z M92 52 V36 L102 33 V39 L92 42" fill="#3f6fd8" stroke="#3f6fd8" stroke-width="2.5"/>
+    <path d="M84 60 L106 30" stroke="#e0463c" stroke-width="4" stroke-linecap="round"/>`),
+  // A white stork on one leg in the rice field.
+  stork: w(`
+    <path d="M6 92 Q60 82 114 92 L114 112 L6 112 Z" fill="#8fd3f4"/>
+    <g stroke="#4f8f5a" stroke-width="3" stroke-linecap="round"><path d="M16 96 V80 M16 86 L10 78 M16 86 L22 78"/><path d="M98 96 V78 M98 84 L92 76 M98 84 L104 76"/></g>
+    <path d="M58 70 L56 100" stroke="#e0463c" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M64 70 L74 82 L62 86" stroke="#e0463c" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M38 60 L24 74 L36 70 Z" fill="#2c2424"/>
+    <ellipse cx="58" cy="58" rx="24" ry="14" fill="#fff" ${st} transform="rotate(-18 58 58)"/>
+    <path d="M42 54 Q54 64 70 60 L50 70 Z" fill="#2c2424"/>
+    <path d="M74 50 Q82 34 78 20" stroke="${INK}" stroke-width="11" stroke-linecap="round" fill="none"/>
+    <path d="M74 50 Q82 34 78 20" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
+    <circle cx="80" cy="16" r="9" fill="#fff" ${st}/><circle cx="83" cy="14" r="2" fill="${INK}"/>
+    <path d="M87 14 L110 20 L87 21 Z" fill="#ffb238" stroke="#c97a1a" stroke-width="1.5" stroke-linejoin="round"/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
@@ -227,5 +251,5 @@ export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 // Games with the whole body, in front of the camera (Trò chơi vận động).
-export const MOVE_GAMES = ['body', 'bubbles'];
+export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

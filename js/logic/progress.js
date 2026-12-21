@@ -48,6 +48,8 @@ export const MAX_LEVELS = Object.freeze({
   lessons: 7,
   body: 4,
   bubbles: 4,
+  freeze: 4,
+  stork: 4,
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.
@@ -78,6 +80,9 @@ export const STEPS = Object.freeze({
   // The steps of the body games (BODY_STEPS in bodyparts.js, BUBBLE_STEPS in bubbles.js).
   body: [2, 2, 2, 2],
   bubbles: [2, 2, 2, 2],
+  // FREEZE_STEPS in freeze.js, STORK_STEPS in stork.js.
+  freeze: [2, 2, 2, 2],
+  stork: [2, 2, 2, 2],
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc

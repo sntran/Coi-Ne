@@ -189,6 +189,8 @@ data**, and download Vietnamese.
 | --- | --- |
 | Đầu, vai, đầu gối (Head, shoulders, knees) | Sỏi says a part of the body, and the child touches it with a hand: the head, the ears, the nose, the shoulders, the tummy, the knees, the toes, or both hands up. Each child holds the touch for a moment. With two or three children, the round ends when each child did it, and each child gets a cheer. Each level has 2 steps. 1: the head, the tummy, the shoulders, and hands up. 2: all the parts. 3: two parts in a row, then three parts, with numbered cards. 4: Sỏi says the parts in the other language (English for a Vietnamese child), and after each round Sỏi says the word in both languages. A card at the top shows the part. In step 2 of levels 1 and 2, and in level 4, the card comes only when the child needs help. When the camera cannot see the legs, the game does not ask for the knees and the toes. |
 | Bắt bong bóng (Catch the bubbles) | Bubbles float near the children. A touch with a hand catches a bubble, and the bubble goes into the jar at the top. A wrong bubble only floats away, slowly. All the children fill the same jar together. Each level has 2 steps. 1: catch all the bubbles. 2: catch the bubbles of one color. 3: catch the bubbles with one number, then catch the numbers in order: 1, 2, 3, 4. 4: catch the letter that Sỏi says. |
+| Bé làm tượng (Freeze like a statue) | The music plays, and the children dance. When the music stops, each child stands still like a statue. A ring over each child fills while the child stands still. A child that moves only makes the ring go down slowly, and Sỏi says "stand still". Each level has 2 steps. 1: stand still in any shape. 2: a shape: both hands up, the arms out to the sides, the hands on the head, or the hands on the hips. 3: also one hand up, stand on one leg, and the hands on the knees, and the statue stands for a longer time. 4: Sỏi says the shape in the other language, and after each round Sỏi says the word in both languages. A card at the top shows the shape. In step 2, and in level 4, the card comes only when the child needs help. When the camera cannot see the legs, the game does not ask for the shapes with the hips and the legs. |
+| Con cò bay (Fly like a stork) | Sỏi says the folk verse "Con cò bay lả bay la". Each child has a stork. Each flap of the arms (up, then down) moves the stork nearer to the rice field. Each level has 2 steps. 1: fly the stork to the field. 2: then stand on one leg like a stork. 3: Sỏi says the number of flaps, and the clouds show the numbers. With one child, Sỏi counts each flap. 4: stand on one leg, then on the other leg. When the camera cannot see the legs, the game does not ask for one leg. |
 
 How the camera works:
 
@@ -198,8 +200,13 @@ How the camera works:
 - The service worker does not keep `vendor/` at install, because it is large. It keeps each file of
   `vendor/` after the first use, in a separate cache. So the first game with the camera needs the network.
 - The rules are in `js/logic/body.js` (where each part of the body is, a touch, the place of the child,
-  and the players), `js/logic/bodyparts.js`, and `js/logic/bubbles.js`. The camera and the tracker are in
-  `js/core/body.js`, and the guide and the hand rings are in `js/core/bodystage.js`.
+  one leg up, how much the child moves, and the players), `js/logic/bodyparts.js`, `js/logic/bubbles.js`,
+  `js/logic/freeze.js`, and `js/logic/stork.js`. The camera and the tracker are in `js/core/body.js`, and
+  the guide and the hand rings are in `js/core/bodystage.js`. The picture of a child in a shape is in
+  `js/core/figure.js`, and the dance music of the statue game is in `js/core/dance.js`.
+- With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
+  Catch the bubbles: tap the bubbles. Freeze like a statue: the pictures dance, and when the music stops,
+  tap the picture with the shape. Fly like a stork: tap the stork for each flap.
 - The tests use the points that the tracker found on two photos of real people (`tests/data/poses.json`).
 
 ### Before the times table
@@ -428,7 +435,7 @@ npx playwright install chromium
 | `npm run audit` | Opens every screen at every level, at 11 screen sizes from 360x640 to 1180x820, in portrait and in landscape. It finds controls that are too small, outside the screen, or under other controls, and pictures under controls. |
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
-| `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, and the touch mode with no camera. |
+| `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, and the touch mode of each move game with no camera. |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, and colors a picture. |
 
 You can give sizes and other limits, for example:

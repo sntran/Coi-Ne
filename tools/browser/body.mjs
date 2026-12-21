@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { loadPlaywright, startServer, newContext, pool, shot, ROOT, PLAY_SIZES } from './common.mjs';
-import { toPoints, partSpots, bodySize, coverBox, P } from '../../js/logic/body.js';
+import { toPoints, partSpots, bodySize, neckOf, coverBox, P } from '../../js/logic/body.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
 const asLook = (d) => ({ w: d.w, h: d.h, poses: d.poses.map((p) => p.map(([x, y, v]) => ({ x, y, visibility: v }))) });
@@ -59,7 +59,11 @@ async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake' }) {
     }
     if (cam === 'fake') {
       window.__look = { w: 640, h: 480, poses: [] };
-      globalThis.__coineFakeBody = { look: () => window.__look };
+      // A cycle of looks makes the test bodies move: they dance, or they flap the arms.
+      window.__cycle = null;
+      globalThis.__coineFakeBody = {
+        look: (now) => (window.__cycle ? window.__cycle.looks[Math.floor(now / window.__cycle.ms) % window.__cycle.looks.length] : window.__look),
+      };
     } else {
       const name = cam === 'denied' ? 'NotAllowedError' : 'NotFoundError';
       Object.defineProperty(MediaDevices.prototype, 'getUserMedia', {
@@ -80,7 +84,45 @@ async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake' }) {
   return { ctx, page, errors };
 }
 
-const setLook = (page, look) => page.evaluate((l) => { window.__look = l; }, look);
+const setLook = (page, look) => page.evaluate((l) => { window.__look = l; window.__cycle = null; }, look);
+const setCycle = (page, looks, ms) => page.evaluate(([l, m]) => { window.__cycle = { looks: l, ms: m }; }, [looks, ms]);
+
+/** The look with the body of player i moved to the side: two of them in turn make a dance. */
+function shifted(look, i, dx) {
+  return { ...look, poses: look.poses.map((p, k) => (k === i ? p.map((pt) => ({ ...pt, x: pt.x + dx })) : p)) };
+}
+
+/** The look with one leg of player i up. */
+function liftLeg(look, i, side) {
+  const pose = toPoints(look.poses[i], look.w, look.h);
+  const dy = (bodySize(pose) * 0.7) / look.h;
+  const ids = side === 'left' ? [P.leftAnkle, P.leftFoot, 29] : [P.rightAnkle, P.rightFoot, 30];
+  return { ...look, poses: look.poses.map((p, k) => (k === i ? p.map((pt, j) => (ids.includes(j) ? { ...pt, y: pt.y - dy } : pt)) : p)) };
+}
+
+/** The look with player i in the shape of a statue (see js/logic/freeze.js). */
+function shaped(look, i, shape) {
+  const pose = toPoints(look.poses[i], look.w, look.h);
+  const size = bodySize(pose);
+  const nose = pose[P.nose];
+  if (shape === 'up' || shape === 'head' || shape === 'knees') return onPart(look, i, shape);
+  if (shape === 'hips') return moveHands(look, i, { left: pose[P.leftHip], right: pose[P.rightHip] });
+  if (shape === 'oneUp') return moveHands(look, i, { left: { x: nose.x, y: nose.y - size * 1.2 }, right: pose[P.rightHip] });
+  if (shape === 'leg') return liftLeg(look, i, 'right');
+  // 'out' and any statue: the test person has the arms out.
+  return look;
+}
+
+/** The two looks of a flap of the players in `who`: the hands over the shoulders, then under them. */
+function wings(look, who) {
+  const at = (dy) => who.reduce((l, i) => {
+    const pose = toPoints(l.poses[i], l.w, l.h);
+    const size = bodySize(pose);
+    const neck = neckOf(pose);
+    return moveHands(l, i, { left: { x: neck.x + size, y: neck.y + dy * size }, right: { x: neck.x - size, y: neck.y + dy * size } });
+  }, look);
+  return [at(-0.7), at(0.9)];
+}
 const score = (page, g) => page.evaluate((g) => {
   const x = (JSON.parse(localStorage.getItem('coine.progress') || '{}').games || {})[g] || {};
   return (x.streak || 0) + (x.stars || 0) * 100 + (x.level || 0) * 10000 + (x.step || 0) * 1000;
@@ -164,6 +206,60 @@ async function catchBubbles(page, look, i, want, pick = () => true, ms = 30000) 
 /** The value of the color that the caption asks for, from the Vietnamese texts. */
 function askedColor(text) {
   return Object.keys(VI).filter((k) => k.startsWith('color.')).map((k) => k.slice(6)).find((c) => text.includes(VI[`color.${c}`]));
+}
+
+/** True when the score of the game changes before the time ends. */
+function scoreChange(page, game, before, timeout = 15000) {
+  return until(page, ([g, b]) => {
+    const x = (JSON.parse(localStorage.getItem('coine.progress') || '{}').games || {})[g] || {};
+    return (x.streak || 0) + (x.stars || 0) * 100 + (x.level || 0) * 10000 + (x.step || 0) * 1000 !== b;
+  }, [game, before], timeout);
+}
+
+/** One round of Bé làm tượng: the players dance, and then stand still in the shape. */
+async function statueRound(page, look, who, { moveFirst = 0 } = {}) {
+  const before = await score(page, 'freeze');
+  const danced = await until(page, () => document.querySelector('.fz-soi.is-dancing'), null, 20000);
+  if (!danced) return { ok: false, info: 'no music' };
+  await setCycle(page, [look, who.reduce((l, i) => shifted(l, i, 0.05), look)], 120);
+  const froze = await until(page, () => document.querySelector('.mv-mark.is-freeze') && !document.querySelector('.fz-soi.is-dancing'), null, 20000);
+  if (!froze) return { ok: false, info: 'the music does not stop' };
+  const shape = await page.$eval('.fz-cards .bp-card', (c) => c.dataset.shape).catch(() => '');
+  let target = look;
+  for (const i of who) target = shaped(target, i, shape);
+  let waited = true;
+  if (moveFirst) {
+    // The children move: the round must not end.
+    await page.waitForTimeout(moveFirst);
+    waited = (await score(page, 'freeze')) === before;
+  }
+  await setLook(page, target);
+  const ended = await scoreChange(page, 'freeze', before);
+  await setLook(page, look);
+  return { ok: ended && waited, shape: shape || 'any', info: `${ended ? '' : 'the round does not end'}${waited ? '' : ' the round ended while the children moved'}` };
+}
+
+/** One round of Con cò bay: flap until each stork is home, then stand on one leg (and the other leg). */
+async function storkRound(page, look, who, level) {
+  // Wait for the new round: the stork of the last round can stay home for a short time.
+  await until(page, (n) => document.querySelectorAll('.sk-stork:not(.is-home)').length >= n, who.length, 20000);
+  const before = await score(page, 'stork');
+  const clouds = await page.locator('.sk-lane').first().locator('.sk-cloud').count();
+  await setCycle(page, wings(look, who), 350);
+  const home = await until(page, (n) => document.querySelectorAll('.sk-stork.is-home').length >= n, who.length, 30000);
+  if (!home) return { ok: false, info: 'the stork is not home' };
+  const lanes = await page.locator('.sk-lane').count();
+  if (level >= 2) {
+    await setLook(page, who.reduce((l, i) => liftLeg(l, i, 'left'), look));
+    await page.waitForTimeout(level >= 3 ? 4200 : 3300);
+    if (level >= 4) {
+      await setLook(page, who.reduce((l, i) => liftLeg(l, i, 'right'), look));
+      await page.waitForTimeout(level >= 4 ? 4800 : 0);
+    }
+  }
+  const ended = await scoreChange(page, 'stork', before);
+  await setLook(page, look);
+  return { ok: ended, info: `lanes=${lanes} clouds=${clouds}${ended ? '' : ' the round does not end'}` };
 }
 
 const CHECKS = {
@@ -294,6 +390,63 @@ const CHECKS = {
     return { ok: started && caught >= 2 && !errors.length, info: `started=${started} caught=${caught} ${errors.join(' | ')}` };
   },
 
+  // Bé làm tượng: one child dances and stands still, at each level. A child that moves is not a statue.
+  async statue(size) {
+    const out = [];
+    for (const [level, step] of [[1, 1], [2, 1], [3, 2], [4, 1]]) {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'freeze', level, step });
+      await setLook(page, POSES.one);
+      const started = await pastSetup(page);
+      const rounds = [];
+      for (let r = 0; r < 2 && started; r++) rounds.push(await statueRound(page, POSES.one, [0], { moveFirst: level === 1 && r === 0 ? 3000 : 0 }));
+      if (level === 2) await shot(page, `freeze-L2-${size}`);
+      await ctx.close();
+      out.push({ ok: started && rounds.every((r) => r.ok) && !errors.length, info: `L${level}.${step} ${rounds.map((r) => r.shape + (r.ok ? '' : ` (${r.info})`)).join(', ')} ${errors.join(' | ')}` });
+    }
+    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+  },
+
+  // Bé làm tượng with two children: the round waits while one child moves.
+  async statues(size) {
+    const { ctx, page, errors } = await bodyPage(size, { game: 'freeze', level: 2, step: 1 });
+    await setLook(page, POSES.two);
+    const started = await pastSetup(page);
+    const r = await statueRound(page, POSES.two, [0, 1], { moveFirst: 2500 });
+    const marks = await page.locator('.mv-mark:not(.is-hidden)').count();
+    await ctx.close();
+    return { ok: started && r.ok && marks === 2 && !errors.length, info: `started=${started} shape=${r.shape} marks=${marks} ${r.info} ${errors.join(' | ')}` };
+  },
+
+  // Con cò bay: one child flaps and stands on one leg, at each level.
+  async stork(size) {
+    const out = [];
+    for (const [level, step] of [[1, 1], [2, 1], [3, 1], [4, 1]]) {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'stork', level, step });
+      await setLook(page, POSES.one);
+      const started = await pastSetup(page);
+      const rounds = [];
+      for (let r = 0; r < 2 && started; r++) {
+        rounds.push(await storkRound(page, POSES.one, [0], level));
+        if (r === 0) await shot(page, `stork-L${level}-${size}`);
+        await page.waitForTimeout(500);
+      }
+      await ctx.close();
+      out.push({ ok: started && rounds.every((r) => r.ok) && !errors.length, info: `L${level}.${step} ${rounds.map((r) => r.info).join(', ')} ${errors.join(' | ')}` });
+    }
+    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+  },
+
+  // Con cò bay with two children: each child has a stork.
+  async storks(size) {
+    const { ctx, page, errors } = await bodyPage(size, { game: 'stork', level: 2, step: 1 });
+    await setLook(page, POSES.two);
+    const started = await pastSetup(page);
+    const r = await storkRound(page, POSES.two, [0, 1], 2);
+    await shot(page, `stork-two-${size}`);
+    await ctx.close();
+    return { ok: started && r.ok && r.info.startsWith('lanes=2') && !errors.length, info: `started=${started} ${r.info} ${errors.join(' | ')}` };
+  },
+
   // With no camera, the child plays with touch.
   async touch(size) {
     const out = [];
@@ -347,6 +500,58 @@ const CHECKS = {
     }
     await ctx.close();
     out.push({ ok: caught >= 3 && !errors.length, info: `bubbles by touch: caught=${caught} ${errors.join(' | ')}` });
+    // Bé làm tượng with touch: after the music, tap the two wrong pictures, then the right one.
+    // The card at the top stays hidden. After two wrong taps, the right picture calls the child.
+    {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'freeze', camera: 'none', level: 2 });
+      await until(page, () => document.querySelector('.body-touch'));
+      const tb = await page.locator('.body-touch').boundingBox();
+      await page.touchscreen.tap(tb.x + tb.width / 2, tb.y + tb.height / 2);
+      await until(page, () => document.querySelector('.fz-choices.is-dancing'), null, 15000);
+      const still = await until(page, () => document.querySelector('.fz-choice') && !document.querySelector('.fz-choices.is-dancing'), null, 15000);
+      const shape = await page.$eval('.fz-cards .bp-card', (c) => c.dataset.shape);
+      const count = await page.locator('.fz-choice').count();
+      await shot(page, `freeze-touch-${size}`);
+      const hidden = await page.$eval('.fz-cards', (c) => c.classList.contains('is-hidden'));
+      let r;
+      for (let k = 0; k < 2; k++) {
+        r = await page.locator(`.fz-choice:not([data-shape="${shape}"])`).nth(k).boundingBox();
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        await page.waitForTimeout(1800);
+      }
+      const help = await page.locator(`.fz-choice.is-help[data-shape="${shape}"]`).count();
+      const afterWrong = await score(page, 'freeze');
+      r = await page.locator(`.fz-choice[data-shape="${shape}"]`).boundingBox();
+      await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+      const up = await scoreChange(page, 'freeze', afterWrong, 8000);
+      await ctx.close();
+      out.push({ ok: still && count === 3 && hidden && help === 1 && up && !errors.length, info: `statue by touch: still=${still} choices=${count} card hidden=${hidden} help=${help} up=${up} ${errors.join(' | ')}` });
+    }
+    // Con cò bay with touch: each tap on the stork is a flap.
+    {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'stork', camera: 'none', level: 3 });
+      await until(page, () => document.querySelector('.body-touch'));
+      const tb = await page.locator('.body-touch').boundingBox();
+      await page.touchscreen.tap(tb.x + tb.width / 2, tb.y + tb.height / 2);
+      await until(page, () => document.querySelector('.sk-stork'));
+      const before = await score(page, 'stork');
+      const clouds = await page.locator('.sk-cloud').count();
+      // Sỏi says the verse and the instruction first. The stork does not fly before the end of the talk.
+      const said = VI['stork.flyTouch'];
+      await until(page, (x) => document.getElementById('caption')?.textContent.includes(x), said, 30000);
+      await page.waitForTimeout(Math.min(4000, 700 + said.length * 45) + 400);
+      let taps = 0;
+      for (let k = 0; k < 14 && !(await page.locator('.sk-stork.is-home').count()); k++) {
+        const r = await page.locator('.sk-stork').boundingBox();
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        taps++;
+        await page.waitForTimeout(450);
+      }
+      await shot(page, `stork-touch-${size}`);
+      const up = await scoreChange(page, 'stork', before, 10000);
+      await ctx.close();
+      out.push({ ok: up && taps === clouds && !errors.length, info: `stork by touch: clouds=${clouds} taps=${taps} up=${up} ${errors.join(' | ')}` });
+    }
     return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
   },
 };
