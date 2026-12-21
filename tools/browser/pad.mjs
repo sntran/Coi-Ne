@@ -1,0 +1,387 @@
+// Game controller test: a test controller takes the place of a real one (the browser of the test has none).
+// Usage: node tools/browser/pad.mjs [sizes] [parts]
+//   sizes a list such as 412x750,740x360 (default: PLAY_SIZES in common.mjs)
+//   parts reach, play, or both (default: both)
+// reach: on each screen, the D-pad can go from the first control to each control.
+// play: the controller starts the app, opens a game, plays some games, holds the settings button,
+//   drags, and uses B (back) and Y (say again). The tool ends with exit code 1 when a check fails.
+
+import { loadPlaywright, startServer, newContext, pool, PLAY_SIZES } from './common.mjs';
+import { MAX_LEVELS } from '../../js/logic/progress.js';
+import { MUSIC_SCREENS } from '../../js/logic/music.js';
+import { FESTIVALS } from '../../js/logic/festival.js';
+
+const [sizesArg, partsArg = 'reach,play'] = process.argv.slice(2);
+const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
+const parts = partsArg.split(',');
+
+const ROUTES = [
+  '#/', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
+  '#/play/coloring/gallery', '#/play/coloring/pic/fish',
+  ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
+  ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
+];
+
+const { chromium } = await loadPlaywright();
+const server = await startServer();
+const browser = await chromium.launch();
+
+/** A page with a test controller. window.__pad holds its buttons and sticks. */
+async function padPage(size, progress = {}) {
+  const ctx = await newContext(browser, size);
+  await ctx.addInitScript((games) => {
+    if (!sessionStorage.getItem('set')) {
+      sessionStorage.setItem('set', '1');
+      localStorage.setItem('coine.progress', JSON.stringify({ games }));
+      localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
+    }
+    window.__pad = { buttons: Array(17).fill(false), axes: [0, 0, 0, 0] };
+    // Keep each element that listens for a touch, to find the ones that the D-pad cannot reach.
+    window.__listen = new Set();
+    const add = EventTarget.prototype.addEventListener;
+    EventTarget.prototype.addEventListener = function listen(type, ...rest) {
+      if (this instanceof Element && /^(pointerdown|click|touchstart|mousedown)$/.test(type)) window.__listen.add(this);
+      return add.call(this, type, ...rest);
+    };
+    const make = () => ({
+      id: 'Test pad', index: 0, connected: true, mapping: 'standard', timestamp: performance.now(),
+      buttons: window.__pad.buttons.map((p) => ({ pressed: p, touched: p, value: p ? 1 : 0 })),
+      axes: window.__pad.axes.slice(),
+    });
+    Object.defineProperty(Navigator.prototype, 'getGamepads', { configurable: true, value: () => [make(), null, null, null] });
+  }, progress);
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+  await page.goto(server.url);
+  await page.waitForTimeout(600);
+  return { ctx, page, errors };
+}
+
+const A = 0;
+const B = 1;
+const Y = 3;
+const DIR = { up: 12, down: 13, left: 14, right: 15 };
+
+function controls(page) {
+  const wait = (ms) => page.waitForTimeout(ms);
+  const set = (i, v) => page.evaluate(([i, v]) => { window.__pad.buttons[i] = v; }, [i, v]);
+  const press = async (i, ms = 90) => { await set(i, true); await wait(ms); await set(i, false); await wait(140); };
+  const finger = () => page.evaluate(() => {
+    const f = document.querySelector('.pad-finger');
+    const m = f && /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(f.style.transform);
+    return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
+  });
+  /** Move the finger with the D-pad until the ring is on the element. */
+  const goTo = async (selector, nth = 0) => {
+    for (let k = 0; k < 40; k++) {
+      const st = await page.evaluate(async ([sel, n]) => {
+        const el = document.querySelectorAll(sel)[n];
+        if (!el) return null;
+        const pad = await import(new URL('js/core/gamepad.js', location.href).href);
+        pad.targets();
+        const at = pad.aimAt(el);
+        const ring = document.querySelector('.pad-hover');
+        return { on: Boolean(ring && (ring === el || el.contains(ring))), cx: at.x, cy: at.y };
+      }, [selector, nth]);
+      if (!st) return false;
+      if (st.on) return true;
+      const f = await finger();
+      if (!f) { await press(DIR.down); continue; }
+      const dx = st.cx - f.x;
+      const dy = st.cy - f.y;
+      const order = Math.abs(dx) > Math.abs(dy) ? [dx > 0 ? 'right' : 'left', dy > 0 ? 'down' : 'up'] : [dy > 0 ? 'down' : 'up', dx > 0 ? 'right' : 'left'];
+      await press(DIR[order[0]]);
+      const g = await finger();
+      if (g && g.x === f.x && g.y === f.y) await press(DIR[order[1]]);
+      await wait(60);
+    }
+    return false;
+  };
+  return { wait, set, press, finger, goTo };
+}
+
+// Reach: each control can get the finger --------------------------------------------------------
+
+async function reach(size) {
+  const found = [];
+  const { ctx, page, errors } = await padPage(size);
+  await page.locator('.play-btn').click({ force: true });
+  await page.waitForTimeout(500);
+  for (const route of ROUTES) {
+    await page.evaluate((r) => { location.hash = '#/'; location.hash = r; }, route);
+    await page.waitForTimeout(900);
+    for (let k = 0; k < 2; k++) {
+      const skip = page.locator('.story-skip');
+      if (await skip.count()) { await skip.first().dispatchEvent('pointerdown'); await skip.first().dispatchEvent('pointerup'); await page.waitForTimeout(500); }
+    }
+    await page.waitForTimeout(700);
+    const r = await page.evaluate(async () => {
+      const pad = await import(new URL('js/core/gamepad.js', location.href).href);
+      const logic = await import(new URL('js/logic/pad.js', location.href).href);
+      const list = pad.targets();
+      const rects = pad.targetRects(list);
+      if (!list.length) return { count: 0, missed: [] };
+      const start = logic.nearestTarget({ x: innerWidth / 2, y: innerHeight / 2 }, rects);
+      const seen = new Set([start]);
+      const queue = [start];
+      while (queue.length) {
+        const i = queue.shift();
+        const c = pad.aimAt(list[i]);
+        for (const dir of ['up', 'down', 'left', 'right']) {
+          const j = logic.pickTarget(c, dir, rects, i);
+          if (j >= 0 && !seen.has(j)) { seen.add(j); queue.push(j); }
+        }
+      }
+      const name = (n) => `${n.tagName.toLowerCase()}.${String(n.className?.baseVal ?? n.className).split(' ').filter((c) => c && c !== 'pad-hover').slice(0, 2).join('.')}`;
+      // An element that listens for a touch, with no target in it or around it.
+      const layers = [...document.querySelectorAll('.overlay.is-open')];
+      const root = layers[layers.length - 1] || document.body;
+      const alone = [...window.__listen].filter((n) => {
+        if (!n.isConnected || !root.contains(n) || n === document.body) return false;
+        const b = n.getBoundingClientRect();
+        if (b.width < 8 || b.height < 8) return false;
+        const cx = b.left + b.width / 2;
+        const cy = b.top + b.height / 2;
+        if (cx < 0 || cy < 0 || cx >= innerWidth || cy >= innerHeight) return false;
+        const hit = document.elementFromPoint(cx, cy);
+        if (!hit || !(n === hit || n.contains(hit))) return false;
+        return !list.some((t) => t === n || t.contains(n) || n.contains(t));
+      });
+      return { count: list.length, missed: list.filter((_, i) => !seen.has(i)).map(name), alone: alone.map(name) };
+    });
+    if (r.missed.length) found.push(`${size} ${route}: ${r.missed.length} of ${r.count} controls cannot get the finger: ${[...new Set(r.missed)].slice(0, 6).join(', ')}`);
+    if (r.alone.length) found.push(`${size} ${route}: the D-pad cannot jump to: ${[...new Set(r.alone)].slice(0, 6).join(', ')}`);
+  }
+  if (errors.length) found.push(`${size}: ERRORS ${[...new Set(errors)].slice(0, 3).join(' | ')}`);
+  await ctx.close();
+  return found;
+}
+
+// Play: real presses of the test controller -----------------------------------------------------
+
+const score = (page, g) => page.evaluate((g) => {
+  const p = JSON.parse(localStorage.getItem('coine.progress') || '{}');
+  const x = (p.games || {})[g] || {};
+  return (x.streak || 0) + (x.stars || 0) * 100;
+}, g);
+const noCaption = (page) => page.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 20000 }).catch(() => {});
+
+const PLAYS = {
+  // A shows the finger, A again taps the play button. The D-pad goes to a game, and A opens it. B goes home.
+  async home(page, c) {
+    await c.press(A);
+    if (!(await page.locator('.pad-finger').count())) return 'no finger after the first press';
+    await c.press(A);
+    await c.wait(1200);
+    if (!(await page.locator('.game-btn').count())) return 'the play button did not start the app';
+    if (!(await c.goTo('.game-btn-chess'))) return 'the finger cannot go to the chess game';
+    await c.press(A);
+    await c.wait(1500);
+    if (!(await page.evaluate(() => location.hash)).includes('chess')) return 'A did not open the game';
+    await noCaption(page);
+    await c.press(Y);
+    await c.wait(400);
+    if (!(await page.locator('.caption.is-open').count())) return 'Y did not say the instruction again';
+    await c.press(B);
+    await c.wait(800);
+    if ((await page.evaluate(() => location.hash)) !== '#/') return 'B did not go home';
+    return null;
+  },
+  // Hold A on the gear for 3 seconds: the settings open. B closes them.
+  async settings(page, c) {
+    await c.press(A);
+    await c.press(A);
+    await c.wait(1000);
+    if (!(await c.goTo('.settings-btn'))) return 'the finger cannot go to the gear';
+    await c.set(A, true);
+    await c.wait(3400);
+    await c.set(A, false);
+    await c.wait(800);
+    if (!(await page.locator('.set-close').count())) return 'holding A did not open the settings';
+    await c.press(B);
+    await c.wait(800);
+    if (await page.locator('.set-close').count()) return 'B did not close the settings';
+    return null;
+  },
+  // Chess, level 1: go to the squares of the shortest way, and press A.
+  async chess(page, c) {
+    const rules = await import('../../js/logic/chess.js');
+    await start(page, c, '#/play/chess');
+    const before = await score(page, 'chess');
+    for (let k = 0; k < 6; k++) {
+      await noCaption(page);
+      const st = await page.evaluate(() => {
+        const b = document.querySelector('.chess-board');
+        return { round: JSON.parse(b.dataset.round), at: Number(b.dataset.at), picked: b.dataset.picked ? b.dataset.picked.split(',').map(Number) : [] };
+      });
+      const r = st.round;
+      const left = r.stars.filter((s) => !st.picked.includes(s));
+      const need = rules.fewestMoves(r.piece, st.at, left, {});
+      const next = rules.moves(r.piece, st.at).find((to) => rules.fewestMoves(r.piece, to, left.filter((s) => s !== to), {}) === need - 1);
+      if (!(await c.goTo('.chess-sq', next))) return `the finger cannot go to square ${next}`;
+      await c.press(A);
+      await c.wait(1500);
+      if ((await score(page, 'chess')) > before) return null;
+    }
+    return 'no star round was done';
+  },
+  // Học đàn, unit 1: play back each note with A.
+  async lessons(page, c) {
+    await start(page, c, '#/play/lessons');
+    const before = await score(page, 'lessons');
+    const end = Date.now() + 120000;
+    while (Date.now() < end) {
+      if ((await score(page, 'lessons')) > before) return null;
+      const st = await page.evaluate(() => { const k = document.querySelector('.lessons-main .lessons-keys'); return k ? { phase: k.dataset.phase, expect: k.dataset.expect } : {}; });
+      if (st.phase !== 'play' || !st.expect) { await c.wait(200); continue; }
+      const m = st.expect.split(',')[0];
+      const n = await page.evaluate((m) => [...document.querySelectorAll('.lessons-main .lessons-key')].findIndex((k) => k.dataset.midi === m), m);
+      if (!(await c.goTo('.lessons-main .lessons-key', n))) return 'the finger cannot go to the key';
+      await c.press(A);
+      await c.wait(250);
+    }
+    return 'the round did not end';
+  },
+  // Phân loại: hold A on a thing, go to a box with the D-pad, and let go. The thing must move.
+  async sorting(page, c) {
+    await start(page, c, '#/play/sorting');
+    await noCaption(page);
+    if (!(await c.goTo('.sort-item'))) return 'the finger cannot go to a thing';
+    await c.set(A, true);
+    await c.wait(150);
+    await c.press(DIR.up);
+    const dragging = await page.locator('.sort-item.is-dragging').count();
+    await c.press(DIR.up);
+    await c.set(A, false);
+    await c.wait(800);
+    return dragging ? null : 'holding A and the D-pad did not drag the thing';
+  },
+  // Nối điểm: hold A on the first dot, and go to the next dots with the D-pad.
+  async dots(page, c) {
+    await start(page, c, '#/play/dots');
+    await noCaption(page);
+    const done = () => page.locator('.dot.is-done').count();
+    if (!(await c.goTo('.dot.is-next'))) return 'the finger cannot go to the first dot';
+    await c.set(A, true);
+    await c.wait(200);
+    for (let k = 0; k < 3; k++) {
+      const st = await page.evaluate(() => {
+        const d = document.querySelector('.dot.is-next');
+        if (!d) return null;
+        const r = d.getBoundingClientRect();
+        return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+      });
+      if (!st) break;
+      const f = await c.finger();
+      const dir = Math.abs(st.cx - f.x) > Math.abs(st.cy - f.y) ? (st.cx > f.x ? 'right' : 'left') : (st.cy > f.y ? 'down' : 'up');
+      await c.press(DIR[dir], 60);
+      await c.wait(300);
+    }
+    await c.set(A, false);
+    await c.wait(500);
+    const n = await done();
+    return n >= 2 ? null : `only ${n} dots are joined`;
+  },
+  // Tô màu: choose a color with A, then press A on a part of the picture.
+  async coloring(page, c) {
+    await start(page, c, '#/play/coloring/pic/fish');
+    await c.wait(1500);
+    if (!(await c.goTo('.swatch', 2))) return 'the finger cannot go to a color';
+    await c.press(A);
+    // The largest part of the picture that the D-pad can jump to.
+    const part = await page.evaluate(async () => {
+      const pad = await import(new URL('js/core/gamepad.js', location.href).href);
+      const list = pad.targets();
+      const areas = [...document.querySelectorAll('.outline-area')];
+      const size = (a) => { const r = a.getBoundingClientRect(); return r.width * r.height; };
+      const open = areas.filter((a) => list.includes(a)).sort((a, b) => size(b) - size(a));
+      return open.length ? areas.indexOf(open[0]) : -1;
+    });
+    if (part < 0) return 'the D-pad cannot jump to a part of the picture';
+    if (!(await c.goTo('.outline-area', part))) return 'the finger cannot go to a part of the picture';
+    await c.press(A);
+    await c.wait(400);
+    const fill = await page.evaluate((i) => document.querySelectorAll('.outline-area')[i].getAttribute('fill'), part);
+    return fill && fill.toLowerCase() !== '#ffffff' ? null : 'A did not fill the part';
+  },
+  // Nhạc cụ: hold A on a piano key. The key stays lit while A is down.
+  async music(page, c) {
+    await start(page, c, '#/play/music/piano');
+    await c.wait(800);
+    const key = '.kb-white';
+    if (!(await page.locator(key).count())) return 'no piano keys';
+    if (!(await c.goTo(key, 3))) return 'the finger cannot go to a key';
+    await c.set(A, true);
+    await c.wait(300);
+    const on = await page.locator(`${key}.is-on`).count();
+    await c.set(A, false);
+    await c.wait(300);
+    const off = await page.locator(`${key}.is-on`).count();
+    return on && !off ? null : `the key did not light while held (on ${on}, off ${off})`;
+  },
+  // Cờ vây, level 2: go to the good move with the D-pad, and press A.
+  async go(page, c) {
+    const rules = await import('../../js/logic/go.js');
+    await start(page, c, '#/play/go', { go: { level: 2 } });
+    const before = await score(page, 'go');
+    await noCaption(page);
+    const st = await page.evaluate(() => {
+      const b = document.querySelector('.go-board');
+      return { goal: b.dataset.goal, left: Number(b.dataset.left), s: [...document.querySelectorAll('.go-spot')].map((x) => x.dataset.color || '') };
+    });
+    const [type, target] = st.goal.split(':');
+    const n = Math.round(Math.sqrt(st.s.length));
+    const move = rules.goodMoves({ type, target: Number(target) }, { n, s: st.s, ko: -1 }, st.left)[0];
+    if (!(await c.goTo('.go-spot', move))) return 'the finger cannot go to the good place';
+    await c.press(A);
+    await c.wait(2000);
+    return (await score(page, 'go')) > before ? null : 'the puzzle was not solved';
+  },
+};
+
+/** Start the app with the controller, and open a screen. */
+async function start(page, c, route) {
+  await c.press(A);
+  await c.press(A);
+  await c.wait(800);
+  await page.evaluate((r) => { location.hash = r; }, route);
+  await c.wait(1500);
+}
+
+async function play(size, name) {
+  const progress = name === 'go' ? { go: { level: 2 } } : {};
+  const { ctx, page, errors } = await padPage(size, progress);
+  const c = controls(page);
+  let why;
+  try {
+    why = await PLAYS[name](page, c);
+  } catch (e) {
+    why = `error: ${e.message}`;
+  }
+  if (!why && errors.length) why = `ERRORS ${[...new Set(errors)].slice(0, 3).join(' | ')}`;
+  await ctx.close();
+  return why;
+}
+
+let failed = 0;
+if (parts.includes('reach')) {
+  const results = await pool(sizes, 3, reach);
+  for (const list of results) for (const f of list) { failed += 1; console.log(f); }
+  console.log(`reach: ${results.flat().length ? 'problems above' : 'each control can get the finger'} (${ROUTES.length} screens x ${sizes.length} sizes)`);
+}
+if (parts.includes('play')) {
+  const jobs = sizes.flatMap((size) => Object.keys(PLAYS).map((name) => ({ size, name })));
+  const results = await pool(jobs, 4, async ({ size, name }) => {
+    const why = await play(size, name);
+    console.log(`${why ? 'FAIL' : 'PASS'} ${size} ${name}${why ? `: ${why}` : ''}`);
+    return why;
+  });
+  const bad = results.filter(Boolean).length;
+  failed += bad;
+  console.log(`play: ${jobs.length - bad} of ${jobs.length} runs passed.`);
+}
+await browser.close();
+server.close();
+process.exit(failed ? 1 : 0);

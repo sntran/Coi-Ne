@@ -46,6 +46,8 @@ export function svgEl(tag, attrs = {}, children = []) {
  */
 export function onTap(node, fn) {
   let start = null;
+  // The D-pad of a game controller can go to this element (see js/core/gamepad.js).
+  node.dataset.pad = '';
   node.addEventListener('pointerdown', (e) => {
     if (e.button > 0) return;
     start = { x: e.clientX, y: e.clientY, id: e.pointerId };

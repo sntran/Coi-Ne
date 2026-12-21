@@ -47,7 +47,8 @@ export function mount(screen) {
       return { d, guide, done, index: 0, points: [] };
     });
     strokes.forEach((s) => svg.append(s.done));
-    const start = svgEl('g', { class: 'trace-start' });
+    // The controller finger can jump to the start dot with the D-pad.
+    const start = svgEl('g', { class: 'trace-start', 'data-pad': '' });
     start.append(svgEl('circle', { r: 7, fill: '#7cb87a', stroke: '#fff', 'stroke-width': 2.5 }));
     svg.append(start);
     // The points need the paths in the document.

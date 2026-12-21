@@ -2,9 +2,9 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '6de279981363';
+const VERSION = '848021f24aed';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
-const BUILT = '2026-12-20';
+const BUILT = '2026-12-21';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 // Apps in their own folder have their own service worker. This one does not answer for them.
@@ -20,6 +20,7 @@ const FILES = [
   './js/core/clips.js',
   './js/core/drag.js',
   './js/core/game-icons.js',
+  './js/core/gamepad.js',
   './js/core/home.js',
   './js/core/i18n.js',
   './js/core/icons.js',
@@ -94,6 +95,7 @@ const FILES = [
   './js/logic/nuna.js',
   './js/logic/oanquan.js',
   './js/logic/oantuti.js',
+  './js/logic/pad.js',
   './js/logic/patterns.js',
   './js/logic/progress.js',
   './js/logic/random.js',

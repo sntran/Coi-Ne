@@ -10,6 +10,8 @@
 export function draggable(node, { onTap, onStart, onMove, onEnd, enabled = () => true }) {
   let drag = null;
   node.style.touchAction = 'none';
+  // The D-pad of a game controller can go to this element (see js/core/gamepad.js).
+  node.dataset.pad = '';
   node.addEventListener('pointerdown', (e) => {
     if (drag || !enabled() || e.button > 0) return;
     e.preventDefault();

@@ -187,6 +187,8 @@ async function showCanvas(screen, pictureId, galleryId) {
   try {
     const text = await svgText(pic.file);
     ({ areas } = makeOutline(text, host));
+    // The D-pad of a game controller can go to each part of the picture.
+    areas.forEach((a) => { a.dataset.pad = ''; });
   } catch {
     host.replaceChildren(picture(pic.id));
   }

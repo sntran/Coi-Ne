@@ -14,6 +14,7 @@ import { loadImages } from './core/images.js';
 import { startRestClock } from './core/rest.js';
 import { watchUpdates, onUpdate, onReady } from './core/update.js';
 import { onInstall, promptInstall } from './core/install.js';
+import { initGamepad } from './core/gamepad.js';
 
 const GAMES = new Set([...ALL_GAMES, 'stickers']);
 const app = document.getElementById('app');
@@ -121,6 +122,8 @@ async function boot() {
     if (started) route();
   });
   showStart();
+  // A game controller moves a finger on the screen (see js/core/gamepad.js).
+  initGamepad();
   waitForVoices();
   // The service worker keeps the files for offline use.
   if ('serviceWorker' in navigator && location.protocol.startsWith('http')) watchUpdates(() => started);

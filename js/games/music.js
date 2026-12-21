@@ -330,7 +330,7 @@ export function mount(screen, { path }) {
     area.innerHTML = `<svg viewBox="0 0 300 300" class="drum-svg" role="img">
       <circle cx="150" cy="150" r="144" class="drum-rim" fill="#e0463c" stroke="${INK}" stroke-width="5"/>
       ${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return `<circle cx="${150 + Math.cos(a) * 126}" cy="${150 + Math.sin(a) * 126}" r="5" fill="#ffd166" pointer-events="none"/>`; }).join('')}
-      <circle cx="150" cy="150" r="104" class="drum-skin" fill="#f5deb3" stroke="${INK}" stroke-width="5"/>
+      <circle cx="150" cy="150" r="104" class="drum-skin" data-pad="" fill="#f5deb3" stroke="${INK}" stroke-width="5"/>
       <circle cx="150" cy="150" r="30" fill="#e8c38f" pointer-events="none"/></svg>`;
     visuals.trong = () => flash(area);
     area.querySelector('.drum-skin').addEventListener('pointerdown', (e) => { e.stopPropagation(); note('trong', 'skin', e); });
@@ -368,7 +368,7 @@ export function mount(screen, { path }) {
     area.append(flute);
   } else if (which === 'bau') {
     // Đàn bầu: pluck the string. Move the lever to change the pitch.
-    const lever = el('div', { class: 'bau-lever', attrs: { role: 'slider', 'aria-label': t('music.lever') } });
+    const lever = el('div', { class: 'bau-lever', attrs: { role: 'slider', 'aria-label': t('music.lever'), 'data-pad': '' } });
     const string = el('button', { class: 'bau-string', attrs: { type: 'button', 'aria-label': t('music.bau') } }, [el('span', { class: 'bau-line' })]);
     const board = el('div', { class: 'bau-board' }, [el('div', { class: 'bau-gourd' }), lever, string]);
     area.append(board);
@@ -401,7 +401,7 @@ export function mount(screen, { path }) {
     // each string, the famous sound of the đàn tranh.
     const board = el('div', { class: 'tranh-board', attrs: { role: 'application', 'aria-label': t('music.string') } });
     const strings = TRANH.map((_, i) => {
-      const s = el('div', { class: 'tranh-string' }, [el('span', { class: 'tranh-bridge' })]);
+      const s = el('div', { class: 'tranh-string', attrs: { 'data-pad': '' } }, [el('span', { class: 'tranh-bridge' })]);
       s.style.setProperty('--i', String(i));
       board.append(s);
       return s;
@@ -442,7 +442,7 @@ export function mount(screen, { path }) {
     buttons[chord].classList.add('is-on');
     const neck = el('div', { class: 'guitar-strings', attrs: { role: 'application', 'aria-label': t('music.string') } });
     const strings = CHORDS.C.map((_, i) => {
-      const s = el('div', { class: 'guitar-string' });
+      const s = el('div', { class: 'guitar-string', attrs: { 'data-pad': '' } });
       s.style.setProperty('--i', String(i));
       neck.append(s);
       return s;
@@ -491,7 +491,7 @@ function keyboard(area, visuals, heldNote) {
   const save = () => writeData('music-piano', prefs);
   const board = el('div', { class: 'kb', attrs: { role: 'application', 'aria-label': t('music.keyboard') } });
   const windowBox = el('span', { class: 'kb-window' });
-  const map = el('div', { class: 'kb-map', attrs: { role: 'slider', 'aria-label': t('music.map') } }, [el('span', { class: 'kb-map-c' }), windowBox]);
+  const map = el('div', { class: 'kb-map', attrs: { role: 'slider', 'aria-label': t('music.map'), 'data-pad': '' } }, [el('span', { class: 'kb-map-c' }), windowBox]);
   map.querySelector('.kb-map-c').style.left = `${((MIDDLE_C + 0.5) / WHITE_KEYS.length) * 100}%`;
   const lower = iconButton('left', 'music.lower', () => move(-7), 'kb-btn');
   const higher = iconButton('right', 'music.higher', () => move(7), 'kb-btn');
@@ -546,7 +546,7 @@ function keyboard(area, visuals, heldNote) {
     nodes.clear();
     const step = 100 / count;
     view.whites.forEach((m, i) => {
-      const k = el('div', { class: 'kb-white' });
+      const k = el('div', { class: 'kb-white', attrs: { 'data-pad': '' } });
       const ni = noteIndex(m);
       k.style.setProperty('--key', NOTE_COLORS[ni]);
       k.style.setProperty(tall ? 'bottom' : 'left', `${i * step}%`);
@@ -557,7 +557,7 @@ function keyboard(area, visuals, heldNote) {
       nodes.set(m, k);
     });
     for (const b of view.blacks) {
-      const k = el('div', { class: 'kb-black' });
+      const k = el('div', { class: 'kb-black', attrs: { 'data-pad': '' } });
       k.style.setProperty(tall ? 'bottom' : 'left', `${(b.after + 1) * step - step * 0.31}%`);
       k.style.setProperty(tall ? 'height' : 'width', `${step * 0.62}%`);
       board.append(k);

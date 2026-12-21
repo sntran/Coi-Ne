@@ -44,6 +44,28 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 7. After the rest time (20 minutes by default), Sỏi gets sleepy and asks the child to rest.
    A parent holds the button for 3 seconds to play again.
 
+### Play with a game controller
+
+All the games work with a game controller (gamepad): a Bluetooth or USB controller for Xbox, PlayStation,
+Switch, or a different controller that the browser knows. Connect the controller to the phone, the tablet,
+or the computer, and then press a button. A large finger comes on the screen, and an orange ring shows
+the control under the finger.
+
+| Button | What it does |
+| --- | --- |
+| D-pad (the arrow buttons) | Jumps the finger to the next control in that direction. At the end of a list, it scrolls the list. |
+| Left or right stick | Moves the finger freely: to a place on a picture, along a letter to trace, or across the strings. |
+| A (or X, or a trigger) | The finger. Press to tap. Hold to hold or to drag, and let go to drop. Hold A on the gear for 3 seconds to open the settings. |
+| B (or Back) | Goes back: **No** in a question, the close button of the settings, or the **Home** button. |
+| Y (or Start) | Speaks the instruction again. |
+
+The buttons are for the place on the controller, not for the letter on it. On a Switch controller, A is the
+bottom button. The finger does what a real finger does, so each game, each drag, and each instrument works
+with no change. A touch on the screen hides the finger. Some browsers play sound only after a touch on the
+screen: if you hear nothing, touch the **Play** button one time.
+
+Flock Ahead and Smashterpiece are separate apps (see below). They do not use the controller yet.
+
 ### How the games grow with the child
 
 Each level has one or more **steps**. A higher step is the same game, a little harder:
@@ -366,12 +388,14 @@ npx playwright install chromium
 | `npm run audit` | Opens every screen at every level, at 11 screen sizes from 360x640 to 1180x820, in portrait and in landscape. It finds controls that are too small, outside the screen, or under other controls, and pictures under controls. |
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
+| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, and colors a picture. |
 
 You can give sizes and other limits, for example:
 
 ```sh
 npm run audit -- 360x640,740x360 1,2 coloring   # sizes, levels, and only the Coloring screens
 npm run play -- 412x750 share:2,market:4        # sizes, and only these games and levels
+npm run pad -- 412x750 reach                    # sizes, and only the reach check (or play)
 npm run offline -- https://sntran.github.io/Coi-Ne/
 ```
 

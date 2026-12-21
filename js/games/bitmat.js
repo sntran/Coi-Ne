@@ -46,7 +46,7 @@ export function mount(screen) {
   let shown = false;
   let saidNear = false;
 
-  const field = el('div', { class: 'bitmat-field', attrs: { role: 'application', 'aria-label': t('bitmat.field') } });
+  const field = el('div', { class: 'bitmat-field', attrs: { role: 'application', 'aria-label': t('bitmat.field'), 'data-pad': '' } });
   // The light under the finger. It is cold far from the goat and warm near the goat.
   const hand = el('div', {
     class: 'bitmat-hand',

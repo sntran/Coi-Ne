@@ -130,6 +130,7 @@ export function mount(screen) {
     if (alive) reset();
   }
 
+  hand.dataset.pad = '';
   hand.addEventListener('pointerdown', (e) => {
     if (holding !== null || e.button > 0) return;
     if (phase !== 'idle' && phase !== 'paused') return;
