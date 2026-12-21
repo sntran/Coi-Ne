@@ -196,6 +196,25 @@ export const gameIcons = {
     <circle cx="51" cy="82" r="11" fill="none" stroke="#ffd166" stroke-width="5"/>
     <path d="M78 34 A6 6 0 1 1 78 33.9 Z M84 34 V8 L100 4 V12 L84 16" fill="#e56b9a" stroke="#e56b9a" stroke-width="3" stroke-linejoin="round"/>
     <path d="M30 34 A5 5 0 1 1 30 33.9 Z M35 34 V14" fill="#3f6fd8" stroke="#3f6fd8" stroke-width="3"/>`),
+  // A child touches the head, with a star over the head, and a camera.
+  body: w(`
+    <rect x="80" y="10" width="30" height="22" rx="6" fill="#8fd3f4" ${st}/><circle cx="95" cy="21" r="6" fill="#fff" ${st}/>
+    <path d="M44 66 L40 104 M60 66 L64 104" stroke="#f6c9a0" stroke-width="10" stroke-linecap="round"/>
+    <path d="M34 56 Q52 48 70 56 L72 82 H32 Z" fill="#ffb238" ${st}/>
+    <path d="M36 60 Q20 46 36 26 M68 60 Q84 46 68 26" fill="none" stroke="#f6c9a0" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="52" cy="34" r="17" fill="#f6c9a0" ${st}/>
+    <path d="M35 32 Q36 16 52 16 Q68 16 69 32 Q62 24 52 25 Q42 24 35 32Z" fill="${INK}"/>
+    <circle cx="46" cy="35" r="2.6" fill="${INK}"/><circle cx="58" cy="35" r="2.6" fill="${INK}"/>
+    <path d="M47 42 q5 4 10 0" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+    <circle cx="36" cy="24" r="6" fill="#f6c9a0" ${st}/><circle cx="68" cy="24" r="6" fill="#f6c9a0" ${st}/>
+    <path d="M40 108 h-8 M64 108 h8" stroke="#e0463c" stroke-width="7" stroke-linecap="round"/>`),
+  // Bubbles, and a hand that pops one.
+  bubbles: w(`
+    <circle cx="36" cy="36" r="22" fill="#cfeefc" ${st}/><path d="M26 28 q6 -8 14 -6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="84" cy="30" r="14" fill="#ffd8e6" ${st}/><circle cx="92" cy="70" r="18" fill="#fff1b8" ${st}/>
+    <path d="M86 62 q4 -6 10 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <path d="M40 108 V80 Q40 74 46 74 Q52 74 52 80 V66 Q52 60 58 60 Q64 60 64 66 V82 Q74 76 78 84 L66 108 Z" fill="#f6c9a0" ${st}/>
+    <path d="M58 44 l4 -8 M68 50 l8 -4 M50 46 l-4 -8" stroke="#ffb238" stroke-width="4" stroke-linecap="round"/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
@@ -207,4 +226,6 @@ export const FOLK_GAMES = ['oanquan', 'taptamvong', 'oantuti', 'choichuyen', 'ch
 export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
-export const ALL_GAMES = [...LEARNING_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];
+// Games with the whole body, in front of the camera (Trò chơi vận động).
+export const MOVE_GAMES = ['body', 'bubbles'];
+export const ALL_GAMES = [...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

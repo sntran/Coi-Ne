@@ -7,6 +7,7 @@
     "audit": "node tools/browser/audit.mjs",
     "play": "node tools/browser/play.mjs",
     "offline": "node tools/browser/offline.mjs",
-    "pad": "node tools/browser/pad.mjs"
+    "pad": "node tools/browser/pad.mjs",
+    "body": "node tools/browser/body.mjs"
   }
 }

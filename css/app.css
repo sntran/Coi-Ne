@@ -202,6 +202,7 @@ svg { display: block; }
 .group-folk { background: rgb(247 168 196 / 0.16); border: 3px dashed rgb(229 107 154 / 0.45); }
 .group-explore { background: rgb(124 184 122 / 0.14); border: 3px dashed rgb(79 143 90 / 0.4); }
 .group-thinking { background: rgb(155 107 214 / 0.12); border: 3px dashed rgb(124 88 190 / 0.4); }
+.group-move { background: rgb(255 159 28 / 0.12); border: 3px dashed rgb(224 120 20 / 0.4); }
 .group-title {
   margin: 0 0 10px 8px;
   font-size: 18px;
@@ -2101,3 +2102,116 @@ svg { display: block; }
 .is-pad svg .pad-hover { stroke: #ff9f1c; stroke-width: 6px; paint-order: stroke; }
 .is-pad g.pad-hover circle { stroke: #ff9f1c; stroke-width: 1.6px; }
 @media (prefers-reduced-motion: reduce) { .pad-finger svg { transition: none; } .pad-finger.is-bump svg { animation: none; } }
+
+/* Move games (js/core/bodystage.js): the camera picture fills the stage, as a mirror. A ring in the
+   color of each child shows the hands. The guide card helps the children stand at a good place. */
+.game-screen.is-body .stage { padding: 0; }
+.body-stage { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#cfeaff, #fff3dc); touch-action: none; user-select: none; -webkit-user-select: none; }
+.body-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.body-stage.is-touch .body-video { display: none; }
+.body-layer, .body-marks { position: absolute; inset: 0; }
+.body-marks { pointer-events: none; z-index: 3; }
+.body-hand { position: absolute; left: 0; top: 0; border-radius: 50%; border: 6px solid var(--color); box-sizing: border-box;
+  background: color-mix(in srgb, var(--color) 28%, transparent); box-shadow: 0 0 0 3px #fff, 0 4px 10px rgb(0 0 0 / 0.25);
+  will-change: transform; transition: opacity 0.2s; }
+.body-tag { position: absolute; left: 0; top: 0; width: 40px; height: 40px; will-change: transform; transition: opacity 0.2s; }
+.body-tag svg { width: 100%; height: 100%; fill: var(--color); stroke: #fff; stroke-width: 2; stroke-linejoin: round; filter: drop-shadow(0 2px 2px rgb(0 0 0 / 0.3)); }
+.body-hand.is-hidden, .body-tag.is-hidden { opacity: 0; }
+
+.body-guide { position: absolute; inset: 0; z-index: 4; display: none; pointer-events: none; }
+.body-stage.is-setup .body-guide, .body-stage.is-error .body-guide, .body-stage.is-waiting .body-guide { display: block; }
+.body-stage.is-waiting .body-guide { background: rgb(255 248 236 / 0.35); }
+/* The card is at the top: the caption of the voice is at the bottom of the screen. */
+.body-outline { position: absolute; inset: 30% 0 2%; display: flex; justify-content: center; align-items: flex-end; }
+.body-outline svg { height: 100%; max-width: 70%; fill: rgb(255 255 255 / 0.2); stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4;
+  filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.35)); animation: outline-breathe 2.4s ease-in-out infinite; }
+@keyframes outline-breathe { 50% { opacity: 0.55; } }
+.body-stage.is-error .body-outline, .body-stage.is-loading .body-outline, .body-stage[data-status="camera"] .body-outline { display: none; }
+.body-card { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, calc(100% - 24px));
+  box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius);
+  background: rgb(255 253 248 / 0.94); box-shadow: 0 8px 24px rgb(59 42 42 / 0.2); pointer-events: auto; }
+.body-soi { width: clamp(64px, 18cqmin, 110px); flex: none; }
+.body-card-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; }
+.body-message { margin: 0; font-size: clamp(20px, 4.4cqmin, 30px); font-weight: 800; line-height: 1.25; }
+.body-tip { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.35; }
+.body-stage:not(.is-setup) .body-tip, .body-stage.is-error .body-tip { display: none; }
+.body-progress { display: none; width: 56px; height: 56px; }
+.body-stage.is-loading .body-progress { display: block; }
+.body-progress svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.body-progress circle { fill: none; stroke-width: 6; }
+.body-progress-back { stroke: #eadfce; }
+.body-progress-fill { stroke: var(--bamboo-deep); stroke-linecap: round; stroke-dasharray: calc(var(--p, 0) * 1) 100; transition: stroke-dasharray 0.3s; }
+.body-buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+.body-buttons:empty { display: none; }
+.body-touch { width: auto; border-radius: 44px; padding: 0 22px 0 14px; display: flex; align-items: center; gap: 6px; background: var(--gold); }
+.body-touch .icon { width: 40px; height: 40px; flex: none; }
+.body-touch span { font-size: 20px; font-weight: 800; white-space: nowrap; }
+.body-retry { background: #e5f6df; }
+@media (orientation: landscape) and (max-height: 560px) {
+  .body-card { left: auto; right: calc(10px + var(--safe-right)); top: 10px; transform: none; width: min(480px, 72%); padding: 10px 14px; gap: 10px; }
+  .body-soi { width: 52px; }
+  .body-message { font-size: 17px; }
+  .body-touch span { font-size: 17px; }
+  .body-outline { inset: 6% 40% 2% 0; }
+  .body-tip { font-size: 13px; }
+}
+
+/* Catch the bubbles */
+.bubble-field { position: absolute; inset: 0; }
+.bubble { position: absolute; left: 0; top: 0; border-radius: 50%; box-sizing: border-box; display: grid; place-items: center;
+  container-type: size; will-change: transform; touch-action: none; cursor: pointer;
+  border: 3px solid rgb(255 255 255 / 0.9);
+  background: radial-gradient(circle at 32% 28%, #fff 0 7%, rgb(255 255 255 / 0.4) 8% 18%, transparent 30%),
+    radial-gradient(circle, rgb(214 240 255 / 0.35) 50%, rgb(143 211 244 / 0.75) 100%);
+  box-shadow: inset 0 0 16px rgb(120 190 240 / 0.55), 0 4px 14px rgb(0 0 0 / 0.18); }
+.bubble.is-color { background: radial-gradient(circle at 32% 28%, #fff 0 7%, rgb(255 255 255 / 0.45) 8% 18%, transparent 30%),
+    radial-gradient(circle, color-mix(in srgb, var(--c) 40%, transparent) 45%, var(--c) 100%);
+  box-shadow: inset 0 0 14px color-mix(in srgb, var(--c) 70%, #fff), 0 4px 14px rgb(0 0 0 / 0.18); }
+.bubble-text { font-size: 56cqh; font-weight: 900; line-height: 1; color: var(--ink); pointer-events: none;
+  text-shadow: 0 0 4px #fff, 0 0 8px #fff, 0 0 12px #fff; }
+.bubble.is-new { animation: bubble-in 0.4s ease-out; }
+.bubble.is-wobble { animation: bubble-wobble 0.5s ease; }
+.bubble.is-pop { animation: bubble-pop 0.35s ease-out forwards; border-color: var(--pop, #fff); pointer-events: none; }
+@keyframes bubble-in { from { scale: 0.2; opacity: 0; } }
+@keyframes bubble-wobble { 25% { scale: 1.14 0.86; } 60% { scale: 0.9 1.1; } }
+@keyframes bubble-pop { to { scale: 1.5; opacity: 0; } }
+.bubble-jar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding: 8px 10px; border-radius: 22px;
+  background: rgb(255 255 255 / 0.85); box-shadow: inset 0 0 0 3px #d9ecf6; max-width: 100%; box-sizing: border-box; }
+.bubble-jar:empty { display: none; }
+.jar-slot { width: 32px; height: 32px; border-radius: 50%; box-sizing: border-box; border: 3px dashed var(--pebble);
+  display: grid; place-items: center; font-weight: 900; font-size: 17px; color: var(--ink-soft); }
+.jar-slot.is-full { border: 3px solid #fff; color: var(--ink); animation: pop 0.35s ease;
+  background: radial-gradient(circle at 32% 28%, #fff 0 12%, transparent 30%), radial-gradient(circle, #d6f0ff 45%, var(--sky) 100%);
+  box-shadow: 0 0 0 2px var(--sky); }
+@media (orientation: landscape) and (max-height: 560px) {
+  .bubble-jar { padding: 6px; gap: 4px; }
+  .jar-slot { width: 22px; height: 22px; border-width: 2px; font-size: 12px; }
+}
+
+/* Head, shoulders, knees: the cards show the parts to touch, in order. */
+.bp-cards { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 12px; z-index: 2;
+  pointer-events: none; transition: opacity 0.3s, transform 0.3s; }
+.bp-cards.is-hidden { opacity: 0; transform: translate(-50%, -30px); }
+.bp-cards.is-help .bp-card { animation: card-call 1.2s ease-in-out 2; }
+@keyframes card-call { 50% { scale: 1.08; box-shadow: 0 0 0 6px var(--gold), 0 6px 16px rgb(59 42 42 / 0.2); } }
+.bp-card { position: relative; height: clamp(110px, 26cqh, 210px); aspect-ratio: 120 / 206; padding: 6px; border-radius: 20px;
+  background: rgb(255 253 248 / 0.94); box-shadow: 0 6px 16px rgb(59 42 42 / 0.2); transition: background 0.3s, opacity 0.3s; }
+.bp-card.is-done { background: #d8f5d0; animation: pop 0.4s ease; }
+.bp-figure { display: block; width: 100%; height: 100%; overflow: visible; }
+.bp-spot { fill: rgb(255 209 102 / 0.45); stroke: #ff9f1c; stroke-width: 3; animation: spot-shine 1.2s ease-in-out infinite; }
+@keyframes spot-shine { 50% { fill: rgb(255 209 102 / 0.15); stroke-width: 4.5; } }
+.bp-card.is-done .bp-spot { animation: none; fill: rgb(79 143 90 / 0.3); stroke: var(--bamboo-deep); }
+.bp-number { position: absolute; top: -8px; left: -8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center;
+  background: var(--ink); color: #fff; font-weight: 900; font-size: 19px; }
+.bp-big { position: absolute; inset: 0; display: grid; place-items: center; padding: 12px; pointer-events: none; }
+.bp-big:empty { display: none; }
+.bp-big .bp-card { height: min(calc(100cqh - 24px), calc((100cqw - 24px) * 206 / 120)); padding: 10px; box-sizing: border-box; pointer-events: auto; }
+.bp-hit { fill: transparent; cursor: pointer; }
+.bp-hit.is-wrong { fill: rgb(170 184 204 / 0.4); }
+.bp-hit.is-right { fill: rgb(124 184 122 / 0.45); }
+.bp-cheer { position: absolute; left: 0; top: 0; width: 1px; height: 1px; pointer-events: none; }
+.body-stage.is-touch .bp-cards { top: 10px; left: 12px; transform: none; }
+.body-stage.is-touch .bp-cards .bp-card { height: clamp(90px, 18cqh, 150px); }
+@media (prefers-reduced-motion: reduce) {
+  .body-outline svg, .bp-spot { animation: none; }
+}

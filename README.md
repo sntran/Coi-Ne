@@ -27,7 +27,8 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
-   The first group has the learning games. The second group has the folk games (Trò chơi dân gian).
+   The first group has the learning games. The next group has the move games (Trò chơi vận động):
+   the child stands in front of the camera and plays with the body. Then come the folk games (Trò chơi dân gian).
    The third group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles, and two card games.
    The last group has the explore games: the floating market, the instruments, the festivals,
    Flock Ahead, a game for the car, and Smashterpiece, a game to carve a statue from a block of stone.
@@ -65,6 +66,26 @@ with no change. A touch on the screen hides the finger. Some browsers play sound
 screen: if you hear nothing, touch the **Play** button one time.
 
 Flock Ahead and Smashterpiece are separate apps (see below). They do not use the controller yet.
+In the move games, the controller can push the **Play with touch** button and play the touch mode.
+
+### Play with the body: the move games
+
+In the move games, the child looks at the screen and not down at it. The camera of the phone, the tablet,
+or the computer sees the child, and the child plays with the hands and the body. Two children can play
+together. The game can see three children, but two children have more space.
+
+1. Put the device at the height of the eyes of the child, for example on a shelf or a table. A TV with a
+   tablet or a computer connected to it is good too.
+2. Make a clear space. The child stands about two steps (1.5 to 2 meters) from the camera.
+3. Use a bright room. Light from the front of the child is best. A window behind the child makes the child dark.
+4. Open the game. The first time, the browser asks for the camera: allow it. The first time, the game also
+   downloads the body tracker (about 20 MB). Then it works offline.
+5. Sỏi tells the child to step back or to come closer. When the camera sees the child well, the game starts.
+   A ring in the color of each child shows the hands, and a star shows each child.
+6. When nobody is in the picture, the game waits, and Sỏi asks the child to come back.
+
+With no camera, or when the parent does not allow it, tap **Play with touch**: the same game works with taps.
+The picture of the camera stays on the device. The game does not save it and does not send it.
 
 ### How the games grow with the child
 
@@ -161,6 +182,25 @@ data**, and download Vietnamese.
 | Tìm đồ (Find it) | A pile of pictures. The list shows the things to find. A tap on another thing says its name, so the child learns words too. 1: find 3 things in 10 things that do not touch. 2: 18 things on top of each other. 3: 26 smaller things, find 4. 4: Sỏi hides in a pile of 30 things, and only a part of Sỏi shows. After 3 wrong taps, the thing shines. |
 | Học đàn (Piano lessons) | A path of 41 small lessons, as in a first piano book. Each level is a unit of 5 or 6 lessons, and after 3 good rounds the next lesson comes. A star at the last lesson opens the next unit. The path follows two well-known ways to teach music to young children. The Kodály way: hear and sing before reading. The notes come in this order: Sol and Mi (the "cuckoo" call), La, Đô Rê Mi, the five notes Đô Rê Mi Sol La (Vietnamese folk songs use a five-note scale too), Fa, the low Sol and La, Si, and the high Đô. The rhythm comes with the notes: ta (one beat), ti-ti (two fast sounds), ta-a (one long sound), and suỵt (a rest), with stick signs. The Suzuki way: listen first, copy by ear, and learn a song part by part. There are four kinds of lessons. Echo: Sỏi plays a short melody, and the child plays it back; the melodies become longer in the round. Song: three plays. 1: Sỏi plays each part, and the child plays it with the next key lit. 2: the whole song with the lit keys. 3: the child reads the colored notes, and the keys do not shine. Find: the keys have no names, and the child finds Đô from the group of two black keys, and Fa from the group of three black keys. Rhythm: Sỏi plays a rhythm on a drum, and the child plays it back; the speed can be a little different. Units: 1: Sol and Mi, ta and ti-ti. 2: La, ta-a and the rest. 3: Đô Rê Mi, find Đô. 4: the five notes. 5: five fingers on Đô to Sol, find Fa (Ode to Joy, Lightly Row, Jingle Bells). 6: Đô to La, and the low Sol and La (Twinkle, Twinkle, Little Star; London Bridge; Old MacDonald). 7: Si and the high Đô, then the old songs again, with no end. A wrong key only plays its note: in an echo, Sỏi plays the melody again, and after a second mistake the keys shine. The songs are old folk songs or old music, free for all to use, or short songs made for Coi Nè. |
 | Cảm xúc (Feelings) | 1: meet 6 faces of Sỏi. 2: a short story, then choose how Sỏi feels. 3: breathe slowly with Sỏi. |
+
+### Move games (Trò chơi vận động)
+
+| Game | Levels |
+| --- | --- |
+| Đầu, vai, đầu gối (Head, shoulders, knees) | Sỏi says a part of the body, and the child touches it with a hand: the head, the ears, the nose, the shoulders, the tummy, the knees, the toes, or both hands up. Each child holds the touch for a moment. With two or three children, the round ends when each child did it, and each child gets a cheer. Each level has 2 steps. 1: the head, the tummy, the shoulders, and hands up. 2: all the parts. 3: two parts in a row, then three parts, with numbered cards. 4: Sỏi says the parts in the other language (English for a Vietnamese child), and after each round Sỏi says the word in both languages. A card at the top shows the part. In step 2 of levels 1 and 2, and in level 4, the card comes only when the child needs help. When the camera cannot see the legs, the game does not ask for the knees and the toes. |
+| Bắt bong bóng (Catch the bubbles) | Bubbles float near the children. A touch with a hand catches a bubble, and the bubble goes into the jar at the top. A wrong bubble only floats away, slowly. All the children fill the same jar together. Each level has 2 steps. 1: catch all the bubbles. 2: catch the bubbles of one color. 3: catch the bubbles with one number, then catch the numbers in order: 1, 2, 3, 4. 4: catch the letter that Sỏi says. |
+
+How the camera works:
+
+- The body tracker is MediaPipe Pose Landmarker (the "lite" model), in `vendor/mediapipe/`. It runs on
+  the device, about 10 to 15 times each second. It finds 33 points on each body: the nose, the ears,
+  the shoulders, the hands, the hips, the knees, and the feet.
+- The service worker does not keep `vendor/` at install, because it is large. It keeps each file of
+  `vendor/` after the first use, in a separate cache. So the first game with the camera needs the network.
+- The rules are in `js/logic/body.js` (where each part of the body is, a touch, the place of the child,
+  and the players), `js/logic/bodyparts.js`, and `js/logic/bubbles.js`. The camera and the tracker are in
+  `js/core/body.js`, and the guide and the hand rings are in `js/core/bodystage.js`.
+- The tests use the points that the tracker found on two photos of real people (`tests/data/poses.json`).
 
 ### Before the times table
 
@@ -375,7 +415,7 @@ The tests check:
 
 ## Check the games in a browser
 
-Three more checks open the site in a real browser (Chromium) and play it like a child. They need
+Five more checks open the site in a real browser (Chromium) and play it like a child. They need
 Playwright, which is not part of the site. Install it one time:
 
 ```sh
@@ -388,6 +428,7 @@ npx playwright install chromium
 | `npm run audit` | Opens every screen at every level, at 11 screen sizes from 360x640 to 1180x820, in portrait and in landscape. It finds controls that are too small, outside the screen, or under other controls, and pictures under controls. |
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
+| `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, and the touch mode with no camera. |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, and colors a picture. |
 
 You can give sizes and other limits, for example:
@@ -502,12 +543,17 @@ The About page in the app shows the source and the license of each picture. The 
 - 118 pictures from [Twemoji](https://github.com/jdecked/twemoji) v15.1.0 (graphics © Twitter, Inc and other
   contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 52 of them are in the Coloring game.
 - Sỏi, the story pictures, the icons, and the game buttons are original SVG drawings in the code.
+- The body tracker in `vendor/mediapipe/`: [MediaPipe](https://github.com/google-ai-edge/mediapipe)
+  (the Tasks Vision files and the Pose Landmarker lite model), © Google LLC,
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The license and the notice are in that folder.
 
 ## Privacy
 
 There are no ads, no analytics, no cookies, no accounts, and no data collection.
 The site sends no requests to other sites, except the one request for the Tailwind CSS script.
 Flock Ahead uses the camera, the location, and the motion sensors in the tablet. Nothing leaves the tablet.
+The move games use the camera. The picture goes only to the body tracker on the device. The game does not
+save it and does not send it. The camera turns off when the child leaves the game.
 All saved data (settings, levels and steps, the solved Go puzzles, and the Gallery) stays in the `localStorage` of the browser.
 
 ## Technology
@@ -531,6 +577,7 @@ All saved data (settings, levels and steps, the solved Go puzzles, and the Galle
 | `js/logic/` | The rules of the games, without the DOM. |
 | `data/` | The picture list, the Coloring groups, the letters, and the Go puzzles. |
 | `pictures/` | The picture files. |
+| `vendor/mediapipe/` | The body tracker of the move games. The service worker keeps it after the first use. |
 | `audio/` | Recorded voice files. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |
 | `tests/` | The unit tests. |

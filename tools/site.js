@@ -28,6 +28,11 @@ export const SITE_ITEMS = [
 // sntran/Smashterpiece.
 export const APPS = ['flock-ahead', 'smashterpiece'];
 
+// Big files that go to GitHub Pages, but that the service worker keeps only after their first use,
+// in a cache of their own: the body tracker of the body games (about 20 MB). So the first visit
+// and each new version of Coi Nè do not download them.
+export const LAZY_ITEMS = ['vendor'];
+
 // The Tailwind script is the only file from another site. The service worker keeps it in the cache.
 export const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 
@@ -62,6 +67,23 @@ export function appFiles(root = ROOT) {
   const out = [];
   for (const app of APPS) walk(join(root, app), out);
   return out.map((f) => relative(root, f).split(sep).join('/'));
+}
+
+/** The files of LAZY_ITEMS, as paths relative to the root. */
+export function lazyFiles(root = ROOT) {
+  const out = [];
+  for (const item of LAZY_ITEMS) walk(join(root, item), out);
+  return out.map((f) => relative(root, f).split(sep).join('/'));
+}
+
+/** A short hash of the content of the LAZY_ITEMS files. Their cache changes when a file changes. */
+export function lazyVersion(root = ROOT) {
+  const hash = createHash('sha256');
+  for (const f of lazyFiles(root)) {
+    hash.update(f);
+    hash.update(readFileSync(join(root, f)));
+  }
+  return hash.digest('hex').slice(0, 12);
 }
 
 /** The files that the service worker keeps. sw.js itself is not in the list. */

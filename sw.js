@@ -2,13 +2,18 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '848021f24aed';
+const VERSION = 'a8e0a353bf35';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-21';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 // Apps in their own folder have their own service worker. This one does not answer for them.
 const APPS = ['flock-ahead', 'smashterpiece'];
+// Big files that this service worker keeps only after their first use, in a cache of their own (the
+// body tracker). A new version of Coi Nè keeps this cache. It changes only when these files change.
+const LAZY = ['vendor'];
+const LAZY_VERSION = 'f30fe6b04a1c';
+const LAZY_CACHE = `coine-lazy-${LAZY_VERSION}`;
 
 const FILES = [
   './',
@@ -17,6 +22,8 @@ const FILES = [
   './credits.json',
   './css/app.css',
   './js/app.js',
+  './js/core/body.js',
+  './js/core/bodystage.js',
   './js/core/clips.js',
   './js/core/drag.js',
   './js/core/game-icons.js',
@@ -39,6 +46,8 @@ const FILES = [
   './js/core/update.js',
   './js/core/where-scenes.js',
   './js/games/bitmat.js',
+  './js/games/body.js',
+  './js/games/bubbles.js',
   './js/games/cards.js',
   './js/games/chess.js',
   './js/games/chichi.js',
@@ -73,6 +82,9 @@ const FILES = [
   './js/games/trace.js',
   './js/games/where.js',
   './js/logic/bitmat.js',
+  './js/logic/body.js',
+  './js/logic/bodyparts.js',
+  './js/logic/bubbles.js',
   './js/logic/cards.js',
   './js/logic/chess.js',
   './js/logic/chichi.js',
@@ -316,7 +328,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n.startsWith('coine-') && n !== CACHE).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n.startsWith('coine-') && n !== CACHE && n !== LAZY_CACHE).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -333,12 +345,28 @@ async function fromCache(request) {
   return response;
 }
 
+// A big file: from its cache, or from the network the first time. Then the cache keeps it.
+// The page gets the file while it downloads (for its progress ring), and the cache gets a copy.
+async function fromLazyCache(event) {
+  const { request } = event;
+  const cache = await caches.open(LAZY_CACHE);
+  const hit = await cache.match(request, { ignoreSearch: true });
+  if (hit) return hit;
+  const response = await fetch(request);
+  if (response.ok && response.status === 200) event.waitUntil(cache.put(request, response.clone()));
+  return response;
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   const base = new URL('./', self.location.href).pathname;
   if (APPS.some((app) => url.origin === self.location.origin && url.pathname.startsWith(`${base}${app}/`))) return;
+  if (url.origin === self.location.origin && LAZY.some((item) => url.pathname.startsWith(`${base}${item}/`))) {
+    event.respondWith(fromLazyCache(event));
+    return;
+  }
   if (request.mode === 'navigate' && url.origin === self.location.origin) {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE);

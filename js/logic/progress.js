@@ -46,6 +46,8 @@ export const MAX_LEVELS = Object.freeze({
   cards: 3,
   fish: 3,
   lessons: 7,
+  body: 4,
+  bubbles: 4,
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.
@@ -73,6 +75,9 @@ export const STEPS = Object.freeze({
   go: [3, 2, 3, 3, 3, 2],
   // The steps of Cờ vua (CHESS_STEPS in chess.js).
   chess: [3, 3, 3, 3, 3, 3, 3, 3],
+  // The steps of the body games (BODY_STEPS in bodyparts.js, BUBBLE_STEPS in bubbles.js).
+  body: [2, 2, 2, 2],
+  bubbles: [2, 2, 2, 2],
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc

@@ -5,7 +5,7 @@ import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, onTap, wait } from './ui.js';
 import { mascot, setExpression } from './mascot.js';
-import { gameIcons, LEARNING_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
+import { gameIcons, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
 import { settingsButton } from './settings.js';
 import { icons } from './icons.js';
 
@@ -66,6 +66,7 @@ export function renderHome(container) {
     header,
     el('div', { class: 'home-groups' }, [
       group('home.learning', LEARNING_GAMES, 'group-learning'),
+      group('home.move', MOVE_GAMES, 'group-move'),
       group('home.folk', FOLK_GAMES, 'group-folk'),
       group('home.thinking', THINKING_GAMES, 'group-thinking'),
       group('home.explore', [...EXPLORE_GAMES, ...EXPLORE_APPS], 'group-explore'),

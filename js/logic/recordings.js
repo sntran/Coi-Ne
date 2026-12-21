@@ -12,6 +12,7 @@ const NOT_SPOKEN = new Set([
   'go.board', 'go.spot', 'chess.board', 'chess.square', 'chess.rock', 'chess.pawn', 'chess.blackPiece', 'chess.blackKing',
   'spot.picture', 'seek.scene', 'seek.list', 'cards.deck', 'cards.pile', 'cards.card', 'fish.pond', 'fish.noButton',
   'lessons.replay', 'lessons.keys', 'lessons.notes', 'lessons.drum', 'lessons.key',
+  'bubbles.jar', 'body.retry', 'body.touch',
 ]);
 const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'music.labels.', 'music.letter.', 'chess.piece.', 'lessons.sym.'];
 
