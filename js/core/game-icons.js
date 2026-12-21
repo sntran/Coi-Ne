@@ -270,7 +270,28 @@ export const gameIcons = {
     <ellipse cx="60" cy="58" rx="40" ry="13" fill="#ffd166" ${st}/>
     <path d="M60 50 L62.5 56 L69 56 L64 60 L66 66 L60 62 L54 66 L56 60 L51 56 L57.5 56 Z" fill="#e0463c"/>
     <path d="M26 12 L50 48 M94 12 L70 48" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="50" cy="48" r="6" fill="#fff" ${st}/><circle cx="70" cy="48" r="6" fill="#fff" ${st}/>`),
+    <circle cx="50" cy="48" r="6" fill="#fff" ${st}/><circle cx="70" cy="48" r="6" fill="#fff" ${st}/>`),  // A basket under a mango and an apple that fall from the leaves.
+  fruit: w(`
+    <path d="M4 6 H116 V24 Q104 40 92 26 Q80 42 66 28 Q52 42 40 28 Q26 40 16 26 Q8 28 4 22 Z" fill="#5aa05f" ${st}/>
+    <path d="M36 44 Q52 40 52 56 Q52 70 38 70 Q26 68 28 56 Q30 48 36 44 Z" fill="#ffb238" ${st}/><path d="M37 44 L40 36" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M82 50 Q94 44 96 58 Q96 72 82 72 Q68 72 68 58 Q70 44 82 50 Z" fill="#e0463c" ${st}/><path d="M82 50 L84 42" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
+    <path d="M18 84 H102 L92 110 Q60 118 28 110 Z" fill="#d9a35b" ${st}/><path d="M24 96 Q60 104 96 96 M44 86 L48 113 M76 86 L72 113" fill="none" stroke="#a8743a" stroke-width="3"/>
+    <rect x="12" y="78" width="96" height="12" rx="6" fill="#ff7a3d" ${st}/>`),
+  // A kite with a smile, and a star.
+  kite: w(`
+    <path d="M52 78 Q40 90 54 98 Q68 104 58 114" fill="none" stroke="${INK}" stroke-width="2.5"/>
+    <g fill="#3d8bfd" ${st}><path d="M47 91 L37 85 L39 98 Z M47 91 L57 86 L55 98 Z"/></g>
+    <path d="M52 6 L98 40 L52 82 L8 40 Z" fill="#fff3dc" ${st}/>
+    <path d="M52 6 L98 40 H52 Z M52 82 L8 40 H52 Z" fill="#ff7a3d"/>
+    <path d="M52 6 V82 M8 40 H98 M52 6 L98 40 L52 82 L8 40 Z" fill="none" ${st}/>
+    <circle cx="38" cy="33" r="3.5" fill="${INK}"/><circle cx="66" cy="33" r="3.5" fill="${INK}"/><path d="M40 48 Q52 60 64 48" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
+    <path d="M96 72 L100.5 82 L111 83 L103 90 L105.5 101 L96 95.5 L86.5 101 L89 90 L81 83 L91.5 82 Z" fill="#ffd23f" ${st}/>`),
+  // A shuttlecock with four feathers over a foot.
+  cau: w(`
+    <g ${st}><path d="M54 62 Q22 44 28 10 Q46 22 58 60 Z" fill="#e0463c"/><path d="M62 62 Q94 44 88 10 Q70 22 58 60 Z" fill="#3d8bfd"/><path d="M56 62 Q38 30 48 4 Q60 22 60 60 Z" fill="#ffd166"/><path d="M60 62 Q78 30 68 4 Q56 22 56 60 Z" fill="#2fb36b"/></g>
+    <rect x="52" y="56" width="12" height="12" rx="2" fill="#fff" ${st}/><ellipse cx="58" cy="71" rx="18" ry="6" fill="#e0463c" ${st}/><ellipse cx="58" cy="77" rx="18" ry="6" fill="#ffb238" ${st}/>
+    <path d="M6 104 L40 98 Q44 90 52 92 L88 96 Q98 98 96 106 Q94 112 84 112 H12 Z" fill="#e0463c" ${st}/><path d="M4 90 L32 86 L40 98 L6 104 Z" fill="#f6c9a0" ${st}/>
+    <path d="M24 78 L16 70 M92 80 L100 72 M36 82 L32 72" stroke="#ffb238" stroke-width="4" stroke-linecap="round"/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
@@ -283,5 +304,5 @@ export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 // Games with the whole body, in front of the camera (Trò chơi vận động).
-export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum'];
+export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum', 'fruit', 'kite', 'cau'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

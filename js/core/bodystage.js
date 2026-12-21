@@ -280,7 +280,11 @@ export function bodyStage(screen) {
       };
     });
     drawMarks(list);
-    const info = { now, dt, W, H, paused: paused || mode === 'setup', players: list, safe: safeArea(W, H), mode };
+    const info = {
+      now, dt, W, H, paused: paused || mode === 'setup', players: list, safe: safeArea(W, H), mode,
+      // The place on the stage of a circle of the camera picture, for example a knee of a pose.
+      toStage: (c) => ({ ...c, ...toStage(c, box), r: (c.r || 0) * box.s }),
+    };
     for (const fn of listeners) fn(info);
   }
   requestAnimationFrame(frame);

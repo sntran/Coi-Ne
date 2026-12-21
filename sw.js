@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'a13365d79bb2';
+const VERSION = '1be142833b6c';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-21';
 const CACHE = `coine-${VERSION}`;
@@ -51,6 +51,7 @@ const FILES = [
   './js/games/body.js',
   './js/games/bubbles.js',
   './js/games/cards.js',
+  './js/games/cau.js',
   './js/games/chess.js',
   './js/games/chichi.js',
   './js/games/choichuyen.js',
@@ -61,7 +62,9 @@ const FILES = [
   './js/games/festival.js',
   './js/games/fish.js',
   './js/games/freeze.js',
+  './js/games/fruit.js',
   './js/games/go.js',
+  './js/games/kite.js',
   './js/games/lessons.js',
   './js/games/letters.js',
   './js/games/loco.js',
@@ -93,6 +96,7 @@ const FILES = [
   './js/logic/bodyparts.js',
   './js/logic/bubbles.js',
   './js/logic/cards.js',
+  './js/logic/cau.js',
   './js/logic/chess.js',
   './js/logic/chichi.js',
   './js/logic/choichuyen.js',
@@ -105,7 +109,9 @@ const FILES = [
   './js/logic/festival.js',
   './js/logic/fish.js',
   './js/logic/freeze.js',
+  './js/logic/fruit.js',
   './js/logic/go.js',
+  './js/logic/kite.js',
   './js/logic/lessons.js',
   './js/logic/letters.js',
   './js/logic/loco.js',

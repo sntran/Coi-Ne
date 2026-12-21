@@ -2241,8 +2241,8 @@ svg { display: block; }
 
 /* Nhảy dây: Sỏi at the left and a coconut tree at the right hold the rope. */
 .rp-scene { position: absolute; inset: 0; }
-/* Before the game starts, the guide card is at the top, and the tall tree must not go under it. */
-.body-stage.is-setup .rp-scene, .body-stage.is-error .rp-scene { visibility: hidden; }
+/* Before the game starts, the guide card is at the top, and the pictures of the game must not go under it. */
+.body-stage:is(.is-setup, .is-error) :is(.rp-scene, .fr-scene, .kt-scene, .cq-scene) { visibility: hidden; }
 .rp-ground { position: absolute; left: 0; right: 0; bottom: 0; height: 7%; background: linear-gradient(rgb(124 184 122 / 0), rgb(124 184 122 / 0.55)); pointer-events: none; }
 .rp-soi { position: absolute; left: calc(6px + var(--safe-left)); top: 58%; transform: translateY(-50%); width: clamp(62px, 14cqmin, 120px); z-index: 2; pointer-events: none; }
 .rp-tree { position: absolute; right: calc(2px + var(--safe-right)); bottom: 3%; height: 80%; aspect-ratio: 80 / 320; z-index: 0; pointer-events: none; }
@@ -2375,6 +2375,109 @@ svg { display: block; }
 @media (prefers-reduced-motion: reduce) {
   .dr-lion.is-left, .dr-lion.is-right, .dr-lion.is-gong, .dr-lion.is-dance, .dr-drum.is-hit svg, .dr-icon.is-play,
   .dr-scene.is-help .dr-on-body svg, .dr-scene.is-help .dr-pad svg { animation: none; }
+}
+
+/* Hứng trái cây: a monkey in the leaves at the top, and a basket for each child near the ground. */
+.fr-scene, .fr-field { position: absolute; inset: 0; }
+.fr-field { pointer-events: none; }
+.fr-grass { position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: linear-gradient(rgb(124 184 122 / 0), rgb(124 184 122 / 0.7)); pointer-events: none; }
+.fr-tree { position: absolute; left: 0; right: 0; top: 0; height: clamp(44px, 10cqh, 84px); pointer-events: none; }
+.fr-tree svg { display: block; width: 100%; height: 100%; }
+.fr-monkey { position: absolute; left: 50%; top: clamp(14px, 3cqh, 28px); width: clamp(62px, 15cqmin, 112px); aspect-ratio: 1; margin-left: calc(clamp(62px, 15cqmin, 112px) / -2);
+  transition: left 0.65s ease-in-out; pointer-events: none; z-index: 1; }
+.fr-monkey-pic { width: 100%; height: 100%; filter: drop-shadow(0 3px 4px rgb(59 42 42 / 0.3)); }
+.fr-monkey.is-throw .fr-monkey-pic { animation: fr-throw 0.45s ease; }
+@keyframes fr-throw { 40% { translate: 0 14%; scale: 1.08 0.94; } }
+.fr-fruit { position: absolute; left: 0; top: 0; aspect-ratio: 1; will-change: transform; }
+.fr-fruit-pic { width: 100%; height: 100%; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 3px 4px rgb(59 42 42 / 0.3)); }
+.fr-fruit[data-state="in"] .fr-fruit-pic { animation: fr-in 0.26s ease-in forwards; }
+.fr-fruit[data-state="rest"] .fr-fruit-pic { animation: fr-rest 1.1s ease-in forwards; }
+@keyframes fr-in { to { translate: 0 40%; scale: 0.4; opacity: 0; } }
+@keyframes fr-rest { 60% { opacity: 1; } to { opacity: 0; } }
+.fr-basket { position: absolute; left: 0; top: 0; aspect-ratio: 120 / 70; will-change: transform; transition: opacity 0.2s; }
+.fr-basket.is-hidden { opacity: 0; }
+.fr-basket svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 8px rgb(59 42 42 / 0.3)); }
+.fr-basket.is-catch svg { animation: fr-catch 0.35s ease; }
+.fr-basket.is-no svg { animation: rp-miss 0.4s ease; }
+@keyframes fr-catch { 40% { translate: 0 8%; scale: 1.08 0.9; } }
+.jar-slot.fr-slot { border-radius: 10px; }
+.fr-slot-pic { width: 84%; height: 84%; opacity: 0.4; filter: grayscale(0.7); }
+.fr-slot.is-full .fr-slot-pic { opacity: 1; filter: none; }
+.jar-slot.fr-slot.is-full { background: #fff3dc; box-shadow: 0 0 0 2px var(--gold); }
+.fr-buttons { position: absolute; left: calc(12px + var(--safe-left)); right: calc(12px + var(--safe-right)); bottom: calc(12px + var(--safe-bottom));
+  display: flex; justify-content: space-between; z-index: 3; pointer-events: none; }
+.fr-btn { pointer-events: auto; width: clamp(84px, 17cqmin, 116px); height: clamp(84px, 17cqmin, 116px); background: #fff; box-shadow: 0 6px 16px rgb(59 42 42 / 0.25); }
+.fr-btn .icon { width: 70%; height: 70%; }
+
+/* Thả diều: kites on strings, and the stars in the sky. */
+.kt-scene, .kt-field, .kt-kites, .kt-clouds { position: absolute; inset: 0; }
+.kt-kites, .kt-clouds { pointer-events: none; }
+.kt-kites { z-index: 2; }
+.kt-cloud { position: absolute; width: clamp(90px, 24cqmin, 200px); animation: kt-drift 22s ease-in-out infinite alternate; }
+.kt-cloud-1 { left: 6%; top: 10%; }
+.kt-cloud-2 { right: 8%; top: 30%; scale: 0.8; animation-duration: 28s; }
+.kt-cloud-3 { left: 26%; top: 58%; scale: 0.65; animation-duration: 25s; }
+@keyframes kt-drift { to { translate: 14% 0; } }
+.kt-star { position: absolute; display: grid; place-items: center; touch-action: none; }
+.kt-scene.is-touch .kt-star { cursor: pointer; }
+.kt-star svg { position: absolute; inset: 6%; width: 88%; height: 88%; overflow: visible; filter: drop-shadow(0 3px 5px rgb(59 42 42 / 0.35)); animation: kt-twinkle 2.2s ease-in-out infinite; }
+.kt-star:focus-visible { outline: 5px solid var(--ink); outline-offset: 0; border-radius: 50%; }
+.kt-star-text { position: relative; font-size: clamp(26px, 6cqmin, 42px); font-weight: 900; line-height: 1; padding-top: 6%; color: var(--ink); text-shadow: 0 0 4px #fff, 0 0 8px #fff; pointer-events: none; }
+@keyframes kt-twinkle { 50% { scale: 0.92; } }
+.kt-star.is-got { animation: bubble-pop 0.45s ease-out forwards; pointer-events: none; }
+.kt-star.is-blink { animation: pop 0.5s ease; }
+.kt-star.is-wobble { animation: bubble-wobble 0.5s ease; }
+.kt-star.is-help svg { animation: kt-help 0.9s ease-in-out infinite; }
+@keyframes kt-help { 50% { scale: 1.22; filter: drop-shadow(0 0 14px #ffd166); } }
+.kt-kite { position: absolute; left: 0; top: 0; aspect-ratio: 120 / 150; transform-origin: 50% 40%; will-change: transform; transition: opacity 0.2s; }
+.kt-kite svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 5px 8px rgb(59 42 42 / 0.3)); }
+.kt-string { position: absolute; left: 0; top: 0; height: 2.5px; margin-top: -1px; transform-origin: 0 50%; background: rgb(255 255 255 / 0.9); box-shadow: 0 0 2px rgb(59 42 42 / 0.6); }
+.kt-kite.is-hidden, .kt-string.is-hidden { opacity: 0; }
+.jar-slot.kt-slot.is-full { background: var(--star, var(--gold)); }
+
+/* Đá cầu: a shuttlecock with feathers. With touch, a child stands in the middle, and the buttons
+   for the parts of the body are under the child, or at the right side in a wide window. The words of
+   Sỏi are at the bottom of the screen, and they must not cover the buttons. */
+.cq-scene { position: absolute; inset: 0; }
+.cq-top { position: absolute; left: calc(12px + var(--safe-left)); top: 12px; display: flex; align-items: center; gap: 10px; z-index: 3; pointer-events: none; }
+.cq-count { width: clamp(68px, 15cqmin, 108px); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font-size: clamp(32px, 7.5cqmin, 54px); font-weight: 900; color: var(--ink);
+  background: radial-gradient(closest-side, #fff 78%, transparent 79%), conic-gradient(var(--gold) calc(var(--p, 0) * 1%), rgb(255 255 255 / 0.75) 0); box-shadow: 0 4px 12px rgb(59 42 42 / 0.2); }
+.cq-card { width: clamp(68px, 15cqmin, 108px); aspect-ratio: 1; border-radius: 22px; display: grid; place-items: center; background: rgb(255 253 248 / 0.94); box-shadow: 0 0 0 4px var(--gold), 0 4px 12px rgb(59 42 42 / 0.2); }
+.cq-card .icon { width: 74%; height: 74%; }
+.cq-card.is-hidden, .cq-moon.is-hidden { display: none; }
+.cq-moon { position: absolute; right: calc(14px + var(--safe-right)); top: 12px; width: clamp(72px, 18cqmin, 140px); aspect-ratio: 1; pointer-events: none; }
+.cq-moon-pic { width: 100%; height: 100%; filter: drop-shadow(0 0 14px rgb(255 230 140 / 0.9)); }
+.cq-moon.is-happy { animation: pop 0.6s ease 3; }
+.cq-shadow { position: absolute; left: 0; top: 0; width: 80px; height: 16px; border-radius: 50%; background: rgb(59 42 42 / 0.28); pointer-events: none; }
+.cq-cau { position: absolute; left: 0; top: 0; aspect-ratio: 1; z-index: 2; pointer-events: none; will-change: transform; }
+.cq-cau.is-hidden { opacity: 0; }
+.cq-cau.is-moon { transition: transform 1s ease-in; }
+.cq-cau svg { display: block; width: 100%; height: 120%; margin-top: -10%; overflow: visible; filter: drop-shadow(0 4px 6px rgb(59 42 42 / 0.3)); animation: cq-sway 1.4s ease-in-out infinite alternate; }
+@keyframes cq-sway { from { rotate: -9deg; } to { rotate: 9deg; } }
+.cq-cau.is-hit svg { animation: cq-spin 0.6s ease-out; }
+@keyframes cq-spin { from { rotate: 0deg; scale: 1.25; } to { rotate: 360deg; } }
+.cq-cau.is-moon svg { animation: cq-spin 0.5s linear infinite; }
+.cq-cau.is-rest svg { animation: none; rotate: 24deg; }
+.cq-cau.is-new svg { animation: bubble-in 0.3s ease-out; }
+.cq-kid { display: none; position: absolute; left: 50%; bottom: calc(clamp(84px, 18cqmin, 116px) + 112px + var(--safe-bottom)); height: 38cqh; aspect-ratio: 172 / 206; transform: translateX(-50%); pointer-events: none; }
+.cq-scene.is-touch .cq-kid { display: block; }
+.cq-kid.is-flip svg { transform: scaleX(-1); }
+.cq-kid.is-hit { animation: cq-kid 0.4s ease; }
+@keyframes cq-kid { 40% { translate: 0 -5%; } }
+.cq-buttons { position: absolute; left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); bottom: calc(96px + var(--safe-bottom));
+  display: flex; justify-content: center; gap: clamp(8px, 2cqw, 20px); z-index: 3; pointer-events: none; }
+.cq-btn { pointer-events: auto; width: clamp(84px, 18cqmin, 116px); height: clamp(84px, 18cqmin, 116px); background: var(--gold); box-shadow: 0 6px 16px rgb(59 42 42 / 0.25); }
+.cq-btn .icon { width: 68%; height: 68%; flex: none; }
+.cq-btn.is-wide { width: auto; border-radius: 60px; padding: 0 28px 0 16px; display: flex; align-items: center; gap: 8px; }
+.cq-btn.is-wide .icon { width: clamp(52px, 11cqmin, 76px); height: clamp(52px, 11cqmin, 76px); }
+.cq-btn span { font-size: clamp(24px, 5cqmin, 34px); font-weight: 900; }
+@container (orientation: landscape) {
+  .cq-kid { left: 42%; bottom: 13cqh; height: 56cqh; }
+  .cq-buttons { left: auto; right: calc(12px + var(--safe-right)); bottom: auto; top: 50%; transform: translateY(-50%); display: grid; grid-template-columns: repeat(2, auto); }
+  .cq-btn.is-wide { grid-column: 1 / -1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fr-monkey.is-throw .fr-monkey-pic, .fr-basket.is-catch svg, .fr-basket.is-no svg, .kt-cloud, .kt-star svg, .cq-cau svg, .cq-kid.is-hit { animation: none; }
 }
 
 /* Bé làm tượng */

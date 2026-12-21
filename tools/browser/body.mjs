@@ -458,6 +458,247 @@ async function playByTouch(page) {
   await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
 }
 
+/** How the camera picture is on the stage now: a function from a place on the stage to camera pixels. */
+async function stageToCamera(page, look) {
+  const { W, H } = await page.$eval('.body-stage', (s) => ({ W: s.clientWidth, H: s.clientHeight }));
+  const box = coverBox(look.w, look.h, W, H);
+  return { W, H, s: box.s, cam: (p) => ({ x: look.w - (p.x - box.ox) / box.s, y: (p.y - box.oy) / box.s }) };
+}
+
+/** The neck and the body size of player i in the camera picture. */
+function bodyOf(look, i) {
+  const pose = toPoints(look.poses[i], look.w, look.h);
+  return { neck: neckOf(pose), size: bodySize(pose) };
+}
+
+/**
+ * Children that walk to the side. Each call of step() moves player i nearer to a place (a camera x),
+ * at the speed of a child that steps (4 body sizes each second, also when the computer is slow).
+ * look() gives the look with all the players at their places.
+ */
+function walkers(base) {
+  const dx = base.poses.map(() => 0);
+  const last = base.poses.map(() => 0);
+  return {
+    step(i, x) {
+      const { neck, size } = bodyOf(base, i);
+      const d = x - (neck.x + dx[i]);
+      const dt = Math.min(0.4, (Date.now() - last[i]) / 1000);
+      last[i] = Date.now();
+      dx[i] += Math.sign(d) * Math.min(Math.abs(d), size * 4 * dt);
+      return Math.abs(x - (neck.x + dx[i]));
+    },
+    look: () => dx.reduce((l, d, i) => shifted(l, i, d / base.w), base),
+  };
+}
+
+/**
+ * One round of Hứng trái cây: the player nearest to a needed fruit steps under it. When only fruit
+ * that is not on the list falls, the players step away. With wrongFirst, they first catch a wrong one.
+ */
+async function fruitRound(page, look, who, { wrongFirst = false } = {}) {
+  const on = await until(page, () => document.querySelector('.fr-scene')?.dataset.on === '1', null, 40000);
+  if (!on) return { ok: false, info: 'the fruit does not start' };
+  const before = await score(page, 'fruit');
+  const { cam, W } = await stageToCamera(page, look);
+  const walk = walkers(look);
+  let wrong = !wrongFirst;
+  let early = false;
+  const end = Date.now() + 90000;
+  while (Date.now() < end && (await score(page, 'fruit')) === before) {
+    const { fruits, out, full } = await page.evaluate(() => ({
+      fruits: [...document.querySelectorAll('.fr-fruit[data-state="fall"]')].map((n) => ({ x: Number(n.dataset.x), y: n.getBoundingClientRect().top, needed: n.dataset.needed === '1' })),
+      out: document.querySelectorAll('.fr-fruit[data-state="out"]').length,
+      full: document.querySelectorAll('.fr-slot.is-full').length,
+    }));
+    if (!wrong && out) {
+      wrong = true;
+      early = full > 0;
+    }
+    const want = fruits.filter((f) => f.needed === wrong).sort((a, b) => b.y - a.y);
+    const bad = fruits.filter((f) => f.needed !== wrong).sort((a, b) => b.y - a.y)[0];
+    // Before the wrong fruit is in the basket, a needed fruit that is lower must first fall on the ground.
+    const avoid = bad && (!want.length || (!wrong && bad.y > want[0].y));
+    const places = who.map((i) => ({ i, x: bodyOf(walk.look(), i).neck.x }));
+    if (want.length && !avoid) {
+      const x = cam({ x: want[0].x, y: 0 }).x;
+      places.sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x));
+      walk.step(places[0].i, x);
+    } else if (avoid) {
+      // Step out of the way: to the other side of the stage.
+      const x = cam({ x: bad.x > W / 2 ? W * 0.2 : W * 0.8, y: 0 }).x;
+      for (const q of places) walk.step(q.i, x);
+    }
+    await setLook(page, walk.look());
+    await page.waitForTimeout(90);
+  }
+  const ended = (await score(page, 'fruit')) !== before;
+  await setLook(page, look);
+  return { ok: ended && wrong && !early, info: `${ended ? '' : 'the round does not end'}${wrongFirst ? ` wrong fruit: ${wrong ? (early ? 'after a good one' : 'out') : 'never'}` : ''}` };
+}
+
+/** The look with the hands of player i: how far out from the neck, and how high (body sizes). */
+function arms(look, i, left, right) {
+  const { neck, size } = bodyOf(look, i);
+  return moveHands(look, i, { left: { x: neck.x + left[0] * size, y: neck.y - left[1] * size }, right: { x: neck.x - right[0] * size, y: neck.y - right[1] * size } });
+}
+
+/**
+ * One round of Thả diều: the players in `who` lean as an airplane to steer their kites to the next
+ * star. With wrongFirst, the first kite goes to a wrong star and stays there.
+ */
+async function kiteRound(page, look, who, { wrongFirst = false } = {}) {
+  const on = await until(page, () => document.querySelector('.kt-scene')?.dataset.on === '1', null, 40000);
+  if (!on) return { ok: false, info: 'the kites do not start' };
+  const before = await score(page, 'kite');
+  let wrong = !wrongFirst;
+  let early = false;
+  const one = (v) => Math.min(1, Math.max(-1, v));
+  const end = Date.now() + 90000;
+  while (Date.now() < end && (await score(page, 'kite')) === before) {
+    const st = await page.evaluate(() => {
+      const at = (n) => { const r = n.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+      const scene = document.querySelector('.kt-scene');
+      const next = scene.dataset.next;
+      return {
+        W: scene.clientWidth,
+        H: scene.clientHeight,
+        wobble: document.querySelectorAll('.kt-star.is-wobble').length,
+        full: document.querySelectorAll('.kt-slot.is-full').length,
+        kites: [...document.querySelectorAll('.kt-kite:not(.is-hidden)')].map(at),
+        stars: [...document.querySelectorAll('.kt-star:not(.is-got)')].map((n) => ({ ...at(n), next: !next || n.dataset.value === next })),
+      };
+    });
+    if (!wrong && st.wobble) {
+      wrong = true;
+      early = st.full > 0;
+    }
+    let l = look;
+    who.forEach((i, k) => {
+      const kite = st.kites[k];
+      const stars = st.stars.filter((x) => x.next === wrong);
+      if (!kite || !stars.length) return;
+      const to = stars.sort((a, b) => Math.hypot(a.x - kite.x, a.y - kite.y) - Math.hypot(b.x - kite.x, b.y - kite.y))[Math.min(k, stars.length - 1)];
+      const x = one((to.x - kite.x) / (st.W * 0.16));
+      const y = one((kite.y - to.y) / (st.H * 0.16));
+      // To the left: the left hand down, and the right hand up.
+      l = arms(l, i, [1.7, y * 1.1 + x * 0.75], [1.7, y * 1.1 - x * 0.75]);
+    });
+    await setLook(page, l);
+    await page.waitForTimeout(90);
+  }
+  const ended = (await score(page, 'kite')) !== before;
+  await setLook(page, look);
+  return { ok: ended && wrong && !early, info: `${ended ? '' : 'the round does not end'}${wrongFirst ? ` wrong star: ${wrong && !early ? 'shake' : 'no shake'}` : ''}` };
+}
+
+/**
+ * One round of Đá cầu: the player nearest to the place where the shuttlecock comes down steps there
+ * and hits it with the part that Sỏi says. With wrongFirst, first with a wrong part. With missFirst,
+ * the players first let it fall on the ground.
+ */
+async function cauRound(page, look, who, { wrongFirst = false, missFirst = false } = {}) {
+  const rest = drumRest(look, who);
+  await setLook(page, rest);
+  const on = await until(page, () => document.querySelector('.cq-scene')?.dataset.on === '1', null, 40000);
+  if (!on) return { ok: false, info: 'the shuttlecock does not start' };
+  const before = await score(page, 'cau');
+  let info = '';
+  if (missFirst) {
+    const fell = await until(page, () => document.querySelector('.cq-scene').dataset.phase === 'rest', null, 15000);
+    const again = fell && await until(page, () => document.querySelector('.cq-scene').dataset.phase === 'down', null, 5000);
+    info += again ? ' on the ground: again' : ' on the ground: STOP';
+  }
+  const { cam, H } = await stageToCamera(page, look);
+  const walk = walkers(rest);
+  let wrong = !wrongFirst;
+  let early = false;
+  const hitters = new Set();
+  const end = Date.now() + 120000;
+  while (Date.now() < end && (await score(page, 'cau')) === before) {
+    const c = await page.evaluate(() => {
+      const s = document.querySelector('.body-stage').getBoundingClientRect();
+      const n = document.querySelector('.cq-cau');
+      const r = n.getBoundingClientRect();
+      const d = document.querySelector('.cq-scene').dataset;
+      return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top, phase: d.phase, want: d.want, done: Number(d.done), part: n.dataset.part || '' };
+    });
+    if (!wrong && c.part) {
+      wrong = true;
+      early = c.done > 0;
+      if (early) info += ` (${c.part} done=${c.done})`;
+    }
+    let part = c.want || (c.done % 2 ? 'head' : 'hand');
+    // When Sỏi says the leg, the head does not stop the shuttlecock: thus a hand is the wrong part.
+    if (!wrong) part = c.want.endsWith('and') ? 'head' : 'hand';
+    const at = cam(c);
+    // The children hit in turn. For a hand or a leg, the child stands beside it.
+    const near = who[c.done % who.length];
+    const { size } = bodyOf(look, near);
+    const side = part === 'leftHand' ? 1 : part === 'rightHand' ? -1 : 0;
+    const beside = side || (part === 'hand' || part === 'leg' ? (at.x > look.w / 2 ? 1 : -1) : 0);
+    // The test person stands with the legs wide apart, thus the knee is also beside the body.
+    // For a wrong hand, the child stands farther away, so that the head does not touch first.
+    const far = size * (wrong ? 1.2 : 1.6);
+    walk.step(near, at.x - beside * far);
+    let l = walk.look();
+    if (c.phase === 'down') {
+      hitters.add(near);
+      const { neck } = bodyOf(l, near);
+      if (beside && part !== 'leg' && (c.y > H * 0.3 || !wrong) && at.y > neck.y - size * 1.5) l = moveHands(l, near, { [beside > 0 ? 'left' : 'right']: { x: neck.x + beside * far, y: Math.min(at.y, neck.y + size) } });
+      if (part === 'leg') l = liftLeg(l, near, beside > 0 ? 'left' : 'right');
+    }
+    await setLook(page, l);
+    await page.waitForTimeout(80);
+  }
+  const ended = (await score(page, 'cau')) !== before;
+  await setLook(page, look);
+  if (wrongFirst) info += wrong && !early ? ' wrong part: no count' : ' wrong part: COUNT';
+  if (who.length > 1) info += ` hitters=${hitters.size}`;
+  return { ok: ended && wrong && !early && !info.includes('STOP'), info: `${ended ? '' : 'the round does not end'}${info}` };
+}
+
+/** Tap the middle of an element. */
+async function tapOn(page, selector) {
+  const r = await page.locator(selector).first().boundingBox();
+  if (r) await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+}
+
+/** One round of a game with one child in front of the camera. */
+async function oneRound(size, game, level, step, play) {
+  const { ctx, page, errors } = await bodyPage(size, { game, level, step });
+  await setLook(page, POSES.one);
+  const started = await pastSetup(page);
+  const r = started ? await play(page) : { ok: false, info: 'no start' };
+  await shot(page, `${game}-L${level}.${step}-${size}`);
+  await ctx.close();
+  return { ok: r.ok && !errors.length, info: `L${level}.${step} ${r.info} ${errors.join(' | ')}` };
+}
+
+/** One round of a game with two children. `things` finds one thing of the game for each child. */
+async function pairRound(size, game, level, things, play) {
+  const { ctx, page, errors } = await bodyPage(size, { game, level });
+  await setLook(page, POSES.two);
+  const started = await pastSetup(page);
+  const r = started ? await play(page) : { ok: false, info: 'no start' };
+  const count = await page.locator(things).count();
+  await shot(page, `${game}-two-${size}`);
+  await ctx.close();
+  return { ok: r.ok && count === 2 && !errors.length, info: `children=${count} ${r.info} ${errors.join(' | ')}` };
+}
+
+/** One round of a game with touch. play(page, ended) plays until ended() is true. */
+async function touchRound(size, game, level, scene, play) {
+  const { ctx, page, errors } = await bodyPage(size, { game, camera: 'none', level });
+  await playByTouch(page);
+  const on = await until(page, (s) => document.querySelector(s)?.dataset.on === '1', scene, 40000);
+  const before = await score(page, game);
+  const info = on ? await play(page, async () => (await score(page, game)) !== before) : 'no start';
+  const up = await scoreChange(page, game, before, 8000);
+  await ctx.close();
+  return { ok: on && up && !errors.length, info: `touch: ${info} up=${up} ${errors.join(' | ')}` };
+}
+
 const CHECKS = {
   // The guide asks the child to stand in front of the camera, then the game starts. Hands get rings.
   async setup(size) {
@@ -741,6 +982,87 @@ const CHECKS = {
     return { ok: started && r.ok && kits === 2 && !errors.length, info: `started=${started} kits=${kits}${r.info} ${errors.join(' | ')}` };
   },
 
+  // Hứng trái cây: one child at each level. At level 2, first a fruit that Sỏi did not ask for. Then with touch.
+  fruit: [
+    ...[[1, 1], [2, 1], [3, 1], [4, 2]].map(([level, step]) => (size) => oneRound(size, 'fruit', level, step,
+      (page) => fruitRound(page, POSES.one, [0], { wrongFirst: level === 2 }))),
+    (size) => touchRound(size, 'fruit', 4, '.fr-scene', async (page, ended) => {
+      let presses = 0;
+      const end = Date.now() + 90000;
+      while (Date.now() < end && !(await ended())) {
+        const { to, lane } = await page.evaluate(() => {
+          const s = document.querySelector('.fr-scene');
+          const b = document.querySelector('.fr-basket').getBoundingClientRect();
+          const f = [...document.querySelectorAll('.fr-fruit[data-state="fall"]')].filter((n) => n.dataset.needed === '1')
+            .sort((p, q) => q.getBoundingClientRect().top - p.getBoundingClientRect().top)[0];
+          return { to: f ? Number(f.dataset.x) - (b.left + b.width / 2 - s.getBoundingClientRect().left) : 0, lane: s.dataset.lane };
+        });
+        if (Math.abs(to) > 20) {
+          await tapOn(page, to < 0 ? '.fr-left' : '.fr-right');
+          presses++;
+        }
+        if (presses === 3) await shot(page, `fruit-touch-${size}`);
+        await page.waitForTimeout(260);
+        if (lane === undefined) break;
+      }
+      return `presses=${presses}`;
+    }),
+  ],
+
+  // Hứng trái cây with two children: two baskets, one list.
+  async fruits(size) {
+    return pairRound(size, 'fruit', 3, '.fr-basket:not(.is-hidden)', (page) => fruitRound(page, POSES.two, [0, 1]));
+  },
+
+  // Thả diều: one child at each level. At level 3, first a wrong star. Then with touch.
+  kite: [
+    ...[[1, 1], [2, 1], [2, 2], [3, 1], [4, 2]].map(([level, step]) => (size) => oneRound(size, 'kite', level, step,
+      (page) => kiteRound(page, POSES.one, [0], { wrongFirst: level === 3 }))),
+    (size) => touchRound(size, 'kite', 3, '.kt-scene', async (page, ended) => {
+      let taps = 0;
+      for (; taps < 8 && !(await ended()); taps++) {
+        const next = await page.$eval('.kt-scene', (s) => s.dataset.next);
+        if (!next) break;
+        await tapOn(page, `.kt-star[data-value="${next}"]:not(.is-got)`);
+        if (taps === 1) await shot(page, `kite-touch-${size}`);
+        await until(page, (n) => document.querySelector('.kt-scene').dataset.next !== n, next, 8000);
+        await page.waitForTimeout(250);
+      }
+      return `taps=${taps}`;
+    }),
+  ],
+
+  // Thả diều with two children: two kites get the stars.
+  async kites(size) {
+    return pairRound(size, 'kite', 1, '.kt-kite:not(.is-hidden)', (page) => kiteRound(page, POSES.two, [0, 1]));
+  },
+
+  // Đá cầu: one child at each level. At level 1, the shuttlecock first falls on the ground. At
+  // level 3, first a wrong part of the body. Then with touch.
+  cau: [
+    ...[[1, 1], [2, 1], [3, 1], [3, 2], [4, 1]].map(([level, step]) => (size) => oneRound(size, 'cau', level, step,
+      (page) => cauRound(page, POSES.one, [0], { missFirst: level === 1, wrongFirst: level === 3 && step === 1 }))),
+    (size) => touchRound(size, 'cau', 3, '.cq-scene', async (page, ended) => {
+      let taps = 0;
+      const buttons = await page.locator('.cq-btn').count();
+      for (; taps < 12 && !(await ended()); taps++) {
+        if (!(await until(page, () => document.querySelector('.cq-scene').dataset.ready === '1', null, 9000))) break;
+        const want = await page.$eval('.cq-scene', (s) => s.dataset.want);
+        if (!want) break;
+        if (taps === 1) await shot(page, `cau-touch-${size}`);
+        await tapOn(page, `.cq-btn-${want}`);
+        await page.waitForTimeout(300);
+      }
+      return `buttons=${buttons} taps=${taps}`;
+    }),
+  ],
+
+  // Đá cầu with two children: the shuttlecock goes from one child to the other.
+  async caus(size) {
+    const r = await pairRound(size, 'cau', 2, '.body-tag:not(.is-hidden)', (page) => cauRound(page, POSES.two, [0, 1]));
+    return { ...r, ok: r.ok && r.info.includes('hitters=2') };
+  },
+
   // With no camera, the child plays with touch.
   async touch(size) {
     const out = [];
@@ -890,11 +1212,12 @@ const CHECKS = {
 };
 
 const names = checksArg ? checksArg.split(',') : Object.keys(CHECKS);
-const jobs = sizes.flatMap((size) => names.map((name) => ({ size, name })));
-const results = await pool(jobs, 3, async ({ size, name }) => {
+// A check is one function, or a list of functions that run at the same time.
+const jobs = sizes.flatMap((size) => names.flatMap((name) => [CHECKS[name]].flat().map((check) => ({ size, name, check }))));
+const results = await pool(jobs, 3, async ({ size, name, check }) => {
   const t0 = Date.now();
   try {
-    const r = await CHECKS[name](size);
+    const r = await check.call(CHECKS, size);
     return { size, name, ...r, s: ((Date.now() - t0) / 1000).toFixed(1) };
   } catch (e) {
     // The line of this tool where the error came, so that a failure is easy to find.
