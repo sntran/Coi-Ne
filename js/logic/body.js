@@ -285,6 +285,79 @@ export function holdStep(held, doing, seconds, need) {
   return { held: Math.min(need, next), done: next >= need };
 }
 
+// A jump: the neck goes up this much over the place where the child stands (in body sizes).
+// A squat: the neck goes down this much.
+export const JUMP_UP = 0.22;
+export const SQUAT_DOWN = 0.5;
+// A child that stays away from the standing place for this time (seconds) stands at a new place.
+const NEW_PLACE_S = 4;
+
+/**
+ * One look at a child for jumps and squats. The standing place follows the child slowly while the
+ * child stands, so a child that walks a little in the picture still jumps from the right place.
+ * @param {{base: number, size: number, air: boolean, low: boolean, away: number}|null} s the state
+ *   after the last look (null at the start)
+ * @param {object} pose
+ * @param {number} seconds the time since the last look
+ * @returns {{state: object, jump: boolean, squat: boolean, rise: number}} jump and squat are true
+ *   at the start of a jump or a squat; rise is the height over the standing place, in body sizes
+ */
+export function bounceStep(s, pose, seconds) {
+  const y = neckOf(pose).y;
+  const size = bodySize(pose);
+  if (!s) return { state: { base: y, size, air: false, low: false, away: 0 }, jump: false, squat: false, rise: 0 };
+  const rise = (s.base - y) / s.size;
+  // The space between the start and the end of a jump stops a small shake from counting twice.
+  const air = s.air ? rise > JUMP_UP * 0.5 : rise > JUMP_UP;
+  const low = s.low ? rise < -SQUAT_DOWN * 0.5 : rise < -SQUAT_DOWN;
+  let { base, size: baseSize, away } = s;
+  if (Math.abs(rise) < JUMP_UP * 0.6) {
+    const k = Math.min(1, seconds * 2);
+    base += (y - base) * k;
+    baseSize += (size - baseSize) * k;
+    away = 0;
+  } else {
+    away += seconds;
+    if (away > NEW_PLACE_S) return { state: { base: y, size, air: false, low: false, away: 0 }, jump: false, squat: false, rise: 0 };
+  }
+  return { state: { base, size: baseSize, air, low, away }, jump: air && !s.air, squat: low && !s.low, rise };
+}
+
+// When the camera does not see the legs, a run is a swing of the arms: one hand is this much
+// higher than the other hand (in body sizes).
+export const ARM_SWING = 0.35;
+
+/**
+ * The side of the body that is up in a run in place: the leg that is up, or (when the camera does
+ * not see the legs) the hand that is higher.
+ * @returns {'left'|'right'|null}
+ */
+export function runSide(pose) {
+  if (legsSeen(pose)) {
+    const leg = oneLegOf(pose);
+    if (leg) return leg;
+  }
+  const hands = handsOf(pose);
+  if (!hands.every((h) => seen(h, 0.3))) return null;
+  const up = upOf(pose);
+  const size = bodySize(pose);
+  const d = ((hands[0].x - hands[1].x) * up.x + (hands[0].y - hands[1].y) * up.y) / size;
+  if (d > ARM_SWING) return 'left';
+  if (d < -ARM_SWING) return 'right';
+  return null;
+}
+
+/**
+ * A step of a run: the up side changes to the other side. The same side again is not a step.
+ * @param {string|null} last the side of the last step
+ * @param {string|null} side the up side now (see runSide)
+ * @returns {{last: string|null, step: boolean}}
+ */
+export function runStep(last, side) {
+  if (!side || side === last) return { last, step: false };
+  return { last: side, step: true };
+}
+
 /** A pose that moves to the new pose a part of the way. This makes the points calm. */
 export function smoothPose(prev, next, k = 0.6) {
   if (!prev) return next;

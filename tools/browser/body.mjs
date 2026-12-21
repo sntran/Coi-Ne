@@ -262,6 +262,202 @@ async function storkRound(page, look, who, level) {
   return { ok: ended, info: `lanes=${lanes} clouds=${clouds}${ended ? '' : ' the round does not end'}` };
 }
 
+/** The look with player i moved up (dy > 0) or down (dy < 0), in body sizes: a jump or a squat. */
+function bounced(look, i, dy) {
+  const pose = toPoints(look.poses[i], look.w, look.h);
+  const d = (bodySize(pose) * dy) / look.h;
+  return { ...look, poses: look.poses.map((p, k) => (k === i ? p.map((pt) => ({ ...pt, y: pt.y - d })) : p)) };
+}
+
+/** The good jumps of each child, from the numbers in the rings. */
+const ropeCounts = (page) => page.$$eval('.rp-mark', (marks) => marks.map((m) => Number(m.querySelector('.mv-count').textContent || 0)));
+
+/**
+ * One round of Nhảy dây: the players in `who` jump when the rope comes down to the ground, and sit
+ * down when a high rope comes. At level 1 the rope waits, and each jump is good.
+ */
+async function ropeRound(page, look, who, level, { missFirst = false } = {}) {
+  await until(page, () => document.querySelector('.rp-rope')?.dataset.on === '1', null, 30000);
+  const before = await score(page, 'rope');
+  let missed = true;
+  if (level === 1) {
+    const up = who.reduce((l, i) => bounced(l, i, 0.45), look);
+    await setCycle(page, [up, look, look], 300);
+  } else {
+    if (missFirst) {
+      // Two turns with no jump: the children do not get a jump.
+      await page.waitForTimeout(Number(await page.$eval('.rp-rope', (s) => s.dataset.next - performance.now())) + 3000);
+      missed = (await ropeCounts(page)).every((n) => n === 0);
+    }
+    for (let turn = 0; turn < 16; turn++) {
+      const { wait, kind, on } = await page.$eval('.rp-rope', (s) => ({ wait: s.dataset.next - performance.now(), kind: s.dataset.kind, on: s.dataset.on }));
+      if (on !== '1') break;
+      const target = who.reduce((l, i) => bounced(l, i, kind === 'high' ? -1 : 0.45), look);
+      // In the air (or down) from a short time before the rope comes, to a short time after it.
+      await page.evaluate(([t, l, ms, hold]) => {
+        setTimeout(() => { window.__cycle = null; window.__look = t; }, Math.max(0, ms - hold));
+        setTimeout(() => { window.__look = l; }, ms + 250);
+      }, [target, look, wait, kind === 'high' ? 450 : 220]);
+      await page.waitForTimeout(wait + 800);
+      if ((await score(page, 'rope')) !== before) break;
+    }
+  }
+  const ended = await scoreChange(page, 'rope', before, level === 1 ? 20000 : 6000);
+  await setLook(page, look);
+  return { ok: ended && missed, info: `${ended ? '' : 'the round does not end'}${missed ? '' : ' a child that does not jump got a jump'}` };
+}
+
+/** The looks of a run in place of the players in `who`: one leg up, then the other leg. */
+function running(look, who) {
+  const left = who.reduce((l, i) => liftLeg(l, i, 'left'), look);
+  const right = who.reduce((l, i) => liftLeg(l, i, 'right'), look);
+  return [left, look, right, look];
+}
+
+const trainState = (page) => page.$eval('.tr-band', (b) => ({
+  pos: Number(b.dataset.pos),
+  light: b.dataset.light,
+  goal: Number(b.querySelector('.tr-station[data-goal]')?.dataset.at),
+  ats: [...b.querySelectorAll('.tr-station')].map((st) => Number(st.dataset.at)),
+}));
+const trainAt = (page, at) => until(page, (a) => Number(document.querySelector('.tr-band').dataset.pos) >= a - 0.9, at, 30000);
+
+/**
+ * One round of Tàu lửa: the players in `who` run in place. At level 2 they stand still at each
+ * red light. At levels 3 and 4 they stop at the right station (with wrongFirst, first at a wrong one).
+ */
+async function trainRound(page, look, who, level, { wrongFirst = false } = {}) {
+  await until(page, () => document.querySelector('.tr-band')?.dataset.on === '1', null, 30000);
+  const before = await score(page, 'train');
+  const run = running(look, who);
+  let info = '';
+  await setCycle(page, run, 220);
+  if (level === 2) {
+    let reds = 0;
+    for (let k = 0; k < 120 && (await score(page, 'train')) === before; k++) {
+      if ((await trainState(page)).light === 'red') {
+        reds++;
+        await setLook(page, look);
+        const green = await until(page, () => document.querySelector('.tr-band').dataset.light !== 'red', null, 9000);
+        if (!green) info += ' the light stays red';
+        await setCycle(page, run, 220);
+      }
+      await page.waitForTimeout(250);
+    }
+    info += ` reds=${reds}`;
+  } else if (level >= 3) {
+    const st = await trainState(page);
+    const stops = [st.goal];
+    const wrong = st.ats.find((a) => a < st.goal);
+    if (wrongFirst && wrong !== undefined) stops.unshift(wrong);
+    for (const at of stops) {
+      await trainAt(page, at);
+      await setLook(page, look);
+      if (at !== st.goal) {
+        await page.waitForTimeout(2600);
+        const goOn = (await score(page, 'train')) === before;
+        info += goOn ? ' wrong station: on' : ' the round ended at a wrong station';
+        await setCycle(page, run, 220);
+      }
+    }
+  }
+  const ended = await scoreChange(page, 'train', before, 25000);
+  await setLook(page, look);
+  return { ok: ended && !info.includes('ended') && !info.includes('stays'), info: `${ended ? '' : 'the round does not end'}${info}` };
+}
+
+/** The look with the hands of the players in `who` down, under the drums. */
+function drumRest(look, who) {
+  let l = look;
+  for (const i of who) {
+    const pose = toPoints(look.poses[i], look.w, look.h);
+    const size = bodySize(pose);
+    const neck = neckOf(pose);
+    l = moveHands(l, i, { left: { x: neck.x + size * 0.3, y: neck.y + size * 2.2 }, right: { x: neck.x - size * 0.3, y: neck.y + size * 2.2 } });
+  }
+  return l;
+}
+
+/** The places of the drums of each player in `who`, in the camera picture: the kit nearest to the neck. */
+async function drumPlaces(page, look, who) {
+  const { kits, W, H } = await page.evaluate(() => {
+    const s = document.querySelector('.body-stage').getBoundingClientRect();
+    const list = [...document.querySelectorAll('.dr-kit:not(.is-hidden)')].map((k) => Object.fromEntries([...k.querySelectorAll('.dr-drum:not(.is-off)')].map((d) => {
+      const b = d.getBoundingClientRect();
+      return [d.dataset.drum, { x: b.left + b.width / 2 - s.left, y: b.top + b.height / 2 - s.top }];
+    })));
+    return { kits: list, W: s.width, H: s.height };
+  });
+  const box = coverBox(look.w, look.h, W, H);
+  const cam = (p) => ({ x: look.w - (p.x - box.ox) / box.s, y: (p.y - box.oy) / box.s });
+  return who.map((i) => {
+    const neck = neckOf(toPoints(look.poses[i], look.w, look.h));
+    let best = null;
+    let near = Infinity;
+    for (const k of kits) {
+      const a = cam(k.left);
+      const b = cam(k.right);
+      const d = Math.abs((a.x + b.x) / 2 - neck.x);
+      if (d < near) { near = d; best = k; }
+    }
+    return Object.fromEntries(Object.entries(best || {}).map(([pad, at]) => [pad, cam(at)]));
+  });
+}
+
+/** The players in `who` hit a pad (a hand goes into the drum, and then down again). */
+async function drumHit(page, rest, places, who, pad) {
+  let l = rest;
+  who.forEach((i, n) => { l = moveHands(l, i, { [pad === 'left' ? 'left' : 'right']: places[n][pad] }); });
+  await setLook(page, l);
+  await page.waitForTimeout(280);
+  await setLook(page, rest);
+  await page.waitForTimeout(280);
+}
+
+/**
+ * One round of Trống lân: at level 1 the players hit the drums until the lion dances. At higher
+ * levels they play the beat of Sỏi (with wrongFirst, first a wrong drum).
+ */
+async function drumRound(page, look, who, level, { wrongFirst = false } = {}) {
+  const rest = drumRest(look, who);
+  await setLook(page, rest);
+  const on = await until(page, () => document.querySelector('.dr-scene')?.dataset.on === '1', null, 30000);
+  if (!on) return { ok: false, info: 'the drums do not start' };
+  const before = await score(page, 'drum');
+  await page.waitForTimeout(300);
+  const places = await drumPlaces(page, look, who);
+  let info = '';
+  if (level === 1) {
+    let hits = 0;
+    for (; hits < 40 && (await score(page, 'drum')) === before; hits++) await drumHit(page, rest, places, who, hits % 2 ? 'right' : 'left');
+    info += ` hits=${hits}`;
+  } else {
+    const beat = (await page.$eval('.dr-scene', (s) => s.dataset.beat)).split(',');
+    info += ` beat=${beat.join('-')}`;
+    if (wrongFirst) {
+      await drumHit(page, rest, places, who, beat[0] === 'left' ? 'right' : 'left');
+      const shook = await page.locator('.dr-mark.is-miss').count();
+      info += shook ? ' wrong: shake' : ' wrong: no shake';
+      await page.waitForTimeout(500);
+    }
+    for (const pad of beat) await drumHit(page, rest, places, who, pad);
+  }
+  const ended = await scoreChange(page, 'drum', before, 8000);
+  await setLook(page, look);
+  return { ok: ended && !info.includes('no shake'), info: `${ended ? '' : 'the round does not end'}${info}` };
+}
+
+/**
+ * Tap the "Play with touch" button. The button can be in the page before the guide shows it, so
+ * the tool waits until the button is visible.
+ */
+async function playByTouch(page) {
+  const button = page.locator('.body-touch').first();
+  await button.waitFor({ state: 'visible', timeout: 15000 });
+  const b = await button.boundingBox();
+  await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
+}
+
 const CHECKS = {
   // The guide asks the child to stand in front of the camera, then the game starts. Hands get rings.
   async setup(size) {
@@ -447,6 +643,104 @@ const CHECKS = {
     return { ok: started && r.ok && r.info.startsWith('lanes=2') && !errors.length, info: `started=${started} ${r.info} ${errors.join(' | ')}` };
   },
 
+  // Nhảy dây: one child at each level. At level 2, a child that does not jump gets no jump.
+  async rope(size) {
+    const out = [];
+    for (const [level, step] of [[1, 1], [2, 1], [3, 1], [4, 1], [4, 2]]) {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'rope', level, step });
+      await setLook(page, POSES.one);
+      const started = await pastSetup(page);
+      const r = started ? await ropeRound(page, POSES.one, [0], level, { missFirst: level === 2 }) : { ok: false, info: 'no start' };
+      await shot(page, `rope-L${level}.${step}-${size}`);
+      await ctx.close();
+      out.push({ ok: r.ok && !errors.length, info: `L${level}.${step} ${r.info} ${errors.join(' | ')}` });
+    }
+    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+  },
+
+  // Nhảy dây with two children: both jump the same rope.
+  async ropes(size) {
+    const { ctx, page, errors } = await bodyPage(size, { game: 'rope', level: 2, step: 1 });
+    await setLook(page, POSES.two);
+    const started = await pastSetup(page);
+    const r = await ropeRound(page, POSES.two, [0, 1], 2);
+    const marks = await page.locator('.rp-mark').count();
+    await shot(page, `rope-two-${size}`);
+    await ctx.close();
+    return { ok: started && r.ok && marks === 2 && !errors.length, info: `started=${started} marks=${marks} ${r.info} ${errors.join(' | ')}` };
+  },
+
+  // Tàu lửa: one child at each level. At level 3, first a stop at a wrong station.
+  async train(size) {
+    const out = [];
+    for (const [level, step] of [[1, 1], [2, 2], [3, 1], [4, 2]]) {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'train', level, step });
+      await setLook(page, POSES.one);
+      const started = await pastSetup(page);
+      const r = started ? await trainRound(page, POSES.one, [0], level, { wrongFirst: level === 3 }) : { ok: false, info: 'no start' };
+      await shot(page, `train-L${level}.${step}-${size}`);
+      await ctx.close();
+      out.push({ ok: r.ok && !errors.length, info: `L${level}.${step}${r.info} ${errors.join(' | ')}` });
+    }
+    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+  },
+
+  // Tàu lửa with two children: the steps of both move the train, and both stop at the station.
+  async trains(size) {
+    const { ctx, page, errors } = await bodyPage(size, { game: 'train', level: 3, step: 1 });
+    await setLook(page, POSES.two);
+    const started = await pastSetup(page);
+    const r = await trainRound(page, POSES.two, [0, 1], 3);
+    await shot(page, `train-two-${size}`);
+    await ctx.close();
+    return { ok: started && r.ok && !errors.length, info: `started=${started}${r.info} ${errors.join(' | ')}` };
+  },
+
+  // Trống lân: one child at each level. At level 2, first a wrong drum. Then a round with touch.
+  async drum(size) {
+    const out = [];
+    for (const [level, step] of [[1, 1], [2, 1], [3, 2], [4, 1]]) {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'drum', level, step });
+      await setLook(page, POSES.one);
+      const started = await pastSetup(page);
+      const r = started ? await drumRound(page, POSES.one, [0], level, { wrongFirst: level === 2 }) : { ok: false, info: 'no start' };
+      await shot(page, `drum-L${level}.${step}-${size}`);
+      await ctx.close();
+      out.push({ ok: r.ok && !errors.length, info: `L${level}.${step}${r.info} ${errors.join(' | ')}` });
+    }
+    // With touch, level 4: tap the drums and the gong in the order of the beat.
+    {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'drum', camera: 'none', level: 4 });
+      await playByTouch(page);
+      await until(page, () => document.querySelector('.dr-scene')?.dataset.on === '1', null, 30000);
+      const before = await score(page, 'drum');
+      const pads = await page.locator('.dr-pad').count();
+      const beat = (await page.$eval('.dr-scene', (s) => s.dataset.beat)).split(',');
+      for (const [n, pad] of beat.entries()) {
+        const r = await page.locator(`.dr-pad.dr-${pad}`).boundingBox();
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        if (n === 1) await shot(page, `drum-touch-${size}`);
+        await page.waitForTimeout(350);
+      }
+      const up = await scoreChange(page, 'drum', before, 8000);
+      await ctx.close();
+      out.push({ ok: up && pads === 3 && !errors.length, info: `touch: pads=${pads} beat=${beat.join('-')} up=${up} ${errors.join(' | ')}` });
+    }
+    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+  },
+
+  // Trống lân with two children: both play the beat, each on the own drums.
+  async drums(size) {
+    const { ctx, page, errors } = await bodyPage(size, { game: 'drum', level: 2, step: 1 });
+    await setLook(page, POSES.two);
+    const started = await pastSetup(page);
+    const r = started ? await drumRound(page, POSES.two, [0, 1], 2) : { ok: false, info: 'no start' };
+    const kits = await page.locator('.dr-kit').count();
+    await shot(page, `drum-two-${size}`);
+    await ctx.close();
+    return { ok: started && r.ok && kits === 2 && !errors.length, info: `started=${started} kits=${kits}${r.info} ${errors.join(' | ')}` };
+  },
+
   // With no camera, the child plays with touch.
   async touch(size) {
     const out = [];
@@ -456,9 +750,7 @@ const CHECKS = {
       const text = await message(page);
       const buttons = await page.locator('.body-buttons .icon-btn').count();
       await shot(page, `body-${camera}-${size}`);
-      const touch = page.locator('.body-touch');
-      const bb = await touch.boundingBox();
-      await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
+      await playByTouch(page);
       await until(page, () => document.querySelector('.bp-big .bp-hit'));
       await page.waitForTimeout(2500);
       const before = await score(page, 'body');
@@ -486,9 +778,7 @@ const CHECKS = {
     }
     // Catch the bubbles with touch.
     const { ctx, page, errors } = await bodyPage(size, { game: 'bubbles', camera: 'none' });
-    await until(page, () => document.querySelector('.body-touch'));
-    const touch = await page.locator('.body-touch').boundingBox();
-    await page.touchscreen.tap(touch.x + touch.width / 2, touch.y + touch.height / 2);
+    await playByTouch(page);
     await until(page, () => document.querySelectorAll('.bubble').length > 0);
     let caught = 0;
     for (let k = 0; k < 20 && caught < 3; k++) {
@@ -504,9 +794,7 @@ const CHECKS = {
     // The card at the top stays hidden. After two wrong taps, the right picture calls the child.
     {
       const { ctx, page, errors } = await bodyPage(size, { game: 'freeze', camera: 'none', level: 2 });
-      await until(page, () => document.querySelector('.body-touch'));
-      const tb = await page.locator('.body-touch').boundingBox();
-      await page.touchscreen.tap(tb.x + tb.width / 2, tb.y + tb.height / 2);
+      await playByTouch(page);
       await until(page, () => document.querySelector('.fz-choices.is-dancing'), null, 15000);
       const still = await until(page, () => document.querySelector('.fz-choice') && !document.querySelector('.fz-choices.is-dancing'), null, 15000);
       const shape = await page.$eval('.fz-cards .bp-card', (c) => c.dataset.shape);
@@ -530,9 +818,7 @@ const CHECKS = {
     // Con cò bay with touch: each tap on the stork is a flap.
     {
       const { ctx, page, errors } = await bodyPage(size, { game: 'stork', camera: 'none', level: 3 });
-      await until(page, () => document.querySelector('.body-touch'));
-      const tb = await page.locator('.body-touch').boundingBox();
-      await page.touchscreen.tap(tb.x + tb.width / 2, tb.y + tb.height / 2);
+      await playByTouch(page);
       await until(page, () => document.querySelector('.sk-stork'));
       const before = await score(page, 'stork');
       const clouds = await page.locator('.sk-cloud').count();
@@ -552,6 +838,53 @@ const CHECKS = {
       await ctx.close();
       out.push({ ok: up && taps === clouds && !errors.length, info: `stork by touch: clouds=${clouds} taps=${taps} up=${up} ${errors.join(' | ')}` });
     }
+    // Nhảy dây with touch, level 4: tap Jump for a low rope, and Sit for a high rope.
+    {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'rope', camera: 'none', level: 4, step: 1 });
+      await playByTouch(page);
+      await until(page, () => document.querySelector('.rp-rope')?.dataset.on === '1', null, 30000);
+      const before = await score(page, 'rope');
+      const buttons = await page.locator('.rp-btn').count();
+      let taps = 0;
+      for (let turn = 0; turn < 12; turn++) {
+        const { wait, kind, on } = await page.$eval('.rp-rope', (s) => ({ wait: s.dataset.next - performance.now(), kind: s.dataset.kind, on: s.dataset.on }));
+        if (on !== '1') break;
+        await page.waitForTimeout(Math.max(0, wait - (kind === 'high' ? 300 : 150)));
+        // When the round ended in this time, the buttons can be different.
+        const r = await page.locator(kind === 'high' ? '.rp-duck' : '.rp-jump').boundingBox();
+        if (!r) break;
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        taps++;
+        if (turn === 1) await shot(page, `rope-touch-${size}`);
+        // The game decides a turn some time after the rope comes down (round.window). Then the
+        // kind of the next rope is known.
+        await page.waitForTimeout(900);
+        if ((await score(page, 'rope')) !== before) break;
+      }
+      const up = await scoreChange(page, 'rope', before, 6000);
+      await ctx.close();
+      out.push({ ok: up && buttons === 2 && !errors.length, info: `rope by touch: buttons=${buttons} taps=${taps} up=${up} ${errors.join(' | ')}` });
+    }
+    // Tàu lửa with touch, level 3: tap the feet, then stop at the right station.
+    {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'train', camera: 'none', level: 3 });
+      await playByTouch(page);
+      await until(page, () => document.querySelector('.tr-band')?.dataset.on === '1', null, 30000);
+      const before = await score(page, 'train');
+      const feet = await page.locator('.tr-foot').count();
+      const { goal } = await trainState(page);
+      let taps = 0;
+      for (let k = 0; k < 80 && (await trainState(page)).pos < goal - 0.9; k++) {
+        const r = await page.locator(k % 2 ? '.tr-foot-right' : '.tr-foot-left').boundingBox();
+        await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+        taps++;
+        if (k === 6) await shot(page, `train-touch-${size}`);
+        await page.waitForTimeout(260);
+      }
+      const up = await scoreChange(page, 'train', before, 8000);
+      await ctx.close();
+      out.push({ ok: up && feet === 2 && !errors.length, info: `train by touch: feet=${feet} taps=${taps} up=${up} ${errors.join(' | ')}` });
+    }
     return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
   },
 };
@@ -564,7 +897,9 @@ const results = await pool(jobs, 3, async ({ size, name }) => {
     const r = await CHECKS[name](size);
     return { size, name, ...r, s: ((Date.now() - t0) / 1000).toFixed(1) };
   } catch (e) {
-    return { size, name, ok: false, info: e.message.split('\n')[0], s: ((Date.now() - t0) / 1000).toFixed(1) };
+    // The line of this tool where the error came, so that a failure is easy to find.
+    const line = (e.stack || '').split('\n').find((l) => l.includes('body.mjs'))?.match(/:(\d+):\d+\)?$/)?.[1];
+    return { size, name, ok: false, info: `${e.message.split('\n')[0]}${line ? ` (line ${line})` : ''}`, s: ((Date.now() - t0) / 1000).toFixed(1) };
   }
 });
 let bad = 0;

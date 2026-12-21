@@ -239,6 +239,38 @@ export const gameIcons = {
     <path d="M74 50 Q82 34 78 20" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
     <circle cx="80" cy="16" r="9" fill="#fff" ${st}/><circle cx="83" cy="14" r="2" fill="${INK}"/>
     <path d="M87 14 L110 20 L87 21 Z" fill="#ffb238" stroke="#c97a1a" stroke-width="1.5" stroke-linejoin="round"/>`),
+  // A child jumps over a rope.
+  rope: w(`
+    <ellipse cx="60" cy="110" rx="30" ry="4" fill="#3b2a2a" opacity="0.15"/>
+    <path d="M12 96 Q60 124 108 96" fill="none" stroke="#f2a516" stroke-width="6" stroke-linecap="round"/>
+    <rect x="4" y="86" width="12" height="18" rx="4" fill="#e0463c" ${st}/><rect x="104" y="86" width="12" height="18" rx="4" fill="#e0463c" ${st}/>
+    <path d="M52 72 L44 84 L54 90 M68 72 L76 82 L66 90" stroke="#f6c9a0" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+    <path d="M46 50 Q34 36 30 20 M74 50 Q86 36 90 20" stroke="#f6c9a0" stroke-width="8" stroke-linecap="round" fill="none"/>
+    <path d="M44 46 Q60 40 76 46 L78 74 H42 Z" fill="#ffb238" ${st}/>
+    <circle cx="60" cy="30" r="13" fill="#f6c9a0" ${st}/>
+    <path d="M47 28 Q48 16 60 16 Q72 16 73 28 Q67 22 60 22 Q53 22 47 28Z" fill="${INK}"/>
+    <circle cx="55" cy="31" r="2" fill="${INK}"/><circle cx="65" cy="31" r="2" fill="${INK}"/>
+    <path d="M55 36 Q60 41 65 36" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>`),
+  // A small train on the rails, with smoke.
+  train: w(`
+    <g stroke="#8a6a4a" stroke-width="4" stroke-linecap="round"><path d="M6 106 H114"/><path d="M16 100 V110 M38 100 V110 M60 100 V110 M82 100 V110 M104 100 V110"/></g>
+    <path d="M20 80 L8 96 H20 Z" fill="#ffd166" ${st}/>
+    <rect x="20" y="58" width="50" height="36" rx="6" fill="#e0463c" ${st}/>
+    <rect x="62" y="34" width="38" height="60" rx="6" fill="#3d8bfd" ${st}/>
+    <rect x="70" y="42" width="22" height="18" rx="4" fill="#cfeaff" ${st}/>
+    <rect x="28" y="40" width="12" height="18" fill="${INK}"/>
+    <circle cx="36" cy="28" r="7" fill="#fff" ${st}/><circle cx="50" cy="16" r="9" fill="#fff" ${st}/>
+    <g fill="${INK}"><circle cx="34" cy="96" r="9"/><circle cx="58" cy="96" r="9"/><circle cx="86" cy="96" r="9"/></g>
+    <g fill="#ffd166"><circle cx="34" cy="96" r="3"/><circle cx="58" cy="96" r="3"/><circle cx="86" cy="96" r="3"/></g>`),
+  // A red drum of the lion dance, with two drumsticks.
+  drum: w(`
+    <ellipse cx="60" cy="96" rx="40" ry="11" fill="#b8322a" ${st}/>
+    <path d="M20 58 V94 Q60 112 100 94 V58" fill="#e0463c" ${st}/>
+    <g fill="#ffd166" ${st} stroke-width="2"><circle cx="30" cy="74" r="3.5"/><circle cx="46" cy="80" r="3.5"/><circle cx="60" cy="82" r="3.5"/><circle cx="74" cy="80" r="3.5"/><circle cx="90" cy="74" r="3.5"/></g>
+    <ellipse cx="60" cy="58" rx="40" ry="13" fill="#ffd166" ${st}/>
+    <path d="M60 50 L62.5 56 L69 56 L64 60 L66 66 L60 62 L54 66 L56 60 L51 56 L57.5 56 Z" fill="#e0463c"/>
+    <path d="M26 12 L50 48 M94 12 L70 48" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="50" cy="48" r="6" fill="#fff" ${st}/><circle cx="70" cy="48" r="6" fill="#fff" ${st}/>`),
 };
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
@@ -251,5 +283,5 @@ export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 // Games with the whole body, in front of the camera (Trò chơi vận động).
-export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork'];
+export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

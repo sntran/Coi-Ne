@@ -50,6 +50,9 @@ export const MAX_LEVELS = Object.freeze({
   bubbles: 4,
   freeze: 4,
   stork: 4,
+  rope: 4,
+  train: 4,
+  drum: 4,
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.
@@ -83,6 +86,10 @@ export const STEPS = Object.freeze({
   // FREEZE_STEPS in freeze.js, STORK_STEPS in stork.js.
   freeze: [2, 2, 2, 2],
   stork: [2, 2, 2, 2],
+  // ROPE_STEPS in rope.js, TRAIN_STEPS in train.js, DRUM_STEPS in drum.js.
+  rope: [2, 2, 2, 2],
+  train: [2, 2, 2, 2],
+  drum: [2, 2, 2, 2],
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc
