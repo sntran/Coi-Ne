@@ -1,21 +1,15 @@
 // Colors for the games. The name of each color is in the language files: color.<id>.
+// They are the colors of the paper pictures (PAPER in js/core/paper.js).
+
+import { PAPER } from './paper-colors.js';
 
 export const PALETTE = Object.freeze([
-  { id: 'red', hex: '#e84a3f' },
-  { id: 'orange', hex: '#f7923a' },
-  { id: 'yellow', hex: '#ffd23f' },
-  { id: 'lightgreen', hex: '#a3d65c' },
-  { id: 'green', hex: '#3fa35b' },
-  { id: 'sky', hex: '#6cc6f0' },
-  { id: 'blue', hex: '#3f6fd8' },
-  { id: 'purple', hex: '#9b6bd6' },
-  { id: 'pink', hex: '#f58fb8' },
-  { id: 'brown', hex: '#9c6b43' },
-  { id: 'gray', hex: '#9aa3ad' },
-  { id: 'black', hex: '#3b3434' },
-  { id: 'white', hex: '#ffffff' },
-]);
+  ['red', 'red'], ['orange', 'orange'], ['yellow', 'yellow'], ['lightgreen', 'leaf'], ['green', 'green'],
+  ['sky', 'blue'], ['blue', 'deep'], ['purple', 'purple'], ['pink', 'pink'], ['brown', 'brown'],
+  ['gray', 'stone'], ['black', 'ink'], ['white', 'clean'],
+].map(([id, paper]) => Object.freeze({ id, paper, hex: paper === 'clean' ? '#ffffff' : PAPER[paper] })));
 
+// White is no color: the area of a coloring picture is empty.
 export const WHITE = '#ffffff';
 
 export function colorById(id) {

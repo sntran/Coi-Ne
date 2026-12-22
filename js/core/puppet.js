@@ -1,7 +1,7 @@
 // The child of the move games: a paper puppet with joints (the rules are in js/logic/puppet.js).
 // childFigure() gives a picture that does not move. puppet() gives a child that moves.
 
-import { PAPER, cut, disc, crayon, scribble } from './paper.js';
+import { PAPER, cut, disc, strip, crayon, scribble } from './paper.js';
 import { solve, joints, startState, springStep, idle, plant, poseAt, POSES } from '../logic/puppet.js';
 
 export const FIGURE_BOX = '0 0 120 206';
@@ -16,6 +16,8 @@ export const LOOKS = {
   ti: { hair: 'ti', shirt: 'yellow', trim: 'orange', pants: 'sea', shoe: 'red' },
   na: { hair: 'na', shirt: 'red', trim: 'pink', pants: 'purple', shoe: 'yellow' },
   mi: { hair: 'mi', shirt: 'green', trim: 'leaf', pants: 'orange', shoe: 'purple' },
+  // The fourth friend at a table (Chia đều): the hair of Tí and other clothes.
+  su: { hair: 'ti', shirt: 'deep', trim: 'blue', pants: 'brown', shoe: 'orange' },
   // New clothes for Tết: áo dài and long trousers.
   tiTet: { hair: 'ti', shirt: 'sea', trim: 'yellow', pants: 'white', shoe: 'brown', long: true, dress: true },
   naTet: { hair: 'na', shirt: 'red', trim: 'yellow', pants: 'white', shoe: 'brown', long: true, dress: true },
@@ -138,6 +140,28 @@ export const childFigure = (pose = 'down', look = 'ti') => stateFigure({ ...solv
 /** The head of a child, for small pictures. (x, y): the middle of the head; r: half of its width. */
 export const childHead = ({ x = 0, y = 0, r = 26, look = 'ti', mood = 'smile', turn = 0 } = {}) => (
   `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${(r / 26).toFixed(3)})">${(HAIR_LOOSE[LOOKS[look].hair] || []).map(([hx, hy, body]) => `<g transform="translate(${hx} ${hy})">${body}</g>`).join('')}${headOf(LOOKS[look].hair, mood)}</g>`);
+
+/** The head and the shoulders of a child, as an SVG picture. */
+export const kidFace = (look = 'ti', mood = 'smile') => `<svg viewBox="-34 -42 68 84" aria-hidden="true">
+  ${cut('M-27 43 C-28 27 -17 20 0 20 C17 20 28 27 27 43 Z', LOOKS[look].shirt)}${crayon('M-9 22 Q0 31 9 22', LOOKS[look].trim, 3, 0.3)}
+  ${childHead({ x: 0, y: -1, r: 26, look, mood })}</svg>`;
+
+/** A small child that stands, for a game with many children: a large head and a short body. An SVG picture. */
+export function kidSmall(look = 'ti', mood = 'smile') {
+  const c = LOOKS[look];
+  const leg = (x) => (c.long ? cut(`M${x - 7} 36 L${x + 7} 36 L${x + 6} 60 L${x - 6} 60 Z`, c.pants)
+    : `${cut(`M${x - 4} 40 L${x + 4} 40 L${x + 3.5} 60 L${x - 3.5} 60 Z`, 'skin')}${cut(`M${x - 7.5} 34 L${x + 7.5} 34 L${x + 7} 47 L${x - 7} 47 Z`, c.pants, { flat: true })}`);
+  return `<svg viewBox="-38 -48 76 116" aria-hidden="true">
+    ${strip('M-14 21 L-28 33', c.long ? c.shirt : 'skin', c.long ? 10 : 7.5)}${strip('M14 21 L28 33', c.long ? c.shirt : 'skin', c.long ? 10 : 7.5)}
+    ${leg(-8.5)}${leg(8.5)}${disc(-11, 62, 8, c.shoe, { ry: 4.6 })}${disc(11, 62, 8, c.shoe, { ry: 4.6 })}
+    ${cut('M-14 12 L14 12 L18 42 L-18 42 Z', c.shirt)}${crayon(c.buttons ? 'M0 18 V40 M-3 24 H3 M-3 33 H3' : 'M-13 33 H13', c.trim, 3.4, 0.4)}
+    ${childHead({ x: 0, y: -8, r: 24, look, mood })}</svg>`;
+}
+
+/** A hand of a child, open or closed, as an SVG picture. */
+export const kidHand = (open = false) => `<svg viewBox="0 0 80 80" aria-hidden="true">${open
+  ? `${cut('M16 48 C6 32 18 22 28 37 L28 17 C28 6 40 6 41 17 L42 13 C43 3 54 4 53 15 L54 19 C56 9 66 11 64 21 L62 50 C61 67 51 75 38 75 C25 75 20 63 16 48 Z', 'skin')}${crayon('M41 22 V34 M53 21 L52 34 M29 42 Q38 47 50 43', 'tan', 2.4, 0.4)}`
+  : `${cut('M12 41 C11 23 24 12 42 12 C59 12 71 24 70 41 C70 61 57 71 40 71 C23 71 12 59 12 41 Z', 'skin')}${crayon('M26 32 q8 -7 16 0 M43 32 q8 -7 15 1 M20 46 q8 5 17 1 q6 -4 2 -9', 'tan', 2.8, 0.4)}`}</svg>`;
 
 // The places of the parts of the body that the child names: [part of the puppet, x, y, radius].
 const SPOTS = {

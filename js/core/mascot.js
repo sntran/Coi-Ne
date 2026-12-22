@@ -19,7 +19,7 @@ const FACES = {
   angry: `${line('M51 55 L71 63', 5.4)}${line('M114 52 L95 61', 5.4)}${eye(63, 73)}${eye(103, 71)}${line('M70 92 Q83 82 97 91', 4.8)}${scribble(43, 84, 9, 6, 'red')}${scribble(125, 81, 9, 6, 'red')}`,
   scared: `${line('M52 52 q8 -8 15 -3', 3.6)}${line('M98 47 q8 -4 15 5', 3.6)}${disc(63, 70, 11, 'white', FLAT)}${disc(103, 68, 11, 'white', FLAT)}${eye(63, 71, 0.72)}${eye(103, 69, 0.72)}${line('M66 91 q4.5 -6 9 0 t9 0 t9 0 t9 0', 3.6)}${tear(133, 38)}`,
   surprised: `${line('M52 50 q9 -9 18 -2', 3.6)}${line('M95 46 q9 -8 18 1', 3.6)}${eye(62, 67, 1.2)}${eye(103, 65, 1.2)}${mouth(83, 90, 8, 10)}`,
-  sleepy: `${line('M53 70 q9 7 18 0', 4.4)}${line('M94 68 q9 7 18 0', 4.4)}${mouth(83, 87, 5, 4)}${crayon('M122 26 h13 l-13 15 h13 M143 4 h10 l-10 12 h10', 'sea', 4)}`,
+  sleepy: `${line('M53 70 q9 7 18 0', 4.4)}${line('M94 68 q9 7 18 0', 4.4)}${mouth(83, 87, 5, 4)}<g class="soi-zzz">${crayon('M122 26 h13 l-13 15 h13 M143 4 h10 l-10 12 h10', 'sea', 4)}</g>`,
 };
 
 export const EXPRESSIONS = Object.keys(FACES);

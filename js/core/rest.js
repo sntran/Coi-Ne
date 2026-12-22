@@ -4,6 +4,7 @@
 import { speak, stopSpeech } from './speech.js';
 import { el, onTap, holdButton } from './ui.js';
 import { mascot } from './mascot.js';
+import { disc, crayon } from './paper.js';
 import { getSettings } from './state.js';
 import { createRestClock, tick, resume } from '../logic/rest.js';
 
@@ -15,8 +16,8 @@ function showRest() {
   document.querySelectorAll('.rest-layer').forEach((n) => n.remove());
   const soi = mascot('sleepy', 'rest-soi');
   const sky = `<svg viewBox="0 0 400 200" class="rest-sky" aria-hidden="true">
-    <circle cx="320" cy="60" r="34" fill="#fff4c2"/><circle cx="336" cy="50" r="30" fill="#34406b"/>
-    ${[[40, 40], [90, 90], [150, 30], [210, 70], [260, 20], [370, 130], [60, 150]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3" fill="#fff4c2"/>`).join('')}
+    ${disc(318, 60, 36, 'yellow', { step: 8 })}${disc(338, 48, 32, 'purple', { flat: true, step: 8 })}
+    ${[[40, 40], [90, 90], [150, 30], [210, 70], [260, 20], [370, 130], [60, 150]].map(([x, y], i) => crayon(i % 2 ? `M${x - 6} ${y} H${x + 6} M${x} ${y - 6} V${y + 6}` : `M${x - 5} ${y - 5} L${x + 5} ${y + 5} M${x + 5} ${y - 5} L${x - 5} ${y + 5}`, 'yellow', 2.6, 0.3)).join('')}
   </svg>`;
   const layer = el('div', { class: 'overlay rest-layer is-open', attrs: { role: 'dialog', 'aria-modal': 'true' } });
   const go = holdButton('play', 'rest.continue', () => {

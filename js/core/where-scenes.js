@@ -2,31 +2,30 @@
 // so that Sỏi can be between them (in or behind the thing). The picture is 220 x 160.
 
 import { mascotMarkup } from './mascot.js';
+import { cut, disc, strip, crayon } from './paper.js';
 
-const INK = '#4f3540';
-const st = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
+const box = (x, y, w, h) => `M${x} ${y} L${x + w} ${y} L${x + w} ${y + h} L${x} ${y + h} Z`;
+const leaves = (x, y, r) => disc(x, y, r, 'green');
 
 const PARTS = {
   box: {
-    back: `<path d="M64 70 L136 70 L140 80 L60 80 Z" fill="#b5835a" ${st}/>`,
-    front: `<rect x="60" y="80" width="80" height="60" rx="4" fill="#d9a86a" ${st}/>
-      <path d="M60 80 L44 64 M140 80 L156 64" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-      <path d="M44 64 L60 80 L60 90 Z M156 64 L140 80 L140 90 Z" fill="#e8c38f" ${st}/>`,
+    back: cut('M64 69 L136 69 L141 81 L59 81 Z', 'brown'),
+    front: `${cut('M43 63 L61 80 L61 92 Z M157 63 L139 80 L139 92 Z', 'tan')}${cut(box(60, 80, 80, 60), 'wood')}
+      ${crayon('M70 128 H122 M72 116 H104', 'straw', 3)}${cut('M92 80 L108 80 L107 96 L100 93 L93 96 Z', 'straw', { flat: true })}`,
   },
   table: {
     back: '',
-    front: `<rect x="50" y="80" width="8" height="60" fill="#ab7850" ${st}/><rect x="142" y="80" width="8" height="60" fill="#ab7850" ${st}/>
-      <rect x="36" y="68" width="128" height="12" rx="4" fill="#c28b5c" ${st}/>`,
+    front: `${cut(`${box(48, 78, 10, 62)} ${box(142, 78, 10, 62)}`, 'brown')}${cut(box(34, 66, 132, 14), 'wood')}${crayon('M44 73 H96 M108 73 H154', 'straw', 2.4)}`,
   },
   basket: {
-    back: `<path d="M70 92 Q100 30 130 92" fill="none" stroke="#ab7850" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="100" cy="92" rx="36" ry="8" fill="#ab7850" ${st}/>`,
-    front: `<path d="M64 92 H136 L126 140 H74 Z" fill="#e8c38f" ${st}/>
-      <path d="M68 108 H132 M72 124 H128" stroke="#c9a262" stroke-width="3"/>`,
+    back: `${strip('M70 92 Q100 26 130 92', 'brown', 8)}${disc(100, 92, 37, 'brown', { ry: 8, flat: true })}`,
+    front: `${cut('M62 91 L138 91 L127 140 L73 140 Z', 'straw')}
+      ${crayon('M66 101 H134 M69 112 H131 M72 123 H128 M75 133 H125 M80 93 L84 138 M93 93 L95 138 M107 93 L105 138 M120 93 L116 138', 'wood', 2.6, 0.5)}`,
   },
   tree: {
-    back: `<rect x="90" y="80" width="20" height="60" rx="4" fill="#ab7850" ${st}/>`,
-    front: `<circle cx="100" cy="58" r="42" fill="#7fcc78" ${st}/><circle cx="72" cy="72" r="20" fill="#a5dc86" ${st}/><circle cx="128" cy="72" r="20" fill="#a5dc86" ${st}/>`,
+    back: `${cut('M90 78 L110 78 L113 140 L87 140 Z', 'brown')}${crayon('M96 100 V132 M104 94 V126', 'wood', 2.4)}`,
+    front: `${leaves(72, 72, 22)}${leaves(128, 72, 22)}${disc(100, 56, 42, 'leaf')}
+      ${crayon('M78 44 Q86 34 98 32 M72 60 Q76 52 84 50 M104 74 Q116 74 124 64 M94 88 Q104 90 112 86', 'green', 3)}`,
   },
 };
 
@@ -49,13 +48,13 @@ function soi(x, bottom, size, expression) {
 
 /**
  * The SVG content of a scene: a thing and, if pos is given, Sỏi at the position.
- * The ground and a shadow are under the thing.
+ * The thing stands on grass.
  */
 export function sceneMarkup(object, pos = null, expression = 'happy') {
   const p = PARTS[object];
   const pose = pos ? POSES[object][pos] : null;
   const s = pose ? soi(pose[0], pose[1], pose[2], expression) : '';
-  const ground = '<ellipse cx="110" cy="142" rx="100" ry="8" fill="#e8d3a3" opacity="0.6"/>';
+  const ground = `${disc(110, 143, 104, 'leaf', { ry: 9, flat: true, step: 8 })}${crayon('M26 146 l-2 -6 M32 146 l1 -6 M182 148 l-1 -6 M188 147 l2 -6', 'green', 2.4, 0.3)}`;
   if (!pose) return ground + p.back + p.front;
   if (pose[3] === 'under') return ground + s + p.back + p.front;
   if (pose[3] === 'mid') return ground + p.back + s + p.front;
