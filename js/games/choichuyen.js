@@ -57,11 +57,15 @@ export function mount(screen) {
     const rows = Math.ceil(STICKS / cols);
     const stickW = Math.max(64, Math.min(130, (box.width / cols) * 0.86));
     mat.style.setProperty('--stick-w', `${Math.round(stickW)}px`);
-    mat.style.setProperty('--stick-h', `${Math.round(Math.max(60, Math.min(84, (box.height / rows) * 0.9)))}px`);
+    const stickH = Math.max(60, Math.min(84, (box.height / rows) * 0.9));
+    mat.style.setProperty('--stick-h', `${Math.round(stickH)}px`);
+    // A stick that is turned needs more space. It stays on the mat with all of its box.
+    const inside = (part, full, half) => (full > half * 2 ? Math.min(full - half, Math.max(half, part * full)) / full : 0.5);
     for (const s of stickLayout(Math.random, STICKS, cols)) {
       const b = el('button', { class: 'cc-stick', html: STICK, attrs: { type: 'button', 'aria-label': t('choichuyen.stick') } });
-      b.style.left = `${s.x * 100}%`;
-      b.style.top = `${s.y * 100}%`;
+      const [sin, cos] = [Math.sin, Math.cos].map((fn) => Math.abs(fn((s.angle * Math.PI) / 180)));
+      b.style.left = `${inside(s.x, mat.clientWidth, (stickW * cos + stickH * sin) / 2) * 100}%`;
+      b.style.top = `${inside(s.y, mat.clientHeight, (stickW * sin + stickH * cos) / 2) * 100}%`;
       b.style.setProperty('--angle', `${s.angle}deg`);
       onTap(b, () => pick(b));
       mat.append(b);
