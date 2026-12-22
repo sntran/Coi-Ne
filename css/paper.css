@@ -1,0 +1,96 @@
+/* The look of cut paper and crayon: the start screen, the home screen, the move games, and the
+   floating market. js/core/scenery.js sets .is-paper on <html> for these screens. The pictures are
+   in js/core/paper.js, js/core/paper-art.js, and js/core/puppet.js.
+
+   A card is a piece of paper: it has the grain of paper, uneven corners, and a hard shadow. It has
+   no line around it, no shine, and no soft light. */
+
+:root {
+  --grain: url("../pictures/paper/grain.png");
+  --p-ink: #2b2f48;
+  --p-white: #fffaf0;
+  --p-cream: #f8ecd6;
+  --p-straw: #efcf8e;
+  --p-red: #e4573d;
+  --p-orange: #ee8434;
+  --p-yellow: #f4b631;
+  --p-pink: #f1a598;
+  --p-leaf: #93bf62;
+  --p-green: #3f8f6b;
+  --p-blue: #7cc2d0;
+  --p-sea: #2f86a0;
+  --p-purple: #6b5897;
+  --p-wood: #c98a52;
+  --p-mist: #cfe6e4;
+  --p-shadow: 1px 3px 0 rgb(43 47 72 / 0.22);
+  /* Corners that somebody cut with scissors. */
+  --cut-a: 24px 34px 26px 38px / 30px 24px 36px 26px;
+  --cut-b: 36px 24px 34px 26px / 26px 36px 24px 34px;
+  --cut-round: 52% 48% 47% 53% / 48% 53% 47% 52%;
+}
+
+.is-paper {
+  --ink: var(--p-ink);
+  --ink-soft: #5b5f78;
+  --bamboo: var(--p-leaf);
+  --bamboo-deep: var(--p-green);
+  --lantern: var(--p-red);
+  --gold: var(--p-yellow);
+  --sky: var(--p-blue);
+  --pebble: #a7b3c7;
+  --drop: rgb(43 47 72 / 0.2);
+  color: var(--p-ink);
+}
+.is-paper body { background: var(--p-cream); color: var(--p-ink); }
+
+/* The landscape */
+.is-paper .scenery { background: var(--p-mist); }
+.is-paper .scenery::after, .home-land::after { content: ""; position: absolute; inset: 0; background: var(--grain); opacity: 0.7; }
+.sc-shore { position: absolute; left: 0; right: 0; top: 0; height: 40%; }
+.sc-shore .sc-bank { position: absolute; left: 0; bottom: 0; overflow: visible; width: 100%; height: clamp(60px, 13vh, 130px); }
+.sc-shore .sc-side { bottom: 9%; width: clamp(130px, 34vmin, 330px); }
+.sc-river { position: absolute; left: 0; bottom: 0; width: 100%; height: 64%; }
+.scene-market .sc-sun { left: 30%; top: 12%; }
+.scene-move .sc-sun { left: 27%; top: 11%; }
+
+/* The landscape at the top of the home screen has a sky of its own. */
+.home-land { background: linear-gradient(var(--p-mist) 70%, transparent 70%); }
+
+/* Buttons and cards */
+.is-paper :is(.icon-btn, .choice, .caption, .dialog-card, .body-card, .bp-card, .fz-choice, .install-btn, .market-order, .dr-beat, .cq-card, .bubble-jar, .tr-sign) {
+  background: var(--grain), var(--p-white);
+  border: 0;
+  box-shadow: var(--p-shadow);
+}
+.is-paper .icon-btn { border-radius: var(--cut-round); }
+.is-paper .icon-btn:nth-of-type(2n) { border-radius: 47% 53% 52% 48% / 53% 47% 53% 47%; }
+.is-paper :is(.icon-btn, .choice).is-pressed { box-shadow: 0 1px 0 rgb(43 47 72 / 0.3); }
+.is-paper :is(.choice, .dialog-card, .body-card) { border-radius: var(--cut-b); }
+.is-paper .caption { border-radius: var(--cut-a); padding: 10px 24px 10px 14px; }
+.is-paper .choice.is-right { background: var(--grain), #dcebc3; box-shadow: var(--p-shadow), inset 0 0 0 5px var(--p-leaf); }
+.is-paper .lang-badge { background: var(--grain), var(--p-sea); color: var(--p-white); border-radius: var(--cut-round); box-shadow: var(--p-shadow); }
+.is-paper .overlay { background: rgb(248 236 214 / 0.88); }
+.is-paper .answer-yes { background: var(--grain), var(--p-green); }
+.is-paper .answer-no { background: var(--grain), var(--p-pink); }
+.is-paper .stage::before { background: var(--grain), rgb(255 250 240 / 0.9); border-radius: var(--cut-a); box-shadow: var(--p-shadow); }
+
+/* Buttons with a color. A button with words is a long piece of paper. */
+.is-paper :is(.body-touch, .rp-btn, .cq-btn.is-wide) { border-radius: 30px 44px 34px 40px / 40px 32px 44px 34px; }
+.is-paper :is(.body-touch, .cq-btn, .tr-foot, .fr-btn) { background: var(--grain), var(--p-yellow); }
+.is-paper .rp-jump { background: var(--grain), var(--p-yellow); }
+.is-paper .rp-duck { background: var(--grain), var(--p-purple); color: var(--p-white); }
+.is-paper .stage:has(.market-layout)::before { display: none; }
+
+/* The start screen */
+.play-btn { background: var(--grain), var(--p-red); border-radius: var(--cut-round); box-shadow: 2px 7px 0 rgb(43 47 72 / 0.24); }
+.play-btn.is-pressed { box-shadow: 1px 2px 0 rgb(43 47 72 / 0.3); }
+.start-dedication { background: var(--grain), var(--p-white); border-radius: var(--cut-a); box-shadow: var(--p-shadow); }
+
+/* The home screen covers the landscape with a sheet of paper. */
+.home-screen { background: var(--grain), var(--p-cream); }
+
+/* The eyes of the paper characters blink. */
+.paper-eyes { transform-box: fill-box; transform-origin: 50% 55%; animation: blink 5.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .paper-eyes, .market-boat, .mk-head { animation: none; }
+}

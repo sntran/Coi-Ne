@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'd68a8e184576';
+const VERSION = '51c4d018af81';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -21,11 +21,13 @@ const FILES = [
   './manifest.webmanifest',
   './credits.json',
   './css/app.css',
+  './css/paper.css',
   './js/app.js',
   './js/core/body.js',
   './js/core/bodystage.js',
   './js/core/camera-button.js',
   './js/core/clips.js',
+  './js/core/crayon.js',
   './js/core/cute.js',
   './js/core/dance.js',
   './js/core/drag.js',
@@ -39,6 +41,9 @@ const FILES = [
   './js/core/install.js',
   './js/core/kids.js',
   './js/core/mascot.js',
+  './js/core/paper-art.js',
+  './js/core/paper.js',
+  './js/core/puppet.js',
   './js/core/recorder.js',
   './js/core/rest.js',
   './js/core/scenery.js',
@@ -130,8 +135,10 @@ const FILES = [
   './js/logic/oanquan.js',
   './js/logic/oantuti.js',
   './js/logic/pad.js',
+  './js/logic/paper.js',
   './js/logic/patterns.js',
   './js/logic/progress.js',
+  './js/logic/puppet.js',
   './js/logic/random.js',
   './js/logic/recordings.js',
   './js/logic/rest.js',
@@ -165,6 +172,7 @@ const FILES = [
   './pictures/festival/long-den-ca-chep.svg',
   './pictures/festival/mam-ngu-qua.svg',
   './pictures/festival/mang-cau.svg',
+  './pictures/paper/grain.png',
   './pictures/twemoji/1f315.svg',
   './pictures/twemoji/1f319.svg',
   './pictures/twemoji/1f329.svg',
