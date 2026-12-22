@@ -369,7 +369,7 @@ const FOLLOW = Object.freeze({
 });
 // The mark is this much of the way ahead, and never more than this time. It is also never more than
 // `far` (in body sizes) from the last look: a hand that stops quickly in a drum stays in the drum.
-const AHEAD = Object.freeze({ part: 0.8, extraMs: 10, maxMs: 100, calm: 0.15, far: 0.3 });
+const AHEAD = Object.freeze({ part: 0.8, extraMs: 10, maxMs: 100, calm: 0.15, far: 0.45 });
 
 const alpha = (hz, seconds) => 1 / (1 + 1 / (2 * Math.PI * hz * seconds));
 

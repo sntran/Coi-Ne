@@ -215,7 +215,7 @@ test('a very quick hand that stops in a drum hits it one time', () => {
     }
   });
   assert.equal(hits, 1);
-  assert.ok(farthest < 285, `the mark goes to ${farthest}`);
+  assert.ok(farthest < 300, `the mark goes to ${farthest}`);
 });
 
 test('the tracker looks for one body when it follows one, and searches for a new child from time to time', () => {
