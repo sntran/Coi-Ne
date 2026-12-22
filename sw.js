@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'a7511f5ddd40';
+const VERSION = '65716dbb361a';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -58,11 +58,14 @@ const FILES = [
   './js/core/tracker.js',
   './js/core/ui.js',
   './js/core/update.js',
+  './js/core/village-art.js',
+  './js/core/village.js',
   './js/core/where-scenes.js',
   './js/games/band.js',
   './js/games/bitmat.js',
   './js/games/body.js',
   './js/games/bubbles.js',
+  './js/games/build.js',
   './js/games/cards.js',
   './js/games/cau.js',
   './js/games/chess.js',
@@ -71,6 +74,7 @@ const FILES = [
   './js/games/coloring.js',
   './js/games/dots.js',
   './js/games/drum.js',
+  './js/games/farm.js',
   './js/games/feelings.js',
   './js/games/festival.js',
   './js/games/fish.js',
@@ -110,6 +114,7 @@ const FILES = [
   './js/logic/bodyparts.js',
   './js/logic/bow.js',
   './js/logic/bubbles.js',
+  './js/logic/build.js',
   './js/logic/camera.js',
   './js/logic/cards.js',
   './js/logic/cau.js',
@@ -121,6 +126,7 @@ const FILES = [
   './js/logic/dots-data.js',
   './js/logic/dots.js',
   './js/logic/drum.js',
+  './js/logic/farm.js',
   './js/logic/feelings.js',
   './js/logic/festival.js',
   './js/logic/fish.js',
@@ -162,6 +168,7 @@ const FILES = [
   './js/logic/trace.js',
   './js/logic/train.js',
   './js/logic/update.js',
+  './js/logic/village.js',
   './js/logic/where.js',
   './lang/en.json',
   './lang/vi.json',

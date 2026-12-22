@@ -42,7 +42,7 @@ const BANK = svg('0 0 1200 160', `${cut('M-20 90 C120 20 300 40 440 84 C600 30 8
 
 // The near ground is a wide hill. Its top is under a thing of the game (see groundUnder).
 const near = (fill, line) => svg('0 0 1200 900', `${cut('M-20 14 C160 -6 380 10 600 2 C820 -6 1040 8 1220 0 V930 H-20 Z', fill, BIG)}${ticks([[120, 70], [330, 110], [470, 52], [560, 170], [700, 88], [840, 150], [1010, 64], [240, 230], [620, 290], [920, 260], [420, 340], [760, 400]], line)}`, 'sc-near', ' preserveAspectRatio="xMidYMin slice" hidden');
-const NEAR = { move: near('leaf', 'green'), night: near('green', 'leaf') };
+const NEAR = { move: near('leaf', 'green'), night: near('green', 'leaf'), home: near('leaf', 'green') };
 
 /** A rock of the bay or of the mountains: steep sides, and crayon lines for the stone. */
 const rock = (x, y, k, fill, line) => put(`${cut('M-46 2 C-52 -44 -36 -58 -32 -74 C-20 -102 2 -94 6 -84 C28 -82 28 -60 32 -52 C48 -34 46 -12 44 2 Z', fill, { step: 7 })}${crayon('M-26 -16 q-4 -24 4 -44 M-8 -12 q-2 -34 4 -58 M12 -14 q4 -22 -2 -42 M28 -10 q2 -14 -2 -26', line, 3.4)}`, x, y, k);
@@ -114,7 +114,7 @@ export const SKY = Object.freeze({
 export const sceneOf = (id) => SCENE_OF[id] || 'home';
 
 /**
- * Put the near ground under a thing of a move game, so that the thing does not hang in the air.
+ * Put the near ground under a thing of a move game or of the village, so that the thing does not hang in the air.
  * The ground goes over the full width of the screen.
  * @param {HTMLElement} node the thing
  * @param {number} part the place of the ground: 0 is the top of the thing, 1 is its bottom

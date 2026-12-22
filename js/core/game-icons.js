@@ -66,6 +66,8 @@ export const ART = {
   market: ['blue', `${c('M-4 58 q9 -7 18 0 t18 0 t18 0 t18 0 t12 0 V74 H-4 Z', 'sea')}${put(boat('mango'), 0, 5, 0.45)}`],
   music: ['red', `${c('M8 20 C10 4 30 4 34 18 C36 26 44 26 50 24 L56 30 C52 40 56 48 50 58 C42 70 18 68 12 52 C8 42 4 34 8 20 Z', 'wood')}${bead(32, 44, 7.5, 'ink')}${strip('M46 28 L68 4', 'brown', 7)}${pen('M26 50 L64 8 M31 54 L68 12', 1.6, 'white')}`],
   festival: ['sea', `${strip('M36 -4 V8', 'brown', 3)}${c(starPath(36, 32, 27), 'red')}${c(starPath(36, 32, 14), 'yellow', FLAT)}${strip('M24 54 L20 70 M48 54 L52 70 M36 48 V66', 'yellow', 4)}`],
+  build: ['mist', `${c('M-4 58 Q20 48 40 54 T76 52 V74 H-4 Z', 'leaf')}${c('M16 32 H56 V62 H16 Z', 'red')}${crayon('M18 42 H54 M18 52 H54 M30 33 V41 M44 43 V51 M26 43 V51', 'pink', 2.2)}${c('M8 35 L36 8 L64 35 Z', 'green')}${crayon('M22 30 L36 15 L50 30', 'leaf', 3.4)}${c('M30 62 V44 H42 V62 Z', 'brown')}${c('M50 56 H70 V70 H50 Z', 'wood')}${crayon('M54 61 H66 M54 66 H66', 'brown', 2.4)}`],
+  farm: ['blue', `${bead(58, 13, 10, 'yellow')}${c('M-4 50 Q18 42 38 47 T76 44 V74 H-4 Z', 'brown')}${crayon('M4 60 q8 -5 16 0 M28 66 q8 -5 16 0 M50 58 q8 -5 16 0', 'wood', 3)}${[14, 36, 58].map((x, i) => `${strip(`M${x} 52 Q${x - 2} 40 ${x} 30`, 'green', 4)}${put(c('M0 0 C3 -11 13 -15 23 -13 C21 -3 12 5 0 0 Z', i % 2 ? 'leaf' : 'green'), x, 33, 0.72, -8)}${put(c('M0 0 C3 -11 13 -15 23 -13 C21 -3 12 5 0 0 Z', i % 2 ? 'green' : 'leaf'), x, 38, 0.72, -122)}`).join('')}${bead(36, 27, 7, 'red')}${bead(14, 27, 6, 'orange')}`],
   flock: ['mist', `${c('M-4 50 Q18 36 38 46 Q56 54 76 40 V74 H-4 Z', 'leaf')}${c('M22 74 Q30 54 44 47 L52 49 Q42 60 42 74 Z', 'straw')}${bird(36, 8, 0.66)}${bird(20, 20, 0.56)}${bird(53, 19, 0.56)}${bird(6, 33, 0.48)}${bird(67, 32, 0.48)}`],
   smash: ['straw', `${c('M8 70 V42 L18 26 L36 32 L52 28 L56 70 Z', 'stone')}${crayon('M20 46 l8 6 l-4 8 M38 40 l-4 10 l8 6', 'ink', 3.4)}${strip('M34 6 L56 30', 'brown', 6)}${put(c('M-14 -9 H14 V9 H-14 Z', 'red'), 54, 8, 1, 45)}${bead(64, 60, 4, 'pale')}${bead(66, 46, 3, 'pale')}`],
 };
@@ -98,4 +100,6 @@ export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 // Games with the whole body, in front of the camera (Trò chơi vận động).
 export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum', 'fruit', 'kite', 'cau', 'band'];
-export const ALL_GAMES = [...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];
+// Games that build the village of the child. The houses and the farm stay from day to day (see js/logic/village.js).
+export const VILLAGE_GAMES = ['build', 'farm'];
+export const ALL_GAMES = [...VILLAGE_GAMES, ...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

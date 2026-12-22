@@ -61,6 +61,8 @@
 /* The near ground: a thing of the game stands on it (see groundUnder in js/core/scenery.js). */
 .sc-near { position: absolute; left: 0; bottom: 0; width: 100%; overflow: visible; }
 .sc-near[hidden] { display: none; }
+/* In the village, only the houses that the child built stand on the grass. */
+.scene-home .sc-near:not([hidden]) ~ .sc-side { display: none; }
 /* The picture of the sticker book has its own sun. */
 .scene-home.is-game .sc-sun { display: none; }
 .scene-folk { background: var(--p-cream); }

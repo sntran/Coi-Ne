@@ -2746,3 +2746,166 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
 @media (prefers-reduced-motion: reduce) {
   .fz-soi.is-dancing, .mv-mark.is-dance .mv-note, .sk-stork svg g { animation: none; }
 }
+
+/* The village of the child: Xây nhà, Nông trại, and the picture of the whole village. */
+
+.village-btn[hidden] { display: none; }
+.is-hop { animation: vl-hop 0.5s ease; }
+@keyframes vl-hop { 35% { transform: translateY(-9%) scale(1.06, 0.97); } 70% { transform: scale(0.97, 1.03); } }
+.bd-house-art, .bd-block-art, .fm-bed-art { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* Choose a house. */
+.bd-choose { flex: 1; min-height: 0; display: grid; place-content: center; grid-auto-flow: row; gap: 20px; }
+.bd-plan-box { position: relative; }
+.bd-choose .bd-plan { width: min(74cqw, 38cqh); height: min(66cqw, 34cqh); padding: 10px; }
+.bd-choose .bd-plan svg { width: 100%; height: 100%; }
+.bd-plan-box .lang-badge { top: -10px; right: -10px; }
+.bd-plan.is-chosen { animation: pop 0.4s ease; }
+@media (orientation: landscape) {
+  .bd-choose { grid-auto-flow: column; gap: 28px; }
+  .bd-choose .bd-plan { width: min(40cqw, 80cqh); height: min(36cqw, 70cqh); }
+}
+
+/* Build: the building site, and the board of blocks. */
+.bd-layout { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; --s: clamp(56px, min(25cqw - 6px, (100cqh - 158px) / 5), 128px); }
+.bd-site { flex: 1; min-height: 0; width: 100%; max-width: 620px; display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 10px; align-items: center; }
+.bd-house { position: relative; height: 100%; min-height: 0; }
+.bd-house .bd-house-art { position: absolute; inset: 0; }
+.bd-house .lang-badge { top: 0; left: 0; right: auto; }
+.bd-piece { opacity: 0.2; transition: opacity 0.4s ease; transform-box: fill-box; transform-origin: 50% 100%; }
+.bd-site .bd-piece:not(.is-on) { filter: grayscale(0.7); }
+.bd-piece.is-on { opacity: 1; }
+.bd-piece.is-new { animation: bd-drop 0.55s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes bd-drop { 0% { transform: translateY(-24px) scale(1.05); } 60% { transform: translateY(0) scale(1.03, 0.94); } 100% { transform: none; } }
+.bd-house.is-done .bd-house-art { animation: pop 0.6s ease; }
+.bd-needs { display: grid; gap: 6px; padding: 8px 10px; border-radius: var(--cut-a); background: var(--paper); box-shadow: var(--p-shadow); cursor: pointer; }
+.bd-need { display: grid; grid-template-columns: 36px 34px minmax(0, 1fr); gap: 6px; align-items: center; }
+.bd-need-pic { width: 36px; height: 36px; }
+.bd-need-n { font-size: 32px; line-height: 1; text-align: center; }
+.bd-need.is-full .bd-need-n { color: var(--p-green); }
+.bd-pips { display: flex; flex-wrap: wrap; gap: 3px; }
+.bd-pips i { width: 11px; height: 11px; border-radius: 3px 4px 3px 5px; border: 2px solid var(--p-wood); box-sizing: border-box; }
+.bd-pips i.is-on { background: var(--p-green); border-color: var(--p-green); }
+.bd-board { position: relative; flex: none; width: calc(var(--s) * var(--cols, 4)); height: calc(var(--s) * 20 / var(--cols, 4)); border-radius: 18px 24px 17px 26px / 24px 17px 26px 18px; background: var(--paper-2); box-shadow: var(--p-shadow); }
+.bd-block { position: absolute; top: 0; left: 0; width: var(--s); height: var(--s); min-width: 0; min-height: 0; padding: calc(var(--s) * 0.045); border: 0; background: none; box-sizing: border-box; cursor: pointer;
+  transform: translate(calc(var(--c) * var(--s)), calc(var(--r) * var(--s))); transition: transform 0.36s cubic-bezier(0.4, 0.1, 0.5, 1.2); }
+.bd-block .bd-block-art { pointer-events: none; }
+.bd-block.is-pressed .bd-block-art { transform: scale(0.92); }
+.bd-block.is-gone { z-index: 3; pointer-events: none; transition: none; }
+.bd-block.is-turned .bd-block-art { animation: bd-turn 0.5s ease; }
+@keyframes bd-turn { 0% { transform: rotateY(90deg); } 60% { transform: rotateY(-12deg) scale(1.08); } }
+.bd-block.wiggle { animation: none; }
+.bd-block.wiggle .bd-block-art { animation: wiggle 0.5s ease; }
+@media (orientation: landscape) {
+  .bd-layout { flex-direction: row; justify-content: center; gap: 14px; --s: clamp(56px, min((100cqh - 4px) / 4, (100cqw - 224px) / 5), 150px); }
+  .bd-site { height: 100%; max-width: 420px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .bd-house { width: 100%; }
+}
+@media (orientation: landscape) and (min-height: 561px) {
+  .bd-layout { gap: 24px; --s: min((100cqh - 4px) / 4, 13cqw, 150px); }
+}
+
+/* The whole village. The houses stand in rows on the grass. */
+.vl-view { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 8px; padding-bottom: 104px; }
+.vl-houses { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 200px); align-content: end; gap: 6px 14px; }
+.vl-view.has-many .vl-houses { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; }
+.vl-house { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.vl-house .bd-house-art { position: absolute; inset: 0; }
+.vl-house:nth-child(odd) { translate: 0 -5px; }
+.vl-guest { position: absolute; right: 2%; bottom: -2%; width: 24%; height: 42%; overflow: visible; }
+.vl-count { position: absolute; top: 0; left: 0; min-width: 34px; height: 34px; display: grid; place-items: center; border-radius: var(--cut-c); background: var(--grain), var(--p-yellow); font-weight: 900; font-size: 21px; box-shadow: var(--p-shadow); }
+.vl-house.is-new .bd-house-art { animation: vl-rise 0.9s cubic-bezier(0.3, 1.4, 0.5, 1) both; transform-origin: 50% 100%; }
+.vl-house.is-new .vl-guest { animation: vl-come 0.7s 0.8s ease-out both; }
+@keyframes vl-rise { from { transform: scale(0.4, 0); } }
+@keyframes vl-come { from { transform: translateX(120%); opacity: 0; } }
+.vl-animals { flex: none; display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 8px; }
+.vl-animal { width: 64px; height: 64px; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.vl-animal > * { width: 100%; height: 100%; object-fit: contain; pointer-events: none; overflow: visible; }
+.vl-next { position: absolute; bottom: calc(10px + var(--safe-bottom)); left: 50%; translate: -50% 0; width: 88px; height: 88px; }
+@media (orientation: landscape) {
+  .vl-houses { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .vl-view.has-many .vl-houses { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .vl-view { padding: 0 100px 0 0; }
+  .vl-animals { flex-wrap: nowrap; gap: 4px; }
+  .vl-animal { flex: 0 1 60px; height: 58px; min-width: 56px; }
+  .vl-next { left: auto; right: calc(10px + var(--safe-right)); translate: none; }
+}
+
+/* Farm */
+.fm-layout { flex: 1; min-height: 0; width: 100%; max-width: 760px; margin: 0 auto; display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto; gap: 8px; }
+.fm-order { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: var(--cut-a); background: var(--paper); box-shadow: var(--p-shadow); cursor: pointer; }
+.fm-friend { position: relative; flex: none; width: 76px; height: 92px; padding-left: 30px; box-sizing: content-box; }
+.fm-friend > svg { width: 100%; height: 100%; overflow: visible; }
+.fm-friend .lang-badge { top: auto; bottom: -6px; left: -8px; right: auto; }
+.fm-needs { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; gap: 6px; }
+.fm-need { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.fm-need-n { font-size: 38px; line-height: 1; min-width: 30px; text-align: center; }
+/* Five in a row, as on a ten frame: the child sees 8 as 5 and 3. */
+.fm-slots { display: grid; grid-template-columns: repeat(5, auto); gap: 4px; }
+.fm-slot { width: 40px; height: 40px; border-radius: 50%; border: 3px dashed var(--p-wood); box-sizing: border-box; display: grid; place-items: center; }
+.fm-slot img { width: 88%; height: 88%; opacity: 0.25; object-fit: contain; pointer-events: none; }
+.fm-slot.is-full { border-style: solid; border-color: transparent; background: var(--p-straw); }
+.fm-slot.is-full img { opacity: 1; animation: pop 0.4s ease; }
+.fm-slots.is-many .fm-slot, .fm-need:not(:only-child) .fm-slot { width: 30px; height: 30px; border-width: 2px; }
+.fm-order.is-given .fm-slot { transform: scale(0.2); opacity: 0; transition: transform 0.45s ease-in, opacity 0.45s ease-in; }
+.fm-air { display: grid; grid-template-columns: 116px minmax(0, 1fr) 92px; align-items: center; gap: 6px; }
+.fm-sky { position: relative; height: 84px; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.fm-sky svg { display: block; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.fm-cloud.is-on .fm-drops { animation: fm-rain 0.8s ease-in; }
+@keyframes fm-rain { 0% { transform: none; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(80px); } }
+.fm-sun.is-on svg { animation: fm-shine 0.8s ease; }
+@keyframes fm-shine { 50% { transform: rotate(30deg) scale(1.22); } }
+.fm-animals { min-width: 0; height: 76px; display: flex; align-items: flex-end; justify-content: space-evenly; }
+.fm-beds { --b: min(33.3cqw - 8px, (100cqh - 330px) * 0.545, 210px); min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 4px 6px; justify-items: center; align-items: center; }
+.fm-beds[data-n='4'] { grid-template-columns: repeat(2, minmax(0, 1fr)); --b: min(50cqw - 10px, (100cqh - 330px) * 0.545, 210px); }
+.fm-bed { position: relative; width: var(--b); aspect-ratio: 12 / 11; max-height: 100%; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; }
+.fm-bed > * { pointer-events: none; }
+.fm-beds.is-rain .fm-bed-art { filter: brightness(0.86); transition: filter 0.4s ease; }
+.fm-beds.is-sun .fm-bed-art { filter: brightness(1.1); transition: filter 0.4s ease; }
+.fm-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: fm-sway 3.6s ease-in-out infinite; }
+@keyframes fm-sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
+.fm-bed.is-grow .fm-sway { animation: fm-grow 0.7s cubic-bezier(0.3, 1.5, 0.5, 1); }
+@keyframes fm-grow { from { transform: scale(0.2); } }
+.fm-sign { position: absolute; right: 2%; bottom: 0; width: 34px; height: 34px; padding: 3px; border-radius: 8px 10px 8px 11px; background: var(--paper); box-shadow: var(--p-shadow); box-sizing: border-box; }
+.fm-sign img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.fm-fruit { position: absolute; left: 0; right: 0; top: 14%; height: 52%; display: flex; justify-content: center; align-items: center; gap: 4%; }
+.fm-fruit img { height: 88%; max-width: 40%; min-width: 0; object-fit: contain; }
+.fm-fruit.has-3 img { max-width: 29%; }
+.fm-bed.is-grow .fm-fruit { animation: pop 0.5s 0.3s ease; }
+.fm-seeds { display: flex; justify-content: center; gap: 14px; }
+.fm-seed { width: 88px; height: 88px; }
+.is-next.fm-sky svg, .is-next.fm-seed img, .is-next.fm-bed .fm-fruit, .is-next.vl-animal > *, .is-next .fm-friend > svg { animation: fm-next 1.1s ease-in-out infinite; }
+.fm-order.is-next { background: var(--grain), var(--p-glow); }
+@keyframes fm-next { 0%, 100% { transform: none; } 50% { transform: translateY(-6%) scale(1.07); } }
+.fm-gift { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgb(255 250 240 / 0.86); border-radius: var(--cut-a); }
+.fm-gift-pic { width: min(56cqw, 52cqh); height: min(56cqw, 52cqh); animation: vl-rise 0.8s cubic-bezier(0.3, 1.4, 0.5, 1) both; }
+.fm-gift-pic > * { width: 100%; height: 100%; object-fit: contain; overflow: visible; }
+@media (max-width: 380px) {
+  .fm-friend { width: 62px; height: 78px; }
+  .fm-seed { width: 80px; height: 80px; }
+}
+@media (orientation: landscape) {
+  /* The friend and the sky are at the top, and the beds stand on the grass below them. */
+  .fm-layout { max-width: 1100px; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr); column-gap: 14px; }
+  .fm-beds, .fm-seeds { grid-column: 1 / -1; }
+  .fm-beds { --b: min(33cqw - 10px, (100cqh - 240px) * 0.545, 230px); }
+  .fm-beds[data-n='4'] { --b: min(50cqw - 10px, (100cqh - 240px) * 0.545, 230px); }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  .fm-layout { gap: 6px 10px; }
+  .fm-order { padding: 4px 10px; }
+  .fm-friend { width: 58px; height: 78px; }
+  .fm-seed { width: 80px; height: 80px; }
+  .fm-air { grid-template-columns: 100px minmax(0, 1fr) 84px; }
+  /* One row of beds. */
+  .fm-beds, .fm-beds[data-n] { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); --b: min(16.6cqw - 6px, (100cqh - 196px) * 1.09, 190px); }
+  .fm-beds[data-n='4'] { --b: min(25cqw - 6px, (100cqh - 196px) * 1.09, 190px); }
+  .fm-slot, .fm-slots.is-many .fm-slot, .fm-need:not(:only-child) .fm-slot { width: 26px; height: 26px; border-width: 2px; }
+  .fm-slots { gap: 3px; }
+  .fm-need-n { font-size: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fm-sway, .is-next.fm-sky svg, .is-next.fm-seed img, .is-next.fm-bed .fm-fruit, .is-next.vl-animal > *, .is-next .fm-friend > svg { animation: none; }
+}

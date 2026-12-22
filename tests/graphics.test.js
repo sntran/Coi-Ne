@@ -38,7 +38,7 @@ function checkSvg(markup, name) {
 
 test('each group of games has its own landscape, and the home screen too', () => {
   const names = new Set(ALL_GAMES.map(sceneOf));
-  assert.deepEqual([...names].sort(), ['explore', 'folk', 'learn', 'market', 'move', 'night', 'think']);
+  assert.deepEqual([...names].sort(), ['explore', 'folk', 'home', 'learn', 'market', 'move', 'night', 'think']);
   assert.equal(sceneOf(''), 'home');
   assert.equal(sceneOf('stickers'), 'home');
   for (const name of [...names, 'home']) {
