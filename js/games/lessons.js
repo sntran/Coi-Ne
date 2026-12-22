@@ -12,6 +12,8 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll, stopSpeech } from '../core/speech.js';
 import { instruments } from '../core/sound.js';
 import { el, iconButton, answer, wait, reloadGame } from '../core/ui.js';
+import { PAPER } from '../core/paper.js';
+import { DRUM_TOP } from '../core/music-art.js';
 import { mascot, setExpression } from '../core/mascot.js';
 import { gameLevel, gameStep, goodRun } from '../core/state.js';
 import { midiToFreq, NOTE_COLORS, noteIndex } from '../logic/music.js';
@@ -21,7 +23,7 @@ import {
 
 // The black keys between the white keys (after C, D, F, G, and A), for the look of a piano.
 const BLACK_AFTER = new Set([0, 2, 5, 7, 9]);
-const INK = '#4f3540';
+const INK = PAPER.ink;
 
 const noteName = (m) => t(`music.note.${noteIndex(m)}`);
 
@@ -29,16 +31,12 @@ const noteName = (m) => t(`music.note.${noteIndex(m)}`);
 const SIGNS = {
   ta: `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M20 6 V38" stroke="${INK}" stroke-width="6" stroke-linecap="round"/></svg>`,
   'ti-ti': `<svg viewBox="0 0 56 44" aria-hidden="true"><path d="M14 38 V8 H42 V38" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
-  'ta-a': `<svg viewBox="0 0 56 44" aria-hidden="true"><ellipse cx="24" cy="32" rx="12" ry="8" fill="#fff" stroke="${INK}" stroke-width="5" transform="rotate(-20 24 32)"/><path d="M35 30 V4" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  'ta-a': `<svg viewBox="0 0 56 44" aria-hidden="true"><ellipse cx="24" cy="32" rx="12" ry="8" fill="${PAPER.white}" stroke="${INK}" stroke-width="5" transform="rotate(-20 24 32)"/><path d="M35 30 V4" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg>`,
   shh: `<svg viewBox="0 0 40 44" aria-hidden="true"><path d="M16 6 L26 16 L16 26 L26 34 Q14 32 20 42" fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
 };
 const SIGN_WORD = { ta: 'ta', 'ti-ti': 'titi', 'ta-a': 'taa', shh: 'shh' };
 
-const DRUM = `<svg viewBox="0 0 200 200" aria-hidden="true">
-  <circle cx="100" cy="100" r="94" fill="#ee5a52" stroke="${INK}" stroke-width="6"/>
-  ${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle cx="${100 + Math.cos(a) * 82}" cy="${100 + Math.sin(a) * 82}" r="4" fill="#ffd166"/>`; }).join('')}
-  <circle cx="100" cy="100" r="70" fill="#f5deb3" stroke="${INK}" stroke-width="5"/>
-  <circle cx="100" cy="100" r="22" fill="#e8c38f"/></svg>`;
+const DRUM = `<svg viewBox="0 0 300 300" aria-hidden="true">${DRUM_TOP.replace(' data-pad=""', '')}</svg>`;
 
 export function mount(screen) {
   const level = gameLevel('lessons');

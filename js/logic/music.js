@@ -1,5 +1,7 @@
 // Data and rules for the musical instruments game (Nhạc cụ). These functions do not use the DOM.
 
+import { PAPER } from './paper-colors.js';
+
 // The Vietnamese instruments, then the instruments of a band.
 export const INSTRUMENTS = ['trung', 'trong', 'sao', 'bau', 'co', 'tranh', 'piano', 'drums', 'guitar', 'violin'];
 
@@ -140,7 +142,7 @@ export function octaveOf(m) {
 
 // A color for each note name, the same in all octaves: Đô red, Rê orange, Mi yellow, Fa green,
 // Sol teal, La blue, Si purple. Many first music books for children use colors like these.
-export const NOTE_COLORS = ['#e0463c', '#f7923a', '#ffd166', '#7cb87a', '#4fb3a9', '#3f6fd8', '#9b6bd6'];
+export const NOTE_COLORS = ['red', 'orange', 'yellow', 'green', 'sea', 'deep', 'purple'].map((name) => PAPER[name]);
 
 // The studio: up to 4 tracks. Each track is a recording of one instrument. While the child records
 // a new track, the other tracks play, so the parts fit together.

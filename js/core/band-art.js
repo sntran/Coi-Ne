@@ -9,7 +9,7 @@ import { BAND_NOTES, TRUNG } from '../logic/band.js';
 const FLAT = { flat: true };
 const c = cut;
 /** The color of each note, from low to high. */
-export const NOTE_PAPER = ['red', 'orange', 'green', 'sea', 'purple', 'red'];
+export const NOTE_PAPER = ['red', 'orange', 'green', 'sea', 'deep', 'red'];
 
 const line = (d, w = 1.5, color = PAPER.cream) => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${w}"/>`;
 const strings = (ys, x1, x2, k) => `<g class="bn-strings">${ys.map((y) => line(`M${x1} ${y} L${x2} ${(y * k).toFixed(1)}`)).join('')}</g>`;
