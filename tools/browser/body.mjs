@@ -1182,12 +1182,14 @@ const CHECKS = {
   // The real camera code and the real body tracker, with the test camera of the browser. The other
   // checks give test bodies in place of the camera. With no permission, the camera button comes, and
   // a tap on it opens the camera (this browser has no window, thus the test gives the permission).
-  camera: [true, false].map((allow) => async (size) => {
+  camera: [{ allow: true }, { allow: false }, { allow: true, worker: false }].map(({ allow, worker = true }) => async (size) => {
     const real = await chromium.launch({ channel: 'chromium', args: ['--use-fake-device-for-media-stream'] });
     try {
       const { origin } = new URL(server.url);
       const ctx = await newContext(real, size);
       if (allow) await ctx.grantPermissions(['camera'], { origin });
+      // A browser that cannot run the tracker in a worker: the page does the work.
+      if (!worker) await ctx.addInitScript(() => { delete window.OffscreenCanvas; });
       const page = await ctx.newPage();
       const errors = [];
       page.on('pageerror', (e) => errors.push(e.message));
@@ -1214,8 +1216,11 @@ const CHECKS = {
       const on = await status('on');
       await page.waitForTimeout(500);
       const { video, live, kinds } = await page.$eval('.body-video', (v) => ({ video: v.videoWidth, live: v.srcObject?.getTracks().map((x) => `${x.kind} ${x.readyState}`).join(), kinds: window.__kinds }));
-      ok = ok && on && video > 0 && live === 'video live' && (allow || kinds === 'video') && !errors.length;
-      return { ok, info: `${info}on=${on} video=${video} tracks=${live} from the button=${kinds ?? 'no'} ${errors.join(' | ')}` };
+      // The tracker gets the pictures. The speed comes after 2 seconds.
+      await page.waitForTimeout(3500);
+      const speed = await page.evaluate(async () => ({ ...(await import('/js/core/body.js')).trackerSpeed }));
+      ok = ok && on && video > 0 && live === 'video live' && (allow || kinds === 'video') && speed.perSecond > 1 && speed.worker === worker && !errors.length;
+      return { ok, info: `${info}on=${on} video=${video} tracks=${live} from the button=${kinds ?? 'no'} worker=${speed.worker} looks=${speed.perSecond.toFixed(0)}/s ${speed.ms.toFixed(0)} ms ${errors.join(' | ')}` };
     } finally {
       await real.close();
     }

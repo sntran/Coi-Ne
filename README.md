@@ -201,8 +201,14 @@ data**, and download Vietnamese.
 How the camera works:
 
 - The body tracker is MediaPipe Pose Landmarker (the "lite" model), in `vendor/mediapipe/`. It runs on
-  the device, about 10 to 15 times each second. It finds 33 points on each body: the nose, the ears,
+  the device, up to 30 times each second. It finds 33 points on each body: the nose, the ears,
   the shoulders, the hands, the hips, the knees, and the feet.
+- The marks must follow the hands with no lag. The tracker runs in a worker, thus the page can draw at the
+  same time, and it gets each new camera picture at once. It follows the children that it knows, and it
+  searches for a new child one time each second, because a search takes more time. A filter makes a mark
+  calm when the hand is still, and quick when the hand moves. Between two looks, the mark goes on with the
+  speed of the hand. In a browser that cannot run the tracker in a worker, the page does the work, and the
+  marks are slower. After a move game, the parent settings show how quick the tracker is on this device.
 - The service worker does not keep `vendor/` at install, because it is large. It keeps each file of
   `vendor/` after the first use, in a separate cache. So the first game with the camera needs the network.
 - The browser asks for the camera when a move game starts. It keeps one answer for the full address of
@@ -218,8 +224,8 @@ How the camera works:
   one leg up, how much the child moves, a jump, a squat, a step of a run, and the players),
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
-  and `js/logic/cau.js`. The camera and the tracker are in `js/core/body.js`, and the guide and the hand
-  rings are in `js/core/bodystage.js`. The picture of a child in a shape is in `js/core/figure.js`, and
+  and `js/logic/cau.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
+  `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The picture of a child in a shape is in `js/core/figure.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
   Catch the bubbles: tap the bubbles. Freeze like a statue: the pictures dance, and when the music stops,

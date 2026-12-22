@@ -358,28 +358,104 @@ export function runStep(last, side) {
   return { last: side, step: true };
 }
 
-/** A pose that moves to the new pose a part of the way. This makes the points calm. */
-export function smoothPose(prev, next, k = 0.6) {
-  if (!prev) return next;
-  return next.map((p, i) => {
-    const q = prev[i];
-    if (!q) return p;
-    return { x: q.x + (p.x - q.x) * k, y: q.y + (p.y - q.y) * k, v: p.v };
+// The filter that follows the points of a body (the "One Euro" filter): a point that stays still
+// gets much smoothing, so the mark on the screen is calm. A point that moves quickly gets almost
+// none, so the mark has no lag. The numbers come from tests with a video that has quick moves and
+// stops: the mean distance between the hand and its mark was 4 times smaller than with a fixed part.
+const FOLLOW = Object.freeze({
+  still: 1.5, // the filter for a point that is still, in Hz
+  move: 5, // how much a move opens the filter, in Hz for a speed of one body size each second
+  speed: 6, // the filter of the speed, in Hz
+});
+// The mark is this much of the way ahead, and never more than this time. It is also never more than
+// `far` (in body sizes) from the last look: a hand that stops quickly in a drum stays in the drum.
+const AHEAD = Object.freeze({ part: 0.8, extraMs: 10, maxMs: 100, calm: 0.15, far: 0.3 });
+
+const alpha = (hz, seconds) => 1 / (1 + 1 / (2 * Math.PI * hz * seconds));
+
+/**
+ * Follow the points of one body to the next look.
+ * @param {{pose, raw, speed, at}|null} prev the state after the last look
+ * @param {object[]} next the points of this look
+ * @param {number} at the time of the camera picture, in milliseconds
+ * @param {number} size the size of the body, in pixels
+ * @returns {{pose, raw, speed, at}} pose has the smooth points; speed is in pixels each second
+ */
+export function followPose(prev, next, at, size) {
+  if (!prev) return { pose: next, raw: next, speed: next.map(() => ({ x: 0, y: 0 })), at };
+  const seconds = Math.min(0.25, Math.max(0.008, (at - prev.at) / 1000));
+  const part = alpha(FOLLOW.speed, seconds);
+  const speed = [];
+  const pose = next.map((p, i) => {
+    const old = prev.pose[i];
+    const raw = prev.raw[i];
+    if (!old || !raw) {
+      speed.push({ x: 0, y: 0 });
+      return p;
+    }
+    const v = prev.speed[i];
+    const s = {
+      x: v.x + ((p.x - raw.x) / seconds - v.x) * part,
+      y: v.y + ((p.y - raw.y) / seconds - v.y) * part,
+    };
+    speed.push(s);
+    const k = alpha(FOLLOW.still + (FOLLOW.move * Math.hypot(s.x, s.y)) / size, seconds);
+    return { x: old.x + (p.x - old.x) * k, y: old.y + (p.y - old.y) * k, v: p.v };
   });
+  return { pose, raw: next, speed, at };
+}
+
+/**
+ * The points of a player at the time `now`, which is a moment after the last look: each point goes on
+ * with its speed. So the mark is on the hand, and not where the hand was. A point that is almost
+ * still, or that the camera does not see, does not go ahead.
+ */
+export function aheadPose(player, now) {
+  const seconds = Math.min(AHEAD.maxMs, Math.max(0, now - player.at + AHEAD.extraMs)) / 1000;
+  return player.pose.map((p, i) => {
+    const s = player.speed[i];
+    const fast = Math.hypot(s.x, s.y) / player.size;
+    if (fast <= AHEAD.calm || !seen(p, 0.3)) return p;
+    const k = Math.min(seconds * AHEAD.part * (1 - AHEAD.calm / fast), AHEAD.far / fast);
+    return { x: p.x + s.x * k, y: p.y + s.y * k, v: p.v };
+  });
+}
+
+// The time between two searches for a new child.
+const SEARCH_MS = 1000;
+
+/**
+ * What the tracker must do now. A tracker that follows the bodies that it knows is quick. A search in
+ * all the picture takes more time.
+ * @param {{bodies: number, searchAt: number}} state the bodies that the tracker follows, and the time of the next search
+ * @returns {number} the number of bodies to follow, or 0 for a search
+ */
+export function nextLook(state, now) {
+  return state.bodies === MAX_PLAYERS || now < state.searchAt ? state.bodies : 0;
+}
+
+/** The state after a look (n bodies, or 0 for a search) that found `found` bodies. */
+export function afterLook(state, n, found, now) {
+  if (n === 0) return { bodies: Math.min(found, MAX_PLAYERS), searchAt: found ? now + SEARCH_MS : now };
+  // A child left: search at once.
+  return found < n ? { bodies: 0, searchAt: now } : state;
 }
 
 /**
  * Follow the children from one look of the camera to the next, so that each child keeps a color.
- * @param {object[]} players the players of the last look: {id, pose, size, center, seen, since}
+ * @param {object[]} players the players of the last look: {id, pose, raw, speed, at, size, center, seen, since}
  * @param {object[][]} poses the poses of this look (lists of points)
  * @param {number} now the time, in milliseconds
+ * @param {number} [at] the time of the camera picture; it is a moment before now
  * @param {number} [lostMs] a player that the camera does not see for this time leaves the game
  * @returns {object[]} the players now; id is the number of the color (0 to MAX_PLAYERS - 1)
  */
-export function trackPlayers(players, poses, now, lostMs = 900) {
+export function trackPlayers(players, poses, now, at = now, lostMs = 900) {
   const items = poses
     .filter((pose) => seen(pose[P.leftShoulder], 0.3) && seen(pose[P.rightShoulder], 0.3))
-    .map((pose) => ({ pose, center: neckOf(pose), size: bodySize(pose) }));
+    .map((pose) => ({ pose, center: neckOf(pose), size: bodySize(pose) }))
+    // The tracker sometimes finds the same child two times.
+    .filter((it, i, all) => !all.slice(0, i).some((o) => dist(o.center, it.center) < Math.max(o.size, it.size) * 0.3));
   const pairs = [];
   players.forEach((pl, i) => {
     items.forEach((it, j) => {
@@ -396,8 +472,8 @@ export function trackPlayers(players, poses, now, lostMs = 900) {
     usedPlayer.add(i);
     usedItem.add(j);
     const pl = players[i];
-    const pose = smoothPose(pl.pose, items[j].pose);
-    out.push({ ...pl, pose, center: neckOf(pose), size: bodySize(pose), seen: now });
+    const next = followPose(pl, items[j].pose, at, items[j].size);
+    out.push({ ...pl, ...next, center: neckOf(next.pose), size: bodySize(next.pose), seen: now });
   }
   players.forEach((pl, i) => {
     if (!usedPlayer.has(i) && now - pl.seen < lostMs) out.push(pl);
@@ -408,7 +484,7 @@ export function trackPlayers(players, poses, now, lostMs = 900) {
     const taken = new Set(out.map((p) => p.id));
     const id = [...Array(MAX_PLAYERS).keys()].find((k) => !taken.has(k));
     if (id === undefined) break;
-    out.push({ id, pose: it.pose, center: it.center, size: it.size, seen: now, since: now });
+    out.push({ id, ...followPose(null, it.pose, at, it.size), center: it.center, size: it.size, seen: now, since: now });
   }
   return out.sort((a, b) => a.id - b.id);
 }

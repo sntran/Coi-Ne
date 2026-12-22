@@ -1485,5 +1485,6 @@
   "camera.steps.app.1": "Go to the home screen. Touch and hold the Coi Nè icon, then tap Site settings.",
   "camera.steps.app.2": "Tap Camera, then tap Allow. Then open Coi Nè again.",
   "camera.steps.app.3": "If it still does not work: open the settings of the device, Apps, Chrome, Permissions, Camera, then tap Allow.",
-  "settings.cameraAskAgain": "The browser blocks the camera. Tap this button, and the browser asks again."
+  "settings.cameraAskAgain": "The browser blocks the camera. Tap this button, and the browser asks again.",
+  "settings.cameraSpeed": "In the last game, the device found the hands {n} times each second, and each time took {ms} ms."
 }

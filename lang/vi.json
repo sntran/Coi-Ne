@@ -1485,5 +1485,6 @@
   "camera.steps.app.1": "Về màn hình chính. Nhấn giữ biểu tượng Coi Nè, rồi bấm Cài đặt trang web.",
   "camera.steps.app.2": "Bấm Camera, rồi bấm Cho phép. Sau đó mở lại Coi Nè.",
   "camera.steps.app.3": "Nếu vẫn không được: mở Cài đặt của máy, Ứng dụng, Chrome, Quyền, Camera, rồi bấm Cho phép.",
-  "settings.cameraAskAgain": "Trình duyệt đang chặn máy ảnh. Bấm nút này để trình duyệt hỏi lại."
+  "settings.cameraAskAgain": "Trình duyệt đang chặn máy ảnh. Bấm nút này để trình duyệt hỏi lại.",
+  "settings.cameraSpeed": "Lần chơi vừa rồi: máy tìm tay của bé {n} lần mỗi giây, mỗi lần {ms} ms."
 }

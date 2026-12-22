@@ -6,19 +6,28 @@
 //
 // The files of the tracker are big (about 20 MB). The service worker keeps them after the first
 // use, so the body games work offline after one time with the network.
+//
+// The marks on the screen must follow the hands with no lag. So the tracker runs in a worker
+// (tracker-worker.js), and it gets each new camera picture at once. When it is busy, it skips the old
+// pictures and takes the newest one.
 
-import { MAX_PLAYERS } from '../logic/body.js';
+import { createTracker } from './tracker.js';
 import { cameraReason } from '../logic/camera.js';
 
 const BASE = 'vendor/mediapipe/';
 const FILES = ['vision_bundle.mjs', 'vision_wasm_internal.js', 'vision_wasm_internal.wasm', 'pose_landmarker_lite.task'];
-// The time between two looks of the tracker. A slow device looks less often.
-const LOOK_MS = 66;
-const SLOW_LOOK_MS = 110;
+// With no worker, the tracker stops the page while it looks. Then it looks less often.
+const PAGE_LOOK_MS = 66;
+const SLOW_PAGE_LOOK_MS = 110;
+// The time between two looks of the test bodies.
+const FAKE_LOOK_MS = 40;
+// A worker that does not answer for this time is broken.
+const WORKER_MS = 8000;
 
 let trackerPromise = null;
-let tracker = null;
-let delegate = '';
+
+/** How quick the tracker was in the last game: looks in one second, and the time of one look. */
+export const trackerSpeed = { perSecond: 0, ms: 0, worker: false };
 
 /** The camera picture that the tracker needs: the front camera, and a small picture. */
 export const CAMERA = { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
@@ -55,44 +64,114 @@ async function prefetch(onProgress) {
   onProgress?.(1);
 }
 
-async function makeTracker(delegates) {
-  const { FilesetResolver, PoseLandmarker } = await import(url('vision_bundle.mjs'));
-  const files = await FilesetResolver.forVisionTasks(new URL(BASE, location.href).href.replace(/\/$/, ''));
-  let error = null;
-  for (const d of delegates) {
-    try {
-      const t = await PoseLandmarker.createFromOptions(files, {
-        baseOptions: { modelAssetPath: url('pose_landmarker_lite.task'), delegate: d },
-        runningMode: 'VIDEO',
-        numPoses: MAX_PLAYERS,
-        minPoseDetectionConfidence: 0.5,
-        minPosePresenceConfidence: 0.5,
-        minTrackingConfidence: 0.5,
-      });
-      delegate = d;
-      return t;
-    } catch (e) {
-      error = e;
-    }
+/** The tracker in a worker. It fails when the browser cannot run the tracker there. */
+async function workerTracker(base) {
+  if (typeof Worker === 'undefined' || typeof OffscreenCanvas === 'undefined' || typeof createImageBitmap === 'undefined') throw new Error('no worker');
+  const worker = new Worker(new URL('./tracker-worker.js', import.meta.url));
+  const ask = (message, transfer = [], ms = WORKER_MS) => new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error('no answer')), ms);
+    worker.onmessage = ({ data }) => {
+      clearTimeout(timer);
+      if (data.error) reject(new Error(data.error));
+      else resolve(data);
+    };
+    worker.onerror = (e) => {
+      clearTimeout(timer);
+      reject(new Error(e.message || 'worker'));
+    };
+    worker.postMessage(message, transfer);
+  });
+  let last = Promise.resolve();
+  try {
+    await ask({ base }, [], WORKER_MS * 4);
+  } catch (e) {
+    worker.terminate();
+    throw e;
   }
-  throw error || new Error('no tracker');
+  return {
+    worker: true,
+    rest: () => 0,
+    look(video, at) {
+      // The look of a game that ends can still run when the next game starts. The looks wait for each other.
+      const next = last.then(async () => {
+        const image = await createImageBitmap(video);
+        return (await ask({ image, at }, [image])).poses;
+      });
+      last = next.catch(() => {});
+      return next;
+    },
+    close: () => worker.terminate(),
+  };
 }
 
-/**
- * Load the tracker one time. The games use the same tracker.
- * It runs on the CPU first, as in Flock Ahead: the GPU path of some tablets starts well, but then
- * fails or finds nothing.
- */
+/** The tracker in the page. Each look stops the page for a moment. */
+async function pageTracker(base) {
+  const tracker = await createTracker(base);
+  let took = 0;
+  return {
+    worker: false,
+    rest: () => (took > 45 ? SLOW_PAGE_LOOK_MS : PAGE_LOOK_MS) - took,
+    async look(video, at) {
+      const start = performance.now();
+      const poses = await tracker.look(video, at);
+      took = performance.now() - start;
+      return poses;
+    },
+    close() {},
+  };
+}
+
+/** Load the tracker one time. The games use the same tracker. */
 function loadTracker(onProgress) {
   trackerPromise ||= (async () => {
     await prefetch(onProgress);
-    tracker = await makeTracker(['CPU', 'GPU']);
-    return tracker;
+    const base = new URL(BASE, location.href).href;
+    try {
+      return await workerTracker(base);
+    } catch {
+      return pageTracker(base);
+    }
   })().catch((e) => {
     trackerPromise = null;
     throw e;
   });
   return trackerPromise;
+}
+
+/** The worker stopped: use the tracker in the page from now on. */
+function replaceTracker(old) {
+  old.close();
+  trackerPromise = pageTracker(new URL(BASE, location.href).href);
+  return trackerPromise;
+}
+
+/** Call fn at each new picture of the camera. Returns a function that stops the calls. */
+function onPicture(video, fn) {
+  let stopped = false;
+  let handle = 0;
+  if (video.requestVideoFrameCallback) {
+    const next = (now) => {
+      if (stopped) return;
+      handle = video.requestVideoFrameCallback(next);
+      fn(now);
+    };
+    handle = video.requestVideoFrameCallback(next);
+  } else {
+    let time = -1;
+    const next = (now) => {
+      if (stopped) return;
+      handle = requestAnimationFrame(next);
+      if (video.currentTime === time) return;
+      time = video.currentTime;
+      fn(now);
+    };
+    handle = requestAnimationFrame(next);
+  }
+  return () => {
+    stopped = true;
+    if (video.cancelVideoFrameCallback) video.cancelVideoFrameCallback(handle);
+    else cancelAnimationFrame(handle);
+  };
 }
 
 /** The permission for the camera: a PermissionStatus with `state` and `onchange`, or null when the browser does not tell. */
@@ -147,7 +226,8 @@ export async function testCamera() {
  *   or an error: 'blocked', 'denied', 'unsupported', 'none', 'busy', 'offline' (the files are not in the cache, and there is no network),
  *   'failed' (the tracker does not start on this device)
  * @param {(look: {poses: object[][], w: number, h: number, now: number}) => void} options.onLook
- *   the poses of each look of the tracker: lists of 33 points with x and y from 0 to 1
+ *   the poses of each look of the tracker: lists of 33 points with x and y from 0 to 1. `at` is the
+ *   time of the camera picture, and `now` is the time of the answer.
  * @returns {() => void} stop: the camera turns off
  */
 export function startBody({ video, opened, onStatus, onLook }) {
@@ -155,6 +235,7 @@ export function startBody({ video, opened, onStatus, onLook }) {
   let stream = null;
   let answered = false;
   let timer = 0;
+  let stopLooking = () => {};
 
   // The browser checks of the site (tools/browser/) give test poses here, in place of the camera.
   const fake = globalThis.__coineFakeBody;
@@ -163,8 +244,9 @@ export function startBody({ video, opened, onStatus, onLook }) {
     const look = () => {
       if (stopped) return;
       const r = fake.look(performance.now());
-      onLook({ poses: r.poses, w: r.w, h: r.h, now: performance.now() });
-      timer = setTimeout(look, LOOK_MS);
+      const now = performance.now();
+      onLook({ poses: r.poses, w: r.w, h: r.h, at: now, now });
+      timer = setTimeout(look, FAKE_LOOK_MS);
     };
     timer = setTimeout(look, 0);
     return () => {
@@ -195,9 +277,9 @@ export function startBody({ video, opened, onStatus, onLook }) {
     video.srcObject = stream;
     video.play().catch(() => {});
     onStatus({ status: 'loading', progress: 0 });
-    let t;
+    let tracker;
     try {
-      t = await loadTracker((p) => {
+      tracker = await loadTracker((p) => {
         if (!stopped) onStatus({ status: 'loading', progress: p });
       });
     } catch {
@@ -206,42 +288,59 @@ export function startBody({ video, opened, onStatus, onLook }) {
     }
     if (stopped) return;
     onStatus({ status: 'on' });
-    let lastFrame = -1;
-    let errors = 0;
-    let wait = LOOK_MS;
-    const look = () => {
-      if (stopped) return;
-      timer = setTimeout(look, wait);
-      // A hidden page (the screen is off, or another app is open) does not use the camera.
-      const visible = document.visibilityState === 'visible';
-      stream.getVideoTracks().forEach((track) => { track.enabled = visible; });
-      if (!visible || video.readyState < 2 || video.currentTime === lastFrame) return;
-      lastFrame = video.currentTime;
+    // One look at a time. A picture that comes during a look waits, and a newer picture takes its place.
+    let waiting = 0;
+    let busy = false;
+    let restUntil = 0;
+    let count = 0;
+    let countSince = performance.now();
+    const look = async () => {
       const start = performance.now();
+      if (busy || !waiting || stopped || start < restUntil) return;
+      const at = waiting;
+      waiting = 0;
+      busy = true;
+      const w = video.videoWidth;
+      const h = video.videoHeight;
       try {
-        const r = tracker.detectForVideo(video, start);
-        errors = 0;
-        const took = performance.now() - start;
-        wait = took > 45 ? SLOW_LOOK_MS : LOOK_MS;
-        onLook({ poses: r.landmarks || [], w: video.videoWidth, h: video.videoHeight, now: performance.now() });
-      } catch {
-        // A tracker that fails again and again: try the other kind one time.
-        if (++errors === 5) {
-          makeTracker([delegate === 'CPU' ? 'GPU' : 'CPU']).then((next) => {
-            try { tracker.close(); } catch { /* The old tracker is gone. */ }
-            tracker = next;
-            trackerPromise = Promise.resolve(next);
-            errors = 0;
-          }).catch(() => {});
+        const poses = await tracker.look(video, at);
+        const now = performance.now();
+        if (poses && !stopped) onLook({ poses, w, h, at, now });
+        count++;
+        trackerSpeed.ms = trackerSpeed.ms ? trackerSpeed.ms * 0.9 + (now - start) * 0.1 : now - start;
+        if (now - countSince > 2000) {
+          Object.assign(trackerSpeed, { perSecond: (count * 1000) / (now - countSince), worker: tracker.worker });
+          count = 0;
+          countSince = now;
         }
+      } catch {
+        // The worker stopped. The page does the work from now on.
+        if (tracker.worker && !stopped) tracker = await replaceTracker(tracker).catch(() => tracker);
       }
+      busy = false;
+      const rest = tracker.rest();
+      restUntil = performance.now() + rest;
+      if (rest > 0) timer = setTimeout(look, rest + 1);
+      else look();
     };
-    look();
+    const stopPictures = onPicture(video, (now) => {
+      waiting = now;
+      look();
+    });
+    // A hidden page (the screen is off, or another app is open) does not use the camera.
+    const onVisible = () => stream.getVideoTracks().forEach((track) => { track.enabled = document.visibilityState === 'visible'; });
+    document.addEventListener('visibilitychange', onVisible);
+    onVisible();
+    stopLooking = () => {
+      stopPictures();
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   })();
 
   return () => {
     stopped = true;
     clearTimeout(timer);
+    stopLooking();
     stream?.getTracks().forEach((t) => t.stop());
     video.srcObject = null;
   };

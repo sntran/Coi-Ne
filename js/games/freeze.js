@@ -23,6 +23,8 @@ const AGAIN_MS = 20000;
 const OTHERS_MS = 8000;
 // Sỏi asks a child that moves to stand still, but not more often than this.
 const STILL_TALK_MS = 4000;
+// The time between two poses that give the speed of a body.
+const LOOK_MS = 60;
 // With touch, the music plays for a shorter time.
 const TOUCH_DANCE_MS = 4000;
 
@@ -239,7 +241,8 @@ export function mount(screen) {
       const k = markOf(p.id, p.color);
       k.node.classList.toggle('is-hidden', !p.present);
       k.node.style.transform = `translate(${p.top.x - 32}px, ${Math.max(0, p.top.y - 64)}px)`;
-      if (!p.present || k.pose === p.pose) continue;
+      // The speed of the body needs a short time between two poses.
+      if (!p.present || k.pose === p.pose || (k.pose && now - k.at < LOOK_MS)) continue;
       const seconds = k.pose ? Math.min(0.5, (now - k.at) / 1000) : 0;
       const speed = motionOf(k.pose, p.pose, seconds);
       k.speed = k.pose ? k.speed * 0.5 + speed * 0.5 : 0;

@@ -5,8 +5,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   P, PARTS, LEG_PARTS, MAX_PLAYERS, PLAYER_COLORS, toPoints, seen, bodySize, handsOf, partSpots, touchedPart,
-  doesPart, handsUp, legsSeen, framing, trackPlayers, isPresent, coverBox, toStage, reachBox, smoothPose, neckOf,
+  doesPart, handsUp, legsSeen, framing, trackPlayers, isPresent, coverBox, toStage, reachBox, followPose, aheadPose, nextLook, afterLook, neckOf,
 } from '../js/logic/body.js';
+import { hitStep } from '../js/logic/drum.js';
 
 const data = JSON.parse(readFileSync(new URL('./data/poses.json', import.meta.url), 'utf8'));
 const asLandmarks = (list) => list.map(([x, y, visibility]) => ({ x, y, visibility }));
@@ -159,11 +160,87 @@ test('the game follows at most MAX_PLAYERS children', () => {
   assert.deepEqual(players.map((p) => p.id), [0, 1, 2]);
 });
 
-test('a smooth pose goes a part of the way to the new pose', () => {
-  const a = [{ x: 0, y: 0, v: 1 }];
-  const b = [{ x: 10, y: 20, v: 0.5 }];
-  assert.deepEqual(smoothPose(a, b, 0.5), [{ x: 5, y: 10, v: 0.5 }]);
-  assert.equal(smoothPose(null, b), b);
+/** Follow one point through a list of places, with one look each 40 ms. */
+function follow(xs) {
+  let s = null;
+  const out = xs.map((x, i) => {
+    s = followPose(s, [{ x, y: 0, v: 1 }], i * 40, 100);
+    return s;
+  });
+  return out;
+}
+
+test('a point that is still gets a calm mark', () => {
+  // The noise of the tracker is about 1 pixel for a shoulder width of 100 pixels.
+  const noise = Array.from({ length: 80 }, (_, i) => 200 + Math.sin(i * 12.9898) * 1.2);
+  const width = (list) => Math.max(...list) - Math.min(...list);
+  const marks = follow(noise).slice(-40).map((s) => aheadPose({ ...s, size: 100 }, s.at + 40)[0].x);
+  assert.ok(width(marks) < width(noise) * 0.8, `the mark moves ${width(marks)}, the noise ${width(noise)}`);
+});
+
+test('the mark of a quick hand is on the hand, not behind it', () => {
+  // The hand moves 400 pixels each second. The game draws the mark 60 ms after the picture.
+  const xs = Array.from({ length: 25 }, (_, i) => i * 16);
+  const last = follow(xs).at(-1);
+  const now = last.at + 60;
+  const hand = (now / 1000) * 400;
+  const mark = aheadPose({ ...last, size: 100 }, now)[0].x;
+  assert.ok(Math.abs(mark - hand) < 9, `the mark is at ${mark}, and the hand is at ${hand}`);
+  assert.ok(hand - last.pose[0].x > 20, 'without the step ahead, the mark is behind');
+});
+
+test('the mark does not go far from a point that is lost or old', () => {
+  const last = follow(Array.from({ length: 25 }, (_, i) => i * 16)).at(-1);
+  const far = aheadPose({ ...last, size: 100 }, last.at + 5000)[0].x;
+  assert.ok(far - last.pose[0].x < 45);
+  const hidden = { ...last, pose: [{ ...last.pose[0], v: 0.1 }], size: 100 };
+  assert.equal(aheadPose(hidden, last.at + 60)[0].x, last.pose[0].x);
+});
+
+test('a very quick hand that stops in a drum hits it one time', () => {
+  // The hand goes 250 pixels up in one picture of the camera, and then it stays in the drum.
+  const drum = { left: { x: 250, y: 200, r: 58 } };
+  const looks = follow([...Array(6).fill(0), ...Array(12).fill(250)]);
+  let inside = { left: null, right: null };
+  let hits = 0;
+  let farthest = 0;
+  looks.forEach((look, i) => {
+    const until = looks[i + 1]?.at ?? look.at + 40;
+    for (let now = look.at + 20; now < until + 20; now += 8) {
+      const mark = aheadPose({ ...look, size: 100 }, now)[0];
+      farthest = Math.max(farthest, mark.x);
+      const r = hitStep(inside, [{ side: 'left', x: mark.x, y: 200, seen: true }], drum);
+      inside = r.inside;
+      hits += r.hits.length;
+    }
+  });
+  assert.equal(hits, 1);
+  assert.ok(farthest < 285, `the mark goes to ${farthest}`);
+});
+
+test('the tracker looks for one body when it follows one, and searches for a new child from time to time', () => {
+  const SEARCH = 0;
+  let state = { bodies: 0, searchAt: 0 };
+  assert.equal(nextLook(state, 0), SEARCH);
+  state = afterLook(state, SEARCH, 0, 0);
+  assert.equal(nextLook(state, 1), SEARCH, 'with nobody in the picture, it searches each time');
+  state = afterLook(state, SEARCH, 1, 10);
+  assert.equal(nextLook(state, 500), 1);
+  state = afterLook(state, 1, 1, 500);
+  assert.equal(nextLook(state, 1200), SEARCH);
+  state = afterLook(state, SEARCH, 2, 1200);
+  assert.equal(nextLook(state, 1300), 2);
+  // One child leaves: search at once.
+  state = afterLook(state, 2, 1, 1300);
+  assert.equal(nextLook(state, 1301), SEARCH);
+  // With all the places taken, there is no search.
+  state = afterLook(state, SEARCH, MAX_PLAYERS + 2, 1400);
+  assert.equal(nextLook(state, 9000), MAX_PLAYERS);
+});
+
+test('the same body two times is one child', () => {
+  const twice = [ONE, ONE.map((p) => ({ ...p, x: p.x + 5 }))];
+  assert.equal(trackPlayers([], twice, 0).length, 1);
 });
 
 test('the camera picture covers the stage as a mirror', () => {

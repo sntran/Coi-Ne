@@ -16,7 +16,7 @@ import { cameraButton } from './camera-button.js';
 import { installState } from './install.js';
 import { cameraSteps } from '../logic/camera.js';
 import {
-  PLAYER_COLORS, toPoints, trackPlayers, isPresent, framing, handsOf, partSpots, legsSeen, neckOf, coverBox, toStage, seen,
+  PLAYER_COLORS, toPoints, trackPlayers, aheadPose, isPresent, framing, handsOf, partSpots, legsSeen, neckOf, coverBox, toStage, seen,
 } from '../logic/body.js';
 
 // The camera must see a child well for this time before the game starts.
@@ -187,10 +187,10 @@ export function bodyStage(screen) {
     };
   }
 
-  function onLook({ poses, w, h, now }) {
+  function onLook({ poses, w, h, at, now }) {
     if (!alive || mode === 'touch') return;
     lookSize = { w, h };
-    players = trackPlayers(players, poses.map((lm) => toPoints(lm, w, h)), now);
+    players = trackPlayers(players, poses.map((lm) => toPoints(lm, w, h)), now, at);
     const present = players.filter((p) => isPresent(p, now));
     if (present.length) lastPresent = now;
     if (mode === 'setup') {
@@ -304,12 +304,14 @@ export function bodyStage(screen) {
     const list = mode === 'touch' ? [] : players.map((p) => {
       const scale = box.s;
       const size = p.size * scale;
-      const hands = handsOf(p.pose).map((h) => {
+      // The marks go to the place where the body is now, a moment after the last look.
+      const ahead = aheadPose(p, performance.now());
+      const hands = handsOf(ahead).map((h) => {
         const at = toStage(h, box);
         return { side: h.side, x: at.x, y: at.y, r: Math.max(26, size * 0.32), seen: seen(h) };
       });
-      const head = partSpots(p.pose).head?.[0];
-      const top = head ? toStage({ x: head.x, y: head.y - head.r * 0.6 }, box) : toStage(neckOf(p.pose), box);
+      const head = partSpots(ahead).head?.[0];
+      const top = head ? toStage({ x: head.x, y: head.y - head.r * 0.6 }, box) : toStage(neckOf(ahead), box);
       return {
         id: p.id,
         color: PLAYER_COLORS[p.id],
@@ -318,7 +320,7 @@ export function bodyStage(screen) {
         size,
         hands,
         top,
-        neck: toStage(neckOf(p.pose), box),
+        neck: toStage(neckOf(ahead), box),
         legs: legsSeen(p.pose),
       };
     });

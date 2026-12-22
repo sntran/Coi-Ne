@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'db7aae22fc81';
+const VERSION = '2e834a63bf3b';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -45,6 +45,8 @@ const FILES = [
   './js/core/speech.js',
   './js/core/state.js',
   './js/core/story.js',
+  './js/core/tracker-worker.js',
+  './js/core/tracker.js',
   './js/core/ui.js',
   './js/core/update.js',
   './js/core/where-scenes.js',

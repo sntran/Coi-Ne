@@ -8,7 +8,7 @@ import {
 } from './speech.js';
 import { putClip, deleteClip } from './clips.js';
 import { canRecord, startRecording, releaseMicrophone } from './recorder.js';
-import { cameraPermission, testCamera } from './body.js';
+import { cameraPermission, testCamera, trackerSpeed } from './body.js';
 import { cameraButton, hasCameraButton } from './camera-button.js';
 import { cameraSteps } from '../logic/camera.js';
 import { recordableGroups, clipId } from '../logic/recordings.js';
@@ -168,7 +168,10 @@ function cameraRow() {
     else show(`${t('settings.cameraError', { error: r.detail })} ${t(`body.err.${r.reason}`)}`, false, r.reason === 'blocked');
   });
   showState();
-  return el('div', { class: 'set-camera' }, [row('settings.camera', test, 'settings.cameraHint'), line, again, steps]);
+  // The speed of the body tracker, when a child played a move game after the start of the app.
+  const speed = trackerSpeed.perSecond > 0
+    && el('p', { class: 'set-hint camera-speed', text: t('settings.cameraSpeed', { n: Math.round(trackerSpeed.perSecond), ms: Math.round(trackerSpeed.ms) }) });
+  return el('div', { class: 'set-camera' }, [row('settings.camera', test, 'settings.cameraHint'), line, again, steps, speed].filter(Boolean));
 }
 
 function levelRows() {
