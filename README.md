@@ -530,6 +530,19 @@ A small shape (for example an eye) becomes a detail that the child cannot tap.
 2. Add the name of the group to both language files: `"coloring.group.tet": "Tết"`.
 3. The group shows in the game. You do not have to change the code.
 
+## Add a picture to a game
+
+The games show the paper pictures in `pictures/cut/`. A tool makes them, so do not change these files by hand.
+
+1. Add the drawing in one of these places:
+   - `tools/pictures/things.js`: your own drawing with the paper tools;
+   - `tools/pictures/sources.js`: a picture of Twemoji. Put its file in `tools/pictures/twemoji/`. The tool cuts the
+     picture from paper again: uneven edges, a hard shadow, crayon lines, and only the colors of `PAPER`.
+2. Add the picture to `data/images.json`: `"cat": "pictures/cut/cat.svg"`.
+3. Add an entry to `credits.json` for the file.
+4. Run `node tools/paper-pictures.mjs`, and look at the new file.
+5. Run `node tools/build-sw.js` and `npm test`.
+
 ## Add your recorded voice
 
 The voice of the device can have an accent that is not yours. For example, most Vietnamese voices
@@ -575,9 +588,11 @@ The đồng dao texts are the traditional texts.
 
 The About page in the app shows the source and the license of each picture. The full list is in `credits.json`.
 
-- 10 original pictures in the Vietnam group and 7 original pictures for Tết and Trung Thu, drawn for Coi Nè.
-- 118 pictures from [Twemoji](https://github.com/jdecked/twemoji) v15.1.0 (graphics © Twitter, Inc and other
-  contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 52 of them are in the Coloring game.
+- 15 original pictures in the Coloring game (Vietnam, Tết, and Trung Thu), drawn for Coi Nè.
+- 138 cut paper pictures in `pictures/cut/`. 34 of them are original. The other 104 are Twemoji pictures that the tool
+  cut from paper again.
+- 104 pictures from [Twemoji](https://github.com/jdecked/twemoji) v15.1.0 (graphics © Twitter, Inc and other
+  contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 51 of them are in the Coloring game.
 - Sỏi, the story pictures, the icons, and the game buttons are original SVG drawings in the code.
 - The font [Baloo 2](https://github.com/EkType/Baloo2), © The Baloo 2 Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org/).
   The files in `fonts/` have the Latin and the Vietnamese letters, and the license is in `fonts/OFL.txt`.
@@ -638,33 +653,37 @@ back to McIntyre, Schumacher, and Woodhouse,
 
 ## How the pictures are made
 
-All the pictures of the screens are SVG drawings in the code. There are two styles at this time.
-
-**Cut paper and crayon** is the new style. The start screen, the home screen, the sticker book, the move games, the
-floating market, the picture stories, Sỏi, and the buttons have it. The things are cut from paper, and a child draws on them with crayon:
+All the pictures are SVG drawings, and all the screens have one style: **cut paper and crayon**. The things are cut from
+paper, and a child draws on them with crayon:
 
 - The pieces are flat. They have uneven edges, light paper grain, and a small hard shadow. They have no dark line
   around them, no shine, and no soft light.
 - The details are crayon lines: stripes, cheeks, waves, grass, and the rays of the sun.
-- There are 20 colors (`PAPER` in `js/core/paper.js`). A test fails when a paper picture has a different color.
+- There are 21 colors (`PAPER` in `js/logic/paper-colors.js`). A test fails when a picture, a game, or a style has a
+  different color.
 - Only people, animals, and Sỏi have a face. The eyes are small dots. The sun, a drum, or a kite has no face.
 - The backgrounds are quiet, so that the child looks at the thing that is important in the game.
-
-The other games keep the **soft style** (round shapes, soft colors, and a shine at the top left) until they change too.
 
 - `js/logic/paper.js` makes the uneven edge of a path. The edge is always the same for the same path.
 - `js/core/paper.js` has the colors and the tools: `cut`, `disc`, and `strip` for paper, `crayon` and `scribble` for
   crayon. `js/core/crayon.js` makes the grain of the crayons one time, when the app starts.
 - `js/core/paper-art.js` has the pictures that more than one screen uses: fruit, animals, plants, boats, and the things
-  of the move games. `js/core/band-art.js` has the instruments of Ban nhạc tí hon.
+  of the move games. `js/core/band-art.js` has the instruments of Ban nhạc tí hon, and `js/core/music-art.js` has the
+  instruments of Nhạc cụ.
+- `js/core/shapes.js` and `js/core/where-scenes.js` have the shapes and the places of the learning games.
+- `pictures/cut/` has the small pictures of the games, for example the fruit on the cards. `tools/paper-pictures.mjs`
+  makes these files (see [Add a picture to a game](#add-a-picture-to-a-game)).
 - `js/core/game-icons.js` has the pictures of the game buttons. `js/core/icons.js` has the pictures of the other buttons.
 - `js/core/mascot.js` draws Sỏi.
 - `js/core/scenery.js` has the landscape behind each screen. Each group of games has its own landscape. The clouds
   move only on the start screen and on the home screen, so that a game gets all the speed. A game with a
   moon has a night landscape. `groundUnder` puts the ground under the rails, the rice field, or the drums.
 - `js/core/story.js` has the picture stories of the folk games and the festivals, and the pictures of the sticker book.
-- `js/core/kids.js` draws the head and the hands of a child in the soft style.
-- `css/paper.css` has the look of the paper cards and buttons. `css/app.css` has all the other styles.
+- `js/core/puppet.js` draws the children: the puppet that moves, the head, the small child, and the hand.
+- `css/paper.css` has the colors, the look of the paper cards and buttons, and the landscapes. `css/app.css` has all the
+  other styles. It uses only the color variables of `css/paper.css`.
+
+The Coloring game shows the outline of a picture, and the child fills it with crayon.
 
 ### The pictures must make sense
 
@@ -694,7 +713,7 @@ The children in the move games and in the picture stories are paper puppets with
 - Each joint has a spring. So a movement starts softly, goes a little too far, and comes back, and the lower arms, the
   head, and the loose hair follow the body a little later.
 - A child that stands breathes, moves its weight, and blinks. Its feet stay on the ground.
-- `LOOKS` has the hair and the clothes of each person: Tí, Na, and Mi, the clothes for Tết, Grandmother, and the old
+- `LOOKS` has the hair and the clothes of each person: Tí, Na, Mi, and Su, the clothes for Tết, Grandmother, and the old
   doctor.
 - When the device asks for less motion, the child goes to the pose at once and stands still.
 
@@ -712,7 +731,7 @@ To add a pose, add it to `POSES`. To add a movement, add its poses and their tim
 | `js/games/` | One module for each game. |
 | `js/logic/` | The rules of the games, without the DOM. |
 | `data/` | The picture list, the Coloring groups, the letters, and the Go puzzles. |
-| `pictures/` | The picture files. |
+| `pictures/` | The picture files. `pictures/cut/` has the paper pictures of the games. |
 | `fonts/` | The font Baloo 2, and its license. |
 | `vendor/mediapipe/` | The body tracker of the move games. The service worker keeps it after the first use. |
 | `audio/` | Recorded voice files. |

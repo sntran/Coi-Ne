@@ -5,16 +5,21 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, siteFiles } from '../tools/site.js';
-import { sceneOf, sceneMarkup, homeLand, PAPER_SCENES } from '../js/core/scenery.js';
+import { sceneOf, sceneMarkup, homeLand, SCENES, NIGHTS, SKY } from '../js/core/scenery.js';
 import { icons } from '../js/core/icons.js';
 import { PAPER } from '../js/core/paper.js';
 import * as art from '../js/core/paper-art.js';
-import { KIDS, PEOPLE, LOOKS, SPOT_NAMES, childFigure, childHead } from '../js/core/puppet.js';
+import { KIDS, PEOPLE, LOOKS, SPOT_NAMES, childFigure, childHead, kidFace, kidSmall, kidHand } from '../js/core/puppet.js';
 import { POSES } from '../js/logic/puppet.js';
 import { FRUITS as CATCH_FRUITS } from '../js/logic/fruit.js';
 import { FRUITS as MARKET_FRUITS } from '../js/logic/market.js';
 import { FRIENDS } from '../js/logic/train.js';
-import { kidHead, kidBust, TI, NA } from '../js/core/kids.js';
+import * as musicArt from '../js/core/music-art.js';
+import { shapeSvg, shapePath } from '../js/core/shapes.js';
+import { sceneMarkup as placeMarkup, hasPose } from '../js/core/where-scenes.js';
+import { PALETTE, WHITE } from '../js/logic/colors.js';
+import { DESIGNS } from '../js/logic/dots-data.js';
+import { drawPicture, pictureFile } from '../tools/paper-pictures.mjs';
 import { mascotMarkup, EXPRESSIONS } from '../js/core/mascot.js';
 import { gameIcon, ALL_GAMES, EXPLORE_APPS } from '../js/core/game-icons.js';
 import { scenes, backdrops } from '../js/core/story.js';
@@ -36,21 +41,16 @@ test('each group of games has its own landscape, and the home screen too', () =>
   assert.deepEqual([...names].sort(), ['explore', 'folk', 'learn', 'market', 'move', 'night', 'think']);
   assert.equal(sceneOf(''), 'home');
   assert.equal(sceneOf('stickers'), 'home');
-  const css = readText('css/app.css');
   for (const name of [...names, 'home']) {
     checkSvg(sceneMarkup(name), name);
-    if (!PAPER_SCENES.includes(name)) assert.ok(css.includes(`.scene-${name} `), `css/app.css has no sky for ${name}`);
+    // The color of the sky is also the color of the status bar of the phone.
+    assert.ok(Object.values(PAPER).includes(SKY[name]), `no sky for ${name}`);
   }
 });
 
 test('the drawings of the heads, the faces, and the stories are good SVG', () => {
-  checkSvg(kidBust(TI), 'Tí');
-  checkSvg(kidBust({ ...NA, mood: 'wait' }), 'Na');
-  for (const hair of ['short', 'bob', 'buns', 'none']) {
-    for (const mood of ['smile', 'calm', 'happy', 'wait', 'sad', 'blind']) checkSvg(kidHead({ x: 3, y: 4, r: 21, hair, mood }), `${hair} ${mood}`);
-  }
-  // With the eyes behind a scarf, there are no eyes.
-  assert.ok(!kidHead({ mood: 'blind' }).includes('kid-eye'));
+  for (const look of PEOPLE) for (const mood of ['smile', 'calm', 'open', 'sad']) checkSvg(kidFace(look, mood) + kidSmall(look, mood), `${look} ${mood}`);
+  checkSvg(kidHand(true) + kidHand(false), 'hand');
   for (const e of EXPRESSIONS) checkSvg(mascotMarkup(e), e);
   for (const [name, draw] of Object.entries({ ...scenes, ...backdrops })) checkSvg(draw(), name);
   for (const id of [...ALL_GAMES, ...EXPLORE_APPS]) {
@@ -67,7 +67,7 @@ test('the sun and the moon do not shine at the same time', () => {
   assert.equal(sceneOf('drum'), 'night', 'the lion dance is on the evening of Trung Thu');
   for (const name of new Set([...ALL_GAMES.map(sceneOf), 'home'])) {
     const markup = sceneMarkup(name);
-    const night = ['night', 'think'].includes(name);
+    const night = NIGHTS.includes(name);
     assert.equal(markup.includes('sc-moon'), night, name);
     assert.equal(markup.includes('class="sc-sun"'), !night, name);
   }
@@ -105,7 +105,7 @@ test('the cut paper pictures use only the colors of the paper and the crayons', 
   for (const e of EXPRESSIONS) checkPaper(mascotMarkup(e), `Sỏi ${e}`);
   for (const [name, icon] of Object.entries(icons)) checkPaper(icon, `icon ${name}`);
   checkPaper(homeLand(), 'land of the home screen');
-  for (const name of ['home', 'move', 'night']) checkPaper(sceneMarkup(name), `landscape ${name}`);
+  for (const name of SCENES) checkPaper(sceneMarkup(name), `landscape ${name}`);
   for (const [name, draw] of Object.entries({ ...scenes, ...backdrops })) checkPaper(draw(), `story ${name}`);
   for (const [name, value] of Object.entries(art)) if (typeof value === 'string') checkPaper(value, name);
   for (const look of PEOPLE) {
@@ -113,6 +113,55 @@ test('the cut paper pictures use only the colors of the paper and the crayons', 
     for (const mood of ['smile', 'calm', 'open', 'sad']) checkPaper(childHead({ look, mood }), `${look} ${mood}`);
   }
   assert.ok(SPOT_NAMES.length > 0);
+});
+
+/** The drawings of a module: texts, and lists of texts. */
+const drawings = (module) => Object.entries(module).flatMap(([name, value]) => (typeof value === 'string' ? [[name, value]]
+  : typeof value === 'object' ? Object.entries(value).map(([key, text]) => [`${name}.${key}`, text]) : []));
+
+test('the pictures of the games use only the colors of the paper and the crayons', () => {
+  for (const [name, markup] of drawings(musicArt)) {
+    checkSvg(markup, name);
+    checkPaper(markup, name);
+  }
+  for (const look of PEOPLE) checkPaper(kidFace(look) + kidSmall(look), look);
+  checkPaper(kidHand(true) + kidHand(false), 'hand');
+  for (const shape of ['circle', 'square', 'triangle', 'rectangle', 'star', 'heart', 'blob']) {
+    assert.match(shapePath(shape), /^M/);
+    for (const { id } of PALETTE.filter((c) => c.hex !== WHITE)) checkPaper(shapeSvg({ shape, color: id, size: 'small' }), `${shape} ${id}`);
+  }
+  for (const thing of ['box', 'table', 'basket', 'tree']) {
+    for (const pos of [null, 'tren', 'trong', 'sau', 'canh'].filter((x) => !x || hasPose(thing, x))) checkPaper(placeMarkup(thing, pos), `${thing} ${pos}`);
+  }
+  for (const design of Object.values(DESIGNS).flat()) assert.ok(PAPER[design.color], `${design.id}: ${design.color}`);
+  // The colors that the child learns are the colors of the crayons, and white paper.
+  for (const c of PALETTE) assert.equal(c.hex, c.hex === WHITE ? WHITE : PAPER[c.paper], c.id);
+});
+
+test('each picture of the picture list is a paper picture that tools/paper-pictures.mjs makes', () => {
+  const files = Object.entries(JSON.parse(readText('data/images.json')));
+  assert.ok(files.length > 130);
+  for (const [id, file] of files) {
+    assert.match(file, /^pictures\/cut\/[\w-]+\.svg$/, id);
+    const text = readText(file);
+    checkPaper(text, file);
+    assert.ok(text === pictureFile(drawPicture(file.split('/').pop().replace('.svg', ''))), `${file} is old: run node tools/paper-pictures.mjs`);
+  }
+});
+
+test('one art style: the games and the styles have no other colors, no soft light, and no dark line', () => {
+  // A shape of an SVG file with no color is black (js/games/outline.js).
+  const allowed = new Set([...Object.values(PAPER), WHITE, '#000000']);
+  const colorsIn = (text) => [...text.matchAll(/#[0-9a-f]{3}(?:[0-9a-f]{3})?\b/gi)].map(([c]) => c.toLowerCase());
+  for (const file of siteFiles().filter((f) => /^js\/(core|games|logic)\//.test(f))) {
+    for (const c of colorsIn(readText(file))) assert.ok(allowed.has(c), `${file} has the color ${c}`);
+    assert.doesNotMatch(readText(file), /<(linear|radial)Gradient/, `${file} has a soft light`);
+  }
+  // The colors of the styles are the variables at the top of css/paper.css.
+  assert.deepEqual(colorsIn(readText('css/app.css').replaceAll(/url\("data:[^"]*"\)/g, '')), []);
+  const [top, rest] = readText('css/paper.css').split('/* The landscape */');
+  assert.deepEqual(colorsIn(rest), []);
+  for (const [name, hex] of Object.entries(PAPER)) assert.ok(top.includes(`--p-${name}: ${hex};`), `css/paper.css has no --p-${name}`);
 });
 
 test('each fruit and each friend of a paper game has a cut paper picture', () => {
