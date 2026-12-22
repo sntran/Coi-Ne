@@ -1337,7 +1337,7 @@ svg { display: block; }
 .market-boat:nth-child(3) { animation-delay: -1.2s; }
 .market-boat:nth-child(4) { animation-delay: -1.8s; }
 .market-boat svg { width: 100%; height: auto; max-height: 100%; overflow: visible; }
-.market-boat.is-open { scale: 1.1; }
+.market-boat.is-open { scale: 1.05; }
 .market-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; min-height: 96px; flex: none; }
 .market-fruit { width: 88px; height: 88px; }
 .choice .pic { overflow: visible; }
@@ -1954,7 +1954,7 @@ svg { display: block; }
 .vio-board svg { width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
 .vio-bow { transform-origin: 170px 230px; transition: transform 0.16s ease; }
 .vio-board.is-idle .vio-slide { animation: vio-bow 2.6s ease-in-out infinite; }
-@keyframes vio-bow { 0%, 100% { transform: translateX(-46px); } 50% { transform: translateX(46px); } }
+@keyframes vio-bow { 0%, 100% { transform: translateX(-18px); } 50% { transform: translateX(18px); } }
 .vio-finger { transition: opacity 0.12s ease; }
 .vio-finger.is-off { opacity: 0; }
 .vio-notes { flex: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 8px; width: min(100%, 520px); align-self: center; padding: 0 8px 6px; }
