@@ -13,7 +13,7 @@ const icon = (body) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"
 
 /** A round drum from the side: the wall, and then the skin. */
 const drum = (x, y, rx, ry, h, wall, line) => `${cut(`M${x - rx} ${y} L${x + rx} ${y} L${x + rx - 2} ${y + h} C${x + rx * 0.6} ${y + h + ry * 1.3} ${x - rx * 0.6} ${y + h + ry * 1.3} ${x - rx + 2} ${y + h} Z`, wall)}
-  ${crayon([-0.55, 0, 0.55].map((k) => `M${x + rx * k} ${y + ry + 6} V${y + h + ry * (k ? 0.3 : 0.7)}`).join(' '), line, 3.4, 0.6)}${disc(x, y, rx + 1, 'white', { ry })}`;
+  ${crayon([-0.55, 0, 0.55].map((k) => `M${x + rx * k} ${y + ry + 6} V${y + h + ry * (k ? 0.3 : 0.7)}`).join(' '), line, 3.4, 0.6)}${disc(x, y, rx + 1, 'cream', { ry })}${crayon(`M${x - rx * 0.72} ${y} a${rx * 0.72} ${ry * 0.62} 0 1 0 ${rx * 1.44} 0 a${rx * 0.72} ${ry * 0.62} 0 1 0 ${-rx * 1.44} 0`, 'straw', 2.8, 0.4)}`;
 /** A flat metal plate (cymbal) from the side. */
 const plate = (x, y, rx, ry) => `${disc(x, y, rx, 'yellow', { ry })}${crayon(`M${x - rx * 0.6} ${y + 1} q${rx * 0.6} ${ry * 0.7} ${rx * 1.2} 0`, 'straw', 2.6, 0.4)}`;
 
@@ -24,7 +24,7 @@ const BEAT_ROWS = ['yellow', 'orange', 'red', 'deep'];
 export const PICTURES = Object.freeze({
   co: kindIcon('co'), violin: kindIcon('violin'), trung: kindIcon('trung'), guitar: kindIcon('guitar'),
   trong: picture(`${cut('M16 40 C10 58 11 78 22 92 C46 112 74 112 98 92 C109 78 110 58 104 40 Z', 'red')}${strip('M17 58 L36 92 L52 62 L64 98 L78 62 L92 90 L103 58', 'yellow', 4.6)}
-    ${disc(60, 40, 45, 'white', { ry: 17 })}${crayon('M32 40 a28 9 0 1 0 56 0 a28 9 0 1 0 -56 0', 'wood', 2.8)}${strip('M80 10 L66 36', 'wood', 6)}${strip('M104 16 L82 40', 'wood', 6)}`),
+    ${disc(60, 40, 45, 'cream', { ry: 17 })}${crayon('M32 40 a28 9 0 1 0 56 0 a28 9 0 1 0 -56 0', 'wood', 2.8)}${strip('M80 10 L66 36', 'wood', 6)}${strip('M104 16 L82 40', 'wood', 6)}`),
   sao: picture(`<g transform="rotate(-18 60 60)">${cut(box(4, 49, 112, 21), 'straw')}${crayon('M24 50 V69 M100 50 V69', 'wood', 3.4, 0.3)}${[34, 50, 63, 76, 89].map((x, i) => disc(x, 59, i ? 4 : 5.4, 'ink', FLAT)).join('')}</g>${strip('M12 84 q4 12 -2 22 M12 84 q12 6 10 18', 'red', 3.4)}`),
   bau: picture(`${cut('M6 66 L114 60 L114 84 L6 90 Z', 'wood')}${crayon('M18 82 L100 77', 'straw', 3)}${strip('M24 66 C22 46 26 30 36 16', 'brown', 5)}${disc(27, 48, 9, 'orange')}<path d="M31 32 L106 64" stroke="${PAPER.ink}" stroke-width="1.8"/>`),
   tranh: picture(`${cut('M6 46 L114 30 L114 92 L6 82 Z', 'wood')}${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M12 ${51 + i * 5.4} L108 ${38 + i * 9}" stroke="${PAPER.white}" stroke-width="1.6"/>${cut(`M${44 + i * 7} ${42 + i * 7.2} l5 6 l-10 0 Z`, 'brown', FLAT)}`).join('')}`),

@@ -29,6 +29,8 @@ import { FIDDLES, stringOf, fingerAt, bowSpeed } from '../logic/bow.js';
 
 const LABEL_MODES = ['solfa', 'letter', 'none'];
 const CHORD_COLORS = { C: PAPER.red, G: PAPER.deep, Am: PAPER.green, F: PAPER.orange };
+// White letters are hard to read on yellow and orange.
+const letters = (color) => ([PAPER.yellow, PAPER.orange].includes(color) ? PAPER.ink : PAPER.white);
 
 // The sound of each kind of note. A recording plays with the same functions.
 const SOUNDS = {
@@ -394,6 +396,7 @@ export function mount(screen, { path }) {
     const buttons = Object.fromEntries(CHORD_ORDER.map((c) => {
       const b = el('button', { class: 'guitar-chord', text: t(`music.chord.${c}`), attrs: { type: 'button', 'aria-label': t(`music.chord.${c}`) } });
       b.style.setProperty('--chord', CHORD_COLORS[c]);
+      b.style.color = letters(CHORD_COLORS[c]);
       b.addEventListener('pointerdown', (e) => {
         chord = c;
         Object.values(buttons).forEach((x) => x.classList.toggle('is-on', x === b));
@@ -476,6 +479,7 @@ function fiddle(which, area, visuals, heldNote) {
     const i = noteIndex(m);
     const b = el('button', { class: 'vio-note', text: t(`music.note.${i}`), attrs: { type: 'button', 'aria-label': t(`music.note.${i}`) } });
     b.style.setProperty('--note', NOTE_COLORS[i]);
+    b.style.color = letters(NOTE_COLORS[i]);
     keys.append(b);
     return b;
   });
