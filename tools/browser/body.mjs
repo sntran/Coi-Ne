@@ -747,6 +747,9 @@ async function pairRound(size, game, level, things, play) {
   await setLook(page, POSES.two);
   const started = await pastSetup(page);
   const r = started ? await play(page) : { ok: false, info: 'no start' };
+  // At the end of a round, the test bodies jump back to their first places. No child can do that, and the tracker
+  // needs up to one second to find both of them again. A child that stays lost is an error.
+  await until(page, (sel) => document.querySelectorAll(sel).length === 2, things, 3000);
   const count = await page.locator(things).count();
   await shot(page, `${game}-two-${size}`);
   await ctx.close();
