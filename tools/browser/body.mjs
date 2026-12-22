@@ -881,13 +881,19 @@ async function pairRound(size, game, level, things, play) {
   await setLook(page, POSES.two);
   const started = await pastSetup(page);
   const r = started ? await play(page) : { ok: false, info: 'no start' };
-  // At the end of a round, the test bodies jump back to their first places. No child can do that, and the tracker
-  // needs up to one second to find both of them again (more on a slow computer). A child that stays lost is an error.
-  await until(page, (sel) => document.querySelectorAll(sel).length === 2, things, 9000);
+  // At the end of a round, the test bodies jump back to their first places. No child can do that, and for up to one
+  // second the app shows the old places and the new places. So there must be two children for longer than that.
+  await page.evaluate(() => { window.__twoSince = 0; });
+  const stay = await until(page, (sel) => {
+    const now = performance.now();
+    if (document.querySelectorAll(sel).length !== 2) window.__twoSince = 0;
+    else window.__twoSince ||= now;
+    return window.__twoSince && now - window.__twoSince > 1500;
+  }, things, 8000);
   const count = await page.locator(things).count();
   await shot(page, `${game}-two-${size}`);
   await ctx.close();
-  return { ok: r.ok && count === 2 && !errors.length, info: `children=${count} ${r.info} ${errors.join(' | ')}` };
+  return { ok: r.ok && stay && count === 2 && !errors.length, info: `children=${count} ${r.info} ${errors.join(' | ')}` };
 }
 
 /** One round of a game with touch. play(page, ended) plays until ended() is true. */
