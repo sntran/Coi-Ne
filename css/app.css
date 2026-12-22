@@ -2104,6 +2104,7 @@ svg { display: block; }
 .is-pad .pad-hover:not(svg *) { outline: 5px solid #ff9f1c; outline-offset: -2px; }
 .is-pad svg .pad-hover { stroke: #ff9f1c; stroke-width: 6px; paint-order: stroke; }
 .is-pad g.pad-hover circle { stroke: #ff9f1c; stroke-width: 1.6px; }
+.is-pad .dots-svg .pad-hover { stroke-width: 1.6px; }
 @media (prefers-reduced-motion: reduce) { .pad-finger svg { transition: none; } .pad-finger.is-bump svg { animation: none; } }
 
 /* Move games (js/core/bodystage.js): the camera picture fills the stage, as a mirror. A ring in the

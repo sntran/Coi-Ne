@@ -5,7 +5,7 @@ import { sfx } from '../core/sound.js';
 import { el, svgEl, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { gameLevel } from '../core/state.js';
-import { makeRound, tapDot, hitRadius } from '../logic/dots.js';
+import { makeRound, tapDot, hitRadius, PAD_RADIUS } from '../logic/dots.js';
 
 const INK = '#3b2a2a';
 
@@ -40,13 +40,14 @@ export function mount(screen) {
     }
     pts.forEach((p, i) => {
       const g = svgEl('g', { class: `dot ${i < state.next ? 'is-done' : ''} ${i === state.next ? 'is-next' : ''}`, transform: `translate(${p[0]} ${p[1]})` });
-      // The D-pad of a game controller jumps from dot to dot. Hold A to draw the line.
-      g.dataset.pad = '';
       if (i === state.next) g.append(svgEl('circle', { r: 6, class: 'dot-ring' }));
       g.append(svgEl('circle', { r: 2.8, fill: i < state.next ? '#3fa35b' : INK }));
       const label = svgEl('text', { x: p[0] > 50 ? 4 : -4, y: -4, 'text-anchor': p[0] > 50 ? 'start' : 'end', class: 'dot-num' });
       label.textContent = String(i + 1);
       g.append(label);
+      // The D-pad of a game controller jumps from dot to dot. Hold A to draw the line. The place of
+      // the finger is the middle of the dot, and the size of the number has no effect on it.
+      g.append(svgEl('circle', { r: PAD_RADIUS, fill: 'transparent', 'data-pad': '' }));
       svg.append(g);
     });
   }

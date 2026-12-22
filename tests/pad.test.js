@@ -5,6 +5,7 @@ import {
   TAP_BUTTONS, BACK_BUTTONS, SAY_BUTTONS, DIRECTIONS, DEAD_ZONE, REPEAT_AFTER, REPEAT_EVERY,
   anyDown, stickMove, strongerStick, repeatDue, pickTarget, nearestTarget,
 } from '../js/logic/pad.js';
+import { DESIGNS, PAD_RADIUS } from '../js/logic/dots.js';
 
 test('each button has one job', () => {
   const all = [...TAP_BUTTONS, ...BACK_BUTTONS, ...SAY_BUTTONS, ...Object.keys(DIRECTIONS).map(Number)];
@@ -169,4 +170,24 @@ test('a control in the cone of the direction comes before a near control at the 
   assert.equal(pickTarget({ x: 360, y: 700 }, 'up', rects, 0), 2);
   // With no control in the cone, the D-pad still goes to a control on that side.
   assert.equal(pickTarget({ x: 360, y: 700 }, 'up', rects.slice(0, 2), 0), 1);
+});
+
+test('the D-pad can go from each dot to each dot, in all the dot pictures', () => {
+  const r = PAD_RADIUS;
+  for (const design of Object.values(DESIGNS).flat()) {
+    const rects = design.points.map(([x, y]) => ({ x: x - r, y: y - r, w: 2 * r, h: 2 * r }));
+    design.points.forEach(([x, y], first) => {
+      const near = design.points.some(([a, b], i) => i !== first && Math.hypot(a - x, b - y) < r);
+      assert.ok(!near, `${design.id}: the circle of dot ${first + 1} covers a dot`);
+      const seen = new Set([first]);
+      for (const i of seen) {
+        const from = { x: design.points[i][0], y: design.points[i][1] };
+        for (const dir of ['up', 'down', 'left', 'right']) {
+          const next = pickTarget(from, dir, rects, i);
+          if (next >= 0) seen.add(next);
+        }
+      }
+      assert.equal(seen.size, design.points.length, `${design.id}: from dot ${first + 1}, the D-pad goes to ${seen.size} dots`);
+    });
+  }
 });

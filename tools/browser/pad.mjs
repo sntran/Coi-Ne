@@ -73,33 +73,54 @@ function controls(page) {
     const m = f && /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(f.style.transform);
     return m ? { x: Number(m[1]), y: Number(m[2]) } : null;
   });
+  /**
+   * The next D-pad button on the shortest way to an element, with the rules of the site.
+   * @returns {Promise<string>} a direction, 'on' (the ring is on the element), or '' (no way)
+   */
+  const way = (selector, nth) => page.evaluate(async ([sel, n]) => {
+    const el = document.querySelectorAll(sel)[n];
+    if (!el) return '';
+    const isIt = (t) => t === el || el.contains(t);
+    const ring = document.querySelector('.pad-hover');
+    if (ring && isIt(ring)) return 'on';
+    const pad = await import(new URL('js/core/gamepad.js', location.href).href);
+    const logic = await import(new URL('js/logic/pad.js', location.href).href);
+    const f = document.querySelector('.pad-finger');
+    const m = f && /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(f.style.transform);
+    if (!m) return 'down'; // The first press shows the finger.
+    const list = pad.targets();
+    const rects = pad.targetRects(list);
+    const seen = new Set([list.indexOf(ring)]);
+    const queue = [{ at: { x: Number(m[1]), y: Number(m[2]) }, i: list.indexOf(ring), first: '' }];
+    for (const { at, i, first } of queue) {
+      for (const dir of ['up', 'down', 'left', 'right']) {
+        const next = logic.pickTarget(at, dir, rects, i);
+        if (next < 0 || seen.has(next)) continue;
+        if (isIt(list[next])) return first || dir;
+        seen.add(next);
+        queue.push({ at: pad.aimAt(list[next]), i: next, first: first || dir });
+      }
+    }
+    return '';
+  }, [selector, nth]);
   /** Move the finger with the D-pad until the ring is on the element. */
   const goTo = async (selector, nth = 0) => {
+    let none = 0;
     for (let k = 0; k < 40; k++) {
-      const st = await page.evaluate(async ([sel, n]) => {
-        const el = document.querySelectorAll(sel)[n];
-        if (!el) return null;
-        const pad = await import(new URL('js/core/gamepad.js', location.href).href);
-        pad.targets();
-        const at = pad.aimAt(el);
-        const ring = document.querySelector('.pad-hover');
-        return { on: Boolean(ring && (ring === el || el.contains(ring))), cx: at.x, cy: at.y };
-      }, [selector, nth]);
-      if (!st) return false;
-      if (st.on) return true;
-      const f = await finger();
-      if (!f) { await press(DIR.down); continue; }
-      const dx = st.cx - f.x;
-      const dy = st.cy - f.y;
-      const order = Math.abs(dx) > Math.abs(dy) ? [dx > 0 ? 'right' : 'left', dy > 0 ? 'down' : 'up'] : [dy > 0 ? 'down' : 'up', dx > 0 ? 'right' : 'left'];
-      await press(DIR[order[0]]);
-      const g = await finger();
-      if (g && g.x === f.x && g.y === f.y) await press(DIR[order[1]]);
+      const dir = await way(selector, nth);
+      if (dir === 'on') return true;
+      if (!dir) {
+        // The screen can still change. Look again some times.
+        if (++none > 6) return false;
+        await wait(300);
+        continue;
+      }
+      await press(DIR[dir]);
       await wait(60);
     }
     return false;
   };
-  return { wait, set, press, finger, goTo };
+  return { wait, set, press, finger, way, goTo };
 }
 
 // Reach: each control can get the finger --------------------------------------------------------
@@ -266,23 +287,16 @@ const PLAYS = {
     if (!(await c.goTo('.dot.is-next'))) return 'the finger cannot go to the first dot';
     await c.set(A, true);
     await c.wait(200);
-    for (let k = 0; k < 3; k++) {
-      const st = await page.evaluate(() => {
-        const d = document.querySelector('.dot.is-next');
-        if (!d) return null;
-        const r = d.getBoundingClientRect();
-        return { cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
-      });
-      if (!st) break;
-      const f = await c.finger();
-      const dir = Math.abs(st.cx - f.x) > Math.abs(st.cy - f.y) ? (st.cx > f.x ? 'right' : 'left') : (st.cy > f.y ? 'down' : 'up');
-      await c.press(DIR[dir], 60);
+    for (let k = 0; k < 24 && (await done()) < 4; k++) {
+      const dir = await c.way('.dot.is-next', 0);
+      if (!dir) return 'the finger cannot go to the next dot';
+      if (dir !== 'on') await c.press(DIR[dir], 90);
       await c.wait(300);
     }
     await c.set(A, false);
     await c.wait(500);
     const n = await done();
-    return n >= 2 ? null : `only ${n} dots are joined`;
+    return n >= 4 ? null : `only ${n} dots are joined`;
   },
   // Tô màu: choose a color with A, then press A on a part of the picture.
   async coloring(page, c) {

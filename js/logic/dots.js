@@ -6,6 +6,10 @@ import { DESIGNS } from './dots-data.js';
 
 export { DESIGNS };
 
+// The circle around a dot that the D-pad of a game controller goes to. With this size, the D-pad can
+// go to each dot of each picture (a test makes sure of it), and no circle covers a dot beside it.
+export const PAD_RADIUS = 8;
+
 export function makeRound(level, rand = Math.random, lastId = null) {
   const list = DESIGNS[level >= 2 ? 2 : 1];
   const choices = list.length > 1 ? list.filter((d) => d.id !== lastId) : list;
