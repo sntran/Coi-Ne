@@ -5,6 +5,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
+import { cut, disc, crayon } from '../core/paper.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { createRound, throwBall, pickStick, needed, stickLayout, STICKS } from '../logic/choichuyen.js';
@@ -17,12 +18,9 @@ const STORY = [
 ];
 
 const BALL = `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="50" r="40" fill="#ee5a52" stroke="#4f3540" stroke-width="5"/>
-  <path d="M13 42 Q50 74 87 42 M24 25 Q50 46 76 25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
-  <path d="M34 19 Q42 15 50 15" fill="none" stroke="#ffb3ab" stroke-width="6" stroke-linecap="round"/></svg>`;
+  ${disc(50, 50, 41, 'red')}${crayon('M13 44 Q50 76 87 44 M22 26 Q50 48 78 26', 'white', 6)}${crayon('M30 82 Q50 92 70 82', 'orange', 5)}</svg>`;
 const STICK = `<svg viewBox="0 0 140 30" aria-hidden="true">
-  <rect x="4" y="8" width="132" height="14" rx="7" fill="#d9b36a" stroke="#4f3540" stroke-width="4"/>
-  <path d="M20 13 H60" stroke="#f3dca6" stroke-width="3" stroke-linecap="round"/></svg>`;
+  ${cut('M4 9 L136 8 L137 21 L4 22 Z', 'wood')}${crayon('M14 14 H64 M78 15 H124', 'straw', 2.6)}</svg>`;
 
 export function mount(screen) {
   const level = gameLevel('choichuyen');

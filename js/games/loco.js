@@ -5,6 +5,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
+import { disc, crayon } from '../core/paper.js';
 import { playStory } from '../core/story.js';
 import { mascot } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
@@ -15,9 +16,7 @@ const STORY = [
   { scene: 'loco', key: 'story.loco.2' },
   { scene: 'soi', key: 'story.loco.3' },
 ];
-const PEBBLE = `<svg viewBox="0 0 60 50" aria-hidden="true">
-  <ellipse cx="30" cy="27" rx="24" ry="19" fill="#aab8cc" stroke="#4f3540" stroke-width="4"/>
-  <path d="M18 18 q8 -6 18 -4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/></svg>`;
+const PEBBLE = `<svg viewBox="0 0 60 50" aria-hidden="true">${disc(30, 27, 24, 'tan', { ry: 19 })}${crayon('M16 22 q10 -9 24 -5 M20 33 q10 5 20 1', 'straw', 3.4)}</svg>`;
 
 export function mount(screen) {
   const level = gameLevel('loco');

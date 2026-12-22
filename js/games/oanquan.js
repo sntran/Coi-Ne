@@ -1,9 +1,11 @@
 // Folk game 8: Ô ăn quan. The child plays against Sỏi.
 
-import { kidHead } from '../core/kids.js';
+import { kidFace } from '../core/puppet.js';
+import { PAPER, cut, wax } from '../core/paper.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, onTap, iconButton, answer, wait, burst, reloadGame } from '../core/ui.js';
+import { roughPath } from '../logic/paper.js';
 import { mascot, setExpression } from '../core/mascot.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
@@ -11,7 +13,7 @@ import {
   createGame, playMove, chooseMove, owner, isQuan, next, score, sideIsEmpty, LEVEL_RULES, soiSkill,
 } from '../logic/oanquan.js';
 
-const INK = '#4f3540';
+const INK = PAPER.ink;
 const STORY = [
   { scene: 'village', key: 'story.oanquan.1' },
   { scene: 'oanquan', key: 'story.oanquan.2' },
@@ -31,7 +33,17 @@ function center(i) {
   return { x: b.x + 50, y: b.y + 50 };
 }
 
-const PEBBLE_COLORS = ['#9aa6b4', '#b5a48f', '#8e9bab', '#c2b39b', '#a7b3c1', '#9c8f7e'];
+// The board: a sheet of paper on the ground, the two half circles, and the lines of the squares in crayon.
+const QUAN = ['M110 60 A100 100 0 0 0 110 260 Z', 'M610 60 A100 100 0 0 1 610 260 Z'];
+const CHALK = `${roughPath('M110 60 L610 60 M110 160 L610 160 M110 260 L610 260 M110 60 L110 260 M210 60 L210 260 M310 60 L310 260 M410 60 L410 260 M510 60 L510 260 M610 60 L610 260', { size: 0.9, step: 14 })} M110 60 A100 100 0 0 0 110 260 M610 60 A100 100 0 0 1 610 260`;
+const SHEET = cut('M110 48 L610 48 C684 52 722 104 722 160 C722 216 684 268 610 272 L110 272 C36 268 -2 216 -2 160 C-2 104 36 52 110 48 Z', 'cream', { step: 16, high: 2 });
+function ground() {
+  const g = svgEl('g');
+  g.innerHTML = SHEET;
+  return g;
+}
+
+const PEBBLE_COLORS = ['stone', 'tan', 'pale', 'brown', 'stone', 'sea'].map((name) => PAPER[name]);
 function pebbles(i, count, fresh = false) {
   const c = center(i);
   const g = svgEl('g', { class: 'oaq-pebbles' });
@@ -44,8 +56,8 @@ function pebbles(i, count, fresh = false) {
     const y = c.y + Math.sin(a) * Math.min(r, 40) + (isQuan(i) ? offset * (k % 2 ? 1 : -1) * 0.5 : 0);
     // The pebble that just fell into the square pops.
     const isNew = fresh && k === count - 1;
-    g.append(svgEl('ellipse', {
-      cx: x.toFixed(1), cy: y.toFixed(1), rx: 7.5, ry: 6, fill: PEBBLE_COLORS[(k + i) % PEBBLE_COLORS.length], stroke: INK, 'stroke-width': 1.5,
+    g.append(svgEl('ellipse', { cx: (x + 0.6).toFixed(1), cy: (y + 1.8).toFixed(1), rx: 7.5, ry: 6, fill: INK, opacity: 0.25 }), svgEl('ellipse', {
+      cx: x.toFixed(1), cy: y.toFixed(1), rx: 7.5, ry: 6, fill: PEBBLE_COLORS[(k + i) % PEBBLE_COLORS.length],
       class: isNew ? 'oaq-new' : null,
     }));
   }
@@ -71,8 +83,9 @@ export function mount(screen) {
   const handText = svgEl('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 24, 'font-weight': 900, fill: INK });
   const handFace = svgEl('g', {}, [handText]);
   const handG = svgEl('g', { class: 'oaq-hand', transform: 'translate(360 160)' }, [
-    svgEl('circle', { r: 27, class: 'oaq-hand-ring', 'stroke-width': 5 }),
-    svgEl('ellipse', { cx: 0, cy: 16, rx: 9, ry: 7, fill: '#9aa6b4', stroke: INK, 'stroke-width': 1.5 }),
+    svgEl('circle', { r: 30, class: 'oaq-hand-ring' }),
+    svgEl('circle', { r: 24, fill: PAPER.white }),
+    svgEl('ellipse', { cx: 0, cy: 16, rx: 9, ry: 7, fill: PAPER.stone }),
     handFace,
   ]);
   const rootG = svgEl('g', {}, [cellsG, handG]);
@@ -91,8 +104,7 @@ export function mount(screen) {
   screen.tools.replaceChildren(iconButton('again', 'ui.again', () => restart(), 'tool-btn'));
 
   function kidIcon() {
-    return `<svg viewBox="0 0 80 80">${'<g transform="translate(40 44) scale(0.95)">'}
-      ${kidHead({ x: 0, y: -2, r: 26, hair: 'buns' })}</g></svg>`;
+    return kidFace('na');
   }
 
   function pocket(node, player) {
@@ -114,21 +126,22 @@ export function mount(screen) {
     g.replaceChildren();
     // The board is drawn on the ground.
     const mark = (i) => (trail.has(i) ? ` is-${trail.get(i)}` : '');
-    g.append(svgEl('path', { d: 'M110 60 A100 100 0 0 0 110 260 Z', class: `oaq-quan${mark(0)}`, fill: '#e8c38f', stroke: INK, 'stroke-width': 4 }));
-    g.append(svgEl('path', { d: 'M610 60 A100 100 0 0 1 610 260 Z', class: `oaq-quan${mark(6)}`, fill: '#e8c38f', stroke: INK, 'stroke-width': 4 }));
+    g.append(ground(), svgEl('path', { d: QUAN[0], class: `oaq-quan${mark(0)}`, fill: PAPER.straw }), svgEl('path', { d: QUAN[1], class: `oaq-quan${mark(6)}`, fill: PAPER.straw }));
     for (let i = 0; i < 12; i++) {
       if (isQuan(i)) continue;
       const b = cellBox(i);
       const mine = owner(i) === 0;
       const pick = soiChoice && soiChoice.pos === i ? ' is-soi-pick' : '';
       const cell = svgEl('g', { class: `oaq-cell ${mine ? 'is-mine' : ''} ${selected === i ? 'is-selected' : ''}${mark(i)}${pick}`, 'data-pos': i });
-      cell.append(svgEl('rect', { x: b.x, y: b.y, width: b.w, height: b.h, fill: mine ? '#f6dcb4' : '#f1d3a6', stroke: INK, 'stroke-width': 4 }));
+      cell.append(svgEl('rect', { x: b.x, y: b.y, width: b.w, height: b.h, class: 'oaq-square', fill: PAPER.straw }));
       g.append(cell);
     }
+    g.append(svgEl('path', { d: CHALK, class: 'oaq-chalk', fill: 'none', stroke: wax('brown'), 'stroke-width': 5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
     for (let i = 0; i < 12; i++) {
       const c = center(i);
       if (isQuan(i) && view.stones[i]) {
-        g.append(svgEl('ellipse', { cx: c.x + (i === 0 ? -8 : 8), cy: c.y, rx: 26, ry: 20, fill: '#7d8ca3', stroke: INK, 'stroke-width': 2.5, class: 'oaq-big' }));
+        g.append(svgEl('ellipse', { cx: c.x + (i === 0 ? -7 : 9), cy: c.y + 4, rx: 26, ry: 20, fill: INK, opacity: 0.25, class: 'oaq-big' }));
+        g.append(svgEl('ellipse', { cx: c.x + (i === 0 ? -8 : 8), cy: c.y, rx: 26, ry: 20, fill: PAPER.sea, class: 'oaq-big' }));
       }
       g.append(pebbles(i, view.cells[i], fresh === i));
       const n = view.cells[i];
@@ -136,7 +149,7 @@ export function mount(screen) {
         const bx = isQuan(i) ? c.x + (i === 0 ? -30 : 30) : cellBox(i).x + 86;
         const by = isQuan(i) ? c.y - 58 : cellBox(i).y + 14;
         const badge = svgEl('g', { class: 'oaq-num', transform: `translate(${bx} ${by})${isV ? ' rotate(-90)' : ''}` });
-        badge.append(svgEl('circle', { r: 14, fill: '#fff', stroke: INK, 'stroke-width': 2 }));
+        badge.append(svgEl('circle', { r: 14.5, fill: PAPER.white }));
         const tx = svgEl('text', { 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': 17, 'font-weight': 800, fill: INK });
         tx.textContent = String(n);
         badge.append(tx);
@@ -150,8 +163,8 @@ export function mount(screen) {
       const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
       const arrow = svgEl('g', { class: 'oaq-arrow is-soi', transform: `translate(${to.x} ${to.y}) rotate(${angle})` });
       const pulse = svgEl('g', { class: 'oaq-arrow-pulse' });
-      pulse.append(svgEl('circle', { r: 40, fill: '#7d8ca3', stroke: '#fff', 'stroke-width': 5 }));
-      pulse.append(svgEl('path', { d: 'M-18 0 H16 M4 -14 L18 0 L4 14', fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+      pulse.append(svgEl('circle', { r: 40, fill: PAPER.stone, stroke: PAPER.white, 'stroke-width': 5 }));
+      pulse.append(svgEl('path', { d: 'M-18 0 H16 M4 -14 L18 0 L4 14', fill: 'none', stroke: PAPER.white, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
       arrow.append(pulse);
       g.append(arrow);
     }
@@ -162,8 +175,8 @@ export function mount(screen) {
         const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
         const arrow = svgEl('g', { class: 'oaq-arrow', transform: `translate(${to.x} ${to.y}) rotate(${angle})` });
         const pulse = svgEl('g', { class: 'oaq-arrow-pulse' });
-        pulse.append(svgEl('circle', { r: 44, fill: '#7fcc78', stroke: '#fff', 'stroke-width': 5 }));
-        pulse.append(svgEl('path', { d: 'M-18 0 H16 M4 -14 L18 0 L4 14', fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+        pulse.append(svgEl('circle', { r: 44, fill: PAPER.green, stroke: PAPER.white, 'stroke-width': 5 }));
+        pulse.append(svgEl('path', { d: 'M-18 0 H16 M4 -14 L18 0 L4 14', fill: 'none', stroke: PAPER.white, 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
         arrow.append(pulse);
         onTap(arrow, () => chooseDir(dir));
         g.append(arrow);

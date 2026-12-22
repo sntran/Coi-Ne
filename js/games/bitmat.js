@@ -5,12 +5,12 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, bleat, hasSound } from '../core/sound.js';
 import { el, answer, wait, reloadGame, burst } from '../core/ui.js';
+import { PAPER, cut, disc, strip, crayon } from '../core/paper.js';
 import { playStory } from '../core/story.js';
 import { mascot } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, nearness, bleatGap, bleatGain, bleatPan, nearestGoat, isOnGoat, catchGoat } from '../logic/bitmat.js';
 
-const INK = '#4f3540';
 const STORY = [
   { scene: 'bitmat', key: 'story.bitmat.1' },
   { scene: 'bitmatCall', key: 'story.bitmat.2' },
@@ -22,15 +22,14 @@ const HOLD_MS = 700;
 const HINT_MS = 25000;
 
 const GOAT = `<svg viewBox="0 0 120 100" aria-hidden="true">
-  <path d="M30 34 Q22 14 34 8 M44 32 Q44 12 56 10" fill="none" stroke="#ab7850" stroke-width="6" stroke-linecap="round"/>
-  <ellipse cx="72" cy="62" rx="34" ry="22" fill="#fff" stroke="${INK}" stroke-width="4"/>
-  <path d="M50 80 V94 M62 82 V96 M84 82 V96 M96 80 V94" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
-  <path d="M104 56 q12 -4 10 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-  <path d="M24 36 Q20 60 34 66 Q48 70 52 50 Q54 34 40 30 Q28 28 24 36 Z" fill="#fff" stroke="${INK}" stroke-width="4"/>
-  <path d="M30 64 q2 12 -4 16" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-  <path d="M22 40 l-12 -4 q2 8 12 10" fill="#fff" stroke="${INK}" stroke-width="3"/>
-  <circle cx="38" cy="44" r="3.5" fill="${INK}"/><ellipse cx="30" cy="58" rx="4" ry="2.5" fill="#f5a3b5"/>
-</svg>`;
+  ${strip('M30 36 Q20 20 26 8', 'wood', 6)}${strip('M44 32 Q44 16 54 8', 'wood', 6)}
+  ${cut('M46 74 L54 74 L53 95 L46 95 Z M60 78 L68 78 L67 97 L60 97 Z M82 78 L90 78 L90 97 L83 97 Z M95 72 L103 72 L103 95 L96 95 Z', 'pale')}
+  ${cut('M100 50 C108 42 116 44 116 52 C114 60 106 62 102 60 Z', 'white')}${disc(72, 62, 35, 'white', { ry: 22 })}
+  ${cut('M50 34 L64 30 C66 38 60 46 52 46 Z', 'white')}${cut('M24 34 C20 58 24 68 36 69 C48 69 54 58 54 44 C54 32 46 28 38 28 C30 28 26 30 24 34 Z', 'white')}
+  ${cut('M29 64 L40 67 C39 76 34 82 29 85 C30 78 30 72 29 64 Z', 'pale')}
+  ${crayon('M62 54 q6 6 12 0 q6 6 12 0 M66 66 q6 6 12 0 q6 6 12 0', 'pale', 3.4, 0.4)}
+  <circle cx="33" cy="46" r="2.9" fill="${PAPER.ink}"/><circle cx="44" cy="46" r="2.9" fill="${PAPER.ink}"/>
+  ${disc(36, 60, 4.6, 'pink', { ry: 3, flat: true })}</svg>`;
 
 export function mount(screen) {
   const level = gameLevel('bitmat');

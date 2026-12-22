@@ -7,38 +7,32 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
-import { kidHead, LINE, SKIN } from '../core/kids.js';
+import { childHead, LOOKS } from '../core/puppet.js';
+import { cut, disc, strip, crayon } from '../core/paper.js';
 import { songWords, makeGame, tapLeg } from '../logic/nuna.js';
 
-const INK = LINE;
 const LINE_KEYS = Array.from({ length: 10 }, (_, i) => `dongdao.nuna.${i + 1}`);
 const STORY = [
   { scene: 'nuna', key: 'story.nuna.1' },
   { scene: 'nunaSing', key: 'story.nuna.2' },
   { scene: 'soi', key: 'story.nuna.3' },
 ];
-const KIDS = [
-  { shirt: '#ee5a52', pants: '#3f6fd8', hair: 'buns' },
-  { shirt: '#3fa35b', pants: '#ab7850', hair: 'short' },
-  { shirt: '#a277e6', pants: '#3f6fd8', hair: 'bob' },
-  { shirt: '#f0a23a', pants: '#2f8f8a', hair: 'short' },
-];
+const KIDS = ['na', 'ti', 'mi', 'su'];
 
-function bodyMarkup(kid) {
+function bodyMarkup(look) {
+  const c = LOOKS[look];
   return `<svg viewBox="-50 -40 100 90" aria-hidden="true">
-    <path d="M-20 22 L-36 44 M20 22 L36 44" stroke="${SKIN}" stroke-width="9" stroke-linecap="round"/>
-    <rect x="-22" y="14" width="44" height="36" rx="12" fill="${kid.shirt}" stroke="${INK}" stroke-width="3"/>
-    <path d="M-14 26 V42" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.4"/>
-    ${kidHead({ x: 0, y: -8, r: 21, hair: kid.hair })}
+    ${strip('M-18 24 L-36 42', 'skin', 8.5)}${strip('M18 24 L36 42', 'skin', 8.5)}
+    ${cut('M-18 14 L18 14 L23 50 L-23 50 Z', c.shirt)}${crayon('M-18 32 H18 M-19 40 H19', c.trim, 4)}
+    ${childHead({ x: 0, y: -8, r: 24, look })}
   </svg>`;
 }
 
-function legMarkup(kid) {
+/** A leg that lies on the ground: the shorts, the knee, and a foot with no shoe. */
+function legMarkup(look) {
   return `<svg viewBox="0 0 40 120" aria-hidden="true">
-    <rect x="8" y="0" width="24" height="96" rx="12" fill="${kid.pants}" stroke="${INK}" stroke-width="3"/>
-    <path d="M14.5 12 V84" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
-    <ellipse cx="20" cy="104" rx="15" ry="11" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
-    <path d="M10 100 h20" stroke="#e8b08e" stroke-width="2" stroke-linecap="round"/>
+    ${cut('M11 34 L29 34 L28 96 L12 96 Z', 'skin')}${cut('M7 0 L33 0 L32 44 L8 44 Z', LOOKS[look].pants)}
+    ${disc(20, 103, 14, 'skin', { ry: 12 })}${crayon('M13 60 q7 5 14 0 M11 97 v-6 M16 94 v-6 M21 93 v-6 M26 95 v-6', 'tan', 2.2, 0.3)}
   </svg>`;
 }
 

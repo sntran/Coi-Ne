@@ -4,8 +4,9 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
-import { kidBust, handMarkup, NA } from '../core/kids.js';
+import { kidFace, kidHand } from '../core/puppet.js';
 import { picture } from '../core/images.js';
+import { cut, crayon } from '../core/paper.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, isCorrect } from '../logic/taptamvong.js';
@@ -18,13 +19,10 @@ const STORY = [
 
 // A rice bowl (chén) that stands upside down: the foot of the bowl is at the top.
 const CUP = `<svg viewBox="0 0 100 90" aria-hidden="true">
-  <path d="M35 26 V16 H65 V26 Z" fill="#fff" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M4 82 C4 50 14 28 34 25 H66 C86 28 96 50 96 82 Z" fill="#fff" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M5.6 68 Q50 76 94.4 68 M7.6 59 Q50 66 92.4 59" fill="none" stroke="#5b9bd8" stroke-width="4" stroke-linecap="round"/>
-  <path d="M34 40 q4 -8 8 0 q-4 6 -8 0 M58 40 q4 -8 8 0 q-4 6 -8 0 M46 34 q4 -8 8 0 q-4 6 -8 0" fill="#5b9bd8"/>
-  <path d="M3 82 H97" stroke="#4f3540" stroke-width="6" stroke-linecap="round"/></svg>`;
+  ${cut('M35 15 L65 15 L67 28 L33 28 Z', 'pale')}${cut('M4 84 C4 50 14 28 34 24 L66 24 C86 28 96 50 96 84 Z', 'white')}
+  ${crayon('M7 71 Q50 79 93 71 M10 61 Q50 68 90 61', 'sea', 3.6)}${crayon('M32 42 q5 -9 10 0 q-5 7 -10 0 M58 42 q5 -9 10 0 q-5 7 -10 0 M45 35 q5 -9 10 0 q-5 7 -10 0', 'sea', 3, 0.3)}</svg>`;
 // The faces of Na.
-const MOODS = { happy: 'happy', curious: 'smile', thinking: 'wait' };
+const MOODS = { happy: 'open', curious: 'smile', thinking: 'calm' };
 
 export function mount(screen) {
   const level = gameLevel('taptamvong');
@@ -35,7 +33,7 @@ export function mount(screen) {
   let accepting = false;
 
   const na = el('div', { class: 'ttv-kid' });
-  const showMood = (name) => { na.innerHTML = kidBust({ ...NA, mood: MOODS[name] }); };
+  const showMood = (name) => { na.innerHTML = kidFace('na', MOODS[name]); };
   showMood('happy');
   const table = el('div', { class: 'ttv-table' });
   const rhyme = el('div', { class: 'rhyme-text', attrs: { lang: 'vi' } });
@@ -58,7 +56,7 @@ export function mount(screen) {
         attrs: { type: 'button', 'aria-label': t(round.cups ? 'taptamvong.cup' : 'taptamvong.hand') },
       });
       const candy = picture('candy', 'ttv-candy');
-      const cover = el('div', { class: 'ttv-cover', html: round.cups ? CUP : handMarkup(false) });
+      const cover = el('div', { class: 'ttv-cover', html: round.cups ? CUP : kidHand(false) });
       item.append(candy, cover);
       item.dataset.hasCandy = String(k === round.start);
       onTap(item, () => choose(item));
@@ -71,7 +69,7 @@ export function mount(screen) {
 
   function open(item, isOpen) {
     item.classList.toggle('is-open', isOpen);
-    if (!round.cups) item.querySelector('.ttv-cover').innerHTML = handMarkup(isOpen);
+    if (!round.cups) item.querySelector('.ttv-cover').innerHTML = kidHand(isOpen);
   }
 
   async function swapAll() {

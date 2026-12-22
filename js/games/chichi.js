@@ -6,12 +6,11 @@ import { speak, speakAll, stopSpeech } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
+import { cut, disc, crayon } from '../core/paper.js';
 import { mascot, setExpression } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { LINES, makeRound, lift } from '../logic/chichi.js';
 
-const INK = '#4f3540';
-const SKIN = '#ffd9b8';
 const STORY = [
   { scene: 'chichi', key: 'story.chichi.1' },
   { scene: 'chichi', key: 'story.chichi.2' },
@@ -26,18 +25,22 @@ const FINGERS = [
   [52, 150, -64, 50, 28],
 ];
 
+/** A finger that points up from (x, y). */
+const finger = (x, y, len, w) => {
+  const [l, r, top] = [x - w / 2, x + w / 2, y - len];
+  return `${cut(`M${l} ${y + 14} L${l + 1} ${top + 12} C${l + 1} ${top - 3} ${r - 1} ${top - 3} ${r - 1} ${top + 12} L${r} ${y + 14} Z`, 'skin')}
+    ${crayon(`M${x - w / 4} ${top + 12} q${w / 4} -6 ${w / 2} 0`, 'white', 3, 0.3)}${crayon(`M${x - w / 4} ${y - len / 2} h${w / 2}`, 'tan', 2.4, 0.3)}`;
+};
+
 function handMarkup() {
   const fingers = FINGERS.map(([x, y, a, len, w]) => `<g transform="rotate(${a} ${x} ${y})">
-      <g class="chichi-finger" style="transform-origin: ${x}px ${y}px">
-        <rect x="${x - w / 2}" y="${y - len}" width="${w}" height="${len + 14}" rx="${w / 2}" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-        <path d="M${x - w / 4} ${y - len + 12} h${w / 2}" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
-      </g></g>`).join('');
+      <g class="chichi-finger" style="transform-origin: ${x}px ${y}px">${finger(x, y, len, w)}</g></g>`).join('');
   return `<svg viewBox="0 0 200 230" aria-hidden="true">
-    <path d="M70 214 Q66 196 64 188 L136 188 Q134 198 130 214 Z" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-    <ellipse cx="102" cy="144" rx="64" ry="58" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
-    <path d="M62 126 Q100 112 140 124 M66 150 Q96 140 128 152" fill="none" stroke="#d9a07e" stroke-width="3" stroke-linecap="round"/>
-    <circle class="chichi-spot" cx="102" cy="150" r="20" fill="none" stroke="#ee5a52" stroke-width="3" stroke-dasharray="6 6"/>
-    <circle class="chichi-tip" cx="102" cy="150" r="14" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/>
+    ${cut('M70 216 C67 200 65 194 63 186 L137 186 C135 196 133 204 130 216 Z', 'skin')}
+    ${disc(102, 144, 64, 'skin', { ry: 58 })}
+    ${crayon('M62 126 Q100 112 140 124 M64 156 Q74 176 92 188 M150 146 Q146 170 128 184', 'tan', 3)}
+    <g class="chichi-spot">${crayon('M102 130 C115 130 122 139 122 150 C122 161 114 170 102 170 C90 170 82 161 82 150 C82 139 90 130 102 130', 'red', 4)}</g>
+    <g class="chichi-tip">${disc(102, 150, 15, 'tan')}</g>
     ${fingers}
   </svg>`;
 }

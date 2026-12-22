@@ -4,7 +4,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, wait, langBadge, celebrate } from '../core/ui.js';
-import { kidBust, TI } from '../core/kids.js';
+import { kidFace } from '../core/puppet.js';
 import { picture } from '../core/images.js';
 import { playStory } from '../core/story.js';
 import { HANDS, outcome, reasonKey, friendHand } from '../logic/oantuti.js';
@@ -16,14 +16,14 @@ const STORY = [
   { scene: 'oantuti', key: 'story.oantuti.3' },
 ];
 
-const MOODS = { happy: 'happy', curious: 'smile', thinking: 'wait' };
+const MOODS = { happy: 'open', curious: 'smile', thinking: 'calm' };
 
 export function mount(screen) {
   let alive = true;
   let accepting = false;
 
   const ti = el('div', { class: 'ott-kid' });
-  const showMood = (name) => { ti.innerHTML = kidBust({ ...TI, mood: MOODS[name] }); };
+  const showMood = (name) => { ti.innerHTML = kidFace('ti', MOODS[name]); };
   showMood('happy');
   const tiHandBox = el('div', { class: 'ott-hand is-ti' }, [picture('rock')]);
   const kidHandBox = el('div', { class: 'ott-hand is-kid' }, [picture('rock')]);

@@ -3,7 +3,7 @@
 // 2. The talk with the doctor: "Con lên mấy?" The child answers 1, 2, 3, … 10.
 // 3. The chase: the head follows the finger, and the doctor runs to the tail.
 
-import { kidHead, LINE, SKIN } from '../core/kids.js';
+import { kidSmall } from '../core/puppet.js';
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
@@ -13,41 +13,14 @@ import { mascotMarkup } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught, chaseTime, doctorSpeed } from '../logic/rongran.js';
 
-const INK = LINE;
 const STORY = [
   { scene: 'rongran', key: 'story.rongran.1' },
   { scene: 'rongranDoctor', key: 'story.rongran.2' },
   { scene: 'rongranSoi', key: 'story.rongran.3' },
 ];
-const FRIENDS = [
-  { shirt: '#ee5a52', hair: 'buns' },
-  { shirt: '#3fa35b', hair: 'short' },
-  { shirt: '#f58fb8', hair: 'bob' },
-  { shirt: '#a277e6', hair: 'short' },
-];
+const FRIENDS = ['na', 'ti', 'mi', 'su'];
 // Where the friends wait before they join, in parts of the yard.
 const WAIT_AT = [[0.18, 0.22], [0.5, 0.18], [0.2, 0.8], [0.5, 0.84]];
-
-function kidMarkup({ shirt, hair }) {
-  return `<svg viewBox="-34 -40 68 104" aria-hidden="true">
-    <path d="M-9 44 L-10 60 M9 44 L10 60" stroke="#3f6fd8" stroke-width="9" stroke-linecap="round"/>
-    <path d="M-16 18 L-28 30 M16 18 L28 30" stroke="${SKIN}" stroke-width="7" stroke-linecap="round"/>
-    <rect x="-17" y="12" width="34" height="36" rx="11" fill="${shirt}" stroke="${INK}" stroke-width="3"/>
-    ${kidHead({ x: 0, y: -8, r: 20, hair })}
-  </svg>`;
-}
-
-function doctorMarkup() {
-  return `<svg viewBox="-40 -52 80 118" aria-hidden="true">
-    <path d="M-10 46 L-11 62 M10 46 L11 62" stroke="#ab7850" stroke-width="10" stroke-linecap="round"/>
-    <path d="M-18 18 L-32 34 M18 18 L32 34" stroke="${SKIN}" stroke-width="8" stroke-linecap="round"/>
-    <rect x="-20" y="10" width="40" height="40" rx="12" fill="#f4ecd8" stroke="${INK}" stroke-width="3"/>
-    ${kidHead({ x: 0, y: -8, r: 20, hair: 'none', mood: 'calm' })}
-    <path d="M-12 2 Q0 26 12 2 Q0 8 -12 2 Z" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
-    <path d="M-30 -22 L0 -44 L30 -22 Z" fill="#ecc98f" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M-12 -17 h7 M5 -17 h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-  </svg>`;
-}
 
 export function mount(screen) {
   const level = gameLevel('rongran');
@@ -60,11 +33,11 @@ export function mount(screen) {
 
   const yard = el('div', { class: 'rr-yard' });
   const head = el('div', { class: 'rr-member rr-head', html: mascotMarkup('happy') });
-  const doctor = el('div', { class: 'rr-member rr-doctor', html: doctorMarkup(), attrs: { 'aria-label': t('rongran.doctor'), role: 'img' } });
+  const doctor = el('div', { class: 'rr-member rr-doctor', html: kidSmall('thay', 'calm'), attrs: { 'aria-label': t('rongran.doctor'), role: 'img' } });
   const bubble = el('div', { class: 'rr-bubble', attrs: { lang: 'vi' } });
   const panel = el('div', { class: 'rr-panel' });
   const timeBar = el('div', { class: 'rr-time' }, [el('span')]);
-  const friends = FRIENDS.map((f) => el('button', { class: 'rr-member rr-friend', html: kidMarkup(f), attrs: { type: 'button', 'aria-label': t('rongran.friend') } }));
+  const friends = FRIENDS.map((f) => el('button', { class: 'rr-member rr-friend', html: kidSmall(f), attrs: { type: 'button', 'aria-label': t('rongran.friend') } }));
   yard.append(timeBar, doctor, head, ...friends, bubble, panel);
   screen.stage.replaceChildren(el('div', { class: 'rr-layout' }, [yard]));
 
