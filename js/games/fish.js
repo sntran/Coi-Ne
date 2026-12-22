@@ -7,20 +7,20 @@ import { speak, speakAll, stopSpeech } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
 import { picture } from '../core/images.js';
+import { PAPER, cut, disc, strip, crayon } from '../core/paper.js';
 import { mascot, setExpression } from '../core/mascot.js';
 import { gameLevel } from '../core/state.js';
 import { KID, SOI, deal, ask, goFish, isDone, mustFish, soiAsks, has, goodGame } from '../logic/fish.js';
 
-const INK = '#4f3540';
+/** A small fish in the pond. */
+const swimmer = (x, y, paper, line) => `${cut(`M${x} ${y} C${x + 6} ${y - 10} ${x + 18} ${y - 10} ${x + 24} ${y - 1} L${x + 34} ${y - 8} L${x + 33} ${y + 9} L${x + 24} ${y + 2} C${x + 18} ${y + 10} ${x + 6} ${y + 10} ${x} ${y} Z`, paper, { step: 4, rough: 0.5 })}${crayon(`M${x + 13} ${y - 5} v10 M${x + 19} ${y - 4} v8`, line, 2, 0.2)}<circle cx="${x + 6.5}" cy="${y - 1}" r="1.6" fill="${PAPER.ink}"/>`;
 const POND = `<svg viewBox="0 0 160 100" aria-hidden="true">
-  <ellipse cx="80" cy="56" rx="76" ry="40" fill="#8ad6fb" stroke="${INK}" stroke-width="4"/>
-  <ellipse cx="80" cy="60" rx="58" ry="26" fill="#6cc0e8"/>
-  <path d="M40 58 q10 -10 20 0 q-10 10 -20 0 Z M60 58 l8 -6 v12 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M96 66 q10 -10 20 0 q-10 10 -20 0 Z M116 66 l8 -6 v12 Z" fill="#ffd166" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-  <path d="M84 46 q6 -6 12 0 M30 44 q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-  <path d="M132 6 L104 54" stroke="#ab7850" stroke-width="5" stroke-linecap="round"/><path d="M104 54 V70" stroke="${INK}" stroke-width="2"/></svg>`;
-const ROD = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M8 58 L46 8" stroke="#ab7850" stroke-width="6" stroke-linecap="round"/>
-  <path d="M46 8 Q58 20 54 40" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M48 44 q6 -6 12 0 q-6 6 -12 0 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5"/></svg>`;
+  ${disc(80, 57, 76, 'leaf', { ry: 40, step: 9 })}${disc(80, 57, 67, 'blue', { ry: 33, step: 8, flat: true })}
+  ${crayon('M34 44 q6 -5 12 0 q6 5 12 0 M96 78 q6 -5 12 0 q6 5 12 0 M116 44 q5 -5 10 0', 'white', 2.8, 0.4)}
+  ${swimmer(38, 62, 'orange', 'yellow')}${swimmer(84, 52, 'yellow', 'orange')}${disc(66, 80, 9, 'green', { ry: 5, flat: true })}
+  ${strip('M136 6 L108 44', 'brown', 5)}<path d="M108 44 V66" stroke="${PAPER.ink}" stroke-width="1.6"/></svg>`;
+const ROD = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true">${strip('M8 58 L46 8', 'brown', 5.5)}
+  <path d="M46 8 Q58 20 54 38" fill="none" stroke="${PAPER.ink}" stroke-width="2"/>${swimmer(37, 46, 'orange', 'yellow')}</svg>`;
 
 const animal = (kind) => ({ key: `pic.${kind}` });
 

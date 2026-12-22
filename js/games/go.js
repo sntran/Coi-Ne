@@ -8,6 +8,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, tryAgain, wait, reloadGame } from '../core/ui.js';
+import { PAPER, cut, crayon } from '../core/paper.js';
 import { mascot } from '../core/mascot.js';
 import { gameLevel, gameStep, readData, writeData } from '../core/state.js';
 import {
@@ -15,8 +16,8 @@ import {
   surroundRound, levelPuzzles, puzzleBoard, nextPuzzle, turnPuzzle, SURROUND_KINDS,
 } from '../logic/go.js';
 
-const INK = '#4f3540';
-const COLORS = { b: ['#3f7fd8', '#23508f'], r: ['#ee5a52', '#9e2a22'] };
+// The paper of a tower, and the crayon on it.
+const COLORS = { b: ['deep', 'blue'], r: ['red', 'orange'] };
 // After this many wrong moves on one puzzle, the answer place glows.
 const HINT_AFTER = 2;
 // A puzzle with not more than this many wrong moves was a good round, and the child solved it well.
@@ -36,15 +37,11 @@ function loadBank() {
 
 /** A castle tower. The picture is the same for both colors. */
 export function towerSvg(color) {
-  const [fill, dark] = COLORS[color];
-  const s = `fill="${fill}" stroke="${dark}" stroke-width="3" stroke-linejoin="round"`;
+  const [paper, wax] = COLORS[color];
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <ellipse cx="50" cy="88" rx="34" ry="7" fill="rgb(59 42 42 / 0.18)"/>
-    <rect x="20" y="36" width="60" height="50" rx="4" ${s}/>
-    <path d="M20 37 V20 H32 V30 H44 V20 H56 V30 H68 V20 H80 V37 Z" ${s}/>
-    <path d="M40 86 V68 A10 10 0 0 1 60 68 V86 Z" fill="#5a3a22"/>
-    <rect x="45" y="44" width="10" height="12" rx="2" fill="#5a3a22"/>
-  </svg>`;
+    ${cut('M19 89 L21 38 L19 36 L19 18 L32 18 L32 29 L44 29 L44 18 L56 18 L56 29 L68 29 L68 18 L81 18 L81 36 L79 38 L81 89 Z', paper, { step: 9, high: 1.8 })}
+    ${crayon('M26 42 H74 M27 56 H36 M64 54 H74 M27 72 H35 M66 72 H74', wax, 4, 0.5)}
+    ${cut('M39 89 L39 70 C40 58 60 58 61 70 L61 89 Z', 'brown', { flat: true })}</svg>`;
 }
 
 export function mount(screen) {
@@ -77,7 +74,7 @@ export function mount(screen) {
       const x = a + i * step;
       path += `M${x} ${a} V${b} M${a} ${x} H${b} `;
     }
-    lines.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" stroke="#a7894f" stroke-width="0.9" stroke-linecap="round" fill="none"/></svg>`;
+    lines.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${path}" stroke="${PAPER.white}" stroke-width="1.1" stroke-linecap="round" fill="none"/></svg>`;
   }
 
   function buildGrid(n) {

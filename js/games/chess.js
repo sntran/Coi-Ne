@@ -8,42 +8,42 @@ import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, tryAgain, wait, reloadGame, burst } from '../core/ui.js';
 import { mascot } from '../core/mascot.js';
+import { PAPER, cut, disc, crayon } from '../core/paper.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import {
   makeRound, startState, stepTo, stateMoves, moves, canTake, dangerOf, legalMoves, judgeMove, goodWhiteMoves,
 } from '../logic/chess.js';
 
-const INK = '#4f3540';
-
+// Each piece is some pieces of paper on a foot. `line` is a crayon line on it, `eye` is the eye of the horse.
+const FOOT = 'M25 89 L75 89 L71 77 L29 77 Z';
 const SHAPES = {
-  pawn: '<circle cx="50" cy="31" r="12"/><path d="M38 78 Q40 56 44 45 H56 Q60 56 62 78 Z"/><path d="M37 47 H63" fill="none"/>',
-  rook: '<path d="M34 78 L37 43 H63 L66 78 Z"/><path d="M30 43 V20 H39 V28 H46 V20 H54 V28 H61 V20 H70 V43 Z"/>',
-  bishop: '<circle cx="50" cy="15" r="5"/><path d="M50 21 C34 33 34 51 42 59 H58 C66 51 66 33 50 21 Z"/><path d="M55 31 L46 44" fill="none"/><path d="M40 59 L35 78 H65 L60 59 Z"/>',
-  queen: '<path d="M27 30 L36 60 H64 L73 30 L61 45 L50 23 L39 45 Z"/><circle cx="27" cy="27" r="5"/><circle cx="50" cy="19" r="5"/><circle cx="73" cy="27" r="5"/><path d="M36 60 L32 78 H68 L64 60 Z"/>',
-  king: '<path d="M50 6 V22 M43 13 H57" fill="none"/><path d="M31 37 Q50 16 69 37 L62 58 H38 Z"/><path d="M38 58 L33 78 H67 L62 58 Z"/>',
-  knight: '<path d="M33 78 C31 62 38 54 46 47 C40 49 32 53 26 51 C21 47 23 41 29 36 L43 24 L45 13 L54 21 C67 23 75 38 73 52 C71 64 68 72 68 78 Z"/><circle cx="47" cy="32" r="3.2" class="eye"/><path d="M58 24 C64 32 66 44 64 56" fill="none"/>',
+  pawn: { dots: [[50, 31, 13]], parts: ['M37 79 C40 62 43 54 44 44 L56 44 C57 54 60 62 63 79 Z'], line: 'M38 49 H62' },
+  rook: { parts: ['M34 79 L37 42 L63 42 L66 79 Z', 'M29 44 L29 19 L39 19 L39 28 L46 28 L46 19 L54 19 L54 28 L61 28 L61 19 L71 19 L71 44 Z'], line: 'M35 50 H65' },
+  bishop: { dots: [[50, 14, 6]], parts: ['M40 58 L34 79 L66 79 L60 58 Z', 'M50 19 C33 32 33 51 42 61 L58 61 C67 51 67 32 50 19 Z'], line: 'M56 31 L46 45' },
+  queen: { dots: [[27, 26, 6], [50, 18, 6], [73, 26, 6]], parts: ['M36 59 L31 79 L69 79 L64 59 Z', 'M27 29 L35 61 L65 61 L73 29 L61 44 L50 21 L39 44 Z'], line: 'M37 55 H63' },
+  king: { parts: ['M38 57 L32 79 L68 79 L62 57 Z', 'M47 4 L53 4 L53 10 L60 10 L60 16 L53 16 L53 28 L47 28 L47 16 L40 16 L40 10 L47 10 Z', 'M30 37 C38 21 62 21 70 37 L62 60 L38 60 Z'], line: 'M36 40 Q50 32 64 40' },
+  knight: { parts: ['M33 79 C31 62 38 54 46 47 C40 49 32 53 26 51 C21 47 23 41 29 36 L43 24 L45 12 L54 21 C67 23 75 38 73 52 C71 64 68 72 68 79 Z'], line: 'M58 25 C65 33 67 45 64 57', eye: [47, 32] },
 };
 
-/** A chess piece. The black pieces are the pieces of the other side. */
+/** A chess piece of paper. The black pieces are the pieces of the other side. */
 export function pieceSvg(piece, black = false) {
-  const fill = black ? '#4f3540' : '#fff8ec';
-  const line = black ? '#120c0c' : INK;
-  const eye = black ? '#fff8ec' : INK;
-  return `<svg viewBox="0 0 100 100" aria-hidden="true">
-    <ellipse cx="50" cy="90" rx="30" ry="5" fill="rgb(59 42 42 / 0.2)"/>
-    <g fill="${fill}" stroke="${line}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" style="--eye:${eye}">
-      ${SHAPES[piece]}<path d="M24 88 H76 L72 78 H28 Z"/>
-    </g>
-  </svg>`;
+  const { dots = [], parts, line, eye } = SHAPES[piece];
+  const [paper, wax] = black ? ['ink', 'stone'] : ['white', 'sea'];
+  const body = [FOOT, ...parts];
+  // One shadow for the piece: a darker paper that is a little lower. So a white piece is clear on a light square.
+  const back = `<g transform="translate(1.6 3.4)" fill="${PAPER.ink}" opacity="${black ? 0.28 : 0.5}">${body.map((d) => `<path d="${d}"/>`).join('')}${dots.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}</g>`;
+  return `<svg viewBox="0 0 100 100" aria-hidden="true">${back}
+    ${body.map((d) => cut(d, paper, { flat: true, rough: 0.7 })).join('')}${dots.map(([x, y, r]) => disc(x, y, r, paper, { flat: true })).join('')}
+    ${crayon('M32 83 H68', wax, 3.6, 0.4)}${crayon(line, wax, 3.6, 0.4)}${eye ? `<circle cx="${eye[0]}" cy="${eye[1]}" r="3.4" fill="${black ? PAPER.white : PAPER.ink}"/>` : ''}</svg>`;
 }
 
-const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 8 L61 36 L91 37 L67 56 L76 86 L50 69 L24 86 L33 56 L9 37 L39 36 Z" fill="#ffd166" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const STAR = `<svg viewBox="0 0 100 100" aria-hidden="true">${cut('M50 8 L61 36 L91 37 L67 56 L76 86 L50 69 L24 86 L33 56 L9 37 L39 36 Z', 'yellow', { step: 9, high: 1.6 })}${crayon('M38 66 L44 52 M47 60 L50 48', 'straw', 4)}</svg>`;
 // After this many wrong moves in a round, Sỏi shows a hint.
 const HINT_AFTER = 2;
 // A round with not more than this many wrong moves was a good round.
 const GOOD_WRONGS = 1;
 
-const ROCK = `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M14 78 C8 60 20 34 42 28 C60 22 82 30 88 52 C94 70 84 84 62 86 C42 88 20 88 14 78 Z" fill="#9aa3ad" stroke="${INK}" stroke-width="4"/><path d="M34 46 q10 -8 22 -6 M62 60 q8 2 12 10" fill="none" stroke="#fff" stroke-opacity="0.6" stroke-width="4" stroke-linecap="round"/></svg>`;
+const ROCK = `<svg viewBox="0 0 100 100" aria-hidden="true">${cut('M14 80 C6 60 20 34 42 28 C60 22 84 30 89 52 C95 72 84 86 62 87 C42 89 20 90 14 80 Z', 'brown', { step: 9, high: 1.6 })}${crayon('M32 48 q12 -10 26 -6 M58 66 q10 0 16 8 M28 72 q8 6 16 4', 'wood', 4.4)}</svg>`;
 
 export function mount(screen) {
   const level = gameLevel('chess');
