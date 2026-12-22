@@ -5,12 +5,12 @@
 // - The studio screen shows the tracks. The child plays them together, mutes a track, or deletes it.
 // - The beat maker has 4 rows of drums and 8 steps. The drum beat of each instrument plays this pattern.
 // - The keyboard has all 88 keys of a piano, with black keys, and 4 sounds.
-// - The violin has a bow that goes with the finger. Its sound is computed (js/logic/bow.js).
+// - The violin and the đàn cò have a bow that goes with the finger. Their sound is computed (js/logic/bow.js).
 
 import { t } from '../core/i18n.js';
 import { speak } from '../core/speech.js';
 import { SCALE, instruments, KEY_SOUNDS } from '../core/sound.js';
-import { openViolin, playViolin } from '../core/violin.js';
+import { openFiddle, playFiddle } from '../core/fiddle.js';
 import { el, onTap, langBadge, iconButton, holdButton } from '../core/ui.js';
 import { icons } from '../core/icons.js';
 import { readData, writeData } from '../core/state.js';
@@ -20,11 +20,15 @@ import {
   normalizeTracks, addTrack, toggleMute, removeTrack, songLength, BEAT_ROWS, BEAT_STEPS, TEMPOS, normalizePattern,
   defaultPattern, toggleStep, padsAt,
 } from '../logic/music.js';
-import { VIOLIN_NOTES, OPEN_STRINGS, stringOf, fingerAt, bowSpeed } from '../logic/bow.js';
+import { FIDDLES, stringOf, fingerAt, bowSpeed } from '../logic/bow.js';
 
 const INK = '#4f3540';
 const st = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 const PICTURES = {
+  co: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M46 6 Q58 4 58 16 V92" stroke="${INK}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M46 6 Q58 4 58 16 V92" stroke="#8a4b2c" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <path d="M30 24 H56 M30 38 H56" stroke="${INK}" stroke-width="11" stroke-linecap="round"/><path d="M30 24 H56 M30 38 H56" stroke="#c97a48" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="60" cy="92" r="23" fill="#8a4b2c" ${st}/><circle cx="60" cy="92" r="16" fill="#efe0b9" stroke="${INK}" stroke-width="2.5"/><path d="M52 86 l4 4 l-4 4 l-4 -4 Z M68 86 l4 4 l-4 4 l-4 -4 Z M60 96 l4 4 l-4 4 l-4 -4 Z" fill="#a98d5f"/><path d="M57 50 V92 M62 50 V92" stroke="#fff4e0" stroke-width="2"/>
+    <path d="M12 66 Q60 44 108 58" stroke="${INK}" stroke-width="8" fill="none" stroke-linecap="round"/><path d="M12 66 Q60 44 108 58" stroke="#d9b36a" stroke-width="3.5" fill="none" stroke-linecap="round"/><path d="M13 67 L107 61" stroke="${INK}" stroke-width="6"/><path d="M13 67 L107 61" stroke="#fffaf0" stroke-width="2.5"/></svg>`,
   violin: `<svg viewBox="0 0 120 120" aria-hidden="true"><g transform="rotate(28 60 60)"><path d="M60 46 C74 44 82 50 82 59 C82 67 75 69 74 75 C73 81 78 84 82 89 C90 99 84 114 60 114 C36 114 30 99 38 89 C42 84 47 81 46 75 C45 69 38 67 38 59 C38 50 46 44 60 46 Z" fill="#dd9150" ${st}/>
     <path d="M55 6 H65 L66 76 H54 Z" fill="#4a3329" ${st}/><path d="M50 88 H70" ${st} fill="none"/><path d="M58 8 V104 M62 8 V104" stroke="#fff4e0" stroke-width="2"/><path d="M47 84 q-4 7 0 14 M73 84 q4 7 0 14" ${st} fill="none"/></g>
     <path d="M14 96 L104 36" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M14 96 L104 36" stroke="#fffaf0" stroke-width="3.5" stroke-linecap="round"/></svg>`,
@@ -95,8 +99,9 @@ const SOUNDS = {
   },
   drums: (pad) => instruments.kit(pad),
   guitar: ({ notes, gap }) => instruments.guitar(notes.map(midiToFreq), gap),
-  // A note of the violin: {m, v} is the MIDI note and the speed of the bow; with p, a fingertip plucks it.
-  violin: (arg, ms = 400) => playViolin(arg, ms),
+  // A note with the bow: {m, v} is the MIDI note and the speed of the bow; with p, a fingertip plucks it.
+  violin: (arg, ms = 400) => playFiddle('violin', arg, ms),
+  co: (arg, ms = 400) => playFiddle('co', arg, ms),
 };
 
 // The tracks of the studio and the pattern of the beat maker stay in the browser.
@@ -470,8 +475,8 @@ export function mount(screen, { path }) {
       const n = CHORDS[chord][i];
       if (n != null) note('guitar', { notes: [n], gap: 0, string: i }, e);
     });
-  } else if (which === 'violin') {
-    cleanups.push(violin(area, visuals, heldNote));
+  } else if (FIDDLES[which]) {
+    cleanups.push(fiddle(which, area, visuals, heldNote));
   }
   screen.say([`music.${which}`, `music.how.${which}`]);
   return () => cleanups.forEach((fn) => fn());
@@ -484,11 +489,8 @@ function screenName(id) {
   return `music.${id}`;
 }
 
-// The violin from the front. The strings go from the nut (y = 22) to the bridge (y = 252), and the places of the
-// fingers are correct for this length.
-const NUT = 22;
-const BRIDGE = 252;
-const stringX = (i, y) => 170 + (i - 1.5) * (8 + (10 * (y - NUT)) / (BRIDGE - NUT));
+// The violin and the đàn cò from the front. The strings go from the nut to the bridge, and the places of the fingers
+// are correct for this length.
 const F_HOLE = 'M0 0 C-7 4 -5 16 0 26 C5 36 7 48 0 52';
 const VIOLIN_ART = `
   <path d="M170 112 C206 108 232 120 232 146 C232 168 216 176 212 194 C209 210 216 222 230 234 C246 248 252 268 248 292 C243 324 210 340 170 340 C130 340 97 324 92 292 C88 268 94 248 110 234 C124 222 131 210 128 194 C124 176 108 168 108 146 C108 120 134 108 170 112 Z" fill="#c2753d" ${st}/>
@@ -497,31 +499,59 @@ const VIOLIN_ART = `
   <g fill="none" stroke="${INK}" stroke-width="5" stroke-linecap="round"><path d="${F_HOLE}" transform="translate(133 224)"/><path d="${F_HOLE}" transform="translate(207 224) scale(-1 1)"/></g>
   <path d="M156 286 H184 L178 334 H162 Z" fill="#4a3329" ${st}/>
   <path d="M155 4 H185 L190 192 H150 Z" fill="#4a3329" ${st}/>
-  <path d="M155 ${NUT} H185" stroke="#fff4e0" stroke-width="5"/>
+  <path d="M155 22 H185" stroke="#fff4e0" stroke-width="5"/>
   <path d="M134 258 Q170 240 206 258 L200 262 H140 Z" fill="#f5deb3" ${st}/>
   <path d="M143 254 L160 288 M161 249 L167 288 M179 249 L173 288 M197 254 L180 288" stroke="#e8e2da" stroke-width="2.5" fill="none"/>`;
 const BOW_ART = `<path d="M8 220 C70 208 250 208 316 218" fill="none" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M8 220 C70 208 250 208 316 218" fill="none" stroke="#9c5a32" stroke-width="6" stroke-linecap="round"/>
   <path d="M10 222 V230 H300" fill="none" stroke="${INK}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/><path d="M10 230 H300" stroke="#fffaf0" stroke-width="5"/>
   <rect x="290" y="214" width="26" height="22" rx="6" fill="#4a3329" ${st}/><circle cx="303" cy="225" r="3.6" fill="#fff4e0"/>`;
 
+// The đàn cò: a long neck with two pegs, a loop of thread that holds the strings, and a small body with a snake skin.
+const SKIN = [[150, 270], [170, 262], [190, 270], [140, 292], [200, 292], [150, 314], [170, 322], [190, 314]];
+const CO_ART = `
+  <path d="M146 10 C166 0 172 12 170 30 V330" fill="none" stroke="${INK}" stroke-width="20" stroke-linecap="round"/><path d="M146 10 C166 0 172 12 170 30 V330" fill="none" stroke="#8a4b2c" stroke-width="12" stroke-linecap="round"/>
+  ${[36, 62].map((y) => `<path d="M96 ${y - 7} L170 ${y - 4} V${y + 4} L96 ${y + 7} Q88 ${y} 96 ${y - 7} Z" fill="#c97a48" ${st}/><path d="M104 ${y - 3} L104 ${y + 3} M114 ${y - 3} V${y + 3}" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`).join('')}
+  <circle cx="170" cy="292" r="49" fill="#8a4b2c" ${st}/><circle cx="170" cy="292" r="38" fill="#efe0b9" stroke="${INK}" stroke-width="3"/>
+  ${SKIN.map(([x, y]) => `<path d="M${x} ${y - 8} l7 8 l-7 8 l-7 -8 Z" fill="#b89a68"/>`).join('')}
+  <path d="M158 294 H182 L179 301 H161 Z" fill="#c97a48" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="M164 292 L167 338 M176 292 L173 338" stroke="#e8e2da" stroke-width="2.5"/>
+  <path d="M166 40 L164 88 M174 66 L176 88" stroke="#e8e2da" stroke-width="2.5"/><path d="M160 88 H180 M160 93 H180" stroke="#ee5a52" stroke-width="4" stroke-linecap="round"/>`;
+const CO_BOW = `<path d="M6 230 C60 188 250 184 318 222" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/><path d="M6 230 C60 188 250 184 318 222" fill="none" stroke="#d9b36a" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M8 230 H304" fill="none" stroke="${INK}" stroke-width="9" stroke-linecap="round"/><path d="M8 230 H304" stroke="#fffaf0" stroke-width="5"/>
+  <path d="M292 226 L318 220" stroke="${INK}" stroke-width="16" stroke-linecap="round"/><path d="M292 226 L318 220" stroke="#8a4b2c" stroke-width="9" stroke-linecap="round"/>`;
+// The picture of each instrument: the nut and the bridge, how far the strings are from each other there, and how much
+// the bow leans for each string. The hair of the bow of a đàn cò is always between its two strings.
+const FIDDLE_LOOKS = {
+  violin: { art: VIOLIN_ART, bow: BOW_ART, nut: 22, bridge: 252, gaps: [8, 18], lean: 5, wide: 4.2 },
+  co: { art: CO_ART, bow: CO_BOW, nut: 90, bridge: 292, gaps: [12, 12], lean: 7, wide: 3.6, between: true },
+};
+
 /**
- * The violin. The child slides a finger to the left and to the right, and the bow goes with it. A note button puts the
- * finger on the string. When the bow does not move, the button also plucks the string, so each touch has a sound.
+ * The violin or the đàn cò. The child slides a finger to the left and to the right, and the bow goes with it. A note
+ * button puts the finger on the string. When the bow does not move, the button also plucks the string, so each touch
+ * has a sound.
  * @returns {() => void} the cleanup
  */
-function violin(area, visuals, heldNote) {
-  let levels = [0, 0, 0, 0];
-  const sound = openViolin((l) => { levels = l; });
-  const board = el('div', { class: 'vio-board is-idle', attrs: { role: 'application', 'aria-label': t('music.bow'), 'data-pad': '' } });
-  board.innerHTML = `<svg viewBox="0 0 340 346" aria-hidden="true">${VIOLIN_ART}
-    ${OPEN_STRINGS.map((_, i) => `<path class="vio-string" fill="none" stroke="#fff4e0" stroke-width="${4.2 - i * 0.6}" stroke-linecap="round"/>`).join('')}
-    <circle class="vio-finger" r="10" stroke="${INK}" stroke-width="4"/><g class="vio-bow"><g class="vio-slide">${BOW_ART}</g></g></svg>`;
+function fiddle(which, area, visuals, heldNote) {
+  const { notes, strings } = FIDDLES[which];
+  const look = FIDDLE_LOOKS[which];
+  const { nut, bridge } = look;
+  const middle = (strings.length - 1) / 2;
+  const stringX = (i, y) => 170 + (i - middle) * (look.gaps[0] + ((look.gaps[1] - look.gaps[0]) * (y - nut)) / (bridge - nut));
+  let levels = strings.map(() => 0);
+  const sound = openFiddle(which, (l) => { levels = l; });
+  const board = el('div', { class: `vio-board is-${which} is-idle`, attrs: { role: 'application', 'aria-label': t('music.bow'), 'data-pad': '' } });
+  const string = (_, i) => `<path class="vio-string" fill="none" stroke="#fff4e0" stroke-width="${look.wide - i * 0.6}" stroke-linecap="round"/>`;
+  const all = strings.map(string);
+  const front = look.between ? all.splice(1) : [];
+  board.innerHTML = `<svg viewBox="0 0 340 346" aria-hidden="true">${look.art}${all.join('')}
+    <g class="vio-bow"><g class="vio-slide">${look.bow}</g></g>${front.join('')}<circle class="vio-finger" r="10" stroke="${INK}" stroke-width="4"/></svg>`;
   const lines = [...board.querySelectorAll('.vio-string')];
   const finger = board.querySelector('.vio-finger');
   const bow = board.querySelector('.vio-bow');
   const slide = board.querySelector('.vio-slide');
   const keys = el('div', { class: 'vio-notes' });
-  const buttons = VIOLIN_NOTES.map((m) => {
+  keys.style.setProperty('--count', notes.length / 2);
+  const buttons = notes.map((m) => {
     const i = noteIndex(m);
     const b = el('button', { class: 'vio-note', text: t(`music.note.${i}`), attrs: { type: 'button', 'aria-label': t(`music.note.${i}`) } });
     b.style.setProperty('--note', NOTE_COLORS[i]);
@@ -534,21 +564,21 @@ function violin(area, visuals, heldNote) {
   let way = 0;
   function showNote(m) {
     midi = m;
-    const s = stringOf(m);
-    const at = fingerAt(m);
-    const y = NUT + (BRIDGE - NUT) * at;
-    finger.setAttribute('cx', stringX(s, y));
-    finger.setAttribute('cy', y);
+    const s = stringOf(m, which);
+    const at = fingerAt(m, which);
+    const y = nut + (bridge - nut) * at;
+    finger.style.transform = `translate(${stringX(s, y)}px, ${y}px)`;
     finger.setAttribute('fill', NOTE_COLORS[noteIndex(m)] || '#fff');
     finger.classList.toggle('is-off', at < 0.01);
     // The bow leans to the string that it plays.
-    bow.style.transform = `rotate(${(s - 1.5) * 5}deg)`;
-    buttons.forEach((b, k) => b.classList.toggle('is-on', VIOLIN_NOTES[k] === m));
+    bow.style.transform = `rotate(${(s - middle) * look.lean}deg)`;
+    buttons.forEach((b, k) => b.classList.toggle('is-on', notes[k] === m));
   }
   const drawStrings = (time) => lines.forEach((line, i) => {
     // The shake is slower than the real one, so that the eyes can see it.
-    const wide = Math.min(1, levels[i] * 1.6) * 5 * Math.sin(time / 9 + i);
-    line.setAttribute('d', `M${stringX(i, NUT)} ${NUT} Q${stringX(i, 137) + wide * 2} 137 ${stringX(i, BRIDGE)} ${BRIDGE}`);
+    const wide = Math.min(1, levels[i] * 0.8) * 5 * Math.sin(time / 9 + i);
+    const mid = (nut + bridge) / 2;
+    line.setAttribute('d', `M${stringX(i, nut)} ${nut} Q${stringX(i, mid) + wide * 2} ${mid} ${stringX(i, bridge)} ${bridge}`);
   });
 
   // The bow: each finger movement becomes a speed in meters each second.
@@ -562,7 +592,7 @@ function violin(area, visuals, heldNote) {
   let playing = null;
   function endNote() {
     if (!playing) return;
-    heldNote('violin', { m: playing.m, v: Number(Math.min(0.5, playing.sum / playing.n).toFixed(2)) }, playing.since);
+    heldNote(which, { m: playing.m, v: Number(Math.min(0.5, playing.sum / playing.n).toFixed(2)) }, playing.since);
     playing = null;
   }
   function tick(now) {
@@ -611,7 +641,7 @@ function violin(area, visuals, heldNote) {
   board.addEventListener('pointercancel', lift);
 
   buttons.forEach((b, k) => b.addEventListener('pointerdown', (e) => {
-    const m = VIOLIN_NOTES[k];
+    const m = notes[k];
     showNote(m);
     board.classList.remove('is-idle');
     flash(b);
@@ -621,10 +651,10 @@ function violin(area, visuals, heldNote) {
     }
     sound.pluck(m);
     floatNote(e.clientX, e.clientY);
-    heldNote('violin', { m, p: true }, performance.now());
+    heldNote(which, { m, p: true }, performance.now());
   }));
   // A recording shows its notes, but it does not move the finger of the child.
-  visuals.violin = ({ m }) => flash(buttons[VIOLIN_NOTES.indexOf(m)]);
+  visuals[which] = ({ m }) => flash(buttons[notes.indexOf(m)]);
 
   showNote(midi);
   drawStrings(0);

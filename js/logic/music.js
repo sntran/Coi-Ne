@@ -1,7 +1,7 @@
 // Data and rules for the musical instruments game (Nhạc cụ). These functions do not use the DOM.
 
-// Four Vietnamese instruments, then the instruments of a band.
-export const INSTRUMENTS = ['trung', 'trong', 'sao', 'bau', 'tranh', 'piano', 'drums', 'guitar', 'violin'];
+// The Vietnamese instruments, then the instruments of a band.
+export const INSTRUMENTS = ['trung', 'trong', 'sao', 'bau', 'co', 'tranh', 'piano', 'drums', 'guitar', 'violin'];
 
 // The notes of each instrument, as indexes into SCALE in js/core/sound.js.
 export const NOTES = {

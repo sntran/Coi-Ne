@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '07ee60c175a9';
+const VERSION = 'da399fe72d6c';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -30,6 +30,8 @@ const FILES = [
   './js/core/crayon.js',
   './js/core/dance.js',
   './js/core/drag.js',
+  './js/core/fiddle-worklet.js',
+  './js/core/fiddle.js',
   './js/core/game-icons.js',
   './js/core/gamepad.js',
   './js/core/home.js',
@@ -55,8 +57,6 @@ const FILES = [
   './js/core/tracker.js',
   './js/core/ui.js',
   './js/core/update.js',
-  './js/core/violin-worklet.js',
-  './js/core/violin.js',
   './js/core/where-scenes.js',
   './js/games/bitmat.js',
   './js/games/body.js',

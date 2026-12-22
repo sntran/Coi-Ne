@@ -1,21 +1,23 @@
-// The violin for the ears: it starts the audio worklet and sends it the bow and the fingers. The rules of the sound
-// are in js/logic/bow.js. A browser with no audio worklet uses the bowed sound of the keyboard.
+// The violin and the đàn cò for the ears: it starts the audio worklet and sends it the bow and the fingers. The rules
+// of the sound are in js/logic/bow.js. A browser with no audio worklet uses the bowed sound of the keyboard.
 
 import { audio, instruments } from './sound.js';
 
 const LOUD = 0.9;
 let loading = null;
+// True when the device is slow. Then each new instrument starts with fewer resonances.
+let light = false;
 
 function load(ctx) {
   if (!loading) {
     loading = ctx.audioWorklet
-      ? ctx.audioWorklet.addModule(new URL('./violin-worklet.js', import.meta.url)).then(() => true, () => false)
+      ? ctx.audioWorklet.addModule(new URL('./fiddle-worklet.js', import.meta.url)).then(() => true, () => false)
       : Promise.resolve(false);
   }
   return loading;
 }
 
-/** The simple violin for a browser with no audio worklet. */
+/** The simple sound for a browser with no audio worklet. */
 function simple() {
   const freq = (m) => 440 * 2 ** ((m - 69) / 12);
   let midi = 69;
@@ -38,10 +40,11 @@ function simple() {
 }
 
 /**
- * Take a violin. It starts to load at once, and it is ready for the first touch.
- * @param {(levels: number[]) => void} [onLevels] gets the movement of the four strings while they sound
+ * Take an instrument. It starts to load at once, and it is ready for the first touch.
+ * @param {string} name violin or co (see FIDDLES in js/logic/bow.js)
+ * @param {(levels: number[]) => void} [onLevels] gets the movement of each string while the strings sound
  */
-export function openViolin(onLevels) {
+export function openFiddle(name, onLevels) {
   let line = null;
   let started = false;
   let closed = false;
@@ -53,11 +56,14 @@ export function openViolin(onLevels) {
     load(ctx).then((good) => {
       if (good) {
         try {
-          const node = new AudioWorkletNode(ctx, 'violin', { numberOfInputs: 0, outputChannelCount: [2] });
+          const node = new AudioWorkletNode(ctx, 'fiddle', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { name, light } });
           const gain = ctx.createGain();
           gain.gain.value = LOUD;
           node.connect(gain).connect(ctx.destination);
-          node.port.onmessage = ({ data }) => { if (!closed) onLevels?.(data); };
+          node.port.onmessage = ({ data }) => {
+            if (data.light) light = true;
+            else if (!closed) onLevels?.(data.levels);
+          };
           line = { send: (m) => node.port.postMessage(m) };
         } catch {
           line = simple();
@@ -74,13 +80,13 @@ export function openViolin(onLevels) {
   }
   start();
   return {
-    /** Put the finger on a note (a MIDI number). */
+    /** Put the finger on a note (a MIDI number). It can be between two notes. */
     finger: (midi) => send({ finger: midi }),
     /** The speed of the bow in meters each second. The sign is the direction. */
     bow: (speed) => send({ bow: speed }),
     /** Pluck a note with a fingertip. */
     pluck: (midi) => send({ pluck: midi }),
-    /** Take the bow away. The strings ring, and then the violin stops. */
+    /** Take the bow away. The strings ring, and then the instrument stops. */
     close() {
       if (closed) return;
       closed = true;
@@ -89,27 +95,28 @@ export function openViolin(onLevels) {
   };
 }
 
-// The recordings of the studio play on their own violins, so the child can play at the same time. The bow changes
+// The recordings of the studio play on their own instruments, so the child can play at the same time. The bow changes
 // its direction for each note.
 const players = [];
-export function playViolin({ m, v = 0.25, p = false }, ms = 400) {
+export function playFiddle(name, { m, v = 0.25, p = false }, ms = 400) {
   const now = performance.now();
-  // Two notes that follow each other are on the same violin.
-  let one = players.find((x) => Math.abs(x.end - now) < 60) || players.find((x) => x.end < now);
+  const mine = players.filter((x) => x.name === name);
+  // Two notes that follow each other are on the same instrument.
+  let one = mine.find((x) => Math.abs(x.end - now) < 60) || mine.find((x) => x.end < now);
   if (!one) {
-    if (players.length >= 3) one = players[0];
-    else { one = { violin: openViolin(), end: 0, way: 1, timer: 0, rest: 0 }; players.push(one); }
+    if (mine.length >= 2) one = mine[0];
+    else { one = { name, fiddle: openFiddle(name), end: 0, way: 1, timer: 0, rest: 0 }; players.push(one); }
   }
   clearTimeout(one.timer);
   clearTimeout(one.rest);
   one.end = now + ms;
-  if (p) one.violin.pluck(m);
+  if (p) one.fiddle.pluck(m);
   else {
     one.way = -one.way;
-    one.violin.finger(m);
-    one.violin.bow(one.way * v);
-    one.timer = setTimeout(() => one.violin.bow(0), ms);
+    one.fiddle.finger(m);
+    one.fiddle.bow(one.way * v);
+    one.timer = setTimeout(() => one.fiddle.bow(0), ms);
   }
-  // After a rest, the violin goes away.
-  one.rest = setTimeout(() => { one.violin.close(); players.splice(players.indexOf(one), 1); }, ms + 6000);
+  // After a rest, the instrument goes away.
+  one.rest = setTimeout(() => { one.fiddle.close(); players.splice(players.indexOf(one), 1); }, ms + 6000);
 }
