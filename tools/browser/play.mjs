@@ -461,7 +461,7 @@ async function playOne(size, run) {
       for (const inst of INSTRUMENTS) {
         await go(`#/play/music/${inst}`);
         await check(inst);
-        const target = await visible('.trung-tube, .drum-skin, .flute-hole, .bau-string, .tranh-board, .kb-white, .drum-pad, .guitar-chord');
+        const target = await visible('.trung-tube, .drum-skin, .flute-hole, .bau-string, .tranh-board, .kb-white, .drum-pad, .guitar-chord, .vio-note');
         if (!target.length) throw new Error(`no part to play in ${inst}`);
         const notes0 = await pg.locator('.music-note').count();
         await tapAt(target[0]);
@@ -470,7 +470,7 @@ async function playOne(size, run) {
       }
       const studio = async (sel) => { const bb = await pg.locator(sel).boundingBox(); await tapXY(bb.x + bb.width / 2, bb.y + bb.height / 2); await wait(300); };
       await studio('.studio-record');
-      for (const k of (await visible('.drum-pad, .guitar-chord, .kb-white')).slice(0, 2)) { await tapAt(k); await wait(250); }
+      for (const k of (await visible('.drum-pad, .guitar-chord, .kb-white, .vio-note')).slice(0, 2)) { await tapAt(k); await wait(250); }
       await studio('.studio-record');
       await studio('.studio-play');
       const playing = await pg.locator('.studio-play.is-on').count();

@@ -306,7 +306,7 @@ children. Coi Nè starts before that: how the pieces move.
 | Game | Levels |
 | --- | --- |
 | Chợ nổi (Floating market) | Mom asks for fruit. Find the boat with the fruit on its pole, and tap the fruit. 1: 1 to 3 of one fruit. 2: 1 to 5. 3: two kinds of fruit. 4: equal bags, for example 3 bags with 2 mangoes in each bag. Sỏi counts by bags. |
-| Nhạc cụ (Musical instruments) | Free play with eight instruments. Four are Vietnamese: the t'rưng, the drum, the bamboo flute (sáo trúc), and the đàn bầu. Four are for a band: the đàn tranh (16 strings; slide a finger across the strings), the keyboard, the drum set, and the guitar (tap a chord to strum it, or slide across the strings). The t'rưng, the flute, and the đàn tranh use the Vietnamese five-note scale, so all notes sound good together. The keyboard has all 88 keys of a piano, with black keys. The view shows one octave or more; the arrows and the map of the keys move it, and more than one finger can play at the same time. It has 4 sounds (piano, organ, music box, violin), the names of the notes (Đô Rê Mi or C D E, or no names), and a color for each note name, the same in each octave. Each instrument has a small studio, like GarageBand for small children: the red button records a track (up to 20 seconds), and while the child records, the tracks from before play, so the child can make a song part by part. The studio screen keeps up to 4 tracks: play them together, make one quiet, or hold to delete one. The beat maker has 4 drums and 8 steps, and 3 speeds (a turtle, a duck, a rabbit). The drum button of each instrument plays this beat. The tracks and the beat stay in the browser. |
+| Nhạc cụ (Musical instruments) | Free play with nine instruments. Five are Vietnamese: the t'rưng, the drum, the bamboo flute (sáo trúc), the đàn bầu, and the đàn tranh (16 strings; slide a finger across the strings). Four are for a band: the keyboard, the drum set, the guitar (tap a chord to strum it, or slide across the strings), and the violin. The violin has a bow: slide a finger to the left and to the right, and the bow goes with it. A fast bow is loud, and a slow bow is soft. Eight colored notes, from Đô to the high Đô, put a finger on the correct string. When the bow does not move, a note also plucks the string. One finger is sufficient, and two hands can play together, as on a real violin. The t'rưng, the flute, and the đàn tranh use the Vietnamese five-note scale, so all notes sound good together. The keyboard has all 88 keys of a piano, with black keys. The view shows one octave or more; the arrows and the map of the keys move it, and more than one finger can play at the same time. It has 4 sounds (piano, organ, music box, violin), the names of the notes (Đô Rê Mi or C D E, or no names), and a color for each note name, the same in each octave. Each instrument has a small studio, like GarageBand for small children: the red button records a track (up to 20 seconds), and while the child records, the tracks from before play, so the child can make a song part by part. The studio screen keeps up to 4 tracks: play them together, make one quiet, or hold to delete one. The beat maker has 4 drums and 8 steps, and 3 speeds (a turtle, a duck, a rabbit). The drum button of each instrument plays this beat. The tracks and the beat stay in the browser. |
 | Lễ hội (Festivals) | Tết: a short story, the five-fruit tray (cầu sung vừa đủ xài), lucky money, and coloring. Trung Thu: a short story, the lantern parade with the đồng dao "Ông giẳng ông giăng", and coloring. |
 
 | Đàn chim đoán đường (Flock Ahead) | A game for the back seat of the car. The child swipes, or waves a hand, the way the road will bend. When the car turns that way, a new bird comes to the flock. At a red light the birds land on the road. It is a separate app in the folder `flock-ahead/`; see below. |
@@ -599,7 +599,32 @@ All saved data (settings, levels and steps, the solved Go puzzles, and the Galle
 - Pointer Events for tap and drag.
 - The Web Speech API for the voice, and the Web Audio API for the sounds. All sounds are made in the browser,
   also the plucked strings of the đàn tranh and the guitar (the Karplus-Strong method), so they work offline.
+  The violin is computed too (see "The sound of the violin").
 - The game rules are in `js/logic/`. These modules do not use the DOM, so the tests can use them.
+
+## The sound of the violin
+
+The violin has no recording. The app computes how its strings move, 44,100 or 48,000 times each second:
+
+- Each of the four strings is a wave that goes to the finger and to the bridge, and comes back.
+- The bow holds the string and takes it along, until the string pulls too hard and jumps back. This occurs one time in
+  each period of a clean note, for example 440 times each second for La.
+- The wood of the violin and a small room make the sound round. The wood also moves the bridge, so the strings that
+  nobody plays ring softly with the others.
+- A real violin is difficult at the start: too much or too little force gives a scratch. Here a helper hand presses the
+  bow, and the rosin goes with the speed of the bow. So a small child gets a clean note at each speed.
+- A finger that stays on a note rolls a little (vibrato). An open string (Rê and La) has no finger, so it has none.
+
+`js/logic/bow.js` has the rules and the numbers, with no DOM, and `tests/violin.test.js` measures the notes: one slip in
+each period, and not more than 12 hundredths of a half tone from the correct pitch. `js/core/violin-worklet.js` runs it
+in the sound part of the browser (an audio worklet), so that the sound does not stop when the screen is busy. A browser
+with no audio worklet uses the simple violin sound of the keyboard.
+
+The idea came from [A Playable Violin Simulation](https://www.virtu.is/p/simulated-violin), which computes much more, but
+not live. The method for the string and the bow is from McIntyre, Schumacher, and Woodhouse,
+[On the oscillations of musical instruments](https://doi.org/10.1121/1.390157) (1983), and from Smith,
+[Digital Waveguide Bowed-String](https://ccrma.stanford.edu/~jos/pasp/Digital_Waveguide_Bowed_String.html).
+The numbers for the wood are near the known low tones of a violin, but they do not come from one real violin.
 
 ## How the pictures are made
 

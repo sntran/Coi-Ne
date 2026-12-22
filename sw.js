@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '0c565ca8d322';
+const VERSION = '50da79fc8b41';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -55,6 +55,8 @@ const FILES = [
   './js/core/tracker.js',
   './js/core/ui.js',
   './js/core/update.js',
+  './js/core/violin-worklet.js',
+  './js/core/violin.js',
   './js/core/where-scenes.js',
   './js/games/bitmat.js',
   './js/games/body.js',
@@ -103,6 +105,7 @@ const FILES = [
   './js/logic/bitmat.js',
   './js/logic/body.js',
   './js/logic/bodyparts.js',
+  './js/logic/bow.js',
   './js/logic/bubbles.js',
   './js/logic/camera.js',
   './js/logic/cards.js',

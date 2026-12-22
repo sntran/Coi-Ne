@@ -67,6 +67,7 @@ const DIR = { up: 12, down: 13, left: 14, right: 15 };
 function controls(page) {
   const wait = (ms) => page.waitForTimeout(ms);
   const set = (i, v) => page.evaluate(([i, v]) => { window.__pad.buttons[i] = v; }, [i, v]);
+  const axis = (i, v) => page.evaluate(([i, v]) => { window.__pad.axes[i] = v; }, [i, v]);
   const press = async (i, ms = 90) => { await set(i, true); await wait(ms); await set(i, false); await wait(140); };
   const finger = () => page.evaluate(() => {
     const f = document.querySelector('.pad-finger');
@@ -120,7 +121,7 @@ function controls(page) {
     }
     return false;
   };
-  return { wait, set, press, finger, way, goTo };
+  return { wait, set, axis, press, finger, way, goTo };
 }
 
 // Reach: each control can get the finger --------------------------------------------------------
@@ -333,7 +334,23 @@ const PLAYS = {
     await c.set(A, false);
     await c.wait(300);
     const off = await page.locator(`${key}.is-on`).count();
-    return on && !off ? null : `the key did not light while held (on ${on}, off ${off})`;
+    if (!on || off) return `the key did not light while held (on ${on}, off ${off})`;
+    // The violin: hold A on the violin, and go to the left and to the right. The bow goes with the finger.
+    await start(page, c, '#/play/music/violin');
+    await noCaption(page);
+    if (!(await c.goTo('.vio-board'))) return 'the finger cannot go to the violin';
+    const place = () => page.$eval('.vio-slide', (n) => n.style.transform);
+    await c.set(A, true);
+    await c.wait(150);
+    await c.axis(0, 1);
+    await c.wait(250);
+    const right = await place();
+    await c.axis(0, -1);
+    await c.wait(400);
+    const left = await place();
+    await c.axis(0, 0);
+    await c.set(A, false);
+    return right && left && right !== left ? null : `the bow did not move (${right}, ${left})`;
   },
   // Cờ vây, level 2: go to the good move with the D-pad, and press A.
   async go(page, c) {

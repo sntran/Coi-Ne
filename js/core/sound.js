@@ -192,6 +192,11 @@ export const instruments = {
   },
 };
 
+/** The sound output of the page, or null before the first touch. */
+export function audio() {
+  return ctx;
+}
+
 /** True when the device can play the sounds of the games. */
 export function hasSound() {
   return Boolean(ctx);
