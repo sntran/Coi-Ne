@@ -26,6 +26,8 @@ Do not put text in the HTML or the JavaScript. Each key must be in both files.
   gets the attribute `data-pad`. Then run `npm run pad`.
 - A move game (with the camera) must also work with touch, for a device with no camera. Use `bodyStage`
   from `js/core/bodystage.js`. Do not save or send the camera picture. Then run `npm run body`.
+- Look at the full screen before you add a picture or a text, and make sure that things do not conflict: clothes, day
+  and night, the ground, and what the text says (see "The pictures must make sense" in README.md).
 - Draw new pictures in the style of cut paper and crayon (see "How the pictures are made" in README.md). Use the
   tools in `js/core/paper.js` and only the colors of `PAPER`. Use `puppet` for a child that moves, `childHead`
   for the head of a child, and `mascot` for Sỏi. A thing has no face. A game with the soft style keeps its style
