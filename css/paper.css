@@ -71,6 +71,8 @@
   box-shadow: var(--p-shadow);
 }
 .is-paper .icon-btn { border-radius: var(--cut-round); }
+/* The ring of the scene that is on in the sticker book. */
+.is-paper .scene-btn.is-on { box-shadow: 0 0 0 5px var(--lantern); }
 .is-paper .icon-btn:nth-of-type(2n) { border-radius: 47% 53% 52% 48% / 53% 47% 53% 47%; }
 .is-paper :is(.icon-btn, .choice).is-pressed { box-shadow: 0 1px 0 rgb(43 47 72 / 0.3); }
 .is-paper :is(.choice, .dialog-card, .body-card) { border-radius: var(--cut-b); }

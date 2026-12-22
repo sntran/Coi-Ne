@@ -23,7 +23,7 @@ export function mount(screen) {
 
   function sceneButtons() {
     scenes.replaceChildren(...SCENES.map((s) => {
-      const b = el('button', { class: `icon-btn scene-btn ${s === scene ? 'is-on' : ''}`, html: `<svg viewBox="0 0 400 260">${backdrops[s]()}</svg>`, attrs: { type: 'button', 'aria-label': t(`stickers.scene.${s}`) } });
+      const b = el('button', { class: `icon-btn scene-btn ${s === scene ? 'is-on' : ''}`, html: `<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid slice">${backdrops[s]()}</svg>`, attrs: { type: 'button', 'aria-label': t(`stickers.scene.${s}`) } });
       onTap(b, () => {
         scene = s;
         sfx.tap();

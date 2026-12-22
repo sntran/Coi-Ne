@@ -72,7 +72,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
           if (pic.ownerSVGElement || !shown(pic) || isControl(pic)) continue;
           let r = pic.getBoundingClientRect();
           if (area(r) < 8000) continue;
-          if (pic.tagName.toLowerCase() === 'svg') {
+          // The landscape of the sticker book goes on behind its frame, and the board cuts it. So its box is the frame.
+          if (pic.tagName.toLowerCase() === 'svg' && !(pic.matches('.sticker-scene') && getComputedStyle(pic.parentElement).overflow === 'hidden')) {
             try {
               const g = pic.getBBox(); const m = pic.getScreenCTM();
               if (m && g.width) {
