@@ -8,6 +8,7 @@
 // use, so the body games work offline after one time with the network.
 
 import { MAX_PLAYERS } from '../logic/body.js';
+import { cameraReason } from '../logic/camera.js';
 
 const BASE = 'vendor/mediapipe/';
 const FILES = ['vision_bundle.mjs', 'vision_wasm_internal.js', 'vision_wasm_internal.wasm', 'pose_landmarker_lite.task'];
@@ -91,19 +92,48 @@ function loadTracker(onProgress) {
   return trackerPromise;
 }
 
-/** Open the front camera. The error has a reason: 'denied', 'none', or 'busy'. */
+/** The permission for the camera: a PermissionStatus with `state` and `onchange`, or null when the browser does not tell. */
+export async function cameraPermission() {
+  try {
+    return await navigator.permissions.query({ name: 'camera' });
+  } catch {
+    return null;
+  }
+}
+
+/** Open the front camera. The error has a reason (see cameraReason) and a short detail for the parent. */
 async function openCamera() {
-  if (!navigator.mediaDevices?.getUserMedia) throw Object.assign(new Error('no camera'), { reason: 'none' });
+  if (!navigator.mediaDevices?.getUserMedia) {
+    throw Object.assign(new Error('no camera'), { reason: cameraReason({ supported: false }), detail: 'no getUserMedia' });
+  }
+  const start = performance.now();
   try {
     return await navigator.mediaDevices.getUserMedia({
       audio: false,
       video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
     });
   } catch (e) {
+    const took = performance.now() - start;
     const name = e?.name || '';
-    const reason = name === 'NotAllowedError' || name === 'SecurityError' ? 'denied'
-      : name === 'NotReadableError' || name === 'AbortError' ? 'busy' : 'none';
-    throw Object.assign(new Error(name || 'camera'), { reason });
+    const permission = (await cameraPermission())?.state || 'unknown';
+    throw Object.assign(new Error(name || 'camera'), {
+      reason: cameraReason({ name, permission, took }),
+      detail: [name, e?.message].filter(Boolean).join(': '),
+    });
+  }
+}
+
+/**
+ * Open the camera for a moment, and close it again. The parent uses this in the settings.
+ * @returns {Promise<{ok: boolean, reason?: string, detail?: string}>}
+ */
+export async function testCamera() {
+  try {
+    const stream = await openCamera();
+    stream.getTracks().forEach((t) => t.stop());
+    return { ok: true };
+  } catch (e) {
+    return { ok: false, reason: e.reason, detail: e.detail };
   }
 }
 
@@ -112,8 +142,8 @@ async function openCamera() {
  * @param {object} options
  * @param {HTMLVideoElement} options.video the video element that shows the camera
  * @param {(state: {status: string, progress?: number}) => void} options.onStatus
- *   'camera' (asks for the camera), 'loading' (with progress), 'on', or an error:
- *   'denied', 'none', 'busy', 'offline' (the files are not in the cache, and there is no network),
+ *   'camera' (opens the camera), 'ask' (the browser asks the person), 'loading' (with progress), 'on',
+ *   or an error: 'blocked', 'denied', 'unsupported', 'none', 'busy', 'offline' (the files are not in the cache, and there is no network),
  *   'failed' (the tracker does not start on this device)
  * @param {(look: {poses: object[][], w: number, h: number, now: number}) => void} options.onLook
  *   the poses of each look of the tracker: lists of 33 points with x and y from 0 to 1
@@ -122,6 +152,7 @@ async function openCamera() {
 export function startBody({ video, onStatus, onLook }) {
   let stopped = false;
   let stream = null;
+  let answered = false;
   let timer = 0;
 
   // The browser checks of the site (tools/browser/) give test poses here, in place of the camera.
@@ -143,9 +174,14 @@ export function startBody({ video, onStatus, onLook }) {
 
   (async () => {
     onStatus({ status: 'camera' });
+    cameraPermission().then((p) => {
+      if (p?.state === 'prompt' && !stopped && !answered) onStatus({ status: 'ask' });
+    });
     try {
       stream = await openCamera();
+      answered = true;
     } catch (e) {
+      answered = true;
       if (!stopped) onStatus({ status: e.reason });
       return;
     }

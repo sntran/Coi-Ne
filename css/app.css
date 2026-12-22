@@ -431,6 +431,9 @@ svg { display: block; }
 .set-rate { display: flex; align-items: center; gap: 10px; }
 .set-range { width: 200px; accent-color: var(--bamboo-deep); }
 .set-voices p { margin: 8px 0; padding: 8px 12px; border-radius: 14px; }
+.set-camera .camera-state { margin: 0 0 8px; padding: 8px 12px; border-radius: 14px; }
+.camera-steps { margin: 0 0 8px; padding-left: 24px; list-style: decimal; line-height: 1.45; }
+.camera-steps:empty { display: none; }
 .voice-ok { background: #eef8ec; }
 .voice-warn { background: #fff0d6; border: 2px solid var(--gold); }
 .set-sub { margin: 18px 0 8px; font-size: 20px; }
@@ -2126,7 +2129,7 @@ svg { display: block; }
 .body-outline svg { height: 100%; max-width: 70%; fill: rgb(255 255 255 / 0.2); stroke: #fff; stroke-width: 1.6; stroke-dasharray: 5 4;
   filter: drop-shadow(0 0 3px rgb(0 0 0 / 0.35)); animation: outline-breathe 2.4s ease-in-out infinite; }
 @keyframes outline-breathe { 50% { opacity: 0.55; } }
-.body-stage.is-error .body-outline, .body-stage.is-loading .body-outline, .body-stage[data-status="camera"] .body-outline { display: none; }
+.body-stage.is-error .body-outline, .body-stage.is-loading .body-outline, .body-stage:is([data-status="camera"], [data-status="ask"]) .body-outline { display: none; }
 .body-card { position: absolute; left: 50%; top: 12px; transform: translateX(-50%); width: min(560px, calc(100% - 24px));
   box-sizing: border-box; display: flex; align-items: center; gap: 14px; padding: 14px 18px; border-radius: var(--radius);
   background: rgb(255 253 248 / 0.94); box-shadow: 0 8px 24px rgb(59 42 42 / 0.2); pointer-events: auto; }
@@ -2135,6 +2138,13 @@ svg { display: block; }
 .body-message { margin: 0; font-size: clamp(20px, 4.4cqmin, 30px); font-weight: 800; line-height: 1.25; }
 .body-tip { margin: 0; font-size: 15px; color: var(--ink-soft); line-height: 1.35; }
 .body-stage:not(.is-setup) .body-tip, .body-stage.is-error .body-tip { display: none; }
+.body-steps { display: none; margin: 0; padding-left: 22px; list-style: decimal; font-size: 16px; line-height: 1.4; }
+.body-stage.is-error .body-steps:not(:empty) { display: block; }
+.body-steps li + li { margin-top: 4px; }
+/* The steps for the parent need the full width of the card. */
+.body-stage.is-error.has-steps .body-soi { display: none; }
+/* The card shows the same words as the caption, and the caption must not cover the buttons. */
+body:has(.body-stage.is-error.has-steps) .caption { display: none; }
 .body-progress { display: none; width: 56px; height: 56px; }
 .body-stage.is-loading .body-progress { display: block; }
 .body-progress svg { width: 100%; height: 100%; transform: rotate(-90deg); }
@@ -2154,6 +2164,7 @@ svg { display: block; }
   .body-touch span { font-size: 17px; }
   .body-outline { inset: 6% 40% 2% 0; }
   .body-tip { font-size: 13px; }
+  .body-steps { font-size: 14px; line-height: 1.3; }
 }
 
 /* Catch the bubbles */

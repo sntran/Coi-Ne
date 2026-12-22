@@ -11,7 +11,8 @@ import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, iconButton, wait } from './ui.js';
 import { mascot } from './mascot.js';
-import { startBody } from './body.js';
+import { startBody, cameraPermission } from './body.js';
+import { cameraSteps } from '../logic/camera.js';
 import {
   PLAYER_COLORS, toPoints, trackPlayers, isPresent, framing, handsOf, partSpots, legsSeen, neckOf, coverBox, toStage, seen,
 } from '../logic/body.js';
@@ -53,8 +54,10 @@ export function bodyStage(screen) {
     html: '<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" class="body-progress-back"/><circle cx="20" cy="20" r="16" class="body-progress-fill" pathLength="100"/></svg>',
   });
   const buttons = el('div', { class: 'body-buttons' });
+  // The steps to allow the camera, when the browser blocks it.
+  const steps = el('ol', { class: 'body-steps' });
   const tip = el('p', { class: 'body-tip', text: t('body.tip') });
-  const card = el('div', { class: 'body-card' }, [soi, el('div', { class: 'body-card-text' }, [message, ring, buttons, tip])]);
+  const card = el('div', { class: 'body-card' }, [soi, el('div', { class: 'body-card-text' }, [message, steps, ring, buttons, tip])]);
   const guide = el('div', { class: 'body-guide' }, [outline, card]);
   const root = el('div', { class: 'body-stage is-setup' }, [video, layer, marks, guide]);
   screen.stage.replaceChildren(root);
@@ -70,6 +73,7 @@ export function bodyStage(screen) {
   let lastPresent = performance.now();
   let paused = false;
   let status = '';
+  let permission = null;
   let said = { key: '', at: 0 };
   const listeners = [];
   const handNodes = new Map();
@@ -113,8 +117,8 @@ export function bodyStage(screen) {
     if (!alive) return;
     status = s.status;
     root.dataset.status = status;
-    if (status === 'camera') {
-      show('body.setup.camera', undefined, { speakIt: false });
+    if (status === 'camera' || status === 'ask') {
+      show(status === 'ask' ? 'body.setup.ask' : 'body.setup.camera', undefined, { speakIt: status === 'ask' });
       setButtons([touchButton()]);
     } else if (status === 'loading') {
       ring.style.setProperty('--p', String(Math.round((s.progress || 0) * 100)));
@@ -140,8 +144,23 @@ export function bodyStage(screen) {
         root.classList.remove('is-error');
         start();
       }, 'body-retry');
-      setButtons(status === 'none' ? [touchButton()] : [again, touchButton()]);
+      setButtons(status === 'none' || status === 'unsupported' ? [touchButton()] : [again, touchButton()]);
+      steps.replaceChildren(...(status === 'blocked' ? cameraSteps(navigator.userAgent) : [])
+        .map((key) => el('li', { text: t(key, { host: location.host }) })));
+      root.classList.toggle('has-steps', status === 'blocked');
+      watchPermission();
     }
+  }
+
+  /** A parent can allow the camera in the settings of the browser. Then the game starts again by itself. */
+  async function watchPermission() {
+    permission ||= await cameraPermission();
+    if (!permission) return;
+    permission.onchange = () => {
+      if (!alive || permission.state !== 'granted' || !root.classList.contains('is-error')) return;
+      root.classList.remove('is-error');
+      start();
+    };
   }
 
   function onLook({ poses, w, h, now }) {
@@ -300,6 +319,7 @@ export function bodyStage(screen) {
     },
     stop() {
       alive = false;
+      if (permission) permission.onchange = null;
       stopCamera();
     },
   };

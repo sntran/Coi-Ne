@@ -15,7 +15,7 @@ const NOT_SPOKEN = new Set([
   'bubbles.jar', 'body.retry', 'body.touch', 'stork.bird', 'rope.jumpButton', 'rope.duckButton', 'train.left', 'train.right',
   'drum.left', 'drum.right', 'drum.gongPad', 'fruit.left', 'fruit.right', 'kite.star', 'cau.kick',
 ]);
-const NOT_SPOKEN_PREFIXES = ['settings.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'music.labels.', 'music.letter.', 'chess.piece.', 'lessons.sym.'];
+const NOT_SPOKEN_PREFIXES = ['settings.', 'camera.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'music.labels.', 'music.letter.', 'chess.piece.', 'lessons.sym.'];
 
 export const GROUPS = ['common', 'games', 'instructions', 'colors', 'numbers', 'letters', 'pictures', 'rhymes'];
 

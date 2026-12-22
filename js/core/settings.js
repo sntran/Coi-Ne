@@ -8,6 +8,8 @@ import {
 } from './speech.js';
 import { putClip, deleteClip } from './clips.js';
 import { canRecord, startRecording, releaseMicrophone } from './recorder.js';
+import { cameraPermission, testCamera } from './body.js';
+import { cameraSteps } from '../logic/camera.js';
 import { recordableGroups, clipId } from '../logic/recordings.js';
 import { el, onTap, iconButton, holdButton, dedication } from './ui.js';
 import { icons } from './icons.js';
@@ -122,6 +124,35 @@ function voiceReportLine() {
   show(voiceReport());
   stop = onVoiceReport(show);
   return line;
+}
+
+/**
+ * The camera of the move games: what the browser says about the permission, and a button that opens
+ * the camera for a moment. When the browser blocks the camera, the steps to allow it are here.
+ */
+function cameraRow() {
+  const line = el('p', { class: 'camera-state', attrs: { role: 'status' } });
+  const steps = el('ol', { class: 'camera-steps' });
+  const show = (text, ok, help = false) => {
+    line.textContent = text;
+    line.className = `camera-state ${ok ? 'voice-ok' : 'voice-warn'}`;
+    steps.replaceChildren(...(help ? cameraSteps(navigator.userAgent) : []).map((key) => el('li', { text: t(key, { host: location.host }) })));
+  };
+  const showState = async () => {
+    const permission = await cameraPermission();
+    const state = permission?.state || 'unknown';
+    show(t(`settings.cameraState.${state}`), state === 'granted' || state === 'prompt', state === 'denied');
+    if (permission) permission.onchange = () => { if (line.isConnected) showState(); };
+  };
+  const test = el('button', { class: 'set-pill is-on', text: t('settings.cameraTest'), attrs: { type: 'button' } });
+  onTap(test, async () => {
+    show(t('settings.cameraWait'), true);
+    const r = await testCamera();
+    if (r.ok) show(t('settings.cameraWorks'), true);
+    else show(`${t('settings.cameraError', { error: r.detail })} ${t(`body.err.${r.reason}`)}`, false, r.reason === 'blocked');
+  });
+  showState();
+  return el('div', { class: 'set-camera' }, [row('settings.camera', test, 'settings.cameraHint'), line, steps]);
 }
 
 function levelRows() {
@@ -353,6 +384,7 @@ function renderSettings() {
       renderSettings();
     }), 'settings.restHint'),
     voiceStatus(),
+    cameraRow(),
     el('h3', { class: 'set-sub', text: t('settings.levels') }),
     levelRows(),
     appRows(),

@@ -48,9 +48,13 @@ function onPart(look, i, part) {
   return moveHands(look, i, { left: spots[0], right: spots[1] || spots[0] });
 }
 
-/** A page of a move game. camera: 'fake' (test poses), 'none' (no camera), or 'denied'. */
-async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake' }) {
+/**
+ * A page of a move game. camera: 'fake' (test poses), 'none' (no camera), 'blocked' (the browser
+ * blocks the camera, with no question), or 'denied' (a person closes the question after a moment).
+ */
+async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false }) {
   const ctx = await newContext(browser, size);
+  if (android) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); });
   await ctx.addInitScript(([g, L, S, cam]) => {
     if (!sessionStorage.getItem('set')) {
       sessionStorage.setItem('set', '1');
@@ -65,10 +69,21 @@ async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake' }) {
         look: (now) => (window.__cycle ? window.__cycle.looks[Math.floor(now / window.__cycle.ms) % window.__cycle.looks.length] : window.__look),
       };
     } else {
-      const name = cam === 'denied' ? 'NotAllowedError' : 'NotFoundError';
+      const name = cam === 'none' ? 'NotFoundError' : 'NotAllowedError';
+      const permission = Object.assign(new EventTarget(), { state: cam === 'blocked' ? 'denied' : 'prompt', onchange: null });
+      const query = navigator.permissions.query.bind(navigator.permissions);
+      navigator.permissions.query = (d) => (d.name === 'camera' ? Promise.resolve(permission) : query(d));
+      window.__cameraCalls = 0;
+      window.__allowCamera = () => {
+        permission.state = 'granted';
+        permission.onchange?.();
+      };
       Object.defineProperty(MediaDevices.prototype, 'getUserMedia', {
         configurable: true,
-        value: () => Promise.reject(new DOMException('test', name)),
+        value: () => {
+          window.__cameraCalls++;
+          return new Promise((_, no) => { setTimeout(() => no(new DOMException('test', name)), cam === 'denied' ? 900 : 0); });
+        },
       });
     }
   }, [game, level, step, camera]);
@@ -604,13 +619,26 @@ async function cauRound(page, look, who, { wrongFirst = false, missFirst = false
   if (!on) return { ok: false, info: 'the shuttlecock does not start' };
   const before = await score(page, 'cau');
   let info = '';
-  if (missFirst) {
-    const fell = await until(page, () => document.querySelector('.cq-scene').dataset.phase === 'rest', null, 15000);
-    const again = fell && await until(page, () => document.querySelector('.cq-scene').dataset.phase === 'down', null, 5000);
-    info += again ? ' on the ground: again' : ' on the ground: STOP';
-  }
-  const { cam, H } = await stageToCamera(page, look);
+  const { cam, H, W } = await stageToCamera(page, look);
   const walk = walkers(rest);
+  if (missFirst) {
+    // The shuttlecock comes down near the child, thus the child steps to the other side of the stage.
+    const state = () => page.evaluate(() => {
+      const s = document.querySelector('.body-stage').getBoundingClientRect();
+      const n = document.querySelector('.cq-cau').getBoundingClientRect();
+      return { x: n.left + n.width / 2 - s.left, phase: document.querySelector('.cq-scene').dataset.phase };
+    });
+    let fell = false;
+    for (const stop = Date.now() + 20000; !fell && Date.now() < stop;) {
+      const c = await state();
+      fell = c.phase === 'rest';
+      walk.step(who[0], cam({ x: c.x > W / 2 ? W * 0.12 : W * 0.88, y: 0 }).x);
+      await setLook(page, walk.look());
+      await page.waitForTimeout(70);
+    }
+    const again = fell && await until(page, () => document.querySelector('.cq-scene').dataset.phase === 'down', null, 5000);
+    info += again ? ' on the ground: again' : ` on the ground: STOP (${fell ? 'no new throw' : 'did not fall'})`;
+  }
   let wrong = !wrongFirst;
   let early = false;
   const hitters = new Set();
@@ -1063,10 +1091,68 @@ const CHECKS = {
     return { ...r, ok: r.ok && r.info.includes('hitters=2') };
   },
 
+  // The permission for the camera: the browser blocks it (the steps for the parent come, and the game
+  // starts again when the parent allows it), and a person closes the question. Then the settings.
+  async permission(size) {
+    const out = [];
+    for (const kind of ['blocked', 'denied']) {
+      // Android has the longest steps.
+      const { ctx, page, errors } = await bodyPage(size, { game: 'fruit', camera: kind, android: true });
+      const err = await until(page, () => document.querySelector('.body-stage').classList.contains('is-error'), null, 6000);
+      const status = await page.$eval('.body-stage', (s) => s.dataset.status);
+      const steps = await page.locator('.body-steps li').count();
+      const buttons = await page.locator('.body-buttons .icon-btn').count();
+      await page.waitForTimeout(400);
+      await shot(page, `camera-${kind}-${size}`);
+      const fits = await page.$eval('.body-card', (c) => {
+        const r = c.getBoundingClientRect();
+        const s = c.closest('.body-stage').getBoundingClientRect();
+        return r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left && r.right <= s.right;
+      });
+      let again = true;
+      if (kind === 'blocked') {
+        await page.evaluate(() => window.__allowCamera());
+        again = await until(page, () => window.__cameraCalls === 2, null, 3000);
+      }
+      await ctx.close();
+      const ok = err && status === kind && steps === (kind === 'blocked' ? 3 : 0) && buttons === 2 && fits && again && !errors.length;
+      out.push({ ok, info: `${kind}: status=${status} steps=${steps} buttons=${buttons} fits=${fits} again=${again} ${errors.join(' | ')}` });
+    }
+    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+  },
+
+  // The real camera code and the real body tracker, with the test camera of the browser. The other
+  // checks give test bodies in place of the camera.
+  async camera(size) {
+    const real = await chromium.launch({ channel: 'chromium', args: ['--use-fake-device-for-media-stream'] });
+    try {
+      const out = [];
+      for (const allow of [true, false]) {
+        const ctx = await newContext(real, size);
+        if (allow) await ctx.grantPermissions(['camera'], { origin: new URL(server.url).origin });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto(server.url);
+        await page.locator('.play-btn').click({ force: true });
+        await page.waitForTimeout(300);
+        await page.evaluate(() => { location.hash = '#/play/kite'; });
+        const want = allow ? 'on' : 'blocked';
+        const got = await until(page, (w) => document.querySelector('.body-stage')?.dataset.status === w, want, 30000);
+        const video = await page.$eval('.body-video', (v) => v.videoWidth);
+        await ctx.close();
+        out.push({ ok: got && (video > 0) === allow && !errors.length, info: `${want}=${got} video=${video} ${errors.join(' | ')}` });
+      }
+      return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+    } finally {
+      await real.close();
+    }
+  },
+
   // With no camera, the child plays with touch.
   async touch(size) {
     const out = [];
-    for (const camera of ['none', 'denied']) {
+    for (const camera of ['none', 'blocked']) {
       const { ctx, page, errors } = await bodyPage(size, { game: 'body', camera });
       const err = await until(page, () => document.querySelector('.body-stage').classList.contains('is-error'), null, 6000);
       const text = await message(page);
