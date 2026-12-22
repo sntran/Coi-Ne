@@ -33,6 +33,9 @@ let capture = null;
 let hoverEl = null;
 let ring = null;
 let glide = null;
+let lookedAt = 0;
+// A new control can come under a finger that rests. The finger looks again after this time, in milliseconds.
+const LOOK_EVERY = 200;
 let looping = false;
 let lastTime = 0;
 let unlocked = false;
@@ -128,6 +131,10 @@ function input(now, buttons, [ax, ay], ms) {
     return;
   }
   if (glide) stepGlide(now);
+  if (shown && !pressed && now - lookedAt > LOOK_EVERY) {
+    lookedAt = now;
+    updateHover();
+  }
   if (tap && !was.tap) press();
   if (!tap && was.tap) release();
   if (back && !was.back) goBack();

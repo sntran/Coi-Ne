@@ -352,6 +352,20 @@ const PLAYS = {
     await c.set(A, false);
     return right && left && right !== left ? null : `the bow did not move (${right}, ${left})`;
   },
+  // The finger rests, and a new control comes under it: the ring shows it, with no move of the finger.
+  async rest(page, c) {
+    await start(page, c, '#/play/dots');
+    await noCaption(page);
+    const f = await c.finger();
+    await page.evaluate(({ x, y }) => {
+      const b = document.createElement('button');
+      b.className = 'test-button';
+      b.style.cssText = `position:fixed;left:${x - 50}px;top:${y - 50}px;width:100px;height:100px;z-index:999`;
+      document.body.append(b);
+    }, f);
+    await c.wait(500);
+    return (await page.locator('.test-button.pad-hover').count()) ? null : 'the ring does not show the new control';
+  },
   // Ban nhạc tí hon with no camera: push the button for touch, hold A on the violin, and move the bow with the stick.
   // Then play each of the other instruments.
   async band(page, c) {
