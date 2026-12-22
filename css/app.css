@@ -1708,7 +1708,7 @@ svg { display: block; }
 .bitmat-demo { z-index: 1; transition: opacity 0.7s ease, transform 0.7s ease; }
 .bitmat-demo.is-hiding { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
 .bitmat-soi { position: absolute; right: 12px; bottom: 10px; width: 90px; z-index: 6; pointer-events: none; }
-.bitmat-soi::after { content: ''; position: absolute; left: 12%; right: 12%; top: 38%; height: 16%; border-radius: 6px; background: var(--p-red); box-shadow: 0 2px 0 rgb(43 47 72 / 0.22); }
+.bitmat-soi::after { content: ''; position: absolute; left: 3%; right: 3%; top: 52%; height: 19%; border-radius: 8px 10px 9px 7px; background: var(--p-red); box-shadow: 0 2px 0 rgb(43 47 72 / 0.22); }
 @media (orientation: landscape) and (max-height: 560px) {
   .bitmat-soi { width: 70px; }
 }
