@@ -46,6 +46,8 @@ function simple() {
  */
 export function openFiddle(name, onLevels) {
   let line = null;
+  let gain = null;
+  let part = 1;
   let started = false;
   let closed = false;
   let waiting = [];
@@ -57,8 +59,8 @@ export function openFiddle(name, onLevels) {
       if (good) {
         try {
           const node = new AudioWorkletNode(ctx, 'fiddle', { numberOfInputs: 0, outputChannelCount: [2], processorOptions: { name, light } });
-          const gain = ctx.createGain();
-          gain.gain.value = LOUD;
+          gain = ctx.createGain();
+          gain.gain.value = LOUD * part;
           node.connect(gain).connect(ctx.destination);
           node.port.onmessage = ({ data }) => {
             if (data.light) light = true;
@@ -86,6 +88,11 @@ export function openFiddle(name, onLevels) {
     bow: (speed) => send({ bow: speed }),
     /** Pluck a note with a fingertip. */
     pluck: (midi) => send({ pluck: midi }),
+    /** How loud the instrument is, from 0 to 1. Instruments that play together are softer, so the sum stays clean. */
+    loud(value) {
+      part = value;
+      gain?.gain.setTargetAtTime(LOUD * part, gain.context.currentTime, 0.08);
+    },
     /** Take the bow away. The strings ring, and then the instrument stops. */
     close() {
       if (closed) return;

@@ -468,6 +468,12 @@ async function playOne(size, run) {
         await wait(200);
         if ((await pg.locator('.music-note').count()) <= notes0) throw new Error(`no note in ${inst}`);
       }
+      // The first picture of the menu opens the move game where the child plays in the air.
+      await go('#/play/music');
+      await check('menu');
+      await tapAt(pg.locator('.music-air'));
+      await pg.waitForFunction(() => location.hash === '#/play/band', null, { timeout: 8000 });
+      await go(`#/play/music/${INSTRUMENTS.at(-1)}`);
       const studio = async (sel) => { const bb = await pg.locator(sel).boundingBox(); await tapXY(bb.x + bb.width / 2, bb.y + bb.height / 2); await wait(300); };
       await studio('.studio-record');
       for (const k of (await visible('.drum-pad, .guitar-chord, .kb-white, .vio-note')).slice(0, 2)) { await tapAt(k); await wait(250); }

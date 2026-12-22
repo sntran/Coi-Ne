@@ -4,6 +4,7 @@
 import { PAPER, cut, disc, strip, crayon } from './paper.js';
 import { pen, put, dot, starPath, fruitAt, boat, STORK_STAND, DRUM, DRUM_LEGS, BASKET, ENGINE, CAU, kitePaper, bird } from './paper-art.js';
 import { childFigure, childHead } from './puppet.js';
+import { BODY_ART, BOW_ART } from './band-art.js';
 
 const FLAT = { flat: true };
 const c = cut;
@@ -48,6 +49,7 @@ export const ART = {
   fruit: ['leaf', `${fruitAt('mango', 3, -4, 0.52, -8)}${fruitAt('chomchom', 37, 1, 0.5, 8)}<g style="--color:${PAPER.red}">${inside(BASKET, 2, 34, 0.57)}</g>`],
   kite: ['blue', put(kitePaper(), 4, -2, 0.53, 6)],
   cau: ['orange', inside(CAU, 7, -2, 0.62)],
+  band: ['blue', `${childHead({ x: 38, y: 16, r: 17, look: 'na', mood: 'open' })}${inside(BODY_ART.violin, 46, 45, 0.42, 158)}${inside(BOW_ART.violin, 66, 62, 0.34, -128)}${note(56, 14, 0.7, 'red')}`],
   oanquan: ['leaf', `${c('M18 16 H54 C76 16 76 56 54 56 H18 C-4 56 -4 16 18 16 Z', 'wood')}${crayon('M18 18 V54 M36 18 V54 M54 18 V54 M18 36 H54', 'brown', 3)}${bead(8, 36, 5.4, 'stone')}${bead(64, 36, 5.4, 'stone')}${[[27, 27], [45, 27], [24, 46], [31, 45], [45, 46]].map(([x, y]) => bead(x, y, 3, 'white')).join('')}`],
   taptamvong: ['mist', `${fist(19, 44, 0.74)}${fist(53, 44, 0.74, -1)}${c('M25 14 L10 4 L14 14 L10 25 Z M47 14 L62 4 L58 14 L62 25 Z', 'orange')}${disc(36, 14, 12.5, 'red')}${crayon('M29 7 q7 7 0 14 M37 4 q7 10 0 20', 'white', 3)}`],
   oantuti: ['yellow', `${disc(18, 52, 17, 'stone', { ry: 14 })}${crayon('M9 50 q6 -7 13 -4', 'pale', 3.4)}${sheet(53, 50, 32, 34, 'white', 8)}${crayon('M42 44 L62 47 M41 52 L61 55 M40 60 L55 62', 'pale', 3)}${strip('M26 2 L46 24 M46 2 L26 24', 'purple', 5.4)}${strip('M18.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M43.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0', 'red', 4)}`],
@@ -95,5 +97,5 @@ export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 // Games with the whole body, in front of the camera (Trò chơi vận động).
-export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum', 'fruit', 'kite', 'cau'];
+export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum', 'fruit', 'kite', 'cau', 'band'];
 export const ALL_GAMES = [...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

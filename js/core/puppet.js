@@ -161,10 +161,11 @@ const CALM = 20;
  * A child that moves. It moves only while it is on the page and in the view.
  * @param {{look?: 'ti'|'na', box?: string, pose?: string}} options
  * @returns {{node: SVGElement, to: Function, play: Function, show: Function, dance: Function, spots: Function}}
- *   to(pose, still): go to a pose and stay in it, still: like a statue;
+ *   to(pose, still): go to a pose and stay in it, still: like a statue. The pose is a name, or an object as in POSES;
  *   play(move): make a move from MOVES (or go to a pose for a short time), then come back;
  *   show(pose): go to the pose and back, again and again, to show a child what to do;
  *   dance(on): dance until dance(false);
+ *   hands(): the places of the two hands now, in the box of the picture;
  *   spots(name, grow, attributes): circles on a part of the body, which move with it
  */
 export function puppet({ look = 'ti', box = FIGURE_BOX, pose = 'down' } = {}) {
@@ -238,7 +239,7 @@ export function puppet({ look = 'ti', box = FIGURE_BOX, pose = 'down' } = {}) {
       drawnAt = now;
       draw(air);
     }
-    setMood(POSES[name]?.mood || 'smile');
+    setMood((POSES[name] || name).mood || 'smile');
     const t = now + offset;
     if (t > blinkAt + 0.13) blinkAt = t + 2 + Math.random() * 3.5;
     if ((t > blinkAt) !== blinks) {
@@ -282,6 +283,10 @@ export function puppet({ look = 'ti', box = FIGURE_BOX, pose = 'down' } = {}) {
     },
     dance(on) {
       dancing = on;
+    },
+    hands() {
+      const j = joints(state.now);
+      return [j.handL, j.handR];
     },
     spots(name, grow, attributes) {
       return SPOTS[name].map(([part, x, y, r]) => {

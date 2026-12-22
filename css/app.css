@@ -2397,7 +2397,7 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
 /* Nhảy dây: Sỏi at the left and a coconut tree at the right hold the rope. */
 .rp-scene { position: absolute; inset: 0; }
 /* Before the game starts, the guide card is at the top, and the pictures of the game must not go under it. */
-.body-stage:is(.is-setup, .is-error) :is(.rp-scene, .fr-scene, .kt-scene, .cq-scene, .tr-band, .dr-scene, .sk-sky) { visibility: hidden; }
+.body-stage:is(.is-setup, .is-error) :is(.rp-scene, .fr-scene, .kt-scene, .cq-scene, .tr-band, .dr-scene, .sk-sky, .bn-scene) { visibility: hidden; }
 /* The colors of the ground at night. */
 .is-night { --p-ground: var(--p-green); }
 .rp-ground { position: absolute; left: -2%; right: -2%; bottom: -1%; height: 7%; border-radius: 40% 60% 0 0 / 30% 22% 0 0; background: var(--grain), var(--p-ground, var(--p-leaf)); pointer-events: none; }
@@ -2556,6 +2556,73 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
 @media (prefers-reduced-motion: reduce) {
   .dr-lion.is-left, .dr-lion.is-right, .dr-lion.is-gong, .dr-lion.is-dance, .dr-lion :is(.dr-ear, .dr-jaw, .dr-beard), .dr-drum.is-hit svg, .dr-drum.is-hit .dr-face, .dr-icon.is-play,
   .dr-scene.is-help .dr-on-body svg, .dr-scene.is-help .dr-pad svg { animation: none; }
+}
+
+/* Ban nhạc tí hon: each child has an instrument on the body. The pictures of the instruments have the size of the
+   shoulders of the child, and go out of their box. With touch, a paper child plays. The animals stand at the bottom. */
+.bn-scene { position: absolute; inset: 0; overflow: hidden; }
+.bn-scene.is-touch { touch-action: none; cursor: pointer; }
+.bn-kits { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.bn-kit { transition: opacity 0.2s; }
+.bn-kit.is-hidden { opacity: 0; }
+.bn-part { position: absolute; left: 0; top: 0; aspect-ratio: 1; transform-origin: 0 0; will-change: transform; }
+.bn-svg, .bn-drum svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bn-drum.bn-left { --drum: var(--p-red); }
+.bn-drum.bn-right { --drum: var(--p-sea); }
+.bn-drum .dr-ropes { display: none; }
+.bn-drum.is-hit svg { animation: dr-hit 0.3s ease; }
+.bn-drum.is-hit .dr-face { animation: dr-skin 0.3s ease; }
+.bn-kit.is-ringing .bn-strings { animation: bn-ring 0.07s linear infinite alternate; }
+.is-guitar .bn-part.is-hit .bn-strings, .bn-body.is-hit .bn-strings { animation: bn-ring 0.06s linear 9 alternate; }
+.is-co .bn-strings { --ring-x: 1.6px; --ring-y: 0; }
+@keyframes bn-ring { from { translate: calc(var(--ring-x, 0px) * -1) calc(var(--ring-y, 1.4px) * -1); } to { translate: var(--ring-x, 0px) var(--ring-y, 1.4px); } }
+.bn-finger { transition: transform 0.09s ease-out; }
+.bn-tube-body { transform-box: fill-box; transform-origin: 50% 0; }
+.bn-tube.is-hit .bn-tube-body { animation: bn-tube 0.45s ease-out; }
+@keyframes bn-tube { 20% { transform: rotate(5deg) scaleY(0.95); } 50% { transform: rotate(-4deg); } 78% { transform: rotate(2deg); } }
+/* The notes that fly up. */
+.bn-note { position: absolute; width: clamp(28px, 7cqmin, 48px); margin: -34px 0 0 -14px; pointer-events: none; animation: bn-fly 1.25s ease-out forwards; }
+.bn-note svg { display: block; width: 100%; overflow: visible; }
+@keyframes bn-fly { from { transform: scale(0.5); opacity: 0; } 18% { opacity: 1; } to { transform: translate(var(--way, 0), -120px) rotate(16deg); opacity: 0; } }
+/* The ring over the head, with the next instrument. */
+.bn-swap .bn-swap-icon { position: absolute; inset: 14%; }
+.bn-swap-icon svg, .bn-swap-btn svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bn-swap .mv-ring-back { fill: rgb(255 250 240 / 0.72); }
+.bn-swap-btn { display: none; position: absolute; right: calc(12px + var(--safe-right)); top: 10px; width: clamp(84px, 20cqmin, 120px); aspect-ratio: 1; padding: 11px; z-index: 5;
+  border: 0; border-radius: 30px 40px 32px 38px; background: var(--grain), var(--p-white); box-shadow: 0 5px 0 rgb(43 47 72 / 0.2); cursor: pointer; }
+.bn-scene.is-touch .bn-swap-btn { display: block; }
+.bn-swap-btn:active { transform: translateY(3px); }
+/* What Sỏi asks for: the animals, and a ring that fills. */
+.bn-top { position: absolute; left: calc(10px + var(--safe-left)); top: 10px; width: clamp(96px, 23cqmin, 150px); aspect-ratio: 1; z-index: 3; pointer-events: none; }
+.bn-scene.is-free .bn-top { display: none; }
+.bn-card-ring { position: absolute; inset: 0; }
+.bn-card-ring svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bn-card-ring .mv-ring { --color: var(--gold); }
+.bn-card-ring .mv-ring-back { fill: rgb(255 250 240 / 0.85); }
+.bn-card { position: absolute; inset: 17%; display: flex; align-items: center; justify-content: center; }
+.bn-card svg { display: block; width: 100%; height: auto; min-width: 0; flex: 1 1 0; }
+/* Two animals: one at the top, and one in front of it. */
+.bn-card.is-two:has(svg + svg) { inset: 11%; }
+.bn-card.is-two svg + svg, .bn-card.is-two svg:has(+ svg) { position: absolute; width: 60%; }
+.bn-card.is-two svg:has(+ svg) { left: 2%; top: 4%; }
+.bn-card.is-two svg + svg { right: 2%; bottom: 4%; }
+.bn-card.is-good { animation: pop 0.5s ease; }
+/* The animals. */
+.bn-crowd { position: absolute; left: var(--safe-left); right: var(--safe-right); bottom: 0; height: clamp(74px, 17cqh, 170px); z-index: 3; pointer-events: none; }
+.bn-friend { position: absolute; bottom: 0; left: calc(var(--x) * 100%); height: 100%; aspect-ratio: 68 / 102; translate: -50% 0; animation: bn-come 0.6s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.bn-friend svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; animation: bn-dance 0.66s ease-in-out var(--late, 0s) infinite alternate paused; }
+.bn-scene:is(.is-music, .is-party) .bn-friend svg { animation-play-state: running; }
+.bn-friend .friend-arm { transform-box: fill-box; transform-origin: 0 100%; }
+.bn-scene.is-party .friend-arm { animation: bn-wave 0.3s ease-in-out infinite alternate; }
+@keyframes bn-come { from { transform: translateY(110%); } to { transform: none; } }
+@keyframes bn-dance { from { transform: rotate(-7deg); } to { transform: rotate(7deg) scaleY(1.05); } }
+@keyframes bn-wave { from { transform: rotate(-14deg); } to { transform: rotate(18deg); } }
+/* The paper child. */
+.bn-actor { position: absolute; left: 0; top: 0; width: 100%; height: var(--foot, 90%); z-index: 1; pointer-events: none; }
+.bn-actor > svg { position: absolute; left: 0; top: 0; height: auto; overflow: visible; }
+@media (prefers-reduced-motion: reduce) {
+  .bn-friend, .bn-friend svg, .bn-scene.is-party .friend-arm, .bn-tube.is-hit .bn-tube-body, .bn-drum.is-hit svg, .bn-drum.is-hit .dr-face,
+  .bn-kit.is-ringing .bn-strings, .bn-part.is-hit .bn-strings { animation: none; }
 }
 
 /* Hứng trái cây: a monkey in the leaves at the top, and a basket for each child near the ground. */

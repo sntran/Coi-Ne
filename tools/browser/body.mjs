@@ -11,6 +11,7 @@ import path from 'node:path';
 import { loadPlaywright, startServer, newContext, pool, shot, ROOT, PLAY_SIZES } from './common.mjs';
 import { toPoints, partSpots, bodySize, neckOf, coverBox, P } from '../../js/logic/body.js';
 import { isPart } from '../../js/logic/cau.js';
+import { noteHeight, TRUNG, SWAP, KINDS } from '../../js/logic/band.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
 const asLook = (d) => ({ w: d.w, h: d.h, poses: d.poses.map((p) => p.map(([x, y, v]) => ({ x, y, visibility: v }))) });
@@ -464,6 +465,93 @@ async function drumRound(page, look, who, level, { wrongFirst = false } = {}) {
   return { ok: ended && !info.includes('no shake'), info: `${ended ? '' : 'the round does not end'}${info}` };
 }
 
+/** The looks of the players in `who` with the hands on a path: path(t) gives the place of each hand in body sizes from the neck, as on the screen. */
+function onPath(look, who, path, seconds) {
+  const n = Math.max(2, Math.round(seconds / 0.05));
+  return Array.from({ length: n }, (_, j) => who.reduce((l, i) => {
+    const pose = toPoints(l.poses[i], l.w, l.h);
+    const size = bodySize(pose);
+    const neck = neckOf(pose);
+    // The picture of the camera is not a mirror.
+    const cam = (p) => ({ x: neck.x - p.x * size, y: neck.y + p.y * size });
+    const at = path((j / n) * seconds);
+    return moveHands(l, i, { left: cam(at.left), right: cam(at.right) });
+  }, look));
+}
+
+/** How a child plays an instrument in the air: [the path of the hands, the time of one turn]. */
+function bandPath(kind, { pace, pitch }) {
+  const high = pitch !== 'low';
+  const wave = (t, T) => Math.sin((2 * Math.PI * t) / T);
+  if (kind === 'violin' || kind === 'co') {
+    const [wide, T] = pace === 'slow' ? [0.8, 2.6] : [1.2, 0.8];
+    const left = { x: kind === 'co' ? -0.5 : -1.5, y: noteHeight(kind, high ? 5 : 0) };
+    return [(t) => ({ left, right: { x: 0.75 + (wide / 2) * wave(t, T), y: kind === 'co' ? 1.3 : 0.8 } }), T];
+  }
+  // The guitar: down, a rest, up, a rest. The drums and the t'rưng: up, down, and up again.
+  const T = pace === 'slow' ? 0.9 : 0.35;
+  if (kind === 'guitar') {
+    const y = (t) => { const k = Math.min(1, (t % T) / 0.15); return 1.2 + (Math.floor(t / T) % 2 ? 0.4 - 0.8 * k : -0.4 + 0.8 * k); };
+    return [(t) => ({ left: { x: -1.5, y: noteHeight(kind, high ? 5 : 0) }, right: { x: 0.2, y: y(t) } }), 2 * T];
+  }
+  const side = high ? 'right' : 'left';
+  const way = high ? 1 : -1;
+  const [x, top, low] = kind === 'drums' ? [1.45, -0.3, 0.9] : [TRUNG.wide * 0.4, 0.1, 1.1];
+  const rest = { left: { x: -0.7, y: 0.2 }, right: { x: 0.7, y: 0.2 } };
+  return [(t) => ({ ...rest, [side]: { x: way * x, y: t < 0.2 ? low : top } }), T];
+}
+
+/**
+ * One round of Ban nhạc tí hon. The players in `who` take the instrument `kind` with a hand in the ring over the head,
+ * and play what Sỏi asks for. With wrongFirst, the first music is not what Sỏi asked for.
+ */
+async function bandRound(page, look, who, kind, { wrongFirst = false } = {}) {
+  const on = await until(page, () => document.querySelector('.bn-scene')?.dataset.on === '1', null, 40000);
+  if (!on) return { ok: false, info: 'the band does not start' };
+  const kindNow = () => page.$eval('.bn-kit:not(.is-hidden)', (k) => k.dataset.kind);
+  let swaps = 0;
+  for (; swaps < KINDS.length && (await kindNow()) !== kind; swaps++) {
+    const was = await kindNow();
+    const rest = { x: 0.6, y: 2.6 };
+    await setCycle(page, onPath(look, who, () => ({ left: { x: -0.6, y: 2.6 }, right: { x: SWAP.x, y: SWAP.y } }), 0.1), 50);
+    await until(page, (k) => document.querySelector('.bn-kit:not(.is-hidden)').dataset.kind !== k, was, 4000);
+    await setCycle(page, onPath(look, who, () => ({ left: { x: -0.6, y: 2.6 }, right: rest }), 0.1), 50);
+    await page.waitForTimeout(400);
+  }
+  const took = (await kindNow()) === kind;
+  const before = await score(page, 'band');
+  const state = () => page.evaluate(() => { const d = document.querySelector('.bn-scene').dataset; return { on: d.on, task: d.task, got: Number(d.got) }; });
+  const list = [];
+  let info = '';
+  const end = Date.now() + 90000;
+  let shown = false;
+  while (Date.now() < end && (await score(page, 'band')) === before) {
+    const { on: now, task } = await state();
+    if (now !== '1') { await page.waitForTimeout(150); continue; }
+    const want = { pace: /fast/.test(task) ? 'fast' : /slow/.test(task) ? 'slow' : '', pitch: /high/i.test(task) ? 'high' : /low/i.test(task.replace('slow', '')) ? 'low' : '' };
+    if (wrongFirst && !list.length) {
+      const other = { pace: want.pace && (want.pace === 'fast' ? 'slow' : 'fast'), pitch: want.pitch && (want.pitch === 'high' ? 'low' : 'high') };
+      const [path, T] = bandPath(kind, other);
+      await setCycle(page, onPath(look, who, path, T), 50);
+      await page.waitForTimeout(2600);
+      const { got } = await state();
+      info += ` wrong: ${got}%`;
+      if (got > 12) info += ' (counts)';
+    }
+    const [path, T] = bandPath(kind, want);
+    await setCycle(page, onPath(look, who, path, T), 50);
+    list.push(task);
+    const s0 = Date.now();
+    await page.waitForTimeout(900);
+    if (!shown) { shown = true; await shot(page, `band-${kind}-${who.length}-${task}-${page.viewportSize().width}x${page.viewportSize().height}`); }
+    await until(page, (k) => { const d = document.querySelector('.bn-scene').dataset; return d.on !== '1' || d.task !== k; }, task, 30000);
+    info += ` ${task} ${((Date.now() - s0) / 1000).toFixed(1)}s`;
+  }
+  const ended = (await score(page, 'band')) !== before;
+  await setLook(page, look);
+  return { ok: ended && took && !info.includes('counts'), info: `${kind}${took ? '' : ' (no change)'} swaps=${swaps}${info}${ended ? '' : ' the round does not end'}` };
+}
+
 /**
  * Tap the "Play with touch" button. The button can be in the page before the guide shows it, so
  * the tool waits until the button is visible.
@@ -701,6 +789,48 @@ async function cauRound(page, look, who, { wrongFirst = false, missFirst = false
   if (wrongFirst) info += ` wrong part: ${counts ? 'COUNT' : wrong ? 'no count' : 'never'}`;
   if (who.length > 1) info += ` hitters=${hitters.size}`;
   return { ok: ended && wrong && !counts && !info.includes('STOP'), info: `${ended ? '' : 'the round does not end'}${info}` };
+}
+
+/** Play Ban nhạc tí hon with a finger until the round ends. */
+async function bandByTouch(page, kind, ended, size) {
+  const kindNow = () => page.$eval('.bn-kit', (k) => k.dataset.kind);
+  for (let i = 0; i < KINDS.length && (await kindNow()) !== kind; i++) { await tapOn(page, '.bn-swap-btn'); await page.waitForTimeout(250); }
+  const took = await kindNow();
+  const s = await page.locator('.bn-scene').boundingBox();
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type, x, y) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x, y }] });
+  const end = Date.now() + 90000;
+  let n = 0;
+  while (Date.now() < end && !(await ended())) {
+    const { on, task } = await page.$eval('.bn-scene', (d) => ({ on: d.dataset.on, task: d.dataset.task }));
+    if (on !== '1') { await page.waitForTimeout(150); continue; }
+    const slow = /slow/.test(task);
+    const high = /high/i.test(task);
+    n++;
+    if (kind === 'drums' || kind === 'trung') {
+      const b = await page.locator(kind === 'drums' ? (high ? '.bn-right' : '.bn-left') : `.bn-tube[data-tube="${high ? 4 : 1}"]`).boundingBox();
+      await touch('touchStart', b.x + b.width / 2, b.y + b.height / 2);
+      await page.waitForTimeout(60);
+      if (n === 3) await shot(page, `band-touch-${kind}-${size}`);
+      await touch('touchEnd');
+      await page.waitForTimeout(slow ? 800 : 180);
+      continue;
+    }
+    // Guitar: up and down at the left (low) or at the right (high). The bows: from side to side, high or low on the screen.
+    const flat = kind !== 'guitar';
+    const place = kind === 'co' ? !high : high;
+    const at = (k) => (flat ? [s.x + s.width * (0.5 + 0.3 * k), s.y + s.height * (place ? 0.2 : 0.8)] : [s.x + s.width * (high ? 0.85 : 0.2), s.y + s.height * (0.5 + 0.2 * k)]);
+    const T = slow ? 4.5 : 1;
+    await touch('touchStart', ...at(0));
+    const t0 = Date.now();
+    while (Date.now() - t0 < 2500) {
+      await touch('touchMove', ...at(Math.sin((2 * Math.PI * (Date.now() - t0)) / 1000 / T)));
+      await page.waitForTimeout(16);
+      if (n === 1 && Date.now() - t0 > 1200) { n++; await shot(page, `band-touch-${kind}-${size}`); }
+    }
+    await touch('touchEnd');
+  }
+  return `${took} turns=${n}`;
 }
 
 /**
@@ -1100,6 +1230,22 @@ const CHECKS = {
       return `taps=${taps}`;
     }),
   ],
+
+  // Ban nhạc tí hon: each instrument, and each level. The hand in the ring changes the instrument.
+  band: [
+    ...[[1, 1, 'violin'], [2, 1, 'co'], [2, 2, 'drums'], [3, 1, 'violin'], [3, 2, 'trung'], [4, 1, 'guitar'], [4, 2, 'co']].map(([level, step, kind]) => (size) => oneRound(size, 'band', level, step,
+      (page) => bandRound(page, POSES.one, [0], kind, { wrongFirst: level === 3 }))),
+    // With touch: a finger bows the violin at level 3, then the button changes the instrument, and taps play the drums at level 2.
+    ...[['violin', 3], ['co', 2], ['trung', 4], ['guitar', 1], ['drums', 2]].map(([kind, level]) => (size) => touchRound(size, 'band', level, '.bn-scene', (page, ended) => bandByTouch(page, kind, ended, size))),
+  ],
+  // Ban nhạc tí hon with two children: two instruments.
+  async bands(size) {
+    return pairRound(size, 'band', 1, '.bn-kit:not(.is-hidden)', async (page) => {
+      const r = await bandRound(page, POSES.two, [0, 1], 'violin');
+      const kinds = await page.$$eval('.bn-kit', (l) => l.map((k) => k.dataset.kind));
+      return { ok: r.ok && new Set(kinds).size === 2, info: `${kinds.join('+')} ${r.info}` };
+    });
+  },
 
   // Thả diều with two children: two kites get the stars.
   async kites(size) {

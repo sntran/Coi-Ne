@@ -56,6 +56,7 @@ export const MAX_LEVELS = Object.freeze({
   fruit: 4,
   kite: 4,
   cau: 4,
+  band: 4,
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.
@@ -97,6 +98,8 @@ export const STEPS = Object.freeze({
   fruit: [2, 2, 2, 2],
   kite: [2, 2, 2, 2],
   cau: [2, 2, 2, 2],
+  // BAND_STEPS in band.js.
+  band: [2, 2, 2, 2],
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc

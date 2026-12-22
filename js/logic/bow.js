@@ -1,6 +1,6 @@
 // The sound of the bowed instruments: the violin and the đàn cò. It is computed from the movement of the strings and
 // the body, with no recording. These functions do not use the DOM or the Web Audio API, so the tests can use them.
-// js/core/violin-worklet.js runs them for the ears.
+// js/core/fiddle-worklet.js runs them for the ears.
 //
 // - The strings, the bridge, and the body are one thing that moves in many ways at the same time. Each way is a
 //   resonance: it has its own frequency, and it becomes quiet at its own speed. The violin has 150 of them, and the đàn

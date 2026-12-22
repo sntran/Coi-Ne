@@ -74,8 +74,8 @@ function envelope(g, t0, attack, peak, decay) {
 }
 
 export const instruments = {
-  /** Đàn t'rưng: a bamboo tube. A short and woody sound. */
-  trung(freq) {
+  /** Đàn t'rưng: a bamboo tube. A short and woody sound. level is the loudness: 1 is a normal hit. */
+  trung(freq, level = 1) {
     if (!ctx) return;
     const t0 = ctx.currentTime;
     for (const [mult, gain] of [[1, 0.3], [2.76, 0.06], [5.4, 0.02]]) {
@@ -83,7 +83,7 @@ export const instruments = {
       const g = ctx.createGain();
       osc.type = 'sine';
       osc.frequency.value = freq * mult;
-      envelope(g, t0, 0.005, gain, mult === 1 ? 0.7 : 0.2);
+      envelope(g, t0, 0.005, gain * level, mult === 1 ? 0.7 : 0.2);
       osc.connect(g).connect(ctx.destination);
       osc.start(t0);
       osc.stop(t0 + 0.9);
@@ -345,9 +345,9 @@ Object.assign(instruments, {
     playPluck(freq, { bright: 0.92, seconds: 2.4, gain: 0.45 });
   },
   /** The guitar: plucked strings. A strum plays the notes one after the other, a little apart. */
-  guitar(freqs, gap = 0.028) {
+  guitar(freqs, gap = 0.028, level = 1) {
     const list = Array.isArray(freqs) ? freqs : [freqs];
-    list.forEach((f, i) => playPluck(f, { bright: 0.6, seconds: 2.2, gain: 0.32, delay: i * gap, pan: (i / Math.max(1, list.length - 1) - 0.5) * 0.4 }));
+    list.forEach((f, i) => playPluck(f, { bright: 0.6, seconds: 2.2, gain: 0.32 * level, delay: i * gap, pan: (i / Math.max(1, list.length - 1) - 0.5) * 0.4 }));
   },
   /** The keyboard: a tone like a piano. The high parts end sooner than the low parts. */
   piano(freq) {
