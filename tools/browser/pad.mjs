@@ -352,6 +352,39 @@ const PLAYS = {
     await c.set(A, false);
     return right && left && right !== left ? null : `the bow did not move (${right}, ${left})`;
   },
+  // Ban nhạc tí hon with no camera: push the button for touch, hold A on the violin, and move the bow with the stick.
+  // Then play each of the other instruments.
+  async band(page, c) {
+    await start(page, c, '#/play/band');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    await page.waitForFunction(() => document.querySelector('.bn-scene')?.dataset.on === '1', null, { timeout: 40000 });
+    await noCaption(page);
+    if (!(await c.goTo('.bn-body'))) return 'the finger cannot go to the violin';
+    await c.set(A, true);
+    let rings = 0;
+    for (let i = 0; i < 6; i++) {
+      await c.axis(0, i % 2 ? -1 : 1);
+      await c.wait(300);
+      rings += await page.locator('.bn-kit.is-violin.is-ringing').count();
+    }
+    await c.axis(0, 0);
+    await c.set(A, false);
+    if (rings < 4) return `the violin sounds ${rings} times of 6`;
+    // The button brings the next instrument. A plucks a string, or hits a tube or a drum.
+    for (const [kind, part, nth] of [['co', '.bn-body', 0], ['trung', '.bn-tube', 3], ['guitar', '.bn-body', 0], ['drums', '.bn-drum', 1]]) {
+      if (!(await c.goTo('.bn-swap-btn'))) return `the finger cannot go to the button for the ${kind}`;
+      await c.press(A);
+      await c.wait(400);
+      const now = await page.$eval('.bn-kit', (k) => k.dataset.kind);
+      if (now !== kind) return `the next instrument is ${now}, not ${kind}`;
+      if (!(await c.goTo(part, nth))) return `the finger cannot go to the ${kind}`;
+      await c.press(A);
+      if (!(await page.locator('.bn-kit .is-hit').count())) return `the ${kind} does not sound`;
+    }
+    return null;
+  },
   // Cờ vây, level 2: go to the good move with the D-pad, and press A.
   async go(page, c) {
     const rules = await import('../../js/logic/go.js');

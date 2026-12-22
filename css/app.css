@@ -2563,6 +2563,8 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
 .bn-scene { position: absolute; inset: 0; overflow: hidden; }
 .bn-scene.is-touch { touch-action: none; cursor: pointer; }
 .bn-kits { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* With no camera, the finger of a controller can jump to the instrument. */
+.bn-scene.is-touch .bn-kit:not(.is-hidden) [data-pad] { pointer-events: auto; }
 .bn-kit { transition: opacity 0.2s; }
 .bn-kit.is-hidden { opacity: 0; }
 .bn-part { position: absolute; left: 0; top: 0; aspect-ratio: 1; transform-origin: 0 0; will-change: transform; }
