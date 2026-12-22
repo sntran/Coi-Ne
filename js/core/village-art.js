@@ -163,6 +163,16 @@ export const RAIN_CLOUD = svg('0 0 150 112', `${c('M34 78 C6 78 4 46 29 44 C29 2
 /** The buttons of the village: the village itself, and a hammer to build more. */
 export const VILLAGE_ICON = svg('0 0 64 64', `${c('M1 50 Q18 41 34 46 T63 44 V60 H1 Z', 'leaf')}${c('M3 30 H25 V50 H3 Z', 'yellow')}${c('M-1 32 L14 16 L29 32 Z', 'green')}${c('M11 50 V39 H18 V50 Z', 'brown')}${c('M35 26 H57 V50 H35 Z', 'sea')}${c('M31 28 L46 10 L61 28 Z', 'purple')}${c('M43 50 V38 H50 V50 Z', 'straw')}${disc(30, 53, 3, 'red')}`);
 export const HAMMER_ICON = svg('0 0 64 64', `${strip('M16 56 L40 26', 'wood', 9)}${c('M24 12 L36 4 C42 8 52 16 60 28 L50 38 C46 32 40 27 34 26 L30 30 L20 20 Z', 'stone')}${crayon('M33 11 q10 4 19 17', 'pale', 3.4)}`);
-export const bedMarkup = (stage) => svg('0 0 120 110', `${SOIL}${STAGE[stage]}`, 'fm-bed-art');
+// How a ripe plant grows: a carrot is in the soil, a melon lies on the soil between low leaves, and a tomato hangs on a stem.
+const LOW = ['watermelon', 'strawberry', 'pineapple'];
+export const growth = (crop) => (crop === 'carrot' ? 'root' : LOW.includes(crop) ? 'low' : 'tall');
+const RIPE = {
+  tall: STAGE.ripe,
+  low: `<g class="fm-sway">${leafAt(58, 74, 1.7, -30, 'green')}${leafAt(60, 74, 1.7, -108, 'green')}${leafAt(50, 80, 1.6, -150, 'green')}${leafAt(70, 80, 1.6, 14, 'green')}${leafAt(60, 72, 1.3, -72, 'green')}</g>`,
+};
+/** The carrots stand in the soil: only the orange top and the leaves show. */
+const carrots = (n) => ({ 1: [60], 2: [40, 80], 3: [30, 60, 90] }[n] || [60]).map((x, i) => put(`<g class="fm-sway">${strip('M0 -14 Q-2 -30 -10 -40 M0 -14 V-46 M0 -14 Q2 -30 11 -39', 'green', 5)}${leafAt(-8, -34, 0.6, -120, 'green')}${leafAt(0, -40, 0.7, -62, 'green')}${leafAt(9, -34, 0.6, -8, 'green')}</g>${c('M-12 4 C-13 -20 13 -20 12 4 C8 9 -8 9 -12 4 Z', 'orange')}${crayon('M-7 -6 h7 M2 -1 h6', 'yellow', 2.4)}${c('M-19 4 C-10 -2 10 -2 19 4 C12 12 -12 12 -19 4 Z', 'brown', FLAT)}`, x, i === 1 && n === 3 ? 80 : 84)).join('');
+/** A bed with nothing, with seeds, with a small plant, or with a ripe plant. gives is the number of carrots. */
+export const bedMarkup = (stage, crop = '', gives = 1) => svg('0 0 120 110', `${SOIL}${stage !== 'ripe' ? STAGE[stage] : growth(crop) === 'root' ? carrots(gives) : RIPE[growth(crop)]}`, 'fm-bed-art');
 /** The scarecrow (bù nhìn) of the rice field. */
 export const SCARECROW = svg('0 0 80 110', `${strip('M40 40 V108', 'brown', 6)}${strip('M8 58 H72', 'brown', 5)}${c('M22 50 H58 L62 86 H18 Z', 'red')}${c('M6 51 H24 V65 H6 Z M56 51 H74 V65 H56 Z', 'red')}${crayon('M5 66 l-3 7 M10 66 v8 M70 66 v8 M75 66 l3 7 M22 87 l-2 8 M32 87 v9 M48 87 v9 M58 87 l2 8', 'yellow', 3.2)}${disc(40, 34, 15, 'straw')}${disc(34, 33, 2, 'ink', FLAT)}${disc(46, 33, 2, 'ink', FLAT)}${crayon('M34 41 q6 4 12 0', 'red', 2.6)}${c('M10 27 C24 20 34 8 40 2 C46 8 56 20 70 27 C52 32 28 32 10 27 Z', 'yellow')}${crayon('M24 24 L38 9 M56 24 L42 9 M40 27 V8', 'wood', 2)}`);

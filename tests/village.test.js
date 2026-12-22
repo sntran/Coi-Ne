@@ -7,6 +7,7 @@ import { MAX_LEVELS, STEPS } from '../js/logic/progress.js';
 import * as b from '../js/logic/build.js';
 import * as f from '../js/logic/farm.js';
 import { finishHouse, houseCount, newVillage, normalizeVillage } from '../js/logic/village.js';
+import * as art from '../js/core/village-art.js';
 import { readJson } from './helpers.js';
 
 const each = (steps, fn) => steps.forEach((n, i) => { for (let step = 1; step <= n; step++) fn(i + 1, step); });
@@ -223,6 +224,21 @@ test('the village stays after a save, and bad data becomes a clean village', () 
   assert.deepEqual(farm.beds, [{ crop: 'corn', stage: 'ripe', gives: 3 }, null, null, null, null]);
   assert.deepEqual(farm.basket, { corn: f.MAX_IN_BASKET, egg: 1 });
   assert.equal(farm.order, null);
+});
+
+test('the pictures: each house shows its material piece by piece, and a plant grows as in a garden', () => {
+  for (const id of b.HOUSE_IDS) {
+    assert.deepEqual(art.houseKinds(id).sort(), Object.keys(b.HOUSES[id]).sort(), id);
+    assert.ok(art.piecesOf(id, () => 1).every(Boolean), id);
+    // With all of one material and nothing else, the pieces of this material show, and the door does not.
+    for (const kind of Object.keys(b.HOUSES[id])) {
+      const some = art.piecesOf(id, (k) => (k === kind ? 1 : 0));
+      assert.ok(some.some(Boolean) && !some.at(-1), `${id} ${kind}`);
+    }
+    assert.doesNotMatch(art.houseMarkup(id), /undefined|NaN/);
+  }
+  assert.deepEqual(f.CROPS.map(art.growth), ['root', 'tall', 'tall', 'tall', 'low', 'low', 'low', 'tall', 'tall']);
+  for (const stage of ['empty', 'seed', 'sprout', 'ripe']) for (const crop of f.CROPS) assert.doesNotMatch(art.bedMarkup(stage, crop), /undefined|NaN/);
 });
 
 test('each house, material, plant, and animal has its texts', () => {

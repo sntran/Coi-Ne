@@ -10,7 +10,7 @@ import { picture } from '../core/images.js';
 import { friendPicture, sun } from '../core/paper-art.js';
 import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
-import { bedMarkup, RAIN_CLOUD, SCARECROW } from '../core/village-art.js';
+import { bedMarkup, growth, RAIN_CLOUD, SCARECROW } from '../core/village-art.js';
 import { getVillage, saveVillage, animalButton, play } from '../core/village.js';
 import {
   ruleFor, givesFor, makeOrder, plant, rain, shine, pick, layEgg, give, growAway, livesHere, inBasket, stillNeeded, canGive, nextTask, shouldPlant,
@@ -62,9 +62,9 @@ export function mount(screen) {
   }
 
   function bedNode(bed, i) {
-    const b = el('button', { class: `fm-bed ${bed ? `is-${bed.stage}` : 'is-empty'}`, html: bedMarkup(bed?.stage || 'empty'), dataset: { crop: bed?.crop || '' }, attrs: { type: 'button', 'aria-label': t(bed ? `farm.crop.${bed.crop}.1` : 'farm.bed') } });
-    if (bed?.stage === 'ripe') b.append(el('span', { class: `fm-fruit has-${bed.gives}` }, Array.from({ length: bed.gives }, () => picture(bed.crop))));
-    else if (bed) b.append(el('span', { class: 'fm-sign' }, [picture(bed.crop)]));
+    const b = el('button', { class: `fm-bed ${bed ? `is-${bed.stage}` : 'is-empty'}`, html: bedMarkup(bed?.stage || 'empty', bed?.crop, bed?.gives), dataset: { crop: bed?.crop || '' }, attrs: { type: 'button', 'aria-label': t(bed ? `farm.crop.${bed.crop}.1` : 'farm.bed') } });
+    if (bed?.stage === 'ripe' && growth(bed.crop) !== 'root') b.append(el('span', { class: `fm-fruit has-${bed.gives} is-${growth(bed.crop)}` }, Array.from({ length: bed.gives }, () => picture(bed.crop))));
+    else if (bed && bed.stage !== 'ripe') b.append(el('span', { class: 'fm-sign' }, [picture(bed.crop)]));
     onTap(b, () => touchBed(i, b));
     return b;
   }

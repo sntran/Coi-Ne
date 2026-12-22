@@ -2873,10 +2873,12 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
 .fm-fruit { position: absolute; left: 0; right: 0; top: 14%; height: 52%; display: flex; justify-content: center; align-items: center; gap: 4%; }
 .fm-fruit img { height: 88%; max-width: 40%; min-width: 0; object-fit: contain; }
 .fm-fruit.has-3 img { max-width: 29%; }
+/* A melon lies on the soil. */
+.fm-fruit.is-low { top: 36%; height: 50%; }
 .fm-bed.is-grow .fm-fruit { animation: pop 0.5s 0.3s ease; }
 .fm-seeds { display: flex; justify-content: center; gap: 14px; }
 .fm-seed { width: 88px; height: 88px; }
-.is-next.fm-sky svg, .is-next.fm-seed img, .is-next.fm-bed .fm-fruit, .is-next.vl-animal > *, .is-next .fm-friend > svg { animation: fm-next 1.1s ease-in-out infinite; }
+.is-next.fm-sky svg, .is-next.fm-seed img, .is-next.fm-bed .fm-fruit, .is-next.is-ripe:not(:has(.fm-fruit)) .fm-bed-art, .is-next.vl-animal > *, .is-next .fm-friend > svg { animation: fm-next 1.1s ease-in-out infinite; }
 .fm-order.is-next { background: var(--grain), var(--p-glow); }
 @keyframes fm-next { 0%, 100% { transform: none; } 50% { transform: translateY(-6%) scale(1.07); } }
 .fm-gift { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; background: rgb(255 250 240 / 0.86); border-radius: var(--cut-a); }
