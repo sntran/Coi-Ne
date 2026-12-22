@@ -11,7 +11,8 @@ import { el, svgEl, answer, burst, wait, iconButton } from '../core/ui.js';
 import { mascot } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
-import { childFigure, FIGURE_BOX } from '../core/figure.js';
+import { puppet } from '../core/puppet.js';
+import { TALL_PALM, ARROW_ICON } from '../core/paper-art.js';
 import { PLAYER_COLORS, bounceStep } from '../logic/body.js';
 import { makeRound, ropeKind, cleared, nextTurnMs, maxTurns, ropeAt } from '../logic/rope.js';
 
@@ -29,20 +30,6 @@ const TOUCH_DOWN_MS = 900;
 const FLIP_MS = 550;
 
 const RING = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" class="mv-ring-back"/><circle cx="32" cy="32" r="27" class="mv-ring" pathLength="100"/><text x="32" y="41" class="mv-count"></text></svg>';
-const UP_ICON = '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M32 10 L54 34 H40 V54 H24 V34 H10 Z" fill="#ffd166" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/></svg>';
-const DOWN_ICON = '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M32 54 L54 30 H40 V10 H24 V30 H10 Z" fill="#b9a5f0" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/></svg>';
-
-// A narrow coconut tree at the right side. The rope is on the trunk.
-const TREE = `<svg viewBox="0 0 80 320" aria-hidden="true">
-  <path d="M44 318 Q36 200 50 72" stroke="#4f3540" stroke-width="21" fill="none" stroke-linecap="round"/>
-  <path d="M44 318 Q36 200 50 72" stroke="#c98a55" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M39 310 Q32 200 46 82" stroke="#e3ad78" stroke-width="4.5" fill="none" stroke-linecap="round"/>
-  <g stroke="#a0683a" stroke-width="3" stroke-linecap="round"><path d="M38 290 q6 5 12 0 M36 250 q6 5 12 0 M37 210 q6 5 12 0 M39 170 q6 5 12 0 M42 130 q6 5 11 0 M46 98 q5 4 9 0"/></g>
-  <g fill="#4fae5c"><path d="M50 72 Q20 44 -4 80 Q24 64 50 78 Z"/><path d="M50 72 Q82 44 88 88 Q70 66 50 78 Z"/></g>
-  <g fill="#6fc76c"><path d="M50 72 Q28 24 0 34 Q30 42 48 76 Z"/><path d="M50 72 Q68 20 88 30 Q66 44 52 76 Z"/></g>
-  <path d="M50 74 Q40 30 46 4 Q66 34 54 74 Z" fill="#95df85"/>
-  <g fill="#b97a48" stroke="#4f3540" stroke-width="2"><circle cx="43" cy="82" r="7.5"/><circle cx="58" cy="84" r="7.5"/></g><circle cx="40.5" cy="79.5" r="2" fill="#fff" opacity="0.7"/><circle cx="55.5" cy="81.5" r="2" fill="#fff" opacity="0.7"/>
-</svg>`;
-
 let saidIntro = false;
 
 export function mount(screen) {
@@ -54,8 +41,9 @@ export function mount(screen) {
   const line = svgEl('path', { class: 'rp-line' });
   svg.append(shadow, line);
   const soi = mascot('happy', 'rp-soi');
-  const tree = el('div', { class: 'rp-tree', html: TREE });
-  const kid = el('div', { class: 'rp-kid', html: `<svg viewBox="${FIGURE_BOX}" class="bp-figure" aria-hidden="true">${childFigure('down')}</svg>` });
+  const tree = el('div', { class: 'rp-tree', html: TALL_PALM });
+  const child = puppet({ look: 'na' });
+  const kid = el('div', { class: 'rp-kid' }, [child.node]);
   const buttons = el('div', { class: 'rp-buttons' });
   const marks = el('div', { class: 'mv-marks', attrs: { 'aria-hidden': 'true' } });
   const center = el('div', { class: 'fz-center' });
@@ -221,6 +209,7 @@ export function mount(screen) {
     if (!listening) return;
     listening = false;
     judge = null;
+    if (mode === 'touch') child.play('cheer');
     const res = await answer('rope', true, center, ['rope.good'], isGood);
     if (!alive) return;
     if (res.levelUp) sfx.happy();
@@ -228,24 +217,12 @@ export function mount(screen) {
     newRound();
   }
 
-  // With touch: the child on the screen jumps or sits.
-  function showKid(move, ms) {
-    kid.querySelector('svg').innerHTML = childFigure(move === 'jump' ? 'up' : move === 'duck' ? 'knees' : 'down');
-    kid.classList.remove('is-jump', 'is-duck');
-    void kid.offsetWidth;
-    kid.classList.add(move === 'jump' ? 'is-jump' : 'is-duck');
-    clearTimeout(showKid.timer);
-    showKid.timer = setTimeout(() => {
-      kid.classList.remove('is-jump', 'is-duck');
-      kid.querySelector('svg').innerHTML = childFigure('down');
-    }, ms);
-  }
-
   function touchJump() {
     if (!listening) return;
     const k = kidOf(0);
     k.lastUp = performance.now() + TOUCH_AIR_MS;
-    showKid('jump', TOUCH_AIR_MS);
+    // With touch, the child on the screen jumps or sits.
+    child.play('jump');
     sfx.up();
     if (!round.turnMs) {
       flipLeft = FLIP_MS;
@@ -256,7 +233,7 @@ export function mount(screen) {
   function touchDuck() {
     if (!listening) return;
     kidOf(0).lastDown = performance.now() + TOUCH_DOWN_MS;
-    showKid('duck', TOUCH_DOWN_MS);
+    child.play('duck');
     sfx.down();
   }
 
@@ -264,11 +241,11 @@ export function mount(screen) {
     if (mode !== 'touch' || !round) return [];
     const list = [];
     if (round.kinds !== 'low') {
-      const duck = iconButton(DOWN_ICON, 'rope.duckButton', touchDuck, 'rp-btn rp-duck');
+      const duck = iconButton(ARROW_ICON(180, 'white'), 'rope.duckButton', touchDuck, 'rp-btn rp-duck');
       duck.append(el('span', { text: t('rope.duckButton') }));
       list.push(duck);
     }
-    const jump = iconButton(UP_ICON, 'rope.jumpButton', touchJump, 'rp-btn rp-jump');
+    const jump = iconButton(ARROW_ICON(0, 'white'), 'rope.jumpButton', touchJump, 'rp-btn rp-jump');
     jump.append(el('span', { text: t('rope.jumpButton') }));
     list.push(jump);
     return list;
@@ -383,7 +360,6 @@ export function mount(screen) {
   return () => {
     alive = false;
     listening = false;
-    clearTimeout(showKid.timer);
     stage.stop();
   };
 }

@@ -435,12 +435,11 @@ async function playOne(size, run) {
       await go('#/play/market');
       await wait(level === 1 ? 7000 : 2000);
       await check('start');
-      const need = await pg.$$eval('.market-need-pic img', (is) => is.map((i) => i.getAttribute('src')));
+      const need = await pg.$$eval('.market-need-pic .pic', (is) => is.map((i) => i.dataset.pic));
       const boats = await pg.locator('.market-boat').all();
-      for (const src of need) {
+      for (const pic of need) {
         for (const boat of boats) {
-          const html = await boat.innerHTML();
-          if (!html.includes(src)) continue;
+          if ((await boat.getAttribute('data-pic')) !== pic) continue;
           await tapAt(boat);
           await wait(800);
           await check('tray');

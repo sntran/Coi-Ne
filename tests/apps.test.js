@@ -4,7 +4,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, readJson, readText } from './helpers.js';
 import { APPS, appFiles, cachedFiles } from '../tools/site.js';
-import { APP_LINKS, EXPLORE_APPS, ALL_GAMES, gameIcons } from '../js/core/game-icons.js';
+import { APP_LINKS, EXPLORE_APPS, ALL_GAMES, gameIcon } from '../js/core/game-icons.js';
 
 test('each app has its page and its own service worker', () => {
   for (const app of APPS) {
@@ -50,7 +50,7 @@ test('each app link on the home screen has a picture, a name, and a folder', () 
   const vi = readJson('lang/vi.json');
   const en = readJson('lang/en.json');
   for (const id of EXPLORE_APPS) {
-    assert.ok(gameIcons[id], `the picture of ${id}`);
+    assert.ok(gameIcon(id), `the picture of ${id}`);
     assert.ok(vi[`game.${id}.name`] && en[`game.${id}.name`], `the name of ${id}`);
     assert.ok(APPS.includes(APP_LINKS[id].replace(/\/$/, '')), `the folder of ${id}`);
     assert.ok(!ALL_GAMES.includes(id), `${id} is not a game inside Coi Nè`);

@@ -8,6 +8,7 @@ import { sfx } from '../core/sound.js';
 import { el, answer, burst } from '../core/ui.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
+import { BUBBLE } from '../core/paper-art.js';
 import { PALETTE } from '../logic/colors.js';
 import { PLAYER_COLORS, reachBox } from '../logic/body.js';
 import { soundKey } from '../logic/letters.js';
@@ -75,7 +76,7 @@ export function mount(screen) {
   }
 
   function bubbleNode(b) {
-    const node = el('div', { class: 'bubble', dataset: { id: String(b.id), value: String(b.value) }, attrs: { role: 'button', 'aria-label': label(b.value) } });
+    const node = el('div', { class: 'bubble', html: BUBBLE, dataset: { id: String(b.id), value: String(b.value) }, attrs: { role: 'button', 'aria-label': label(b.value) } });
     if (round.kind === 'number' || round.kind === 'order') {
       node.append(el('span', { class: 'bubble-text', text: String(b.value) }));
     } else if (round.kind === 'letter') {

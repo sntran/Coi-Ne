@@ -1,7 +1,10 @@
 // The landscapes behind the screens: a sky, a sun or a moon, clouds, hills, and trees at the sides.
-// Each group of games has a landscape of its own. The pictures are original SVG drawings.
+// Each group of games has a landscape of its own. The pictures are original SVG drawings. The start
+// screen, the home screen, the move games, and the floating market are in cut paper and crayon.
 
 import { LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES } from './game-icons.js';
+import { cut, crayon } from './paper.js';
+import { sun, palm as paperPalm, roundTree as paperTree, bush as paperBush, flower as paperFlower, grass, bambooTree, hut as paperHut, lotus, cloudPaper, kitePaper, put } from './paper-art.js';
 
 const svg = (box, body, className, more = '') => `<svg viewBox="${box}" class="${className}" aria-hidden="true" focusable="false"${more}>${body}</svg>`;
 
@@ -52,8 +55,6 @@ const rainbow = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})" fi
   ${['#ff9a94', '#ffc27a', '#ffe389', '#a6e29a', '#9adcfb', '#c9b0f6'].map((c, i) => `<path d="M${-96 + i * 11} 0 A${96 - i * 11} ${96 - i * 11} 0 0 1 ${96 - i * 11} 0" stroke="${c}"/>`).join('')}</g>`;
 const mushroom = (x, y, k, color = '#ff7a72') => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-9 0 Q-7 -14 -8 -22 H8 Q7 -14 9 0 Z" fill="#fff1d6"/>
   <path d="M-24 -20 Q-22 -46 0 -46 Q22 -46 24 -20 Q0 -12 -24 -20 Z" fill="${color}"/><circle cx="-10" cy="-30" r="4.5" fill="#fff"/><circle cx="6" cy="-36" r="4" fill="#fff"/><circle cx="12" cy="-24" r="3.4" fill="#fff"/></g>`;
-const kite = (x, y, k, color, tail) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 30 Q-12 46 2 58 Q14 70 0 84" fill="none" stroke="${tail}" stroke-width="3" stroke-linecap="round"/>
-  <path d="M0 -34 L26 -4 L0 32 L-26 -4 Z" fill="${color}"/><path d="M0 -34 L26 -4 H0 Z M0 32 L-26 -4 H0 Z" fill="#fff" opacity="0.4"/></g>`;
 const island = (x, y, k, dark = '#79b98f', light = '#97d3a5') => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M-46 0 Q-52 -46 -32 -72 Q-16 -100 4 -88 Q26 -84 30 -54 Q48 -34 44 0 Z" fill="${dark}"/>
   <path d="M-32 -14 Q-34 -50 -18 -70 Q-8 -82 2 -76 Q-14 -50 -10 -16 Z" fill="${light}" opacity="0.85"/><ellipse cx="0" cy="1" rx="54" ry="5" fill="#fff" opacity="0.5"/></g>`;
 const junk = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M0 -4 V-78" stroke="#8a5c3a" stroke-width="4"/>
@@ -69,17 +70,13 @@ export const parts = { cloud: cloudShape, roundTree, palm, bamboo, hut, pond, fl
 
 // left and right: the pictures at the bottom corners, 240 x 220 each. The ground is at y = 200.
 const LEFT = {
-  home: `${bamboo(52, 210, 0.95)}${hut(140, 206, 0.95)}${flower(200, 196, '#ff9cc0')}${flower(222, 204, '#fff', 0.9)}`,
   learn: `${roundTree(66, 208, 1.1)}${flower(130, 198, '#ff9cc0', 1.1)}${flower(158, 204, '#9adcfb')}${flower(186, 200, '#ffc27a', 1.1)}`,
-  move: `${palm(60, 212, 1.02)}${bush(130, 200, 0.8)}${flower(182, 200, '#fff', 1.1)}`,
   folk: `${bamboo(56, 212, 1)}${hut(150, 208, 1)}`,
   think: `${island(60, 206, 1.3, '#8f86cf', '#b0a8ea')}${island(150, 206, 0.8, '#9d95da', '#bdb6f0')}`,
   explore: `${island(56, 204, 1.35)}${island(150, 202, 0.8, '#8cc9a4', '#aadfb8')}`,
 };
 const RIGHT = {
-  home: `${palm(186, 208, 0.95)}${pond(92, 202, 0.86)}`,
   learn: `${rainbow(140, 204, 1.05)}${mushroom(86, 206, 1)}${mushroom(196, 210, 1.2, '#ffa94d')}${bush(142, 206, 0.7)}`,
-  move: `${kite(80, 50, 1, '#ff8a80', '#ff8a80')}${kite(150, 30, 0.7, '#7ab8ff', '#7ab8ff')}${roundTree(188, 210, 0.95)}${bush(120, 204, 0.7)}`,
   folk: `${lantern(70, 60, 1, '#ff7a72')}${lantern(128, 76, 0.8, '#ffc04d')}${palm(196, 210, 0.9)}${pond(100, 206, 0.9)}`,
   think: `${island(190, 206, 1.15, '#8f86cf', '#b0a8ea')}${pond(92, 204, 0.9)}`,
   explore: `${island(196, 202, 0.9, '#8cc9a4', '#aadfb8')}${junk(106, 196, 1.1)}`,
@@ -91,21 +88,68 @@ const water = () => svg('0 0 400 120', `<path d="M0 60 H400 V121 H0 Z" fill="#8f
   <path d="M0 100 Q50 92 100 100 T200 100 T300 100 T400 100 V121 H0 Z" fill="#5dbde4"/>`, 'sc-hills', ' preserveAspectRatio="none"');
 
 const GROUND = {
-  home: hills('#c9efb4', '#a4e08f', '#84d07a'),
   learn: hills('#d8f3b8', '#b6e79a', '#94d984'),
-  move: hills('#bdeeb0', '#93dc86', '#72ca70'),
   folk: hills('#ffe0a6', '#d9e08a', '#a9d57a'),
   think: hills('#cfc6f6', '#b8adee', '#a094e2'),
   explore: water(),
 };
 
+// The landscapes in cut paper. The ground is a picture of 1200 x 300, and a narrow screen shows its middle.
+const BIG = { step: 11, rough: 1.8, high: -0.9 };
+const ticks = (list, color) => crayon(list.map(([x, y]) => `M${x} ${y} l-4 -11 M${x + 6} ${y} l1 -15 M${x + 12} ${y} l6 -10`).join(' '), color, 3.4);
+const paperGround = (body) => svg('0 0 1200 300', body, 'sc-hills', ' preserveAspectRatio="xMidYMax slice"');
+const PAPER_GROUND = {
+  home: paperGround(`${cut('M-20 118 C130 30 300 50 430 128 C560 60 760 30 900 104 C1010 50 1120 60 1220 104 V330 H-20 Z', 'leaf', BIG)}${ticks([[300, 118], [470, 160], [700, 90], [810, 112], [1010, 118], [180, 96]], 'green')}
+    ${cut('M-20 190 C180 128 380 196 600 178 C820 156 1000 176 1220 198 V330 H-20 Z', 'green', BIG)}${ticks([[330, 214], [540, 236], [690, 208], [860, 232], [160, 232], [1040, 226], [610, 276], [420, 280]], 'leaf')}`),
+  move: paperGround(`${cut('M-20 130 C160 66 330 90 480 140 C640 80 860 70 1000 122 C1090 92 1160 96 1220 116 V330 H-20 Z', 'leaf', BIG)}${ticks([[380, 132], [560, 150], [760, 116], [900, 128], [200, 118]], 'green')}
+    ${cut('M-20 206 C200 160 420 206 640 190 C860 172 1040 196 1220 208 V330 H-20 Z', 'green', BIG)}${ticks([[340, 238], [520, 258], [700, 226], [850, 254], [180, 250], [1010, 246]], 'leaf')}`),
+};
+const wavy = (y, a, w = 120) => {
+  let d = `M-20 ${y}`;
+  for (let x = -20; x < 1240; x += w) d += ` q${w / 4} ${-a} ${w / 2} 0 t${w / 2} 0`;
+  return `${d} V820 H-20 Z`;
+};
+const foam = (list) => crayon(list.map(([x, y]) => `M${x} ${y} q9 -8 18 0 t18 0 t18 0`).join(' '), 'white', 4);
+/** The river of the floating market: three layers of water with crayon waves. */
+const RIVER = svg('0 0 1200 800', `${cut(wavy(16, 14), 'blue', BIG)}${foam([[330, 90], [560, 60], [760, 120], [480, 190], [180, 150], [960, 80], [1080, 190], [690, 220]])}
+  ${cut(wavy(300, 18, 150), 'sea', BIG)}${foam([[420, 380], [640, 350], [780, 440], [300, 470], [560, 500], [120, 390], [980, 400], [1090, 500]])}
+  ${cut(wavy(610, 18, 170), '#276f8a', BIG)}${foam([[380, 690], [600, 670], [760, 740], [200, 720], [1000, 700]])}`, 'sc-river', ' preserveAspectRatio="xMidYMin slice"');
+const BANK = svg('0 0 1200 160', `${cut('M-20 90 C120 20 300 40 440 84 C600 30 860 24 1000 74 C1090 50 1160 52 1220 70 V200 H-20 Z', 'leaf', BIG)}${ticks([[420, 100], [540, 80], [700, 70], [300, 74], [880, 80]], 'green')}`, 'sc-bank', ' preserveAspectRatio="xMidYMax slice"');
+
+const PAPER_LEFT = {
+  home: `${paperHut(150, 204, 0.92)}${paperPalm(52, 212, 1.5)}${paperFlower(214, 214, 1)}${grass(98, 214, 0.9, 'leaf')}`,
+  move: `${paperPalm(58, 214, 1.6)}${paperBush(140, 214, 0.9, 'leaf')}${paperFlower(200, 214, 1.1)}${paperFlower(222, 218, 0.8, 'pink')}`,
+  market: `${paperHut(96, 210, 1)}${paperPalm(24, 214, 1.1)}${grass(178, 212, 0.8)}`,
+};
+const PAPER_RIGHT = {
+  home: `${bambooTree(196, 214, 0.86)}${lotus(92, 206, 0.9)}`,
+  move: `${put(kitePaper(), 40, 0, 0.62, 12)}${paperTree(178, 214, 1.1)}${paperBush(100, 216, 0.8, 'leaf')}`,
+  market: `${paperPalm(150, 212, 1.5)}${paperPalm(206, 214, 1.1)}${paperBush(84, 214, 0.7)}`,
+};
+export const PAPER_SCENES = Object.freeze(Object.keys(PAPER_LEFT));
+
+const PAPER_SUN = svg('0 0 120 120', sun(60, 60, 36), 'sc-sun');
+const paperCloud = (n) => svg('0 0 160 80', cloudPaper(0, 0), `sc-cloud sc-cloud-${n}`);
+
+function paperScene(name) {
+  const sides = `${svg('0 0 240 220', PAPER_LEFT[name], 'sc-side sc-left')}${svg('0 0 240 220', PAPER_RIGHT[name], 'sc-side sc-right')}`;
+  const ground = name === 'market' ? `<div class="sc-shore">${BANK}${sides}</div>${RIVER}` : `${PAPER_GROUND[name]}${sides}`;
+  return `${PAPER_SUN}${paperCloud(1)}${paperCloud(2)}${name === 'home' ? paperCloud(3) : ''}${ground}`;
+}
+
+/** The landscape at the top of the home screen. It lies on the page, and its lower edge is cut by hand. */
+export const homeLand = () => `${PAPER_SUN}${paperCloud(1)}${paperCloud(2)}${paperGround(`${cut('M-20 118 C130 30 300 50 430 128 C560 60 760 30 900 104 C1010 50 1120 60 1220 104 V250 H-20 Z', 'leaf', BIG)}${ticks([[300, 118], [470, 160], [700, 90], [810, 112], [1010, 118], [180, 96]], 'green')}
+  ${cut('M-20 180 C180 118 380 186 600 168 C820 146 1000 166 1220 188 V276 C1060 292 900 266 720 280 C560 292 420 268 260 282 C140 290 60 276 -20 284 Z', 'green', { ...BIG, high: 2.4 })}${ticks([[330, 214], [860, 226], [160, 232], [1040, 226], [470, 246], [740, 250]], 'leaf')}`)}
+  ${svg('0 0 240 220', `${paperPalm(76, 210, 1.6)}${grass(126, 212, 0.9, 'leaf')}${paperFlower(152, 214, 1)}`, 'sc-side sc-left')}${svg('0 0 240 220', `${paperHut(158, 208, 0.96)}${paperFlower(78, 214, 0.9, 'pink')}${grass(98, 214, 0.8, 'leaf')}`, 'sc-side sc-right')}`;
+
 const SCENE_OF = Object.fromEntries([
   [LEARNING_GAMES, 'learn'], [MOVE_GAMES, 'move'], [FOLK_GAMES, 'folk'], [THINKING_GAMES, 'think'], [EXPLORE_GAMES, 'explore'],
 ].flatMap(([ids, scene]) => ids.map((id) => [id, scene])));
+SCENE_OF.market = 'market';
 
 // The color at the top of the sky, for the status bar of the phone: on the home screen and in a game.
 const TOP = {
-  home: ['#9fdcff', '#bae6ff'], learn: ['#a9e0ff', '#c1e9ff'], move: ['#8ed4ff', '#aee0ff'],
+  home: ['#cfe6e4', '#cfe6e4'], market: ['#cfe6e4', '#cfe6e4'], learn: ['#a9e0ff', '#c1e9ff'], move: ['#cfe6e4', '#cfe6e4'],
   folk: ['#ffd9a0', '#ffe4bb'], think: ['#b7a8f4', '#cbc0f7'], explore: ['#8fdcf7', '#aee6f9'],
 };
 
@@ -114,6 +158,7 @@ export const sceneOf = (id) => SCENE_OF[id] || 'home';
 
 /** The parts of a landscape, as HTML. */
 export function sceneMarkup(name) {
+  if (PAPER_SCENES.includes(name)) return paperScene(name);
   const sky = name === 'think' ? MOON : SUN;
   return `${sky}${cloud(1)}${cloud(2)}${cloud(3)}${GROUND[name]}${svg('0 0 240 220', LEFT[name], 'sc-side sc-left')}${svg('0 0 240 220', RIGHT[name], 'sc-side sc-right')}`;
 }
@@ -128,6 +173,8 @@ export function setScenery(id = '') {
     document.body.prepend(layer);
   }
   const name = sceneOf(id);
+  // The colors and the shapes of the cards and buttons on these screens (see .is-paper in css/paper.css).
+  document.documentElement.classList.toggle('is-paper', PAPER_SCENES.includes(name));
   layer.className = `scenery scene-${name}${id ? ' is-game' : ''}`;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', TOP[name][id ? 1 : 0]);
   if (layer.dataset.scene === name) return;

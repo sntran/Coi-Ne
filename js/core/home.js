@@ -5,16 +5,18 @@ import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, onTap, wait } from './ui.js';
 import { mascot, setExpression } from './mascot.js';
-import { gameIcons, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
+import { gameIcon, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
 import { settingsButton } from './settings.js';
 import { icons } from './icons.js';
+import { homeLand } from './scenery.js';
+import { crayon } from './paper.js';
 
 let opening = false;
 
 function gameButton(id) {
   const b = el('button', {
     class: `game-btn game-btn-${id}`,
-    html: gameIcons[id],
+    html: gameIcon(id),
     attrs: { type: 'button', 'aria-label': t(`game.${id}.name`) },
   });
   onTap(b, async () => {
@@ -31,8 +33,12 @@ function gameButton(id) {
   return b;
 }
 
-function group(titleKey, ids, className) {
+/** The crayon line under the name of a group. */
+const underline = (color) => `<svg viewBox="0 0 200 14" class="group-line" aria-hidden="true">${crayon('M6 8 Q50 2 100 7 T194 5', color, 5.5)}</svg>`;
+
+function group(titleKey, ids, className, color) {
   const title = el('h2', { class: 'group-title', text: t(titleKey) });
+  title.insertAdjacentHTML('beforeend', underline(color));
   onTap(title, () => speak(titleKey));
   return el('section', { class: `game-group ${className}` }, [
     title,
@@ -61,15 +67,17 @@ export function renderHome(container) {
     await Promise.race([speak('game.stickers.name'), wait(2500)]);
     location.hash = '#/play/stickers';
   });
-  const header = el('header', { class: 'home-header' }, [book, soi, settingsButton()]);
+  const header = el('header', { class: 'home-header' }, [
+    el('div', { class: 'home-land', html: homeLand(), attrs: { 'aria-hidden': 'true' } }), book, soi, settingsButton(),
+  ]);
   const root = el('div', { class: 'screen home-screen' }, [
     header,
     el('div', { class: 'home-groups' }, [
-      group('home.learning', LEARNING_GAMES, 'group-learning'),
-      group('home.move', MOVE_GAMES, 'group-move'),
-      group('home.folk', FOLK_GAMES, 'group-folk'),
-      group('home.thinking', THINKING_GAMES, 'group-thinking'),
-      group('home.explore', [...EXPLORE_GAMES, ...EXPLORE_APPS], 'group-explore'),
+      group('home.learning', LEARNING_GAMES, 'group-learning', 'red'),
+      group('home.move', MOVE_GAMES, 'group-move', 'orange'),
+      group('home.folk', FOLK_GAMES, 'group-folk', 'green'),
+      group('home.thinking', THINKING_GAMES, 'group-thinking', 'purple'),
+      group('home.explore', [...EXPLORE_GAMES, ...EXPLORE_APPS], 'group-explore', 'sea'),
     ]),
   ]);
   container.replaceChildren(root);

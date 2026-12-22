@@ -225,7 +225,7 @@ How the camera works:
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
   and `js/logic/cau.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
-  `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The picture of a child in a shape is in `js/core/figure.js`, and
+  `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The child that shows a shape is in `js/core/puppet.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
   Catch the bubbles: tap the bubbles. Freeze like a statue: the pictures dance, and when the music stops,
@@ -594,7 +594,7 @@ All saved data (settings, levels and steps, the solved Go puzzles, and the Galle
 
 ## Technology
 
-- HTML, CSS, SVG, and JavaScript with native ES modules. No canvas, no build tool, no framework.
+- HTML, CSS, SVG, and JavaScript with native ES modules. No build tool, no framework.
 - Tailwind CSS 4 from the Play CDN (`@tailwindcss/browser`, fixed version 4.3.3).
 - Pointer Events for tap and drag.
 - The Web Speech API for the voice, and the Web Audio API for the sounds. All sounds are made in the browser,
@@ -603,16 +603,47 @@ All saved data (settings, levels and steps, the solved Go puzzles, and the Galle
 
 ## How the pictures are made
 
-All the pictures of the screens are SVG drawings in the code, in one style: round shapes, soft colors, a shine at
-the top left, and a soft dark line.
+All the pictures of the screens are SVG drawings in the code. There are two styles at this time.
 
+**Cut paper and crayon** is the new style. The start screen, the home screen, the sticker book, the move games, the
+floating market, Sỏi, and the buttons have it. The things are cut from paper, and a child draws on them with crayon:
+
+- The pieces are flat. They have uneven edges, light paper grain, and a small hard shadow. They have no dark line
+  around them, no shine, and no soft light.
+- The details are crayon lines: stripes, cheeks, waves, grass, and the rays of the sun.
+- There are 20 colors (`PAPER` in `js/core/paper.js`). A test fails when a paper picture has a different color.
+- Only people, animals, and Sỏi have a face. The eyes are small dots. The sun, a drum, or a kite has no face.
+- The backgrounds are quiet, so that the child looks at the thing that is important in the game.
+
+The other games keep the **soft style** (round shapes, soft colors, and a shine at the top left) until they change too.
+
+- `js/logic/paper.js` makes the uneven edge of a path. The edge is always the same for the same path.
+- `js/core/paper.js` has the colors and the tools: `cut`, `disc`, and `strip` for paper, `crayon` and `scribble` for
+  crayon. `js/core/crayon.js` makes the grain of the crayons one time, when the app starts.
+- `js/core/paper-art.js` has the pictures that more than one screen uses: fruit, animals, plants, boats, and the things
+  of the move games.
+- `js/core/game-icons.js` has the pictures of the game buttons. `js/core/icons.js` has the pictures of the other buttons.
+- `js/core/mascot.js` draws Sỏi.
 - `js/core/scenery.js` has the landscape behind each screen. Each group of games has its own landscape. The clouds
   move only on the start screen and on the home screen, so that a game gets all the speed. The picture stories and
-  the sticker book use the same trees and houses (`parts`).
-- `js/core/mascot.js` draws Sỏi. `js/core/kids.js` draws the head of a child, for all the games.
-- `js/core/cute.js` has the smile for things with a face, for example a drum, and the paw for the hands in the move games.
-- `js/core/game-icons.js` has the pictures of the game buttons.
-- The colors, the buttons, and the cards are at the start of `css/app.css`.
+  the sticker book use the trees and houses of the soft style (`parts`).
+- `js/core/kids.js` draws the head of a child in the soft style.
+- `css/paper.css` has the look of the paper cards and buttons. `css/app.css` has all the other styles.
+
+### The paper children
+
+The children in the move games are paper puppets with joints (`js/core/puppet.js`). The rules are in
+`js/logic/puppet.js`:
+
+- A pose gives only the places of the hands, the feet, and the hips. The code finds the angles of the elbows and
+  of the knees.
+- Each joint has a spring. So a movement starts softly, goes a little too far, and comes back, and the lower arms, the
+  head, and the scarf follow the body a little later.
+- A child that stands breathes, moves its weight, and blinks. Its feet stay on the ground.
+- When the device asks for less motion, the child goes to the pose at once and stands still.
+
+To add a pose, add it to `POSES`. To add a movement, add its poses and their times to `MOVES`. The other characters
+(the stork, the lion, and the monkey) have joints too. They are groups in the SVG that CSS animations turn.
 
 ## Files
 

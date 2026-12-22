@@ -5,10 +5,10 @@
 import { t, getLang, otherLang } from '../core/i18n.js';
 import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, svgEl, onTap, answer, burst, wait } from '../core/ui.js';
+import { el, onTap, answer, burst, wait } from '../core/ui.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
-import { childFigure, FIGURE_BOX } from '../core/figure.js';
+import { puppet, KIDS, SPOT_NAMES } from '../core/puppet.js';
 import { doesPart } from '../logic/body.js';
 import { makeRound, startProgress, stepProgress, finished, roundDone } from '../logic/bodyparts.js';
 
@@ -19,36 +19,24 @@ const REPEAT_MS = 11000;
 // When one child finished, the others have this time. Then the round ends.
 const OTHERS_MS = 10000;
 
-// The places of the parts on the picture of the child (viewBox 0 0 120 206).
-const SPOTS = {
-  head: [[60, 16, 15]],
-  ears: [[35, 38, 8], [85, 38, 8]],
-  nose: [[60, 41, 7]],
-  shoulders: [[38, 68, 10], [82, 68, 10]],
-  tummy: [[60, 98, 14]],
-  knees: [[48, 158, 10], [72, 158, 10]],
-  toes: [[44, 193, 10], [76, 193, 10]],
-  up: [[24, 12, 11], [96, 12, 11]],
-};
-
-/** A picture of a child with one part that shines. With hits, each part takes a tap. */
-function partPicture(part, { hits = null, number = 0 } = {}) {
-  const svg = svgEl('svg', { viewBox: FIGURE_BOX, class: 'bp-figure', role: 'img', 'aria-label': t(`body.part.${part}`) });
-  svg.innerHTML = childFigure(part === 'up' ? 'up' : 'down');
+/** A child that shows one part. With hits, each part of the child takes a tap. */
+function partPicture(part, { hits = null, number = 0, look = 'ti' } = {}) {
+  const child = puppet({ look });
+  child.node.removeAttribute('aria-hidden');
+  child.node.setAttribute('role', 'img');
+  child.node.setAttribute('aria-label', t(`body.part.${part}`));
   if (!hits) {
-    for (const [x, y, r] of SPOTS[part]) svg.append(svgEl('circle', { cx: x, cy: y, r: r + 3, class: 'bp-spot' }));
+    child.spots(part, 3, { class: 'bp-spot' });
+    child.show(part);
   } else {
     // Each part has a place to tap that is bigger than its picture.
-    for (const [p, spots] of Object.entries(SPOTS)) {
+    for (const p of SPOT_NAMES) {
       if (p === 'up') continue;
-      for (const [x, y, r] of spots) {
-        const c = svgEl('circle', { cx: x, cy: y, r: r + 5, class: 'bp-hit', 'data-part': p, 'aria-label': t(`body.part.${p}`), role: 'button' });
-        onTap(c, () => hits(p, c));
-        svg.append(c);
-      }
+      for (const c of child.spots(p, 5, { class: 'bp-hit', 'data-part': p, 'aria-label': t(`body.part.${p}`), role: 'button' })) onTap(c, () => hits(p, c));
     }
   }
-  const card = el('div', { class: 'bp-card', dataset: { part } }, [svg]);
+  const card = el('div', { class: 'bp-card', dataset: { part } }, [child.node]);
+  card.child = child;
   if (number) card.append(el('span', { class: 'bp-number', text: String(number) }));
   return card;
 }
@@ -88,7 +76,7 @@ export function mount(screen) {
 
   /** The cards of the parts at the top of the screen. In the touch mode, one big picture to tap. */
   function drawCards(showNow) {
-    cards.replaceChildren(...round.parts.map((p, i) => partPicture(p, { number: round.parts.length > 1 ? i + 1 : 0 })));
+    cards.replaceChildren(...round.parts.map((p, i) => partPicture(p, { number: round.parts.length > 1 ? i + 1 : 0, look: KIDS[i % KIDS.length] })));
     cards.classList.toggle('is-hidden', !showNow);
     big.replaceChildren();
     if (mode === 'touch') big.append(partPicture(round.parts[touchIndex] || round.parts[0], { hits: tapPart }));
@@ -212,13 +200,14 @@ export function mount(screen) {
     }
     sfx.pop();
     burst(node);
+    // The child on the picture touches the part too.
+    big.firstElementChild?.child.play(part);
     cards.children[touchIndex]?.classList.add('is-done');
     touchIndex++;
     if (touchIndex >= round.parts.length) {
       endRound(touchWrongs === 0);
       return;
     }
-    big.replaceChildren(partPicture(round.parts[touchIndex], { hits: tapPart }));
   }
 
   stage.ready.then((m) => {

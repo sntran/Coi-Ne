@@ -10,7 +10,7 @@ import { sfx, instruments } from '../core/sound.js';
 import { el, answer, burst, wait, onTap } from '../core/ui.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
-import { smileFace } from '../core/cute.js';
+import { KITE, STAR, CLOUD } from '../core/paper-art.js';
 import { PALETTE } from '../logic/colors.js';
 import { PLAYER_COLORS } from '../logic/body.js';
 import { makeRound, isNext, steerOf, flyKite, wayPlace, starPlaces, CHOOSE_S } from '../logic/kite.js';
@@ -26,24 +26,6 @@ const CAPTION_H = 92;
 const hexOf = (id) => PALETTE.find((c) => c.id === id)?.hex || '#ffd23f';
 // The notes for the stars: the tune goes up with each star.
 const NOTES = [523.25, 587.33, 698.46, 784, 880, 1046.5];
-
-const KITE = `<svg viewBox="0 0 120 150" aria-hidden="true">
-  <path d="M60 92 Q48 112 62 124 Q74 136 60 148" fill="none" stroke="#4f3540" stroke-width="2.5" stroke-linecap="round"/>
-  <g fill="var(--color)" stroke="#4f3540" stroke-width="2" stroke-linejoin="round"><path d="M55 112 L44 105 L46 119 Z M55 112 L66 105 L64 119 Z M66 132 L56 126 L57 139 Z M66 132 L77 126 L75 139 Z"/></g>
-  <path d="M60 4 Q88 20 114 44 Q92 74 60 96 Q28 74 6 44 Q32 20 60 4 Z" fill="var(--color)"/>
-  <path d="M60 4 Q32 20 6 44 L60 44 Z M60 96 Q92 74 114 44 L60 44 Z" fill="#fff" opacity="0.32"/>
-  <ellipse cx="60" cy="48" rx="33" ry="25" fill="#fff6e6"/>
-  ${smileFace(60, 43, 1.5)}
-  <path d="M26 36 Q40 22 52 15" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.75"/>
-  <path d="M60 4 Q88 20 114 44 Q92 74 60 96 Q28 74 6 44 Q32 20 60 4 Z" fill="none" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/>
-</svg>`;
-
-const STAR = `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4 L40.5 22.5 L60.5 25 L45.8 39 L49.6 59 L32 49.2 L14.4 59 L18.2 39 L3.5 25 L23.5 22.5 Z" fill="var(--star)" stroke="var(--star)" stroke-width="5" stroke-linejoin="round"/>
-  <path d="M32 4 L40.5 22.5 L60.5 25 L45.8 39 L49.6 59 L32 49.2 L14.4 59 L18.2 39 L3.5 25 L23.5 22.5 Z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round" transform="translate(32 33) scale(1.12) translate(-32 -33)"/>
-  <path d="M26 21 L31 11" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.7"/></svg>`;
-
-const CLOUD = `<svg viewBox="0 0 160 80" aria-hidden="true"><path d="M34 72 C8 72 6 42 30 40 C30 18 60 10 74 28 C92 10 124 20 122 42 C148 42 152 72 126 72 Z" fill="#fff" opacity="0.9"/>
-  <path d="M34 72 C20 72 12 63 13 54 C32 64 118 66 143 56 C143 65 137 72 126 72 Z" fill="#dcebfa" opacity="0.8"/></svg>`;
 
 let saidIntro = false;
 let saidUpDown = false;

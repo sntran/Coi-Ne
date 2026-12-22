@@ -10,7 +10,7 @@ import { t } from './i18n.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, iconButton, wait } from './ui.js';
-import { PAW } from './cute.js';
+import { PAW } from './paper-art.js';
 import { mascot } from './mascot.js';
 import { startBody, cameraPermission } from './body.js';
 import { cameraButton } from './camera-button.js';

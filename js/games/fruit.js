@@ -6,10 +6,9 @@
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, answer, wait, iconButton } from '../core/ui.js';
-import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
-import { smileFace } from '../core/cute.js';
+import { paperPicture, fruitAt, MONKEY, BASKET, LEAVES, ARROW_ICON } from '../core/paper-art.js';
 import { PLAYER_COLORS } from '../logic/body.js';
 import {
   makeRound, stillNeeds, nextFruit, catchFruit, dropPlace, laneX, laneAt, inBasket, nextFallMs, LANES, MISS_ROW,
@@ -20,24 +19,6 @@ const MONKEY_MS = 750;
 // After a fruit that is not on the list, Sỏi says its name, but not more often than this.
 const WRONG_TALK_MS = 4500;
 
-const ARROW = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}><path d="M10 32 L34 10 V24 H54 V40 H34 V54 Z" fill="#ffd166" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/></svg>`;
-
-const BASKET = `<svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M7 12 H113 Q112 50 98 61 Q60 73 22 61 Q8 50 7 12 Z" fill="#eebb74" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/>
-  <g stroke="#cf9448" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75"><path d="M11 30 Q22 34 32 35 M88 35 Q98 34 109 30 M15 46 Q24 50 34 52 M86 52 Q96 50 105 46"/><path d="M22 20 L28 60 M98 20 L92 60"/></g>
-  <path d="M14 22 Q15 40 22 52" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.5"/>
-  ${smileFace(60, 35, 1.35)}
-  <rect x="2" y="3" width="116" height="16" rx="8" fill="var(--color)" stroke="#4f3540" stroke-width="3"/>
-  <path d="M10 8.5 H72" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.6"/>
-</svg>`;
-
-const LEAVES = `<svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 0 H400 V34 Q384 58 360 40 Q340 66 312 44 Q290 68 262 46 Q238 70 210 46 Q184 68 158 46 Q132 70 106 44 Q84 64 58 42 Q36 62 16 44 Q6 46 0 36 Z" fill="#4fae5c"/>
-  <path d="M0 0 H400 V26 Q380 46 356 30 Q334 52 306 34 Q284 56 256 36 Q232 58 204 36 Q178 56 152 36 Q126 58 100 34 Q78 52 52 32 Q30 50 12 34 Q4 34 0 28 Z" fill="#6fc76c"/>
-  <path d="M0 0 H400 V12 Q370 32 340 16 Q300 36 260 18 Q220 38 180 18 Q140 36 100 16 Q60 34 30 16 Q12 22 0 12 Z" fill="#95df85"/>
-  <circle cx="38" cy="40" r="4.5" fill="#fff"/><circle cx="38" cy="40" r="1.8" fill="#ffd166"/><circle cx="84" cy="30" r="4.5" fill="#fff"/><circle cx="84" cy="30" r="1.8" fill="#ffd166"/><circle cx="131" cy="46" r="4.5" fill="#fff"/><circle cx="131" cy="46" r="1.8" fill="#ffd166"/><circle cx="184" cy="34" r="4.5" fill="#fff"/><circle cx="184" cy="34" r="1.8" fill="#ffd166"/><circle cx="236" cy="48" r="4.5" fill="#fff"/><circle cx="236" cy="48" r="1.8" fill="#ffd166"/><circle cx="286" cy="32" r="4.5" fill="#fff"/><circle cx="286" cy="32" r="1.8" fill="#ffd166"/><circle cx="337" cy="46" r="4.5" fill="#fff"/><circle cx="337" cy="46" r="1.8" fill="#ffd166"/><circle cx="380" cy="30" r="4.5" fill="#fff"/><circle cx="380" cy="30" r="1.8" fill="#ffd166"/>
-</svg>`;
-
 let saidIntro = false;
 
 export function mount(screen) {
@@ -46,7 +27,7 @@ export function mount(screen) {
   screen.tools.append(jar);
   const scene = el('div', { class: 'fr-scene' });
   const tree = el('div', { class: 'fr-tree', html: LEAVES });
-  const monkey = el('div', { class: 'fr-monkey' }, [picture('monkey', 'fr-monkey-pic')]);
+  const monkey = el('div', { class: 'fr-monkey', html: MONKEY });
   const field = el('div', { class: 'fr-field' });
   const baskets = el('div', { class: 'fr-field' });
   const buttons = el('div', { class: 'fr-buttons' });
@@ -91,7 +72,7 @@ export function mount(screen) {
     const slots = round.kind === 'any'
       ? Array.from({ length: round.goal }, (_, i) => ({ id: caught[i], full: i < caught.length }))
       : round.list.flatMap((x) => Array.from({ length: x.n }, (_, i) => ({ id: x.id, full: i < (got[x.id] || 0) })));
-    jar.replaceChildren(...slots.map((s) => el('span', { class: `jar-slot fr-slot${s.full ? ' is-full' : ''}` }, s.id ? [picture(s.id, 'fr-slot-pic')] : [])));
+    jar.replaceChildren(...slots.map((s) => el('span', { class: `jar-slot fr-slot${s.full ? ' is-full' : ''}` }, s.id ? [paperPicture(s.id, 'fr-slot-pic')] : [])));
   }
 
   function kidOf(id) {
@@ -117,7 +98,7 @@ export function mount(screen) {
     const m = w / 2 + 4;
     // With touch, the basket is over the arrow buttons.
     const y = mode === 'touch' ? buttons.offsetTop - 10 - (w * 70) / 120 : f.H * 0.8 - w * 0.2;
-    return { r, w, y, ground: Math.min(f.H - r, y + w * 0.5), box: { x0: f.safe.x0 + m, x1: f.safe.x1 - m }, top: Math.max(r, monkey.offsetTop + monkey.offsetHeight * 0.7) };
+    return { r, w, y, ground: Math.min(f.H - r, y + w * 0.5), box: { x0: f.safe.x0 + m, x1: f.safe.x1 - m }, top: Math.max(r, monkey.offsetTop + monkey.offsetHeight * 0.92) };
   }
 
   /** The monkey goes to the place of the next fruit. */
@@ -141,12 +122,15 @@ export function mount(screen) {
     drop = { id, x, needed: stillNeeds(round, soon, id) > 0, at: now + MONKEY_MS };
     monkey.style.left = `${x}px`;
     monkey.classList.remove('is-throw');
+    // The monkey holds the next fruit in its hand. Its body is on the side with more space.
+    monkey.classList.toggle('is-flip', x < (size.box.x0 + size.box.x1) / 2);
+    monkey.querySelector('.fr-hold').innerHTML = fruitAt(id, 86, 98, 0.56);
     nextAt = now + MONKEY_MS + (fallMs * round.gap) / here.length;
   }
 
   function letFall() {
     const { needed } = drop;
-    const node = el('div', { class: 'fr-fruit' }, [picture(drop.id, 'fr-fruit-pic')]);
+    const node = el('div', { class: 'fr-fruit' }, [paperPicture(drop.id, 'fr-fruit-pic')]);
     node.dataset.fruit = drop.id;
     node.dataset.x = String(Math.round(drop.x));
     node.dataset.needed = needed ? '1' : '0';
@@ -156,6 +140,7 @@ export function mount(screen) {
     past.push(entry);
     falling.push({ key: nextId++, id: drop.id, needed, node, entry, x: drop.x, y: size.top, r: size.r, state: 'fall', vx: 0, vy: 0, at: 0 });
     monkey.classList.add('is-throw');
+    monkey.querySelector('.fr-hold').replaceChildren();
     drop = null;
   }
 
@@ -312,8 +297,8 @@ export function mount(screen) {
 
   function touchButtons() {
     buttons.replaceChildren(
-      iconButton(ARROW(false), 'fruit.left', () => moveLane(-1), 'fr-btn fr-left'),
-      iconButton(ARROW(true), 'fruit.right', () => moveLane(1), 'fr-btn fr-right'),
+      iconButton(ARROW_ICON(-90), 'fruit.left', () => moveLane(-1), 'fr-btn fr-left'),
+      iconButton(ARROW_ICON(90), 'fruit.right', () => moveLane(1), 'fr-btn fr-right'),
     );
     // A tap in the garden also calls the basket.
     scene.addEventListener('pointerdown', (e) => {

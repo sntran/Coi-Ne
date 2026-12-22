@@ -16,6 +16,7 @@ import { watchUpdates, onUpdate, onReady } from './core/update.js';
 import { onInstall, promptInstall } from './core/install.js';
 import { initGamepad } from './core/gamepad.js';
 import { setScenery } from './core/scenery.js';
+import { setupCrayons } from './core/crayon.js';
 
 const GAMES = new Set([...ALL_GAMES, 'stickers']);
 const app = document.getElementById('app');
@@ -124,6 +125,7 @@ async function boot() {
   window.addEventListener('coine:reload', () => {
     if (started) route();
   });
+  setupCrayons();
   showStart();
   // A game controller moves a finger on the screen (see js/core/gamepad.js).
   initGamepad();

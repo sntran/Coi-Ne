@@ -1,289 +1,89 @@
-// Pictures for the game buttons on the home screen. The pictures have no text.
+// Pictures for the game buttons on the home screen, in cut paper and crayon (see js/core/paper.js).
+// Each button is an uneven piece of paper with a picture on it. The pictures have no text.
 
-import { kidHead } from './kids.js';
+import { PAPER, cut, disc, strip, crayon } from './paper.js';
+import { pen, put, dot, starPath, fruitAt, boat, STORK_STAND, DRUM, BASKET, ENGINE, CAU, kitePaper, bird } from './paper-art.js';
+import { childFigure, childHead } from './puppet.js';
 
-const INK = '#4f3540';
-const w = (body) => `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${body}</svg>`;
-const st = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
+const FLAT = { flat: true };
+const c = cut;
+/** A round stone or bead. */
+const bead = (x, y, r, fill) => disc(x, y, r, fill, { step: 4 });
+/** The content of an <svg> string, at a place and with a size. */
+const inside = (svg, x, y, k, turn) => put(svg.replace(/^<svg[^>]*>|<\/svg>$/g, ''), x, y, k, turn);
+const child = (pose, look, x, y, k) => put(childFigure(pose, look), x - 60 * k, y - 100 * k, k);
+const fist = (x, y, k, flip = 1) => `<g transform="translate(${x} ${y}) scale(${k * flip} ${k})">${c('M-24 0 C-24 -18 -12 -26 4 -26 C18 -26 25 -14 24 2 C23 18 12 26 -2 26 C-16 26 -24 16 -24 0 Z', 'skin')}${crayon('M-12 -12 q7 -6 13 0 M3 -12 q7 -6 12 1 M-14 6 q6 5 13 1', 'tan', 3)}</g>`;
+const sheet = (x, y, w, h, fill, turn = 0) => put(c(`M${-w / 2} ${-h / 2} H${w / 2} V${h / 2} H${-w / 2} Z`, fill), x, y, 1, turn);
+const magnifier = (x, y, r) => `${strip(`M${x + r * 0.75} ${y + r * 0.75} L${x + r * 1.6} ${y + r * 1.6}`, 'brown', r * 0.42)}<path d="M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0" fill="${PAPER.white}" fill-opacity="0.35"/>${strip(`M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, 'ink', r * 0.3)}`;
+const note = (x, y, k, fill) => put(`${strip('M5 0 V-26 Q14 -24 17 -14', fill, 4.4)}${disc(0, 2, 6.4, fill, { ry: 5 })}`, x, y, k);
 
-const pebble = (x, y, r = 6, c = '#aab8cc') => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="${r * 0.8}" fill="${c}" stroke="${INK}" stroke-width="2"/>`;
-
-export const gameIcons = {
-  coloring: w(`
-    <path d="M20 70 C18 40 44 22 70 26 C96 30 104 52 96 64 C90 74 76 66 70 76 C64 88 80 96 66 100 C44 106 22 94 20 70Z" fill="#fff8ec" ${st}/>
-    <circle cx="42" cy="48" r="8" fill="#ee5a52" ${st}/><circle cx="64" cy="42" r="8" fill="#ffd166" ${st}/>
-    <circle cx="84" cy="52" r="8" fill="#7fcc78" ${st}/><circle cx="40" cy="74" r="8" fill="#8ad6fb" ${st}/>
-    <path d="M78 102 L104 30 L114 34 L90 106 Z" fill="#ffabc9" ${st}/><path d="M104 30 L108 16 L114 34" fill="#fff" ${st}/>`),
-  numbers: w(`
-    <rect x="12" y="20" width="96" height="80" rx="16" fill="#fff8ec" ${st}/>
-    ${pebble(34, 42, 9, '#ee5a52')}${pebble(60, 42, 9, '#ffd166')}${pebble(86, 42, 9, '#7fcc78')}
-    ${pebble(47, 72, 9, '#8ad6fb')}${pebble(73, 72, 9, '#ffabc9')}`),
-  share: w(`
-    <ellipse cx="32" cy="80" rx="26" ry="14" fill="#fff" ${st}/><ellipse cx="88" cy="80" rx="26" ry="14" fill="#fff" ${st}/>
-    <circle cx="23" cy="72" r="9" fill="#ffd166" ${st}/><circle cx="41" cy="72" r="9" fill="#ffd166" ${st}/>
-    <circle cx="79" cy="72" r="9" fill="#ffd166" ${st}/><circle cx="97" cy="72" r="9" fill="#ffd166" ${st}/>
-    ${kidHead({ x: 31, y: 34, r: 20, hair: 'buns' })}${kidHead({ x: 89, y: 34, r: 20 })}
-    <path d="M52 50 H68 M52 58 H68" stroke="#ee5a52" stroke-width="5" stroke-linecap="round"/>`),
-  patterns: w(`
-    <circle cx="20" cy="60" r="12" fill="#ee5a52" ${st}/><circle cx="48" cy="60" r="12" fill="#8ad6fb" ${st}/>
-    <circle cx="76" cy="60" r="12" fill="#ee5a52" ${st}/>
-    <circle cx="104" cy="60" r="12" fill="#fff" stroke="${INK}" stroke-width="4" stroke-dasharray="6 6"/>`),
-  shapes: w(`
-    <path d="M22 58 L60 22 L98 58 Z" fill="#ee5a52" ${st}/><rect x="30" y="58" width="60" height="44" fill="#ffd166" ${st}/>
-    <rect x="52" y="74" width="16" height="28" fill="#8ad6fb" ${st}/><circle cx="96" cy="26" r="12" fill="#ffabc9" ${st}/>`),
-  sorting: w(`
-    <path d="M10 70 H52 L48 106 H14 Z" fill="#ee5a52" ${st}/><path d="M68 70 H110 L106 106 H72 Z" fill="#8ad6fb" ${st}/>
-    <circle cx="31" cy="54" r="11" fill="#ee5a52" ${st}/><rect x="78" y="42" width="22" height="22" fill="#8ad6fb" ${st}/>
-    <path d="M52 34 L60 18 L68 34 Z" fill="#ffd166" ${st}/>`),
-  letters: w(`
-    <rect x="12" y="44" width="46" height="46" rx="8" fill="#ee5a52" ${st}/><rect x="62" y="30" width="46" height="46" rx="8" fill="#7fcc78" ${st}/>
-    <path d="M24 80 L35 54 L46 80 M28 71 H42" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M76 38 Q85 46 94 38" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-    <path d="M73 68 L85 44 L97 68 M77 60 H93" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>`),
-  memory: w(`
-    <rect x="14" y="22" width="42" height="60" rx="8" fill="#ffabc9" ${st} transform="rotate(-8 35 52)"/>
-    <rect x="62" y="34" width="42" height="60" rx="8" fill="#fff8ec" ${st} transform="rotate(8 83 64)"/>
-    <path d="M83 52 L88 62 L99 63 L91 70 L93 81 L83 76 L73 81 L75 70 L67 63 L78 62 Z" fill="#ffd166" stroke="${INK}" stroke-width="3" stroke-linejoin="round" transform="rotate(8 83 64)"/>
-    <circle cx="35" cy="52" r="8" fill="#fff" stroke="${INK}" stroke-width="3" transform="rotate(-8 35 52)"/>`),
-  oanquan: w(`
-    <path d="M26 36 H94 V84 H26 Z M26 36 A24 24 0 0 0 26 84 M94 36 A24 24 0 0 1 94 84 M26 60 H94 M49 36 V84 M71 36 V84" fill="#e8c38f" ${st}/>
-    <path d="M26 36 A24 24 0 0 0 26 84 Z" fill="#d9a86a" ${st}/><path d="M94 36 A24 24 0 0 1 94 84 Z" fill="#d9a86a" ${st}/>
-    ${pebble(16, 60, 7, '#7d8ca3')}${pebble(104, 60, 7, '#7d8ca3')}
-    ${pebble(37, 47, 4)}${pebble(60, 47, 4)}${pebble(82, 47, 4)}${pebble(37, 73, 4)}${pebble(60, 73, 4)}${pebble(82, 73, 4)}`),
-  taptamvong: w(`
-    <path d="M14 64 C14 44 26 36 40 36 C56 36 62 48 62 62 C62 80 50 88 38 88 C24 88 14 80 14 64Z" fill="#ffd9b8" ${st}/>
-    <path d="M58 64 C58 44 70 36 84 36 C100 36 106 48 106 62 C106 80 94 88 82 88 C68 88 58 80 58 64Z" fill="#ffd9b8" ${st}/>
-    <path d="M26 50 q7 -5 14 0 M70 50 q7 -5 14 0" fill="none" ${st}/>
-    <path d="M60 14 l5 10 l11 1 l-8 8 l2 11 l-10 -6 l-10 6 l2 -11 l-8 -8 l11 -1z" fill="#ffd166" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
-  oantuti: w(`
-    <ellipse cx="30" cy="84" rx="22" ry="16" fill="#aab8cc" ${st}/>
-    <path d="M18 80 q6 -6 12 -2" fill="none" stroke="#dfe6f0" stroke-width="4" stroke-linecap="round"/>
-    <path d="M62 60 L104 52 L108 92 L66 100 Z" fill="#fff8ec" ${st}/>
-    <path d="M72 70 L98 65 M74 80 L100 75 M76 90 L94 86" fill="none" stroke="#c9b9a6" stroke-width="3" stroke-linecap="round"/>
-    <path d="M40 14 L66 44 M70 14 L44 44" fill="none" stroke="#9aa6b4" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="36" cy="50" r="9" fill="#fff" stroke="#ee5a52" stroke-width="6"/>
-    <circle cx="74" cy="50" r="9" fill="#fff" stroke="#ee5a52" stroke-width="6"/>`),
-  tones: w(`
-    <path d="M14 70 H40" stroke="#7fcc78" stroke-width="10" stroke-linecap="round"/>
-    <path d="M50 84 L76 40" stroke="#ee5a52" stroke-width="10" stroke-linecap="round"/>
-    <path d="M84 40 L106 76" stroke="#3f6fd8" stroke-width="10" stroke-linecap="round"/>
-    <circle cx="60" cy="100" r="8" fill="#ab7850"/>
-    <path d="M40 40 Q52 18 66 28 Q74 36 62 42" fill="none" stroke="#a277e6" stroke-width="8" stroke-linecap="round"/>`),
-  trace: w(`
-    <rect x="16" y="14" width="88" height="92" rx="16" fill="#fff8ec" ${st}/>
-    <path d="M42 90 L60 30 L78 90 M49 68 H71" fill="none" stroke="#efe5d6" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M42 90 L60 30 L70 62" fill="none" stroke="#ee5a52" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M70 62 L84 98 L96 90 L100 102 L86 110 Z" fill="#ffd9b8" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>`),
-  dots: w(`
-    <path d="M60 14 L74 44 L106 46 L82 66 L90 98 L60 80 L30 98" fill="none" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/>
-    <path d="M30 98 L38 66 L14 46 L46 44 Z" fill="none" stroke="#d8c3a8" stroke-width="4" stroke-dasharray="4 6"/>
-    ${[[60, 14], [74, 44], [106, 46], [82, 66], [90, 98], [60, 80], [30, 98], [38, 66], [14, 46], [46, 44]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="6" fill="${i < 7 ? '#ee5a52' : INK}"/>`).join('')}`),
-  where: w(`
-    <path d="M20 58 H100 L96 106 H24 Z" fill="#d9a86a" ${st}/>
-    <path d="M40 58 C40 30 80 30 80 58" fill="#aab8cc" stroke="#7d8ca3" stroke-width="3"/>
-    <circle cx="52" cy="48" r="4" fill="${INK}"/><circle cx="68" cy="48" r="4" fill="${INK}"/>
-    <path d="M20 58 L8 44 M100 58 L112 44" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-    <path d="M86 22 q0 -12 10 -12 q10 0 10 10 q0 8 -10 10 v6" fill="none" stroke="#ee5a52" stroke-width="4" stroke-linecap="round"/><circle cx="96" cy="42" r="3" fill="#ee5a52"/>`),
-  feelings: w(`
-    <circle cx="38" cy="44" r="24" fill="#ffd166" ${st}/><path d="M28 50 q10 10 20 0" fill="none" ${st}/><circle cx="30" cy="38" r="3" fill="${INK}"/><circle cx="46" cy="38" r="3" fill="${INK}"/>
-    <circle cx="82" cy="78" r="24" fill="#8ad6fb" ${st}/><path d="M72 88 q10 -9 20 0" fill="none" ${st}/><circle cx="74" cy="72" r="3" fill="${INK}"/><circle cx="90" cy="72" r="3" fill="${INK}"/>
-    <path d="M70 80 q-3 6 0 8 q3 -2 0 -8z" fill="#fff"/>`),
-  market: w(`
-    <rect x="4" y="70" width="112" height="46" rx="10" fill="#7cc3e0"/>
-    <path d="M86 78 V20" stroke="#ab7850" stroke-width="5" stroke-linecap="round"/>
-    <path d="M78 14 Q86 4 96 12 Q100 24 86 30 Q74 26 78 14Z" fill="#ffd166" ${st}/>
-    <path d="M36 56 L46 36 L56 56 Z" fill="#ecc98f" ${st}/>
-    <path d="M10 80 Q20 76 110 76 Q106 98 86 102 H34 Q16 100 10 80 Z" fill="#ab7850" ${st}/>
-    <circle cx="26" cy="88" r="5" fill="#fff" stroke="${INK}" stroke-width="2"/>`),
-  music: w(`
-    <ellipse cx="44" cy="40" rx="30" ry="11" fill="#f5deb3" ${st}/>
-    <path d="M14 40 V70 Q44 88 74 70 V40 Q44 58 14 40 Z" fill="#ee5a52" ${st}/>
-    <rect x="70" y="80" width="44" height="12" rx="6" fill="#a3c65c" ${st}/><rect x="74" y="98" width="36" height="12" rx="6" fill="#c9d97a" ${st}/>
-    <path d="M92 16 V52 M92 16 L108 12 V22 L92 26" fill="none" ${st}/><circle cx="86" cy="54" r="7" fill="#e56b9a" ${st}/>`),
-  festival: w(`
-    <path d="M60 10 V28" ${st}/>
-    <path d="M60 28 L68 46 L88 46 L72 58 L78 78 L60 66 L42 78 L48 58 L32 46 L52 46 Z" fill="#ee5a52" ${st}/>
-    <path d="M52 78 L46 104 M68 78 L74 104" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>
-    ${[[18, 86], [30, 70], [100, 84], [92, 100], [22, 104]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#ffd23f" stroke="${INK}" stroke-width="2.5"/>`).join('')}`),
-  chichi: w(`
-    <path d="M22 78 Q16 52 36 46 L84 44 Q104 50 98 76 Q88 100 60 100 Q30 100 22 78 Z" fill="#ffd9b8" ${st}/>
-    <path d="M36 48 L28 26 M50 44 L46 18 M66 44 L68 18 M82 46 L92 24" fill="none" stroke="${INK}" stroke-width="12" stroke-linecap="round"/>
-    <path d="M36 48 L28 26 M50 44 L46 18 M66 44 L68 18 M82 46 L92 24" fill="none" stroke="#ffd9b8" stroke-width="6" stroke-linecap="round"/>
-    <path d="M60 76 L60 50" stroke="${INK}" stroke-width="13" stroke-linecap="round"/><path d="M60 76 L60 50" stroke="#ffd9a8" stroke-width="7" stroke-linecap="round"/>
-    <circle cx="60" cy="80" r="5" fill="#ee5a52"/>`),
-  nuna: w(`
-    <rect x="22" y="40" width="28" height="22" rx="8" fill="#ee5a52" ${st}/><rect x="70" y="40" width="28" height="22" rx="8" fill="#3fa35b" ${st}/>
-    ${kidHead({ x: 34, y: 27, r: 18, hair: 'buns' })}${kidHead({ x: 86, y: 27, r: 18 })}
-    ${[24, 40, 72, 88].map((x, i) => `<rect x="${x - 6}" y="${i === 2 ? 62 : 62}" width="12" height="${i === 2 ? 20 : 40}" rx="6" fill="#3f6fd8" ${st}/>`).join('')}
-    ${[24, 40, 88].map((x) => `<ellipse cx="${x}" cy="104" rx="8" ry="6" fill="#ffd9b8" ${st}/>`).join('')}
-    <path d="M52 94 L60 86" stroke="#ffd166" stroke-width="5" stroke-linecap="round"/>`),
-  loco: w(`
-    <path d="M40 112 L46 84 H74 L80 112 Z M46 84 L50 64 H70 L74 84 M50 64 L54 46 H66 L70 64 M36 46 H84 L80 28 H40 Z M60 46 V28" fill="#fff8ec" ${st}/>
-    <g font-family="sans-serif" font-weight="900" font-size="15" fill="${INK}" text-anchor="middle"><text x="60" y="104">1</text><text x="60" y="80">2</text><text x="60" y="60">3</text></g>
-    <ellipse cx="50" cy="39" rx="7" ry="5" fill="#aab8cc" stroke="${INK}" stroke-width="3"/>
-    <path d="M96 30 q10 -18 16 0 q-6 14 -16 0" fill="#ee5a52" ${st}/>`),
-  bitmat: w(`
-    ${kidHead({ x: 48, y: 56, r: 33, mood: 'blind' })}
-    <rect x="16" y="50" width="64" height="14" rx="5" fill="#ee5a52" ${st}/><path d="M78 56 l14 10 l-2 -16 z" fill="#ee5a52" ${st}/>
-    <path d="M86 88 q8 -8 16 0 q6 8 -2 14 h-12 q-8 -6 -2 -14z" fill="#fff" ${st}/><path d="M88 86 l-4 -8 M100 86 l4 -8" ${st}/>`),
-  rongran: w(`
-    ${[[98, '#ee5a52'], [74, '#3fa35b'], [50, '#f58fb8'], [26, '#a277e6']].map(([x, c], i) => `<g transform="translate(${x} ${60 + Math.sin(i * 1.4) * 10})"><rect x="-10" y="4" width="20" height="26" rx="8" fill="${c}" ${st}/>${kidHead({ x: 0, y: -9, r: 14, hair: ['short', 'buns', 'bob', 'short'][i] })}</g>`).join('')}
-    <path d="M18 24 q10 -14 22 -4 q10 -12 22 0" fill="none" stroke="#8ad6fb" stroke-width="6" stroke-linecap="round"/>`),
-  choichuyen: w(`
-    <circle cx="60" cy="26" r="14" fill="#ee5a52" ${st}/><path d="M52 18 q4 -4 9 -3" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <path d="M18 96 L50 80 M30 104 L72 92 M56 102 L96 84 M78 106 L104 96 M40 90 L82 100" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>
-    <path d="M18 96 L50 80 M30 104 L72 92 M56 102 L96 84 M78 106 L104 96 M40 90 L82 100" fill="none" stroke="#d9b36a" stroke-width="4" stroke-linecap="round"/>
-    <path d="M60 44 V62 M52 54 L60 62 L68 54" fill="none" ${st}/>`),
-  go: w(`
-    <rect x="10" y="10" width="100" height="100" rx="14" fill="#cfe8b0" ${st}/>
-    <path d="M30 30 V90 M60 30 V90 M90 30 V90 M30 30 H90 M30 60 H90 M30 90 H90" stroke="#a7894f" stroke-width="4" stroke-linecap="round"/>
-    <g transform="translate(60 60)"><rect x="-13" y="-8" width="26" height="22" rx="2" fill="#ee5a52" ${st}/><path d="M-13 -8 v-7 h7 v7 M-3.5 -8 v-7 h7 v7 M6 -8 v-7 h7 v7" fill="#ee5a52" ${st}/></g>
-    <g transform="translate(30 60)"><rect x="-12" y="-7" width="24" height="20" rx="2" fill="#3f7fd8" ${st}/><path d="M-12 -7 v-6 h6 v6 M-3 -7 v-6 h6 v6 M6 -7 v-6 h6 v6" fill="#3f7fd8" ${st}/></g>
-    <g transform="translate(60 30)"><rect x="-12" y="-7" width="24" height="20" rx="2" fill="#3f7fd8" ${st}/><path d="M-12 -7 v-6 h6 v6 M-3 -7 v-6 h6 v6 M6 -7 v-6 h6 v6" fill="#3f7fd8" ${st}/></g>
-    <g transform="translate(60 90)"><rect x="-12" y="-7" width="24" height="20" rx="2" fill="#3f7fd8" ${st}/><path d="M-12 -7 v-6 h6 v6 M-3 -7 v-6 h6 v6 M6 -7 v-6 h6 v6" fill="#3f7fd8" ${st}/></g>
-    <circle cx="90" cy="60" r="11" fill="none" stroke="${INK}" stroke-width="3.5" stroke-dasharray="5 4"/>`),
-  chess: w(`
-    <rect x="10" y="62" width="100" height="48" rx="10" fill="#f4e4c1" ${st}/>
-    <path d="M35 62 V110 M60 62 V110 M85 62 V110" stroke="#d1b98a" stroke-width="3"/>
-    <path d="M30 98 h40 l-4 -10 h-32 z M38 88 l4 -34 h16 l4 34 z" fill="#fff8ec" ${st}/>
-    <path d="M36 54 v-14 h7 v6 h6 v-6 h6 v6 h6 v-6 h7 v14 z" fill="#fff8ec" ${st}/>
-    <path d="M78 98 h28 l-3 -9 h-22 z M82 89 q-2 -16 6 -24 q-10 2 -12 -6 l12 -12 q10 -6 18 4 q6 12 -2 38 z" fill="#4f3540" ${st}/>
-    <circle cx="90" cy="54" r="2.4" fill="#fff"/>
-    <path d="M100 18 l3 7 l7 1 l-5 5 l1 7 l-6 -3 l-6 3 l1 -7 l-5 -5 l7 -1 z" fill="#ffd166" ${st}/>`),
-  flock: w(`
-    <rect x="8" y="8" width="104" height="104" rx="20" fill="#8ad6fb"/>
-    <path d="M8 76 Q40 62 60 70 Q86 80 112 66 V112 H8 Z" fill="#7fcc78"/>
-    <path d="M34 112 Q50 86 62 76 Q72 68 92 62 L100 66 Q80 74 74 82 Q64 94 62 112 Z" fill="#aab8cc" ${st}/>
-    <path d="M54 104 Q60 92 66 86 M74 78 Q80 73 86 70" fill="none" stroke="#fff8ec" stroke-width="3" stroke-linecap="round"/>
-    ${[[40, 40, 1], [62, 28, 1.25], [84, 42, 1]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M-14 2 L-6 -4 L0 2 L6 -4 L14 2 L6 0 L0 6 L-6 0 Z" fill="#ffd166" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>`).join('')}`),
-  smash: w(`
-    <rect x="18" y="98" width="70" height="12" rx="3" fill="#d9b36a" ${st}/>
-    <path d="M26 98 V58 L34 42 H52 L48 54 L62 50 L58 66 L72 62 V98 Z" fill="#aab8cc" ${st}/>
-    <path d="M34 72 q8 -6 16 0 M40 84 h12" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M60 24 L92 56" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
-    <path d="M60 24 L92 56" stroke="#ee5a52" stroke-width="5" stroke-linecap="round"/>
-    <rect x="80" y="14" width="30" height="18" rx="4" transform="rotate(45 95 23)" fill="#ffd166" ${st}/>
-    ${pebble(84, 82, 5)}${pebble(98, 92, 4)}${pebble(90, 104, 4)}`),
-  spot: w(`
-    <rect x="8" y="26" width="50" height="68" rx="8" fill="#dff1fb" ${st}/><rect x="62" y="26" width="50" height="68" rx="8" fill="#dff1fb" ${st}/>
-    <path d="M8 70 Q33 60 58 70 V86 Q58 94 50 94 H16 Q8 94 8 86 Z M62 70 Q87 60 112 70 V86 Q112 94 104 94 H70 Q62 94 62 86 Z" fill="#b9dc94"/>
-    <circle cx="24" cy="48" r="8" fill="#ffd166" ${st}/><circle cx="78" cy="48" r="8" fill="#ffd166" ${st}/>
-    <path d="M38 58 l6 -12 l6 12 z" fill="#ee5a52" ${st}/><path d="M92 58 l6 -12 l6 12 z" fill="#3f6fd8" ${st}/>
-    <circle cx="98" cy="52" r="15" fill="none" stroke="#ee5a52" stroke-width="5"/>`),
-  seek: w(`
-    <circle cx="30" cy="84" r="14" fill="#ee5a52" ${st}/><rect x="56" y="76" width="26" height="22" rx="4" fill="#ffd166" ${st} transform="rotate(-12 69 87)"/>
-    <path d="M86 100 l10 -22 l10 22 z" fill="#7fcc78" ${st}/><circle cx="40" cy="104" r="8" fill="#8ad6fb" ${st}/>
-    <circle cx="52" cy="44" r="26" fill="#fff8ec" stroke="${INK}" stroke-width="7"/>
-    <path d="M42 40 l6 6 l14 -14" fill="none" stroke="#7fcc78" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="M71 63 L94 86" stroke="${INK}" stroke-width="11" stroke-linecap="round"/>`),
-  cards: w(`
-    <rect x="14" y="28" width="46" height="66" rx="8" fill="#fff" stroke="#3f9b4f" stroke-width="5" transform="rotate(-16 37 61)"/>
-    <rect x="62" y="28" width="46" height="66" rx="8" fill="#fff" stroke="#ee5a52" stroke-width="5" transform="rotate(16 85 61)"/>
-    <rect x="37" y="20" width="46" height="66" rx="8" fill="#fff" stroke="#e0a800" stroke-width="5"/>
-    <path d="M48 46 Q52 72 76 66 Q60 62 58 44 Z" fill="#ffd166" ${st}/>
-    <text x="42" y="36" font-size="14" font-weight="900" fill="#e0a800" font-family="sans-serif">1</text>`),
-  fish: w(`
-    <ellipse cx="60" cy="86" rx="52" ry="24" fill="#8ad6fb" ${st}/>
-    <path d="M100 8 L66 62" stroke="#ab7850" stroke-width="6" stroke-linecap="round"/><path d="M66 62 V74" stroke="${INK}" stroke-width="2.5"/>
-    <rect x="44" y="30" width="34" height="46" rx="6" fill="#fff" ${st} transform="rotate(-10 61 53)"/>
-    <path d="M48 54 q8 -10 18 0 q-10 10 -18 0 Z M66 54 l8 -6 v12 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round" transform="rotate(-10 61 53)"/>
-    <path d="M24 90 q6 -6 12 0 M84 96 q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`),
-  lessons: w(`
-    <rect x="10" y="44" width="100" height="62" rx="8" fill="#fff" ${st}/>
-    ${['#ee5a52', '#f7923a', '#ffd166', '#7fcc78', '#4fb3a9', '#3f6fd8'].map((c, i) => `<rect x="${14 + i * 15.5}" y="48" width="13" height="54" rx="3" fill="${i === 2 ? '#fff4c2' : '#fff'}" stroke="${INK}" stroke-width="2"/><rect x="${14 + i * 15.5}" y="92" width="13" height="10" rx="2" fill="${c}"/>`).join('')}
-    ${[0, 1, 3, 4].map((i) => `<rect x="${24 + i * 15.5}" y="48" width="8" height="30" rx="2" fill="${INK}"/>`).join('')}
-    <circle cx="51" cy="82" r="11" fill="none" stroke="#ffd166" stroke-width="5"/>
-    <path d="M78 34 A6 6 0 1 1 78 33.9 Z M84 34 V8 L100 4 V12 L84 16" fill="#e56b9a" stroke="#e56b9a" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M30 34 A5 5 0 1 1 30 33.9 Z M35 34 V14" fill="#3f6fd8" stroke="#3f6fd8" stroke-width="3"/>`),
-  // A child touches the head, with a star over the head, and a camera.
-  body: w(`
-    <rect x="80" y="10" width="30" height="22" rx="6" fill="#8ad6fb" ${st}/><circle cx="95" cy="21" r="6" fill="#fff" ${st}/>
-    <path d="M44 66 L40 104 M60 66 L64 104" stroke="#ffd9b8" stroke-width="10" stroke-linecap="round"/>
-    <path d="M34 56 Q52 48 70 56 L72 82 H32 Z" fill="#ffb238" ${st}/>
-    <path d="M36 60 Q20 46 36 26 M68 60 Q84 46 68 26" fill="none" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/>
-    ${kidHead({ x: 52, y: 36, r: 20 })}
-    <circle cx="36" cy="24" r="6" fill="#ffd9b8" ${st}/><circle cx="68" cy="24" r="6" fill="#ffd9b8" ${st}/>
-    <path d="M40 108 h-8 M64 108 h8" stroke="#ee5a52" stroke-width="7" stroke-linecap="round"/>`),
-  // Bubbles, and a hand that pops one.
-  bubbles: w(`
-    <circle cx="36" cy="36" r="22" fill="#cfeefc" ${st}/><path d="M26 28 q6 -8 14 -6" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="84" cy="30" r="14" fill="#ffd8e6" ${st}/><circle cx="92" cy="70" r="18" fill="#fff1b8" ${st}/>
-    <path d="M86 62 q4 -6 10 -4" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-    <path d="M40 108 V80 Q40 74 46 74 Q52 74 52 80 V66 Q52 60 58 60 Q64 60 64 66 V82 Q74 76 78 84 L66 108 Z" fill="#ffd9b8" ${st}/>
-    <path d="M58 44 l4 -8 M68 50 l8 -4 M50 46 l-4 -8" stroke="#ffb238" stroke-width="4" stroke-linecap="round"/>`),
-  // A child stands still on a stone base, as a statue, and a music note that stops.
-  freeze: w(`
-    <rect x="26" y="96" width="56" height="12" rx="3" fill="#c9ccd6" ${st}/><rect x="32" y="88" width="44" height="10" rx="2" fill="#dde0e8" ${st}/>
-    <path d="M47 62 L45 88 M61 62 L63 88" stroke="#ffd9b8" stroke-width="9" stroke-linecap="round"/>
-    <path d="M38 42 Q54 36 70 42 L72 66 H36 Z" fill="#ffb238" ${st}/>
-    <path d="M40 46 Q26 40 14 30 M68 46 Q82 40 94 30" fill="none" stroke="#ffd9b8" stroke-width="8" stroke-linecap="round"/>
-    ${kidHead({ x: 54, y: 24, r: 18, hair: 'buns' })}
-    <path d="M88 52 a5 4 0 1 1 0 -0.1 Z M92 52 V36 L102 33 V39 L92 42" fill="#3f6fd8" stroke="#3f6fd8" stroke-width="2.5"/>
-    <path d="M84 60 L106 30" stroke="#ee5a52" stroke-width="4" stroke-linecap="round"/>`),
-  // A white stork on one leg in the rice field.
-  stork: w(`
-    <path d="M6 92 Q60 82 114 92 L114 112 L6 112 Z" fill="#8ad6fb"/>
-    <g stroke="#4a9a58" stroke-width="3" stroke-linecap="round"><path d="M16 96 V80 M16 86 L10 78 M16 86 L22 78"/><path d="M98 96 V78 M98 84 L92 76 M98 84 L104 76"/></g>
-    <path d="M58 70 L56 100" stroke="#ee5a52" stroke-width="3.5" stroke-linecap="round"/>
-    <path d="M64 70 L74 82 L62 86" stroke="#ee5a52" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M38 60 L24 74 L36 70 Z" fill="#2c2424"/>
-    <ellipse cx="58" cy="58" rx="24" ry="14" fill="#fff" ${st} transform="rotate(-18 58 58)"/>
-    <path d="M42 54 Q54 64 70 60 L50 70 Z" fill="#2c2424"/>
-    <path d="M74 50 Q82 34 78 20" stroke="${INK}" stroke-width="11" stroke-linecap="round" fill="none"/>
-    <path d="M74 50 Q82 34 78 20" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none"/>
-    <circle cx="80" cy="16" r="9" fill="#fff" ${st}/><circle cx="83" cy="14" r="2" fill="${INK}"/>
-    <path d="M87 14 L110 20 L87 21 Z" fill="#ffb238" stroke="#c97a1a" stroke-width="1.5" stroke-linejoin="round"/>`),
-  // A child jumps over a rope.
-  rope: w(`
-    <ellipse cx="60" cy="110" rx="30" ry="4" fill="#4f3540" opacity="0.15"/>
-    <path d="M12 96 Q60 124 108 96" fill="none" stroke="#f2a516" stroke-width="6" stroke-linecap="round"/>
-    <rect x="4" y="86" width="12" height="18" rx="4" fill="#ee5a52" ${st}/><rect x="104" y="86" width="12" height="18" rx="4" fill="#ee5a52" ${st}/>
-    <path d="M52 72 L44 84 L54 90 M68 72 L76 82 L66 90" stroke="#ffd9b8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <path d="M46 50 Q34 36 30 20 M74 50 Q86 36 90 20" stroke="#ffd9b8" stroke-width="8" stroke-linecap="round" fill="none"/>
-    <path d="M44 46 Q60 40 76 46 L78 74 H42 Z" fill="#ffb238" ${st}/>
-    ${kidHead({ x: 60, y: 28, r: 18, hair: 'bob' })}`),
-  // A small train on the rails, with smoke.
-  train: w(`
-    <g stroke="#8a6a4a" stroke-width="4" stroke-linecap="round"><path d="M6 106 H114"/><path d="M16 100 V110 M38 100 V110 M60 100 V110 M82 100 V110 M104 100 V110"/></g>
-    <path d="M20 80 L8 96 H20 Z" fill="#ffd166" ${st}/>
-    <rect x="20" y="58" width="50" height="36" rx="6" fill="#ee5a52" ${st}/>
-    <rect x="62" y="34" width="38" height="60" rx="6" fill="#3d8bfd" ${st}/>
-    <rect x="70" y="42" width="22" height="18" rx="4" fill="#cfeaff" ${st}/>
-    <rect x="28" y="40" width="12" height="18" fill="${INK}"/>
-    <circle cx="36" cy="28" r="7" fill="#fff" ${st}/><circle cx="50" cy="16" r="9" fill="#fff" ${st}/>
-    <g fill="${INK}"><circle cx="34" cy="96" r="9"/><circle cx="58" cy="96" r="9"/><circle cx="86" cy="96" r="9"/></g>
-    <g fill="#ffd166"><circle cx="34" cy="96" r="3"/><circle cx="58" cy="96" r="3"/><circle cx="86" cy="96" r="3"/></g>`),
-  // A red drum of the lion dance, with two drumsticks.
-  drum: w(`
-    <ellipse cx="60" cy="96" rx="40" ry="11" fill="#b8322a" ${st}/>
-    <path d="M20 58 V94 Q60 112 100 94 V58" fill="#ee5a52" ${st}/>
-    <g fill="#ffd166" ${st} stroke-width="2"><circle cx="30" cy="74" r="3.5"/><circle cx="46" cy="80" r="3.5"/><circle cx="60" cy="82" r="3.5"/><circle cx="74" cy="80" r="3.5"/><circle cx="90" cy="74" r="3.5"/></g>
-    <ellipse cx="60" cy="58" rx="40" ry="13" fill="#ffd166" ${st}/>
-    <path d="M60 50 L62.5 56 L69 56 L64 60 L66 66 L60 62 L54 66 L56 60 L51 56 L57.5 56 Z" fill="#ee5a52"/>
-    <path d="M26 12 L50 48 M94 12 L70 48" stroke="#8a6a4a" stroke-width="6" stroke-linecap="round"/>
-    <circle cx="50" cy="48" r="6" fill="#fff" ${st}/><circle cx="70" cy="48" r="6" fill="#fff" ${st}/>`),  // A basket under a mango and an apple that fall from the leaves.
-  fruit: w(`
-    <path d="M4 6 H116 V24 Q104 40 92 26 Q80 42 66 28 Q52 42 40 28 Q26 40 16 26 Q8 28 4 22 Z" fill="#5aa05f" ${st}/>
-    <path d="M36 44 Q52 40 52 56 Q52 70 38 70 Q26 68 28 56 Q30 48 36 44 Z" fill="#ffb238" ${st}/><path d="M37 44 L40 36" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
-    <path d="M82 50 Q94 44 96 58 Q96 72 82 72 Q68 72 68 58 Q70 44 82 50 Z" fill="#ee5a52" ${st}/><path d="M82 50 L84 42" stroke="#7a4a2a" stroke-width="3" stroke-linecap="round"/>
-    <path d="M18 84 H102 L92 110 Q60 118 28 110 Z" fill="#d9a35b" ${st}/><path d="M24 96 Q60 104 96 96 M44 86 L48 113 M76 86 L72 113" fill="none" stroke="#a8743a" stroke-width="3"/>
-    <rect x="12" y="78" width="96" height="12" rx="6" fill="#ff7a3d" ${st}/>`),
-  // A kite with a smile, and a star.
-  kite: w(`
-    <path d="M52 78 Q40 90 54 98 Q68 104 58 114" fill="none" stroke="${INK}" stroke-width="2.5"/>
-    <g fill="#3d8bfd" ${st}><path d="M47 91 L37 85 L39 98 Z M47 91 L57 86 L55 98 Z"/></g>
-    <path d="M52 6 L98 40 L52 82 L8 40 Z" fill="#fff3dc" ${st}/>
-    <path d="M52 6 L98 40 H52 Z M52 82 L8 40 H52 Z" fill="#ff7a3d"/>
-    <path d="M52 6 V82 M8 40 H98 M52 6 L98 40 L52 82 L8 40 Z" fill="none" ${st}/>
-    <circle cx="38" cy="33" r="3.5" fill="${INK}"/><circle cx="66" cy="33" r="3.5" fill="${INK}"/><path d="M40 48 Q52 60 64 48" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>
-    <path d="M96 72 L100.5 82 L111 83 L103 90 L105.5 101 L96 95.5 L86.5 101 L89 90 L81 83 L91.5 82 Z" fill="#ffd23f" ${st}/>`),
-  // A shuttlecock with four feathers over a foot.
-  cau: w(`
-    <g ${st}><path d="M54 62 Q22 44 28 10 Q46 22 58 60 Z" fill="#ee5a52"/><path d="M62 62 Q94 44 88 10 Q70 22 58 60 Z" fill="#3d8bfd"/><path d="M56 62 Q38 30 48 4 Q60 22 60 60 Z" fill="#ffd166"/><path d="M60 62 Q78 30 68 4 Q56 22 56 60 Z" fill="#2fb36b"/></g>
-    <rect x="52" y="56" width="12" height="12" rx="2" fill="#fff" ${st}/><ellipse cx="58" cy="71" rx="18" ry="6" fill="#ee5a52" ${st}/><ellipse cx="58" cy="77" rx="18" ry="6" fill="#ffb238" ${st}/>
-    <path d="M6 104 L40 98 Q44 90 52 92 L88 96 Q98 98 96 106 Q94 112 84 112 H12 Z" fill="#ee5a52" ${st}/><path d="M4 90 L32 86 L40 98 L6 104 Z" fill="#ffd9b8" ${st}/>
-    <path d="M24 78 L16 70 M92 80 L100 72 M36 82 L32 72" stroke="#ffb238" stroke-width="4" stroke-linecap="round"/>`),
+// Each picture: the color of its paper, and the drawing in a box of 72 x 72.
+const ART = {
+  coloring: ['yellow', `${c('M10 38 C8 14 26 5 44 9 C62 13 66 31 58 39 C52 45 46 39 42 45 C38 53 44 59 34 61 C20 63 12 53 10 38 Z', 'wood')}${bead(24, 27, 5, 'red')}${bead(39, 20, 5, 'white')}${bead(52, 28, 4.6, 'sea')}${bead(23, 43, 5, 'green')}${c('M65 4 L72 9 L52 50 L44 56 L45 46 Z', 'purple')}${crayon('M42 64 q6 -6 12 0 t12 -2', 'red', 4)}`],
+  numbers: ['mist', `${strip('M18 14 C26 5 43 8 40 21 C38 28 32 30 27 31 C40 31 45 42 38 50 C32 57 20 55 15 47', 'red', 8.5)}${bead(57, 14, 7, 'yellow')}${bead(60, 35, 7, 'sea')}${bead(56, 56, 7, 'green')}`],
+  share: ['blue', `${childHead({ x: 19, y: 22, r: 14, look: 'na' })}${childHead({ x: 55, y: 22, r: 14 })}${disc(19, 56, 17, 'white', { ry: 8 })}${disc(54, 56, 17, 'white', { ry: 8 })}${[13, 24, 48, 59].map((x) => bead(x, 52, 5.4, 'orange')).join('')}`],
+  patterns: ['leaf', `${crayon('M2 40 Q36 50 70 40', 'brown', 3)}${bead(9, 41, 8.4, 'red')}${bead(27, 44.5, 8.4, 'yellow')}${bead(46, 44.5, 8.4, 'red')}${pen('M56 40.5 a8 8 0 1 0 16 0 a8 8 0 1 0 -16 0', 2.8)}${crayon('M12 18 q12 -8 24 0 t24 0', 'green', 4)}`],
+  shapes: ['pink', `${c('M36 4 L70 33 H2 Z', 'red')}${c('M11 33 H61 V66 H11 Z', 'yellow')}${c('M28 66 V48 C28 38 44 38 44 48 V66 Z', 'sea')}${bead(63, 11, 7, 'orange')}${crayon('M26 24 L36 13 L46 24', 'pink', 3)}`],
+  sorting: ['yellow', `${bead(18, 26, 9, 'red')}${c('M44 16 H62 V34 H44 Z', 'sea')}${c('M4 40 H33 L29 64 H8 Z', 'red')}${c('M39 40 H68 L64 64 H43 Z', 'sea')}${crayon('M10 48 H27 M11 56 H26', 'pink', 3)}${crayon('M45 48 H62 M46 56 H61', 'mist', 3)}`],
+  letters: ['blue', `${c('M6 64 L23 14 L36 14 L53 64 L41 64 L37 51 L22 51 L18 64 Z M25.5 41 L33.5 41 L29.5 27 Z', 'red')}${strip('M46 10 Q56 21 66 10', 'ink', 5)}${bead(61, 55, 7, 'yellow')}`],
+  tones: ['orange', `${strip('M14 40 L30 16', 'white', 7.5)}${strip('M42 16 L58 40', 'white', 7.5)}${strip('M12 58 q7 -9 14 -2 t14 -3', 'ink', 6)}${bead(56, 57, 5.6, 'yellow')}`],
+  trace: ['mist', `${sheet(36, 36, 60, 58, 'white', -3)}${crayon('M20 58 L36 16 L52 58', 'pale', 8)}${crayon('M20 58 L36 16 L41 30', 'red', 7)}${put(`${c('M0 0 L10 -5 L36 26 L27 33 Z', 'yellow')}${c('M0 0 L10 -5 L13 -1 L4 6 Z', 'skin')}${dot(1.6, 0.4, 2)}`, 42, 31)}`],
+  dots: ['leaf', (() => {
+    const p = starPath(36, 38, 32).slice(1, -1).split('L');
+    return `<path d="M${p.slice(6).join('L')}L${p[0]}" fill="none" stroke="${PAPER.white}" stroke-width="3" stroke-dasharray="1 7" stroke-linecap="round"/>${crayon(`M${p.slice(0, 7).join('L')}`, 'ink', 4)}${p.map((q, i) => bead(...q.split(' ').map(Number), 4.6, i < 7 ? 'red' : 'white')).join('')}`;
+  })()],
+  memory: ['orange', `${sheet(24, 38, 34, 46, 'sea', -9)}${crayon('M12 30 L34 26 M13 38 L36 34 M15 46 L37 42 M16 54 L38 50', 'blue', 3)}${sheet(48, 38, 34, 46, 'white', 7)}${c(starPath(48, 38, 13), 'yellow', FLAT)}`],
+  where: ['pink', `${disc(36, 24, 17, 'stone', { ry: 15 })}${dot(30, 22, 2.4)}${dot(42, 22, 2.4)}${pen('M33 28 Q36 31 39 28', 2.2)}${c('M8 34 H64 L58 64 H14 Z', 'wood')}${c('M8 34 L-1 25 L10 21 L18 34 Z M64 34 L73 25 L62 21 L54 34 Z', 'straw')}${crayon('M18 48 H54', 'straw', 4)}`],
+  spot: ['mist', `${sheet(19, 36, 32, 48, 'white', -3)}${sheet(53, 36, 32, 48, 'white', 3)}${c('M6 48 Q18 40 34 47 L33 58 H7 Z', 'leaf', FLAT)}${c('M39 47 Q52 40 67 48 L66 59 H40 Z', 'leaf', FLAT)}${bead(12, 22, 4.4, 'yellow')}${bead(46, 22, 4.4, 'yellow')}${c('M18 46 L24 32 L30 46 Z', 'red', FLAT)}${c('M52 46 L58 32 L64 46 Z', 'sea', FLAT)}${crayon('M45 39 a13 12 0 1 0 26 0 a13 12 0 1 0 -26 0', 'red', 4)}`],
+  seek: ['yellow', `${bead(14, 56, 8, 'red')}${c('M58 10 L70 30 H47 Z', 'green')}${c('M8 8 H22 V22 H8 Z', 'sea')}${magnifier(36, 32, 17)}${c(starPath(36, 33, 11), 'orange')}`],
+  feelings: ['leaf', `${childHead({ x: 24, y: 26, r: 18, look: 'mi', mood: 'open' })}${childHead({ x: 50, y: 50, r: 16, look: 'ti', mood: 'sad' })}${c('M37 53 C34 58 35 61 37 61 C40 61 41 58 37 53 Z', 'blue', FLAT)}`],
+  lessons: ['purple', `${c('M4 26 H68 V66 H4 Z', 'white')}${['red', 'orange', 'yellow', 'green', 'sea'].map((x, i) => `${c(`M${6 + i * 12.4} 52 h10.5 v11 h-10.5 Z`, x, { ...FLAT, rough: 0.4 })}`).join('')}${pen('M17 27 V65 M29.5 27 V65 M42 27 V65 M54.5 27 V65', 1.8)}${[13, 25.5, 50.5].map((x) => c(`M${x} 26 h8 v20 h-8 Z`, 'ink', FLAT)).join('')}${note(20, 17, 0.62, 'yellow')}${note(48, 18, 0.72, 'pink')}`],
+  body: ['blue', child('head', 'ti', 36, 37, 0.37)],
+  bubbles: ['pink', `${[[24, 24, 19], [56, 14, 9], [59, 38, 11]].map(([x, y, r]) => `${disc(x, y, r, 'white', { more: 'fill-opacity="0.6"' })}${crayon(`M${x - r} ${y} a${r} ${r} 0 1 0 ${2 * r} 0 a${r} ${r} 0 1 0 ${-2 * r} 0`, 'sea', 2.8)}${crayon(`M${x - r * 0.55} ${y - r * 0.1} q0 ${-r * 0.5} ${r * 0.5} ${-r * 0.5}`, 'white', 3)}`).join('')}${put(c('M18 60 V46 L7 32 C4 26 11 22 16 28 L22 35 V13 C22 5 31 5 31 13 V34 C36 30 58 32 57 44 C56 54 52 58 48 62 Z', 'skin'), 12, 36, 0.62)}`],
+  freeze: ['straw', `${c('M14 62 H58 V72 H14 Z', 'pale')}${c('M20 55 H52 V63 H20 Z', 'stone')}${child('leg', 'na', 37, 28, 0.31)}${note(62, 20, 0.6, 'sea')}${crayon('M54 24 L70 4', 'red', 4)}`],
+  stork: ['leaf', `${c('M-4 58 Q36 50 76 58 V74 H-4 Z', 'blue')}${inside(STORK_STAND, 4, 4, 0.64)}${put(crayon('M0 0 l-5 -14 M4 0 l1 -18 M8 0 l6 -13', 'green', 3.6), 58, 62)}`],
+  rope: ['mist', `${crayon('M4 36 Q0 74 36 73 Q72 74 68 36', 'sea', 4.6)}${child('jump', 'na', 36, 41, 0.34)}${c('M0 26 H8 V42 H0 Z M64 26 H72 V42 H64 Z', 'red')}`],
+  train: ['mist', `${crayon('M-2 58 H74', 'brown', 4)}${inside(ENGINE, 2, 10, 0.69)}${disc(14, 6, 5, 'white')}${disc(27, -1, 6.5, 'white')}`],
+  drum: ['pink', `${inside(DRUM, 5, 10, 0.62)}${strip('M40 32 L66 4 M30 32 L52 -2', 'brown', 5.4)}`],
+  fruit: ['leaf', `${fruitAt('mango', 3, -4, 0.52, -8)}${fruitAt('strawberry', 40, 4, 0.44, 8)}<g style="--color:${PAPER.red}">${inside(BASKET, 2, 34, 0.57)}</g>`],
+  kite: ['blue', put(kitePaper(), 4, -2, 0.53, 6)],
+  cau: ['orange', inside(CAU, 7, -2, 0.62)],
+  oanquan: ['leaf', `${c('M18 16 H54 C76 16 76 56 54 56 H18 C-4 56 -4 16 18 16 Z', 'wood')}${crayon('M18 18 V54 M36 18 V54 M54 18 V54 M18 36 H54', 'brown', 3)}${bead(8, 36, 5.4, 'stone')}${bead(64, 36, 5.4, 'stone')}${[[27, 27], [45, 27], [24, 46], [31, 45], [45, 46]].map(([x, y]) => bead(x, y, 3, 'white')).join('')}`],
+  taptamvong: ['mist', `${fist(19, 44, 0.74)}${fist(53, 44, 0.74, -1)}${c(starPath(36, 14, 13), 'yellow')}`],
+  oantuti: ['yellow', `${disc(18, 52, 17, 'stone', { ry: 14 })}${crayon('M9 50 q6 -7 13 -4', 'pale', 3.4)}${sheet(53, 50, 32, 34, 'white', 8)}${crayon('M42 44 L62 47 M41 52 L61 55 M40 60 L55 62', 'pale', 3)}${strip('M26 2 L46 24 M46 2 L26 24', 'purple', 5.4)}${strip('M18.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M43.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0', 'red', 4)}`],
+  choichuyen: ['blue', `${strip('M4 58 L40 46 M12 66 L58 56 M32 64 L68 46 M22 50 L54 66', 'straw', 5.4)}${bead(36, 17, 13, 'red')}${crayon('M28 14 q8 -8 16 0', 'pink', 3)}${pen('M36 34 v7 M22 28 l-4 5 M50 28 l4 5', 3)}`],
+  chichi: ['blue', `${put(c('M-20 42 V-4 C-20 -14 -9 -14 -9 -4 V8 V-14 C-9 -25 3 -25 3 -14 V8 V-12 C3 -22 14 -22 14 -12 V10 V-2 C14 -11 25 -11 25 -2 V24 C25 40 14 44 8 44 Z M-20 14 C-30 10 -36 20 -28 28 L-14 40 Z', 'skin'), 28, 24, 0.94)}${crayon('M20 52 q10 -10 20 -4', 'tan', 3)}${put(`${c('M-13 -34 H13 V-14 H-13 Z', 'red')}${c('M-9 -18 H9 V-6 C9 -1 5 1 4 1 V16 C4 22 -4 22 -4 16 V1 C-7 1 -9 -2 -9 -6 Z', 'tan')}`, 50, 34, 1, 38)}`],
+  nuna: ['leaf', `${childHead({ x: 18, y: 15, r: 13, look: 'na' })}${childHead({ x: 54, y: 15, r: 13, look: 'mi' })}${c('M6 28 H30 V44 H6 Z', 'red')}${c('M42 28 H66 V44 H42 Z', 'orange')}${[11, 25, 47, 61].map((x, i) => `${c(`M${x - 5} 42 H${x + 5} V${i === 2 ? 54 : 64} H${x - 5} Z`, 'sea')}${i === 2 ? '' : disc(x, 67, 5.4, 'skin', { ry: 4 })}`).join('')}`],
+  loco: ['mist', `${c('M24 50 H48 V72 H24 Z', 'white')}${c('M24 28 H48 V50 H24 Z', 'yellow')}${c('M12 6 H36 V28 H12 Z', 'pink')}${c('M36 6 H60 V28 H36 Z', 'white')}${crayon('M33 57 q4 -3 4 1 V66', 'ink', 3.4)}${disc(36, 39, 6, 'stone', { ry: 5 })}${pen('M58 62 q8 -4 6 -14 M64 48 l-5 4 M64 48 l4 5', 3)}`],
+  bitmat: ['purple', `${childHead({ x: 34, y: 38, r: 27, look: 'ti', mood: 'open' })}${c('M6 34 L62 33 V45 L6 46 Z', 'red')}${c('M60 34 L74 26 L71 38 L75 48 L61 44 Z', 'red')}${crayon('M14 40 H52', 'pink', 3)}`],
+  rongran: ['yellow', `${[[62, 32, 'red', 'ti'], [44, 40, 'green', 'na'], [26, 34, 'purple', 'mi'], [9, 41, 'sea', 'ti']].map(([x, y, fill, look]) => `${c(`M${x - 9} ${y + 6} H${x + 9} V${y + 25} H${x - 9} Z`, fill)}${childHead({ x, y, r: 10.5, look })}`).join('')}${crayon('M4 16 q9 -10 18 0 t18 0 t18 -2', 'orange', 5)}`],
+  go: ['wood', `${c('M4 4 H68 V68 H4 Z', 'straw')}${pen('M18 8 V64 M36 8 V64 M54 8 V64 M8 18 H64 M8 36 H64 M8 54 H64', 2)}${bead(36, 36, 8, 'white')}${bead(18, 36, 8, 'ink')}${bead(36, 18, 8, 'ink')}${bead(36, 54, 8, 'ink')}${pen('M46.5 36 a7.5 7.5 0 1 0 15 0 a7.5 7.5 0 1 0 -15 0', 2.6)}`],
+  chess: ['blue', `${[0, 1, 2, 3].map((i) => c(`M${i * 18} 56 h18 v14 h-18 Z`, i % 2 ? 'brown' : 'straw')).join('')}${c('M8 56 L12 26 H8 V10 H14 V16 H18 V10 H25 V16 H29 V10 H35 V26 H31 L35 56 Z', 'white')}${crayon('M13 48 H30 M14 33 H29', 'pale', 3)}${c('M40 56 C40 42 44 36 50 31 C44 34 38 34 36 29 L46 17 L47 8 L54 14 C68 18 70 36 64 56 Z', 'ink')}${dot(50, 22, 2, 'white')}`],
+  cards: ['pink', `${sheet(18, 40, 30, 44, 'white', -14)}${sheet(54, 40, 30, 44, 'white', 14)}${sheet(36, 34, 32, 48, 'white')}${fruitAt('mango', 22, 21, 0.44)}${crayon('M7 34 l12 -3 M10 44 l12 -3', 'green', 4)}${crayon('M55 31 l12 3 M52 41 l12 3', 'red', 4)}`],
+  fish: ['yellow', `${c('M-2 56 Q8 48 18 56 T38 56 T58 56 T76 56 V74 H-2 Z', 'sea')}${strip('M66 -2 L44 24', 'brown', 4.6)}${pen('M44 24 V32', 2)}${sheet(38, 44, 28, 34, 'white', -8)}${put(`${c('M-10 0 C-5 -8 5 -8 10 0 C5 8 -5 8 -10 0 Z', 'orange', FLAT)}${c('M8 0 L16 -6 V6 Z', 'orange', FLAT)}${dot(-4.6, -1, 1.5)}`, 36, 44, 0.9, -8)}`],
+  market: ['blue', `${c('M-4 58 q9 -7 18 0 t18 0 t18 0 t18 0 t12 0 V74 H-4 Z', 'sea')}${put(boat('mango'), 0, 5, 0.45)}`],
+  music: ['red', `${c('M8 20 C10 4 30 4 34 18 C36 26 44 26 50 24 L56 30 C52 40 56 48 50 58 C42 70 18 68 12 52 C8 42 4 34 8 20 Z', 'wood')}${bead(32, 44, 7.5, 'ink')}${strip('M46 28 L68 4', 'brown', 7)}${pen('M26 50 L64 8 M31 54 L68 12', 1.6, 'white')}`],
+  festival: ['sea', `${strip('M36 -4 V8', 'brown', 3)}${c(starPath(36, 32, 27), 'red')}${c(starPath(36, 32, 14), 'yellow', FLAT)}${strip('M24 54 L20 70 M48 54 L52 70 M36 48 V66', 'yellow', 4)}`],
+  flock: ['mist', `${c('M-4 50 Q18 36 38 46 Q56 54 76 40 V74 H-4 Z', 'leaf')}${c('M22 74 Q30 54 44 47 L52 49 Q42 60 42 74 Z', 'straw')}${bird(36, 8, 0.66)}${bird(20, 20, 0.56)}${bird(53, 19, 0.56)}${bird(6, 33, 0.48)}${bird(67, 32, 0.48)}`],
+  smash: ['straw', `${c('M8 70 V42 L18 26 L36 32 L52 28 L56 70 Z', 'stone')}${crayon('M20 46 l8 6 l-4 8 M38 40 l-4 10 l8 6', 'ink', 3.4)}${strip('M34 6 L56 30', 'brown', 6)}${put(c('M-14 -9 H14 V9 H-14 Z', 'red'), 54, 8, 1, 45)}${bead(64, 60, 4, 'pale')}${bead(66, 46, 3, 'pale')}`],
 };
+
+const wobble = (seed, k) => (Math.abs(Math.sin(seed * 7.3 + k * 3.1) * 43758.5) % 1) * 7 - 3.5;
+/** The outline of a button: a square with round corners that somebody cut by hand. */
+export function tilePath(seed) {
+  const j = (k) => wobble(seed, k).toFixed(1);
+  return `M22 ${4 + +j(1)} L98 ${4 + +j(2)} Q116 ${4 + +j(2)} ${116 + +j(3)} 22 L${116 + +j(4)} 98 Q${116 + +j(4)} 116 98 ${116 + +j(5)} L22 ${116 + +j(6)} Q4 ${116 + +j(6)} ${4 + +j(7)} 98 L${4 + +j(8)} 22 Q${4 + +j(8)} 4 22 ${4 + +j(1)} Z`;
+}
+
+const button = ([paper, art], seed) => {
+  const d = tilePath(seed);
+  return `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">${cut(d, paper, { step: 9, high: 1.7 })}
+    <g transform="translate(17.5 17.5) scale(1.18)">${art}</g><path d="${d}" fill="url(#paper-grain) none"/></svg>`;
+};
+
+const NAMES = Object.keys(ART);
+/** The picture of the button of a game. */
+export const gameIcon = (id) => button(ART[id], NAMES.indexOf(id) + 1);
 
 // Apps in their own folder (see APPS in tools/site.js). The home screen opens the folder, and
 // ?home=../ gives the app a Home button that comes back here. ?lang= gives the language of Coi Nè.

@@ -1,62 +1,41 @@
-// Sỏi, the pebble. An original SVG drawing with a few expressions.
+// Sỏi, the pebble of a river: a piece of paper with a crayon stripe, two leaves, and small eyes. An
+// original drawing with a few expressions.
 
-const BODY = '#b4c3da';
-const BODY_LIGHT = '#cfdaea';
-const BODY_DARK = '#8595b3';
-const LINE = '#5f6d8c';
-const INK = '#3d2f3a';
+import { PAPER, cut, disc, crayon, scribble } from './paper.js';
 
-const eye = (x, y, k = 1) => `<g class="soi-eye"><ellipse cx="${x}" cy="${y}" rx="${8.2 * k}" ry="${10 * k}" fill="${INK}"/>
-  <ellipse cx="${x}" cy="${y + 4.6 * k}" rx="${5 * k}" ry="${3.6 * k}" fill="#6f5a78" opacity="0.8"/>
-  <circle cx="${x - 2.6 * k}" cy="${y - 3.8 * k}" r="${3.3 * k}" fill="#fff"/><circle cx="${x + 3 * k}" cy="${y + 2.6 * k}" r="${1.6 * k}" fill="#fff"/></g>`;
-const line = (d, w = 3.4, color = INK) => `<path d="${d}" stroke="${color}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
-const smile = (y) => `<path d="M49 ${y} Q61 ${y + 4} 73 ${y} Q72 ${y + 15} 61 ${y + 15} Q50 ${y + 15} 49 ${y} Z" fill="#a83a48"/>
-  <path d="M53.5 ${y + 11.4} Q61 ${y + 5.6} 68.5 ${y + 11.4} Q65.6 ${y + 15} 61 ${y + 15} Q56.4 ${y + 15} 53.5 ${y + 11.4} Z" fill="#ff9aa8"/>`;
-const tear = (x, y) => `<path d="M${x} ${y} q-5 8 0 12 q5 -4 0 -12z" fill="#8ad6fb" stroke="#5fb3db" stroke-width="1.5"/>`;
+const INK = PAPER.ink;
+const FLAT = { flat: true };
+const eye = (x, y, k = 1) => `<ellipse class="soi-eye" cx="${x}" cy="${y}" rx="${4.8 * k}" ry="${5.8 * k}" fill="${INK}"/>`;
+const line = (d, w = 4) => `<path d="${d}" stroke="${INK}" stroke-width="${w}" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`;
+const mouth = (x, y, rx, ry) => `<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${INK}"/><ellipse cx="${x}" cy="${y + ry * 0.45}" rx="${rx * 0.6}" ry="${ry * 0.4}" fill="${PAPER.red}"/>`;
+const tear = (x, y) => cut(`M${x} ${y} C${x - 7} ${y + 9} ${x - 5} ${y + 16} ${x} ${y + 16} C${x + 5} ${y + 16} ${x + 7} ${y + 9} ${x} ${y} Z`, 'blue', { rough: 0.3 });
 
+// The face is in a box where the eyes are at (62, 70) and (102, 68).
 const FACES = {
-  happy: `${line('M36 61 q8 -11 16 0', 4.4)}${line('M70 61 q8 -11 16 0', 4.4)}${smile(68)}`,
-  curious: `${line('M36 42 q7 -6 14 -2', 3)}${line('M71 38 q7 -5 14 1', 3)}${eye(44, 58)}${eye(78, 58)}
-    <ellipse cx="61" cy="77" rx="4.8" ry="5.6" fill="#a83a48"/><ellipse cx="61" cy="79.6" rx="2.8" ry="2.4" fill="#ff9aa8"/>`,
-  thinking: `${eye(45, 58, 0.9)}${eye(77, 58, 0.9)}${line('M50 78 q5 -4 10 0 t10 0', 3.4)}
-    <circle cx="105" cy="24" r="4" fill="#fff" stroke="${BODY_DARK}" stroke-width="2"/>
-    <circle cx="113" cy="11" r="6" fill="#fff" stroke="${BODY_DARK}" stroke-width="2"/>`,
-  sad: `${line('M36 48 L50 43', 3)}${line('M72 43 L86 48', 3)}${eye(45, 61, 0.86)}${eye(77, 61, 0.86)}${line('M51 82 q10 -8 20 0', 3.8)}${tear(35, 69)}`,
-  angry: `${line('M35 45 L52 52', 4.2)}${line('M87 45 L70 52', 4.2)}${eye(45, 61, 0.74)}${eye(77, 61, 0.74)}${line('M50 81 q11 -7 22 0', 4)}
-    <ellipse cx="32" cy="72" rx="8" ry="5" fill="#ee5a52" opacity="0.5"/><ellipse cx="90" cy="72" rx="8" ry="5" fill="#ee5a52" opacity="0.5"/>`,
-  scared: `${line('M36 41 q7 -7 14 -3', 3)}${line('M72 38 q7 -4 14 3', 3)}
-    <ellipse cx="45" cy="58" rx="9" ry="10" fill="#fff" stroke="${INK}" stroke-width="2.5"/><ellipse cx="77" cy="58" rx="9" ry="10" fill="#fff" stroke="${INK}" stroke-width="2.5"/>
-    <circle cx="45" cy="59" r="3.2" fill="${INK}"/><circle cx="77" cy="59" r="3.2" fill="${INK}"/>${line('M48 80 q4 -5 8 0 t8 0 t8 0', 3)}${tear(100, 42)}`,
-  surprised: `${line('M35 39 q8 -8 16 -3', 3)}${line('M71 36 q8 -5 16 3', 3)}${eye(44, 56, 0.98)}${eye(78, 56, 0.98)}
-    <ellipse cx="61" cy="80" rx="7.4" ry="9" fill="#a83a48"/><ellipse cx="61" cy="85" rx="4.6" ry="3.4" fill="#ff9aa8"/>`,
-  sleepy: `${line('M37 61 q7 6 14 0', 4)}${line('M71 61 q7 6 14 0', 4)}<ellipse cx="61" cy="78" rx="4.6" ry="3.8" fill="#a83a48"/>
-    <path d="M90 32 h10 l-10 12 h10 M104 17 h8 l-8 10 h8" stroke="${LINE}" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`,
+  happy: `${eye(62, 69)}${eye(102, 67)}<path d="M69 78 Q83 83 96 77 Q96 95 83.5 95 Q71 95 69 78 Z" fill="${INK}"/><path d="M75 91 Q83 83 92 90 Q88.5 95 83.5 95 Q78.5 95 75 91 Z" fill="${PAPER.red}"/>`,
+  curious: `${line('M54 53 q8 -6 16 -1', 3.6)}${line('M95 46 q9 -6 16 1', 3.6)}${eye(63, 68, 1.12)}${eye(104, 65, 1.12)}${mouth(86, 86, 5.4, 6.4)}`,
+  thinking: `${line('M56 55 l14 -2', 3.6)}${line('M97 50 l14 -4', 3.6)}${eye(66, 65)}${eye(107, 62)}${line('M74 87 q6 -5 12 0 t12 -1')}${disc(143, 24, 5, 'white')}${disc(151, 6, 8, 'white')}`,
+  sad: `${line('M52 60 L68 53', 3.8)}${line('M97 51 L113 57', 3.8)}${eye(63, 71)}${eye(103, 69)}${line('M71 92 Q83 80 95 91', 4.4)}${tear(52, 79)}`,
+  angry: `${line('M51 55 L71 63', 5.4)}${line('M114 52 L95 61', 5.4)}${eye(63, 73)}${eye(103, 71)}${line('M70 92 Q83 82 97 91', 4.8)}${scribble(43, 84, 9, 6, 'red')}${scribble(125, 81, 9, 6, 'red')}`,
+  scared: `${line('M52 52 q8 -8 15 -3', 3.6)}${line('M98 47 q8 -4 15 5', 3.6)}${disc(63, 70, 11, 'white', FLAT)}${disc(103, 68, 11, 'white', FLAT)}${eye(63, 71, 0.72)}${eye(103, 69, 0.72)}${line('M66 91 q4.5 -6 9 0 t9 0 t9 0 t9 0', 3.6)}${tear(133, 38)}`,
+  surprised: `${line('M52 50 q9 -9 18 -2', 3.6)}${line('M95 46 q9 -8 18 1', 3.6)}${eye(62, 67, 1.2)}${eye(103, 65, 1.2)}${mouth(83, 90, 8, 10)}`,
+  sleepy: `${line('M53 70 q9 7 18 0', 4.4)}${line('M94 68 q9 7 18 0', 4.4)}${mouth(83, 87, 5, 4)}${crayon('M122 26 h13 l-13 15 h13 M143 4 h10 l-10 12 h10', 'sea', 4)}`,
 };
 
 export const EXPRESSIONS = Object.keys(FACES);
 
+const BODY = 'M18 74 C12 46 36 18 74 15 C112 11 146 38 147 71 C148 101 118 112 80 112 C44 112 22 102 18 74 Z';
+const STONE = `${cut(BODY, 'stone', { step: 7, high: 1.6 })}
+  ${cut('M29 42 C46 57 100 52 134 36 C128 28 121 23 113 20 C88 33 60 35 42 28 C36 32 32 37 29 42 Z', 'pale', { flat: true, step: 6 })}
+  ${crayon('M40 35 Q74 46 120 27 M37 41 Q80 53 128 34', 'white', 2.8)}
+  ${disc(122, 92, 3.6, 'pale', FLAT)}${disc(132, 80, 2.4, 'pale', FLAT)}${disc(35, 90, 2.8, 'pale', FLAT)}${crayon('M46 104 q10 4 20 4 M108 103 q8 -2 13 -6', 'pale', 2.8)}
+  <path d="${BODY}" fill="url(#paper-grain) none"/>`;
+const LEAVES = `${cut('M78 18 C72 4 58 -5 44 -2 C47 11 62 19 78 18 Z', 'green')}${cut('M78 18 C80 2 92 -10 108 -10 C109 5 97 17 78 18 Z', 'leaf')}${crayon('M75 15 Q66 6 55 3', 'leaf', 2.2, 0.3)}${crayon('M82 14 Q90 2 100 -3', 'green', 2.2, 0.3)}`;
+
 export function mascotMarkup(expression = 'happy') {
   const face = FACES[expression] || FACES.happy;
   return `<svg viewBox="0 0 122 112" class="soi soi-${expression}" aria-hidden="true" focusable="false">
-    <ellipse cx="61" cy="106.5" rx="43" ry="4.8" fill="#4a3550" opacity="0.13"/>
-    <g class="soi-body">
-      <ellipse cx="40" cy="101" rx="12" ry="6.4" fill="${BODY_DARK}" stroke="${LINE}" stroke-width="2.4"/>
-      <ellipse cx="82" cy="101" rx="12" ry="6.4" fill="${BODY_DARK}" stroke="${LINE}" stroke-width="2.4"/>
-      <g class="soi-leaf">
-        <path d="M61 20 Q60 13 62 9" stroke="#5a9a52" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-        <path d="M62 11 Q50 13 45 4 Q57 -1.5 62 11 Z" fill="#8ed17c" stroke="#5a9a52" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M62 11 Q66 -1 79 2.5 Q76 13.5 62 11 Z" fill="#a9e093" stroke="#5a9a52" stroke-width="2" stroke-linejoin="round"/>
-      </g>
-      <path d="M62 18 C95 17 113 38 112.5 65 C112 90 92 102 61 102 C30 102 10 91 9.5 67 C9 39 30 18.5 62 18 Z" fill="${BODY}"/>
-      <path d="M112.4 62 C113 90 92 102 61 102 C30 102 10 91 9.5 67 C16 86 36 93 62 92.5 C90 92 107 82 112.4 62 Z" fill="${BODY_DARK}" opacity="0.5"/>
-      <path d="M20 58 C20 38 38 25 60 25 C76 25 88 31 95 40 C82 33 68 32 54 35 C38 39 27 47 20 58 Z" fill="${BODY_LIGHT}"/>
-      <path d="M29 42 C35 34 43 30 51 28.5" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <circle cx="61" cy="27.5" r="2.8" fill="#fff"/>
-      <path d="M62 18 C95 17 113 38 112.5 65 C112 90 92 102 61 102 C30 102 10 91 9.5 67 C9 39 30 18.5 62 18 Z" fill="none" stroke="${LINE}" stroke-width="3"/>
-      <circle cx="96" cy="84" r="2.4" fill="${LINE}" opacity="0.4"/><circle cx="90" cy="91" r="1.7" fill="${LINE}" opacity="0.4"/><circle cx="25" cy="84" r="2" fill="${LINE}" opacity="0.4"/>
-      <ellipse cx="31" cy="73" rx="8" ry="5" fill="#ff8fa8" opacity="0.65"/><ellipse cx="91" cy="73" rx="8" ry="5" fill="#ff8fa8" opacity="0.65"/>
-      ${face}
-    </g>
+    <g transform="translate(-5 14.5) scale(0.8)"><g class="soi-body"><g class="soi-leaf">${LEAVES}</g>${STONE}<g class="soi-face">${face}</g></g></g>
   </svg>`;
 }
 
@@ -74,14 +53,8 @@ export function setExpression(wrap, expression) {
 
 /** A hand of Sỏi. A closed hand is a fist. */
 export function handMarkup(open = false) {
-  if (open) {
-    return `<svg viewBox="0 0 80 80" aria-hidden="true">
-      <path d="M16 44 C10 30 22 24 28 36 L30 16 C30 8 40 8 40 16 L41 12 C42 4 52 5 51 13 L52 16 C54 9 63 10 62 18 L60 48 C60 64 50 72 38 72 C26 72 20 60 16 44Z"
-        fill="${BODY}" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/></svg>`;
-  }
-  return `<svg viewBox="0 0 80 80" aria-hidden="true">
-    <path d="M14 40 C14 22 26 14 42 14 C58 14 68 24 68 40 C68 58 56 68 40 68 C24 68 14 58 14 40Z"
-      fill="${BODY}" stroke="${LINE}" stroke-width="3"/>
-    <path d="M26 30 q8 -6 16 0 M42 30 q8 -6 16 0" stroke="${BODY_DARK}" stroke-width="3" fill="none" stroke-linecap="round"/>
-    <path d="M22 44 q6 4 12 2" stroke="${BODY_DARK}" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+  const body = open
+    ? cut('M16 46 C8 30 20 22 28 36 L29 16 C29 6 40 6 41 16 L42 12 C43 3 53 4 52 14 L53 17 C55 8 64 10 63 19 L61 49 C61 66 51 74 38 74 C25 74 20 62 16 46 Z', 'stone')
+    : `${cut('M12 40 C12 22 24 12 42 12 C58 12 70 24 70 40 C70 60 57 70 40 70 C23 70 12 58 12 40 Z', 'stone')}${crayon('M26 30 q8 -7 16 0 M43 30 q8 -7 15 1 M22 45 q6 4 13 1', 'pale', 3.4)}`;
+  return `<svg viewBox="0 0 80 80" aria-hidden="true">${body}</svg>`;
 }

@@ -8,7 +8,7 @@
 
 // The games follow up to 3 children at the same time. Each child has a color.
 export const MAX_PLAYERS = 3;
-export const PLAYER_COLORS = Object.freeze(['#ff7a3d', '#3d8bfd', '#2fb36b']);
+export const PLAYER_COLORS = Object.freeze(['#ee8434', '#2f86a0', '#93bf62']);
 
 // The numbers of the points of the body tracker (MediaPipe Pose).
 export const P = Object.freeze({

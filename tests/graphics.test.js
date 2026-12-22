@@ -5,11 +5,18 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, siteFiles } from '../tools/site.js';
-import { sceneOf, sceneMarkup } from '../js/core/scenery.js';
+import { sceneOf, sceneMarkup, homeLand, PAPER_SCENES } from '../js/core/scenery.js';
+import { icons } from '../js/core/icons.js';
+import { PAPER } from '../js/core/paper.js';
+import * as art from '../js/core/paper-art.js';
+import { KIDS, SPOT_NAMES, childFigure, childHead } from '../js/core/puppet.js';
+import { POSES } from '../js/logic/puppet.js';
+import { FRUITS as CATCH_FRUITS } from '../js/logic/fruit.js';
+import { FRUITS as MARKET_FRUITS } from '../js/logic/market.js';
+import { FRIENDS } from '../js/logic/train.js';
 import { kidHead } from '../js/core/kids.js';
-import { smileFace } from '../js/core/cute.js';
 import { mascotMarkup, EXPRESSIONS } from '../js/core/mascot.js';
-import { gameIcons, ALL_GAMES, EXPLORE_APPS } from '../js/core/game-icons.js';
+import { gameIcon, ALL_GAMES, EXPLORE_APPS } from '../js/core/game-icons.js';
 import { scenes, backdrops } from '../js/core/story.js';
 import { readText } from './helpers.js';
 
@@ -26,13 +33,13 @@ function checkSvg(markup, name) {
 
 test('each group of games has its own landscape, and the home screen too', () => {
   const names = new Set(ALL_GAMES.map(sceneOf));
-  assert.deepEqual([...names].sort(), ['explore', 'folk', 'learn', 'move', 'think']);
+  assert.deepEqual([...names].sort(), ['explore', 'folk', 'learn', 'market', 'move', 'think']);
   assert.equal(sceneOf(''), 'home');
   assert.equal(sceneOf('stickers'), 'home');
   const css = readText('css/app.css');
   for (const name of [...names, 'home']) {
     checkSvg(sceneMarkup(name), name);
-    if (name !== 'home') assert.ok(css.includes(`.scene-${name} `), `css/app.css has no sky for ${name}`);
+    if (!PAPER_SCENES.includes(name)) assert.ok(css.includes(`.scene-${name} `), `css/app.css has no sky for ${name}`);
   }
 });
 
@@ -42,14 +49,44 @@ test('the drawings of the heads, the faces, and the stories are good SVG', () =>
   }
   // With the eyes behind a scarf, there are no eyes.
   assert.ok(!kidHead({ mood: 'blind' }).includes('kid-eye'));
-  checkSvg(smileFace(10, 20, 1.2), 'smile');
-  checkSvg(smileFace(10, 20, 1.2, false), 'closed smile');
   for (const e of EXPRESSIONS) checkSvg(mascotMarkup(e), e);
   for (const [name, draw] of Object.entries({ ...scenes, ...backdrops })) checkSvg(draw(), name);
   for (const id of [...ALL_GAMES, ...EXPLORE_APPS]) {
-    assert.ok(gameIcons[id], `no picture for ${id}`);
-    checkSvg(gameIcons[id], id);
+    checkSvg(gameIcon(id), id);
   }
+});
+
+/** Each color of a cut paper picture is a color of PAPER, a crayon, or a color of the child or the game. */
+function checkPaper(markup, name) {
+  checkSvg(markup, name);
+  const colors = new Set(Object.values(PAPER));
+  for (const [, value] of markup.matchAll(/(?:fill|stroke)="([^"]*)"/g)) {
+    const crayon = value.match(/^url\(#crayon-(\w+)\) (#\w+)$/);
+    const good = crayon ? PAPER[crayon[1]] === crayon[2] : colors.has(value) || value === 'none' || value === 'url(#paper-grain) none' || /^var\(--\w+(, #\w+)?\)$/.test(value);
+    assert.ok(good, `${name}: the color ${value} is not a color of the paper pictures`);
+  }
+}
+
+test('the cut paper pictures use only the colors of the paper and the crayons', () => {
+  for (const id of [...ALL_GAMES, ...EXPLORE_APPS]) checkPaper(gameIcon(id), `picture of ${id}`);
+  for (const e of EXPRESSIONS) checkPaper(mascotMarkup(e), `Sỏi ${e}`);
+  for (const [name, icon] of Object.entries(icons)) checkPaper(icon, `icon ${name}`);
+  checkPaper(homeLand(), 'land of the home screen');
+  for (const name of ['home', 'move']) checkPaper(sceneMarkup(name), `landscape ${name}`);
+  for (const [name, value] of Object.entries(art)) if (typeof value === 'string') checkPaper(value, name);
+  for (const look of KIDS) {
+    for (const pose of Object.keys(POSES)) checkPaper(childFigure(pose, look), `${look} ${pose}`);
+    for (const mood of ['smile', 'calm', 'open', 'sad']) checkPaper(childHead({ look, mood }), `${look} ${mood}`);
+  }
+  assert.ok(SPOT_NAMES.length > 0);
+});
+
+test('each fruit and each friend of a paper game has a cut paper picture', () => {
+  for (const id of [...CATCH_FRUITS, ...Object.values(MARKET_FRUITS), ...FRIENDS]) {
+    assert.ok(art.PAPER_PICTURES.includes(id), `no picture for ${id}`);
+    checkPaper(art.paperArt(id), id);
+  }
+  for (const fruit of Object.values(MARKET_FRUITS)) checkPaper(art.boat(fruit, { hat: false, flip: true }), `boat ${fruit}`);
 });
 
 test('the font files are on the site, with their license', () => {

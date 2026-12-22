@@ -6,11 +6,11 @@
 import { t, getLang, otherLang } from '../core/i18n.js';
 import { speak, speakAll, stopSpeech } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, svgEl, onTap, answer, burst, wait } from '../core/ui.js';
+import { el, onTap, answer, burst, wait } from '../core/ui.js';
 import { mascot, setExpression } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
-import { childFigure, FIGURE_WIDE_BOX } from '../core/figure.js';
+import { puppet, KIDS, FIGURE_WIDE_BOX } from '../core/puppet.js';
 import { startDance } from '../core/dance.js';
 import { legsSeen, motionOf, holdStep } from '../logic/body.js';
 import { makeRound, touchChoices, doesShape, allStill, STILL, MOVING } from '../logic/freeze.js';
@@ -30,11 +30,13 @@ const TOUCH_DANCE_MS = 4000;
 
 let saidIntro = false;
 
-/** A card with the picture of a statue shape. */
-function shapeCard(shape, className = 'fz-card') {
-  const svg = svgEl('svg', { viewBox: FIGURE_WIDE_BOX, class: 'bp-figure', 'aria-hidden': 'true' });
-  svg.innerHTML = childFigure(shape || 'down');
-  return el('div', { class: `bp-card ${className}`, dataset: { shape: shape || '' } }, [svg]);
+/** A card with a child in a statue shape. */
+function shapeCard(shape, className = 'fz-card', look = 'ti') {
+  const child = puppet({ look, box: FIGURE_WIDE_BOX, pose: shape || 'down' });
+  child.to(shape || 'down', true);
+  const card = el('div', { class: `bp-card ${className}`, dataset: { shape: shape || '' } }, [child.node]);
+  card.child = child;
+  return card;
 }
 
 export function mount(screen) {
@@ -78,6 +80,7 @@ export function mount(screen) {
     soi.classList.add('is-dancing');
     setExpression(soi, 'happy');
     choices.classList.add('is-dancing');
+    for (const card of choices.children) card.child.dance(true);
   }
 
   function stopMusic() {
@@ -85,6 +88,8 @@ export function mount(screen) {
     music = null;
     soi.classList.remove('is-dancing');
     choices.classList.remove('is-dancing');
+    // The music stops: each child in the pictures becomes a statue.
+    for (const card of choices.children) card.child.to(card.dataset.shape, true);
   }
 
   /** The ring and the music note over a child. */
@@ -134,8 +139,8 @@ export function mount(screen) {
     cards.replaceChildren(...(round.shape ? [shapeCard(round.shape)] : []));
     cards.classList.add('is-hidden');
     if (mode === 'touch') {
-      choices.replaceChildren(...touchChoices(level, round.shape, Math.random).map((s) => {
-        const card = shapeCard(s, 'fz-choice');
+      choices.replaceChildren(...touchChoices(level, round.shape, Math.random).map((s, i) => {
+        const card = shapeCard(s, 'fz-choice', KIDS[i % KIDS.length]);
         card.setAttribute('role', 'button');
         card.setAttribute('aria-label', t(`freeze.name.${s}`));
         onTap(card, () => tapChoice(s, card));
@@ -213,6 +218,7 @@ export function mount(screen) {
       return;
     }
     node.classList.add('is-right');
+    node.child.play('cheer');
     endRound(wrongs === 0 && !helped, node);
   }
 

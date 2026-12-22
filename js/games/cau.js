@@ -9,12 +9,10 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, answer, burst, wait, iconButton } from '../core/ui.js';
-import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
-import { smileFace } from '../core/cute.js';
-import { kidHead } from '../core/kids.js';
-import { childFigure, FIGURE_WIDE_BOX } from '../core/figure.js';
+import { CAU, MOON_PAPER, HAND_ICON, LEG_ICON } from '../core/paper-art.js';
+import { puppet, childHead, FIGURE_WIDE_BOX } from '../core/puppet.js';
 import {
   makeRound, hittersOf, isPart, hitBy, landPlace, topPlace, launch, flyStep, nextDownMs, canHit, canTouch, MISS_ROW,
 } from '../logic/cau.js';
@@ -23,42 +21,30 @@ import {
 const REST_MS = 900;
 const TALK_GAP_MS = 6000;
 
-const CAU = `<svg viewBox="0 0 100 120" aria-hidden="true">
-  <g stroke="#4f3540" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M46 84 Q4 58 10 16 Q18 10 26 18 Q44 40 50 82 Z" fill="#ff7a72"/><path d="M54 84 Q96 58 90 16 Q82 10 74 18 Q56 40 50 82 Z" fill="#5fa8ff"/>
-    <path d="M48 84 Q22 40 32 8 Q40 0 47 8 Q56 34 52 82 Z" fill="#ffd166"/><path d="M52 84 Q78 40 68 8 Q60 0 53 8 Q44 34 48 82 Z" fill="#6fd08a"/>
-  </g>
-  <path d="M45 76 Q25 52 18 26 M55 76 Q75 52 82 26 M49 72 Q42 42 40 17 M51 72 Q58 42 60 17" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.75"/>
-  <path d="M24 92 Q26 76 50 76 Q74 76 76 92 V100 Q74 114 50 114 Q26 114 24 100 Z" fill="#ffb84d" stroke="#4f3540" stroke-width="2.5"/>
-  <path d="M24 101 Q30 109 50 109 Q70 109 76 101 Q74 114 50 114 Q26 114 24 101 Z" fill="#ee7a4a"/>
-  <path d="M31 86 Q36 81 44 80.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>
-  ${smileFace(50, 91, 1.05)}
-</svg>`;
-
 // The pictures of the parts of the body, for the cards and the buttons.
-const HAND = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}><path d="M18 60 V44 L8 32 Q5 27 10 25 Q14 24 18 30 L22 35 V12 Q22 7 26.5 7 Q31 7 31 12 V28 V8 Q31 3 35.5 3 Q40 3 40 8 V28 V12 Q40 7 44.5 7 Q49 7 49 12 V32 V20 Q49 15 53 15 Q57 15 57 20 V42 Q57 52 48 60 Z" fill="#ffd9b8" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const PART_ICONS = {
-  head: `<svg viewBox="-32 -34 64 64" class="icon" aria-hidden="true">${kidHead({ r: 24 })}</svg>`,
-  hand: HAND(false),
-  leftHand: HAND(true),
-  rightHand: HAND(false),
-  leg: '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M24 4 H40 L42 40 Q58 44 60 54 Q60 60 54 60 H22 Q18 60 19 54 Z" fill="#ffd9b8" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/><path d="M20 48 Q34 52 42 40 Q58 44 60 54 Q60 60 54 60 H22 Q18 60 20 48 Z" fill="#ee5a52" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/></svg>',
+  head: `<svg viewBox="-32 -36 64 64" class="icon" aria-hidden="true">${childHead({ r: 25 })}</svg>`,
+  hand: HAND_ICON(false),
+  leftHand: HAND_ICON(true),
+  rightHand: HAND_ICON(false),
+  leg: LEG_ICON,
 };
-// The shape of the child on the screen (touch) for each part.
-const SHAPES = { head: 'down', hand: 'oneUp', leftHand: 'oneUp', rightHand: 'oneUp', leg: 'leg' };
+// The move of the child on the screen (touch) for each part. See MOVES in js/logic/puppet.js.
+const MOVE_OF = { head: 'bump', hand: 'hitLeft', leftHand: 'hitLeft', rightHand: 'hitRight', leg: 'kick' };
 
 let saidIntro = false;
 
 export function mount(screen) {
   const stage = bodyStage(screen);
   const scene = el('div', { class: 'cq-scene' });
-  const moon = el('div', { class: 'cq-moon' }, [picture('fullmoon', 'cq-moon-pic')]);
+  const moon = el('div', { class: 'cq-moon', html: MOON_PAPER });
   const count = el('div', { class: 'cq-count' });
   const card = el('div', { class: 'cq-card is-hidden' });
   const top = el('div', { class: 'cq-top', attrs: { 'aria-hidden': 'true' } }, [count, card]);
   const shadow = el('div', { class: 'cq-shadow' });
   const node = el('div', { class: 'cq-cau', html: CAU });
-  const kid = el('div', { class: 'cq-kid', html: `<svg viewBox="${FIGURE_WIDE_BOX}" class="bp-figure" aria-hidden="true">${childFigure('down')}</svg>` });
+  const child = puppet({ look: 'ti', box: FIGURE_WIDE_BOX });
+  const kid = el('div', { class: 'cq-kid' }, [child.node]);
   const buttons = el('div', { class: 'cq-buttons' });
   scene.append(el('div', { class: 'rp-ground' }), moon, top, shadow, kid, node, buttons);
   stage.layer.append(scene);
@@ -79,7 +65,6 @@ export function mount(screen) {
   let talkAt = 0;
   let size = null;
   let frame = null;
-  let kidTimer = 0;
 
   const want = () => round.parts[done] || '';
   const partName = (p) => ({ key: `cau.part.${p}` });
@@ -246,27 +231,12 @@ export function mount(screen) {
 
   // With touch: the child on the screen hits the shuttlecock.
   function touchHit(part) {
-    showKid(part);
+    child.play(MOVE_OF[part]);
     if (!listening || !cau || !canTouch(cau, size.ground)) {
       sfx.tap();
       return;
     }
     hit(part);
-  }
-
-  function showKid(part) {
-    const svg = kid.querySelector('svg');
-    svg.innerHTML = childFigure(SHAPES[part]);
-    // The picture has the hand at the left side up.
-    kid.classList.toggle('is-flip', part === 'rightHand');
-    kid.classList.remove('is-hit');
-    void kid.offsetWidth;
-    kid.classList.add('is-hit');
-    clearTimeout(kidTimer);
-    kidTimer = setTimeout(() => {
-      svg.innerHTML = childFigure('down');
-      kid.classList.remove('is-flip', 'is-hit');
-    }, 500);
   }
 
   function touchButtons() {
@@ -331,7 +301,6 @@ export function mount(screen) {
   return () => {
     alive = false;
     listening = false;
-    clearTimeout(kidTimer);
     stage.stop();
   };
 }
