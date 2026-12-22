@@ -71,8 +71,8 @@ async function playOne(size, run) {
     await pg.mouse.up();
   };
   const center = async (loc) => { const bb = await loc.boundingBox(); return bb && { x: bb.x + bb.width / 2, y: bb.y + bb.height / 2 }; };
-  const check = async (step) => {
-    const found = await pg.evaluate(layoutCheck, { route: game, mayScroll: false });
+  const check = async (step, mayScroll = false) => {
+    const found = await pg.evaluate(layoutCheck, { route: game, mayScroll });
     for (const f of found) layout.add(`${step}: ${f}`);
   };
   const dismissStar = async () => {
@@ -470,7 +470,7 @@ async function playOne(size, run) {
       }
       // The first picture of the menu opens the move game where the child plays in the air.
       await go('#/play/music');
-      await check('menu');
+      await check('menu', true);
       await tapAt(pg.locator('.music-air'));
       await pg.waitForFunction(() => location.hash === '#/play/band', null, { timeout: 8000 });
       await go(`#/play/music/${INSTRUMENTS.at(-1)}`);

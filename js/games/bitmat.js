@@ -92,7 +92,7 @@ export function mount(screen) {
   }
 
   async function newRound() {
-    round = makeRound(level, Math.random, gameStep('bitmat'));
+    round = makeRound(level, Math.random, gameStep('bitmat'), field.clientWidth / (field.clientHeight || 1));
     busy = true;
     saidNear = false;
     field.querySelectorAll('.bitmat-goat').forEach((g) => g.remove());

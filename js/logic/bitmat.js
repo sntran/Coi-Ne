@@ -10,14 +10,17 @@ export const GOATS = {
   2: [{ count: 2, radius: 0.1 }, { count: 2, radius: 0.085 }, { count: 3, radius: 0.085 }],
 };
 
-export function makeRound(level, rand = Math.random, step = 1) {
+/** wide: the width of the yard divided by its height. The size of a goat goes with the width, so on a wide screen a goat
+ *  needs more space at the top and at the bottom. */
+export function makeRound(level, rand = Math.random, step = 1, wide = 1) {
   const list = GOATS[level >= 2 ? 2 : 1];
   const { count, radius } = list[Math.min(list.length, Math.max(1, step)) - 1];
   // The goats stand far from each other. Three goats need a little less room.
   const room = count > 2 ? 0.34 : 0.4;
+  const edge = Math.min(0.4, Math.max(0.15, radius * wide));
   const goats = [];
   while (goats.length < count) {
-    const g = { x: 0.15 + rand() * 0.7, y: 0.15 + rand() * 0.7 };
+    const g = { x: 0.15 + rand() * 0.7, y: edge + rand() * (1 - 2 * edge) };
     if (goats.every((o) => Math.hypot(o.x - g.x, o.y - g.y) > room)) goats.push(g);
   }
   return { level, radius, goats, caught: [] };

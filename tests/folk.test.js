@@ -158,3 +158,19 @@ test('rồng rắn lên mây: the head blocks the doctor, and the doctor goes ar
   // The doctor does not stay behind the head. It goes around the line and gets to the tail.
   assert.ok(isCaught(chain[3], doc, 16));
 });
+
+test('bitmat: the full goat is in the yard, also on a wide screen', () => {
+  const rand = seeded(5);
+  for (const wide of [0.6, 1, 1.9, 2.4]) {
+    for (const [level, step] of [[1, 1], [1, 2], [2, 1], [2, 2], [2, 3]]) {
+      for (let k = 0; k < 40; k++) {
+        const r = goatRound(level, rand, step, wide);
+        for (const g of r.goats) {
+          const tall = r.radius * wide;
+          assert.ok(g.x >= r.radius - 1e-9 && g.x <= 1 - r.radius + 1e-9);
+          assert.ok(g.y >= tall - 1e-9 && g.y <= 1 - tall + 1e-9, `${wide} ${r.radius} ${g.y}`);
+        }
+      }
+    }
+  }
+});
