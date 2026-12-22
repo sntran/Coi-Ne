@@ -13,7 +13,7 @@ import { loadPlaywright, startServer, newContext, pool, shot, PLAY_SIZES } from 
 const [sizesArg, runsArg] = process.argv.slice(2);
 const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
 const RUNS = [
-  'coloring', 'numbers:1', 'numbers:2', 'numbers:3', 'numbers:4', 'numbers:5', 'share:1', 'share:2', 'share:3',
+  'build:1', 'build:3', 'build:4.2', 'farm:1', 'farm:2.2', 'farm:3.2', 'farm:4.2', 'coloring', 'numbers:1', 'numbers:2', 'numbers:3', 'numbers:4', 'numbers:5', 'share:1', 'share:2', 'share:3',
   'patterns:1', 'patterns:7', 'shapes:1', 'shapes:3', 'sorting:1', 'sorting:2', 'letters:2', 'letters:3', 'tones:2', 'tones:3', 'trace:1', 'trace:2',
   'dots:1', 'memory:1', 'memory:4', 'where:1', 'where:2', 'where:3', 'feelings:2', 'feelings:3',
   'oanquan:1', 'oanquan:2', 'taptamvong:1', 'taptamvong:3', 'oantuti', 'choichuyen:1', 'chichi:1', 'nuna:1', 'loco:1', 'loco:2', 'bitmat:1', 'rongran:1',
@@ -455,6 +455,57 @@ async function playOne(size, run) {
         }
       }
       ok = await scored(g, before, 20000);
+    } else if (game === 'build') {
+      await go('#/play/build');
+      await check('choose');
+      await tapAt((await visible('.bd-plan'))[0]);
+      await pg.locator('.bd-block').first().waitFor({ timeout: 6000 });
+      await wait(700);
+      await check('board');
+      const group = level >= 3 ? 3 : 2;
+      for (let k = 0; k < 30 && !(await pg.locator('.vl-view').count()); k++) {
+        // Find a group of blocks that the house needs, from the places on the screen.
+        const spot = await pg.evaluate((group) => {
+          const need = new Set([...document.querySelectorAll('.bd-need:not(.is-full)')].map((n) => n.dataset.kind));
+          const all = [...document.querySelectorAll('.bd-block:not(.is-gone)')].map((n) => ({ kind: n.dataset.kind, c: +n.style.getPropertyValue('--c'), r: +n.style.getPropertyValue('--r'), box: n.getBoundingClientRect() }));
+          for (const b of all) {
+            if (!need.has(b.kind)) continue;
+            const seen = [b];
+            for (const x of seen) for (const y of all) if (y.kind === b.kind && !seen.includes(y) && Math.abs(x.c - y.c) + Math.abs(x.r - y.r) === 1) seen.push(y);
+            if (seen.length >= group) return { x: b.box.x + b.box.width / 2, y: b.box.y + b.box.height / 2 };
+          }
+          return null;
+        }, group);
+        if (spot) await tapXY(spot.x, spot.y);
+        await wait(900);
+        if (k === 1) await check('play');
+      }
+      ok = await scored(g, before, 20000);
+      await pg.locator('.vl-view').waitFor({ timeout: 15000 });
+      await wait(1800);
+      await check('village');
+      if (!(await pg.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('coine.village')).built).length))) throw new Error('the house is not in the village');
+      await tapAt(pg.locator('.vl-next'));
+      await pg.locator('.bd-plan').first().waitFor({ timeout: 5000 });
+    } else if (game === 'farm') {
+      await go('#/play/farm');
+      await check('start');
+      for (let k = 0; k < 60 && (await score(g)) <= before; k++) {
+        const crop = await pg.evaluate(() => {
+          const have = (crop) => [...document.querySelectorAll(`.fm-bed[data-crop="${crop}"]`)].length;
+          return [...document.querySelectorAll('.fm-need')].map((n) => ({ crop: n.dataset.crop, left: n.querySelectorAll('.fm-slot:not(.is-full)').length })).find((n) => n.left > have(n.crop))?.crop;
+        });
+        const next = await visible('.fm-order.is-next, .fm-sky.is-next, .fm-bed.is-next, .vl-animal.is-next');
+        if (next.length) await tapAt(next[0]);
+        else if (crop) await tapAt(pg.locator(`.fm-seed[data-crop="${crop}"]`));
+        await wait(next.length ? 1100 : 500);
+        if (k === 2 || k === 6) await check(`play ${k}`);
+      }
+      ok = (await score(g)) > before;
+      await pg.locator('.fm-gift').waitFor({ timeout: 15000 });
+      await pg.locator('.vl-animal.is-hen').waitFor({ timeout: 15000 });
+      await wait(600);
+      await check('hen');
     } else if (game === 'music') {
       // Play each instrument. On the last one, record two notes and play them back.
       const { INSTRUMENTS } = await import('../../js/logic/music.js');

@@ -27,9 +27,10 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
 2. The home screen shows Sỏi, the pebble, and one picture button for each game.
-   The first group has the learning games. The next group has the move games (Trò chơi vận động):
-   the child stands in front of the camera and plays with the body. Then come the folk games (Trò chơi dân gian).
-   The third group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles, and two card games.
+   The first group is the village of the child (Làng của con): the houses and the farm stay from day to day.
+   Then come the learning games, and the move games (Trò chơi vận động):
+   the child stands in front of the camera and plays with the body. After them are the folk games (Trò chơi dân gian).
+   The next group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles, and two card games.
    The last group has the explore games: the floating market, the instruments, the festivals,
    Flock Ahead, a game for the car, and Smashterpiece, a game to carve a statue from a block of stone.
    The **sticker book** button is at the left of Sỏi.
@@ -161,6 +162,27 @@ Languages → Text-to-speech output**, tap the gear of **Speech Services by Goog
 data**, and download Vietnamese.
 
 ## The games
+
+### The village (Làng của con)
+
+Most games here are short rounds. These two games build something that stays: the houses of the village, and
+the animals and the beds of the farm. The village is in the browser of the device, as the stars are.
+
+| Game | Levels |
+| --- | --- |
+| Xây nhà (Build a house) | The child chooses one of two plans, and then taps blocks of the same kind that touch: wood, palm leaves, bricks, stones, and glass. The blocks go to the building site, and the house grows with each kind of material. The card shows how many are left. 12 places: a palm leaf house, a bridge, a house on stilts, a bakery, a school, a market, a đình, a nhà rông, and more. A complete house stays in the village, and a friend comes to visit. 1: 3 kinds of blocks. 2: 4 kinds, and a house needs more. 3: a group must have 3 blocks. 4: 5 kinds, and a group must have 3 blocks. |
+| Nông trại (The farm) | A friend asks for vegetables or fruit. The child plants seeds, taps the cloud for rain, taps the sun, picks what grows, and gives it to the friend. After some friends, a hen, a duck, a pig, a scarecrow, a cow, a buffalo, and more beds come to the farm, and they stay. 1: one kind, up to 4. 2: two kinds, and sometimes eggs from the hen. 3: each plant gives 2, so the child thinks how many plants are enough. 4: two kinds, and each plant gives 2 or 3. |
+
+Farm games and match games for adults often use a clock, coins, and lost harvests to call the player back. These
+two games do not:
+
+- There is no wrong tap in Xây nhà. A block that the house does not need goes away, and new blocks come. The board
+  always has a group that helps.
+- No plant dies, and nothing is late. The plants grow while the child plays, not after some hours. When the child
+  comes back on a different day, the plants are a little bigger.
+- There are no coins, no shop, and no messages.
+- The village stays when a level changes. Only the browser data has it: when a parent deletes the data of the site,
+  the village goes away.
 
 ### Learning games
 
@@ -607,7 +629,7 @@ The site sends no requests to other sites, except the one request for the Tailwi
 Flock Ahead uses the camera, the location, and the motion sensors in the tablet. Nothing leaves the tablet.
 The move games use the camera. The picture goes only to the body tracker on the device. The game does not
 save it and does not send it. The camera turns off when the child leaves the game.
-All saved data (settings, levels and steps, the solved Go puzzles, and the Gallery) stays in the `localStorage` of the browser.
+All saved data (settings, levels and steps, the village, the solved Go puzzles, and the Gallery) stays in the `localStorage` of the browser.
 
 ## Technology
 
