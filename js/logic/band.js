@@ -90,6 +90,8 @@ const STAY = { air: 0.05, touch: 0.015 };
 const STAY_S = 0.4;
 // The place of the hand for these rules follows the hand in this time (seconds). So a shake is much smaller.
 const CALM_S = { air: 0.12, touch: 0.01 };
+// A hand higher than this goes to the ring over the head. It does not play.
+const BOW_TOP = -0.8;
 
 /**
  * The bow in the hand. The hand can go in any direction: the main direction gives the sign.
@@ -101,7 +103,7 @@ const CALM_S = { air: 0.12, touch: 0.01 };
  *   x and y: the place of rest; px and py: the calm place of the hand
  */
 export function airBow(s, hand, dt, mode = 'air') {
-  if (!hand) return null;
+  if (!hand || (mode === 'air' && hand.y < BOW_TOP)) return null;
   if (!s) return { speed: 0, x: hand.x, y: hand.y, px: hand.x, py: hand.y, on: false, stay: 0 };
   const calm = 1 - Math.exp(-dt / CALM_S[mode]);
   const px = s.px + (hand.x - s.px) * calm;

@@ -533,8 +533,9 @@ async function bandRound(page, look, who, kind, { wrongFirst = false } = {}) {
       const other = { pace: want.pace && (want.pace === 'fast' ? 'slow' : 'fast'), pitch: want.pitch && (want.pitch === 'high' ? 'low' : 'high') };
       const [path, T] = bandPath(kind, other);
       await setCycle(page, onPath(look, who, path, T), 50);
+      const { got: start } = await state();
       await page.waitForTimeout(2600);
-      const { got } = await state();
+      const got = (await state()).got - start;
       info += ` wrong: ${got}%`;
       if (got > 12) info += ' (counts)';
     }
@@ -659,6 +660,7 @@ async function kiteRound(page, look, who, { wrongFirst = false } = {}) {
   const before = await score(page, 'kite');
   let wrong = !wrongFirst;
   let early = false;
+  let full = 0;
   const one = (v) => Math.min(1, Math.max(-1, v));
   const end = Date.now() + 90000;
   while (Date.now() < end && (await score(page, 'kite')) === before) {
@@ -675,10 +677,12 @@ async function kiteRound(page, look, who, { wrongFirst = false } = {}) {
         stars: [...document.querySelectorAll('.kt-star:not(.is-got)')].map((n) => ({ ...at(n), next: !next || n.dataset.value === next })),
       };
     });
+    // On its way, the kite can fly over the correct star. But a wrong star must not count.
     if (!wrong && st.wobble) {
       wrong = true;
-      early = st.full > 0;
+      early = st.full > full;
     }
+    full = st.full;
     let l = look;
     who.forEach((i, k) => {
       const kite = st.kites[k];

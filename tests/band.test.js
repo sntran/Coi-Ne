@@ -85,7 +85,7 @@ test('band: the bow goes with the hand, in each direction', () => {
   assert.equal(band.bowPlay(slow.mean, 0, DT).pace, 'slow', String(slow.mean));
   assert.equal(band.bowPlay(quick.mean, 5, DT).pace, 'fast', String(quick.mean));
   // Up and down works too.
-  assert.ok(run((t) => ({ x: 0, y: Math.sin(6 * t) })).on > 0.8);
+  assert.ok(run((t) => ({ x: 0, y: 0.9 + Math.sin(6 * t) })).on > 0.8);
   // A small child can play very softly: 7 centimeters each second.
   assert.ok(run(swing(0.5, 0.25)).on > 0.5);
   let bow = band.airBow(null, { x: 0, y: 0, vx: 0, vy: 0 }, DT);
@@ -129,6 +129,21 @@ test('band: the left hand sets the note', () => {
   const line = (band.noteHeight('violin', 2) + band.noteHeight('violin', 3)) / 2;
   let note = 2;
   for (let i = 0; i < 40; i++) { note = band.noteAt('violin', line + (i % 2 ? 0.05 : -0.05), note); assert.equal(note, 2); }
+});
+
+test('band: a hand on its way to the ring over the head does not bow', () => {
+  let bow = null;
+  let s = null;
+  let high = 0;
+  // From the violin to the ring in half a second, then a hold that shakes a little.
+  move((t) => ({ x: 0.75 - 1.5 * Math.min(t, 0.5), y: 0.8 - 5.5 * Math.min(t, 0.5) + 0.05 * Math.sin(t * 9) }), 2, (m) => {
+    s = m;
+    bow = band.airBow(bow, s, DT);
+    if (s.y < -0.8) { high++; assert.equal(bow, null); }
+  });
+  assert.ok(high > 60);
+  // The same place is good for a finger on the screen.
+  assert.ok(band.airBow(null, s, DT, 'touch'));
 });
 
 test('band: the instrument goes with the left hand, and the bow lies on the string', () => {
