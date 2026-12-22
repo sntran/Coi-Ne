@@ -1,8 +1,10 @@
 // The picture of a child for the move games, in different shapes (SVG, viewBox 0 0 120 206).
 // The arms out go past the sides: show the picture with the wider box FIGURE_WIDE_BOX.
 
-export const INK = '#3b2a2a';
-export const SKIN = '#f6c9a0';
+import { kidHead, LINE, SKIN, SKIN_SHADE } from './kids.js';
+
+export { SKIN };
+export const INK = LINE;
 export const FIGURE_BOX = '0 0 120 206';
 export const FIGURE_WIDE_BOX = '-26 0 172 206';
 
@@ -27,13 +29,13 @@ export function childFigure(shape = 'down') {
   // On one leg, the right leg (on the right of the picture) is up, with the knee to the side.
   const legs = shape === 'leg'
     ? `<path d="M50 128 L48 186 M70 128 L88 150 L74 164" stroke="${SKIN}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-    <circle cx="48" cy="158" r="5.5" fill="#eab48a"/><circle cx="88" cy="150" r="5.5" fill="#eab48a"/>
-    <ellipse cx="44" cy="192" rx="11" ry="6.5" fill="#e0463c" stroke="${INK}" stroke-width="2"/>
-    <ellipse cx="72" cy="168" rx="11" ry="6.5" fill="#e0463c" stroke="${INK}" stroke-width="2"/>`
+    <circle cx="48" cy="158" r="5.5" fill="${SKIN_SHADE}"/><circle cx="88" cy="150" r="5.5" fill="${SKIN_SHADE}"/>
+    <ellipse cx="44" cy="192" rx="11" ry="6.5" fill="#ff5f57" stroke="${INK}" stroke-width="2"/>
+    <ellipse cx="72" cy="168" rx="11" ry="6.5" fill="#ff5f57" stroke="${INK}" stroke-width="2"/>`
     : `<path d="M50 128 L48 186 M70 128 L72 186" stroke="${SKIN}" stroke-width="12" stroke-linecap="round" fill="none"/>
-    <circle cx="48" cy="158" r="5.5" fill="#eab48a"/><circle cx="72" cy="158" r="5.5" fill="#eab48a"/>
-    <ellipse cx="44" cy="192" rx="11" ry="6.5" fill="#e0463c" stroke="${INK}" stroke-width="2"/>
-    <ellipse cx="76" cy="192" rx="11" ry="6.5" fill="#e0463c" stroke="${INK}" stroke-width="2"/>`;
+    <circle cx="48" cy="158" r="5.5" fill="${SKIN_SHADE}"/><circle cx="72" cy="158" r="5.5" fill="${SKIN_SHADE}"/>
+    <ellipse cx="44" cy="192" rx="11" ry="6.5" fill="#ff5f57" stroke="${INK}" stroke-width="2"/>
+    <ellipse cx="76" cy="192" rx="11" ry="6.5" fill="#ff5f57" stroke="${INK}" stroke-width="2"/>`;
   const armPaths = arms.paths.map((d) => `<path d="${d}" />`).join('');
   const hands = arms.hands.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="6.5"/>`).join('');
   const armGroup = `<g stroke="${SKIN}" stroke-width="10" stroke-linecap="round" fill="none">${armPaths}</g>`;
@@ -46,17 +48,13 @@ export function childFigure(shape = 'down') {
     <path d="M38 112 H82 L84 138 H65 L60 126 L55 138 H36 Z" fill="#3d6fd8" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
     ${head ? '' : armGroup}${onBody ? '' : handGroup}
     <path d="M37 64 Q60 55 83 64 L85 116 H35 Z" fill="#ffb238" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
-    <circle cx="60" cy="98" r="2.2" fill="${INK}" opacity="0.5"/>
+    <path d="M37 64 Q60 55 83 64 L83.6 78 Q60 70 36.4 78 Z" fill="#ffd166"/>
+    <path d="M60 82 l3 6.2 l6.8 0.9 l-5 4.7 l1.3 6.7 l-6.1 -3.3 l-6.1 3.3 l1.3 -6.7 l-5 -4.7 l6.8 -0.9 z" fill="#fff" opacity="0.9"/>
+    <path d="M37 64 Q60 55 83 64 L85 116 H35 Z" fill="none" stroke="${INK}" stroke-width="2" stroke-linejoin="round"/>
     ${head ? armGroup : ''}${onBody && !head ? handGroup : ''}
     <rect x="54" y="52" width="12" height="10" fill="${SKIN}"/>
-    <circle cx="35" cy="39" r="6.5" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
-    <circle cx="85" cy="39" r="6.5" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
-    <circle cx="60" cy="36" r="24" fill="${SKIN}" stroke="${INK}" stroke-width="2"/>
-    <path d="M36 33 Q36 10 60 10 Q84 10 84 33 Q76 20 60 21 Q46 20 36 33 Z" fill="${INK}"/>
-    <circle cx="51" cy="35" r="2.6" fill="${INK}"/><circle cx="69" cy="35" r="2.6" fill="${INK}"/>
-    <path d="M58 39 q2 4 4 0" fill="none" stroke="${INK}" stroke-width="2" stroke-linecap="round"/>
-    <path d="M52 47 q8 6 16 0" fill="none" stroke="${INK}" stroke-width="2.4" stroke-linecap="round"/>
-    <circle cx="45" cy="44" r="3.5" fill="#f5a3b5" opacity="0.7"/><circle cx="75" cy="44" r="3.5" fill="#f5a3b5" opacity="0.7"/>
+    ${kidHead({ x: 60, y: 35, r: 25, hair: 'short' })}
+    <path d="M58.6 42.5 q1.4 1.6 2.8 0" fill="none" stroke="${SKIN_SHADE}" stroke-width="2" stroke-linecap="round"/>
     ${head ? handGroup : ''}
   </g>`;
 }

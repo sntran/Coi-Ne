@@ -17,11 +17,11 @@ const STORY = [
 ];
 
 const BALL = `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="52" r="40" fill="#f7923a" stroke="#3b2a2a" stroke-width="5"/>
+  <circle cx="50" cy="52" r="40" fill="#f7923a" stroke="#4f3540" stroke-width="5"/>
   <path d="M30 30 Q40 20 54 20" fill="none" stroke="#ffd9a8" stroke-width="7" stroke-linecap="round"/>
   <path d="M46 12 Q50 4 58 6" fill="none" stroke="#3fa35b" stroke-width="6" stroke-linecap="round"/></svg>`;
 const STICK = `<svg viewBox="0 0 140 30" aria-hidden="true">
-  <rect x="4" y="8" width="132" height="14" rx="7" fill="#d9b36a" stroke="#3b2a2a" stroke-width="4"/>
+  <rect x="4" y="8" width="132" height="14" rx="7" fill="#d9b36a" stroke="#4f3540" stroke-width="4"/>
   <path d="M20 13 H60" stroke="#f3dca6" stroke-width="3" stroke-linecap="round"/></svg>`;
 
 export function mount(screen) {

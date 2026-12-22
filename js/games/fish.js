@@ -11,15 +11,15 @@ import { mascot, setExpression } from '../core/mascot.js';
 import { gameLevel } from '../core/state.js';
 import { KID, SOI, deal, ask, goFish, isDone, mustFish, soiAsks, has, goodGame } from '../logic/fish.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const POND = `<svg viewBox="0 0 160 100" aria-hidden="true">
-  <ellipse cx="80" cy="56" rx="76" ry="40" fill="#8fd3f4" stroke="${INK}" stroke-width="4"/>
+  <ellipse cx="80" cy="56" rx="76" ry="40" fill="#8ad6fb" stroke="${INK}" stroke-width="4"/>
   <ellipse cx="80" cy="60" rx="58" ry="26" fill="#6cc0e8"/>
   <path d="M40 58 q10 -10 20 0 q-10 10 -20 0 Z M60 58 l8 -6 v12 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
   <path d="M96 66 q10 -10 20 0 q-10 10 -20 0 Z M116 66 l8 -6 v12 Z" fill="#ffd166" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
   <path d="M84 46 q6 -6 12 0 M30 44 q6 -6 12 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-  <path d="M132 6 L104 54" stroke="#9c6b43" stroke-width="5" stroke-linecap="round"/><path d="M104 54 V70" stroke="${INK}" stroke-width="2"/></svg>`;
-const ROD = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M8 58 L46 8" stroke="#9c6b43" stroke-width="6" stroke-linecap="round"/>
+  <path d="M132 6 L104 54" stroke="#ab7850" stroke-width="5" stroke-linecap="round"/><path d="M104 54 V70" stroke="${INK}" stroke-width="2"/></svg>`;
+const ROD = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M8 58 L46 8" stroke="#ab7850" stroke-width="6" stroke-linecap="round"/>
   <path d="M46 8 Q58 20 54 40" fill="none" stroke="${INK}" stroke-width="2.5"/><path d="M48 44 q6 -6 12 0 q-6 6 -12 0 Z" fill="#f7923a" stroke="${INK}" stroke-width="2.5"/></svg>`;
 
 const animal = (kind) => ({ key: `pic.${kind}` });

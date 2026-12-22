@@ -17,10 +17,10 @@ const STORY = [
 ];
 
 const CUP = `<svg viewBox="0 0 100 90" aria-hidden="true">
-  <path d="M8 78 Q8 16 50 16 Q92 16 92 78 Z" fill="#8fd3f4" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M4 78 H96 V86 H4 Z" fill="#fff" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M8 78 Q8 16 50 16 Q92 16 92 78 Z" fill="#8ad6fb" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M4 78 H96 V86 H4 Z" fill="#fff" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
   <path d="M22 50 Q50 40 78 50" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-  <rect x="40" y="6" width="20" height="12" rx="4" fill="#fff" stroke="#3b2a2a" stroke-width="4"/></svg>`;
+  <rect x="40" y="6" width="20" height="12" rx="4" fill="#fff" stroke="#4f3540" stroke-width="4"/></svg>`;
 
 export function mount(screen) {
   const level = gameLevel('taptamvong');

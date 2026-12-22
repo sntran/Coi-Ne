@@ -22,44 +22,44 @@ const LEG_TALK_MS = 6000;
 
 // A stork that flies to the right. The wing moves at each flap.
 const FLY = `<svg viewBox="0 0 130 90" aria-hidden="true">
-  <path d="M40 54 L10 64 M42 56 L14 70" stroke="#e0463c" stroke-width="3" stroke-linecap="round"/>
-  <path d="M34 46 L16 40 L20 50 L14 56 Z" fill="#2c2424"/>
-  <ellipse cx="58" cy="50" rx="28" ry="12" fill="#fff" stroke="#3b2a2a" stroke-width="2"/>
-  <path d="M80 46 Q92 30 100 30" stroke="#3b2a2a" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <path d="M80 46 Q92 30 100 30" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <path d="M82 42 Q87 37 90 35" stroke="var(--color, #ff7a3d)" stroke-width="7" stroke-linecap="round" fill="none"/>
-  <circle cx="102" cy="29" r="8" fill="#fff" stroke="#3b2a2a" stroke-width="2"/>
-  <circle cx="104" cy="27" r="1.8" fill="#3b2a2a"/>
-  <path d="M108 27 L128 32 L108 33 Z" fill="#ffb238" stroke="#c97a1a" stroke-width="1.2" stroke-linejoin="round"/>
-  <g class="sk-wing"><path d="M44 46 Q40 18 60 4 Q74 20 70 46 Z" fill="#fff" stroke="#3b2a2a" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M60 4 Q52 12 50 22 L58 20 L56 30 L64 24 Q66 12 60 4 Z" fill="#2c2424"/></g>
+  <path d="M38 56 L10 65 M41 59 L14 72" stroke="#ff8a5c" stroke-width="4" stroke-linecap="round"/>
+  <path d="M34 48 Q18 38 10 42 Q16 47 10 52 Q18 54 16 60 Q28 60 36 54 Z" fill="#4f3540"/>
+  <path d="M78 48 Q90 32 98 32" stroke="#4f3540" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <ellipse cx="57" cy="51" rx="29" ry="15" fill="#fff" stroke="#4f3540" stroke-width="2"/><path d="M32 56 Q56 70 82 54 Q72 65 57 65 Q40 65 32 56 Z" fill="#dfe8f4"/>
+  <path d="M76 49 Q90 32 98 32" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M81 45 Q86 39 90 36" stroke="var(--color, #ff7a3d)" stroke-width="11" stroke-linecap="butt" fill="none"/>
+  <path d="M110 25 L129 32 L110 35 Z" fill="#ffb238" stroke="#4f3540" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="102" cy="29" r="11" fill="#fff" stroke="#4f3540" stroke-width="2"/><path d="M97 19 q-2 -7 -8 -7 M101 18 q0 -7 -5 -9" fill="none" stroke="#4f3540" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="106" cy="28" rx="2.5" ry="3.2" fill="#4f3540"/><circle cx="105.2" cy="26.8" r="1.1" fill="#fff"/><ellipse cx="102" cy="33.5" rx="3" ry="1.9" fill="#ff8f9f" opacity="0.8"/>
+  <g class="sk-wing"><path d="M42 48 Q34 18 56 3 Q78 18 72 48 Q58 56 42 48 Z" fill="#fff" stroke="#4f3540" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M56 3 Q42 13 40.5 27 Q46 22 49 27 Q53 20 57 26 Q62 19 65 25 Q69 21 73 25 Q71 12 56 3 Z" fill="#4f3540"/></g>
 </svg>`;
 
 // A stork that stands in the field. With is-leg, one leg is up.
 const STAND = `<svg viewBox="0 0 130 90" aria-hidden="true">
-  <path class="sk-leg-a" d="M58 58 L56 88" stroke="#e0463c" stroke-width="3" stroke-linecap="round"/>
-  <path class="sk-leg-b" d="M66 58 L68 88" stroke="#e0463c" stroke-width="3" stroke-linecap="round"/>
-  <path class="sk-leg-up" d="M66 58 L76 70 L64 74" stroke="#e0463c" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
-  <path d="M42 50 L30 62 L40 58 Z" fill="#2c2424"/>
-  <ellipse cx="60" cy="48" rx="22" ry="13" fill="#fff" stroke="#3b2a2a" stroke-width="2" transform="rotate(-18 60 48)"/>
-  <path d="M46 44 Q56 52 70 50 L52 58 Z" fill="#2c2424"/>
-  <path d="M74 40 Q80 26 78 14" stroke="#3b2a2a" stroke-width="10" stroke-linecap="round" fill="none"/>
-  <path d="M74 40 Q80 26 78 14" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none"/>
-  <path d="M76 36 Q79 31 80 27" stroke="var(--color, #ff7a3d)" stroke-width="7" stroke-linecap="round" fill="none"/>
-  <circle cx="80" cy="12" r="8" fill="#fff" stroke="#3b2a2a" stroke-width="2"/>
-  <circle cx="83" cy="10" r="1.8" fill="#3b2a2a"/>
-  <path d="M86 10 L106 15 L86 16 Z" fill="#ffb238" stroke="#c97a1a" stroke-width="1.2" stroke-linejoin="round"/>
+  <g stroke="#ff8a5c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"><path class="sk-leg-a" d="M56 58 L55 86 H61"/>
+  <path class="sk-leg-b" d="M66 58 L67 86 H73"/>
+  <path class="sk-leg-up" d="M66 58 L77 70 L65 75"/></g>
+  <path d="M42 50 Q30 54 26 64 Q34 62 34 68 Q42 62 46 56 Z" fill="#4f3540"/>
+  <path d="M73 42 Q80 30 77 20" stroke="#4f3540" stroke-width="14" stroke-linecap="round" fill="none"/>
+  <ellipse cx="59" cy="49" rx="24" ry="15" fill="#fff" stroke="#4f3540" stroke-width="2" transform="rotate(-18 59 49)"/>
+  <path d="M42 51 Q54 38 70 44 Q68 56 52 60 Q44 58 42 51 Z" fill="#fff" stroke="#4f3540" stroke-width="1.8"/><path d="M42 51 Q46 62 58 58.5 Q50 58 51 53 Q45 55 42 51 Z" fill="#4f3540"/>
+  <path d="M72 43 Q80 30 77 20" stroke="#fff" stroke-width="10" stroke-linecap="round" fill="none"/>
+  <path d="M74 38 Q78 32 78 27" stroke="var(--color, #ff7a3d)" stroke-width="11" stroke-linecap="butt" fill="none"/>
+  <path d="M88 10 L107 17 L88 20 Z" fill="#ffb238" stroke="#4f3540" stroke-width="1.6" stroke-linejoin="round"/>
+  <circle cx="80" cy="14" r="11" fill="#fff" stroke="#4f3540" stroke-width="2"/><path d="M75 4 q-2 -7 -8 -7 M79 3 q0 -7 -5 -9" fill="none" stroke="#4f3540" stroke-width="2.4" stroke-linecap="round"/>
+  <ellipse cx="84" cy="13" rx="2.5" ry="3.2" fill="#4f3540"/><circle cx="83.2" cy="11.8" r="1.1" fill="#fff"/><ellipse cx="80" cy="18.5" rx="3" ry="1.9" fill="#ff8f9f" opacity="0.8"/>
 </svg>`;
 
 // The rice field at the end of the sky.
 const FIELD = `<svg viewBox="0 0 100 70" aria-hidden="true">
-  <path d="M2 40 Q50 30 98 40 L98 68 L2 68 Z" fill="#8fd3f4"/>
-  <path d="M4 46 Q50 36 96 46 L96 66 L4 66 Z" fill="#7cb87a" stroke="#4f8f5a" stroke-width="2"/>
-  <g stroke="#4f8f5a" stroke-width="2.5" stroke-linecap="round">
-    <path d="M14 50 V36 M14 42 L8 34 M14 42 L20 34"/><path d="M34 48 V32 M34 38 L28 30 M34 38 L40 30"/>
-    <path d="M56 48 V32 M56 38 L50 30 M56 38 L62 30"/><path d="M78 50 V36 M78 42 L72 34 M78 42 L84 34"/>
+  <path d="M2 48 Q2 36 16 37 Q50 28 84 37 Q98 36 98 48 V60 Q98 68 90 68 H10 Q2 68 2 60 Z" fill="#8ad6fb"/>
+  <path d="M5 52 Q5 43 16 43 Q50 36 84 43 Q95 43 95 52 V58 Q95 65 87 65 H13 Q5 65 5 58 Z" fill="#8ddb7e"/><path d="M8 58 Q50 50 92 58" fill="none" stroke="#6cc06a" stroke-width="3" stroke-linecap="round"/>
+  <g stroke="#4fae5c" stroke-width="3" stroke-linecap="round">
+    <path d="M14 52 V37 M14 44 L8 35 M14 44 L20 35"/><path d="M34 50 V33 M34 40 L28 31 M34 40 L40 31"/>
+    <path d="M56 50 V33 M56 40 L50 31 M56 40 L62 31"/><path d="M78 52 V37 M78 44 L72 35 M78 44 L84 35"/>
   </g>
-  <g fill="#ffd166"><circle cx="8" cy="33" r="2"/><circle cx="40" cy="29" r="2"/><circle cx="62" cy="29" r="2"/><circle cx="84" cy="33" r="2"/></g>
+  <g fill="#ffd166"><circle cx="8" cy="33" r="3"/><circle cx="20" cy="33" r="3"/><circle cx="28" cy="29" r="3"/><circle cx="40" cy="29" r="3"/><circle cx="50" cy="29" r="3"/><circle cx="62" cy="29" r="3"/><circle cx="72" cy="33" r="3"/><circle cx="84" cy="33" r="3"/></g>
 </svg>`;
 
 let saidIntro = false;

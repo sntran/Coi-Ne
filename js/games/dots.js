@@ -7,7 +7,7 @@ import { picture } from '../core/images.js';
 import { gameLevel } from '../core/state.js';
 import { makeRound, tapDot, hitRadius, PAD_RADIUS } from '../logic/dots.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 
 export function mount(screen) {
   const level = gameLevel('dots');

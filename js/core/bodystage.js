@@ -10,6 +10,7 @@ import { t } from './i18n.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, iconButton, wait } from './ui.js';
+import { PAW } from './cute.js';
 import { mascot } from './mascot.js';
 import { startBody, cameraPermission } from './body.js';
 import { cameraButton } from './camera-button.js';
@@ -261,7 +262,7 @@ export function bodyStage(screen) {
         seenIds.add(id);
         let node = handNodes.get(id);
         if (!node) {
-          node = el('div', { class: 'body-hand' });
+          node = el('div', { class: 'body-hand', html: PAW });
           node.style.setProperty('--color', p.color);
           marks.append(node);
           handNodes.set(id, node);

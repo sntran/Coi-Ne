@@ -21,7 +21,7 @@ import {
 
 // The black keys between the white keys (after C, D, F, G, and A), for the look of a piano.
 const BLACK_AFTER = new Set([0, 2, 5, 7, 9]);
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 
 const noteName = (m) => t(`music.note.${noteIndex(m)}`);
 
@@ -35,7 +35,7 @@ const SIGNS = {
 const SIGN_WORD = { ta: 'ta', 'ti-ti': 'titi', 'ta-a': 'taa', shh: 'shh' };
 
 const DRUM = `<svg viewBox="0 0 200 200" aria-hidden="true">
-  <circle cx="100" cy="100" r="94" fill="#e0463c" stroke="${INK}" stroke-width="6"/>
+  <circle cx="100" cy="100" r="94" fill="#ee5a52" stroke="${INK}" stroke-width="6"/>
   ${Array.from({ length: 12 }, (_, i) => { const a = (i / 12) * Math.PI * 2; return `<circle cx="${100 + Math.cos(a) * 82}" cy="${100 + Math.sin(a) * 82}" r="4" fill="#ffd166"/>`; }).join('')}
   <circle cx="100" cy="100" r="70" fill="#f5deb3" stroke="${INK}" stroke-width="5"/>
   <circle cx="100" cy="100" r="22" fill="#e8c38f"/></svg>`;

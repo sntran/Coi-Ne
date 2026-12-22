@@ -12,6 +12,8 @@ import { el, answer, burst, wait, iconButton } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
+import { smileFace } from '../core/cute.js';
+import { kidHead } from '../core/kids.js';
 import { childFigure, FIGURE_WIDE_BOX } from '../core/figure.js';
 import {
   makeRound, hittersOf, isPart, hitBy, landPlace, topPlace, launch, flyStep, nextDownMs, canHit, canTouch, MISS_ROW,
@@ -22,23 +24,25 @@ const REST_MS = 900;
 const TALK_GAP_MS = 6000;
 
 const CAU = `<svg viewBox="0 0 100 120" aria-hidden="true">
-  <g stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M46 84 Q6 58 14 14 Q36 30 50 82 Z" fill="#e0463c"/><path d="M54 84 Q94 58 86 14 Q64 30 50 82 Z" fill="#3d8bfd"/>
-    <path d="M48 84 Q24 40 38 4 Q54 30 52 82 Z" fill="#ffd166"/><path d="M52 84 Q76 40 62 4 Q46 30 48 82 Z" fill="#2fb36b"/>
+  <g stroke="#4f3540" stroke-width="2.5" stroke-linejoin="round">
+    <path d="M46 84 Q4 58 10 16 Q18 10 26 18 Q44 40 50 82 Z" fill="#ff7a72"/><path d="M54 84 Q96 58 90 16 Q82 10 74 18 Q56 40 50 82 Z" fill="#5fa8ff"/>
+    <path d="M48 84 Q22 40 32 8 Q40 0 47 8 Q56 34 52 82 Z" fill="#ffd166"/><path d="M52 84 Q78 40 68 8 Q60 0 53 8 Q44 34 48 82 Z" fill="#6fd08a"/>
   </g>
-  <path d="M46 80 Q24 52 20 26 M54 80 Q76 52 80 26 M50 80 Q44 44 42 16 M50 80 Q56 44 58 16" stroke="#fff" stroke-width="2" fill="none" opacity="0.7"/>
-  <rect x="42" y="78" width="16" height="16" rx="3" fill="#fff" stroke="#3b2a2a" stroke-width="2.5"/>
-  <ellipse cx="50" cy="98" rx="24" ry="8" fill="#e0463c" stroke="#3b2a2a" stroke-width="2.5"/><ellipse cx="50" cy="106" rx="24" ry="8" fill="#ffb238" stroke="#3b2a2a" stroke-width="2.5"/>
+  <path d="M45 76 Q25 52 18 26 M55 76 Q75 52 82 26 M49 72 Q42 42 40 17 M51 72 Q58 42 60 17" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.75"/>
+  <path d="M24 92 Q26 76 50 76 Q74 76 76 92 V100 Q74 114 50 114 Q26 114 24 100 Z" fill="#ffb84d" stroke="#4f3540" stroke-width="2.5"/>
+  <path d="M24 101 Q30 109 50 109 Q70 109 76 101 Q74 114 50 114 Q26 114 24 101 Z" fill="#ee7a4a"/>
+  <path d="M31 86 Q36 81 44 80.5" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.8"/>
+  ${smileFace(50, 91, 1.05)}
 </svg>`;
 
 // The pictures of the parts of the body, for the cards and the buttons.
-const HAND = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}><path d="M18 60 V44 L8 32 Q5 27 10 25 Q14 24 18 30 L22 35 V12 Q22 7 26.5 7 Q31 7 31 12 V28 V8 Q31 3 35.5 3 Q40 3 40 8 V28 V12 Q40 7 44.5 7 Q49 7 49 12 V32 V20 Q49 15 53 15 Q57 15 57 20 V42 Q57 52 48 60 Z" fill="#f6c9a0" stroke="#3b2a2a" stroke-width="3" stroke-linejoin="round"/></svg>`;
+const HAND = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}><path d="M18 60 V44 L8 32 Q5 27 10 25 Q14 24 18 30 L22 35 V12 Q22 7 26.5 7 Q31 7 31 12 V28 V8 Q31 3 35.5 3 Q40 3 40 8 V28 V12 Q40 7 44.5 7 Q49 7 49 12 V32 V20 Q49 15 53 15 Q57 15 57 20 V42 Q57 52 48 60 Z" fill="#ffd9b8" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/></svg>`;
 const PART_ICONS = {
-  head: '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><circle cx="32" cy="35" r="24" fill="#f6c9a0" stroke="#3b2a2a" stroke-width="3"/><path d="M8 33 Q8 8 32 8 Q56 8 56 33 Q48 19 32 20 Q16 19 8 33 Z" fill="#3b2a2a"/><circle cx="23" cy="36" r="3" fill="#3b2a2a"/><circle cx="41" cy="36" r="3" fill="#3b2a2a"/><path d="M24 46 q8 7 16 0" fill="none" stroke="#3b2a2a" stroke-width="3" stroke-linecap="round"/></svg>',
+  head: `<svg viewBox="-32 -34 64 64" class="icon" aria-hidden="true">${kidHead({ r: 24 })}</svg>`,
   hand: HAND(false),
   leftHand: HAND(true),
   rightHand: HAND(false),
-  leg: '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M24 4 H40 L42 40 Q58 44 60 54 Q60 60 54 60 H22 Q18 60 19 54 Z" fill="#f6c9a0" stroke="#3b2a2a" stroke-width="3" stroke-linejoin="round"/><path d="M20 48 Q34 52 42 40 Q58 44 60 54 Q60 60 54 60 H22 Q18 60 20 48 Z" fill="#e0463c" stroke="#3b2a2a" stroke-width="3" stroke-linejoin="round"/></svg>',
+  leg: '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M24 4 H40 L42 40 Q58 44 60 54 Q60 60 54 60 H22 Q18 60 19 54 Z" fill="#ffd9b8" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/><path d="M20 48 Q34 52 42 40 Q58 44 60 54 Q60 60 54 60 H22 Q18 60 20 48 Z" fill="#ee5a52" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/></svg>',
 };
 // The shape of the child on the screen (touch) for each part.
 const SHAPES = { head: 'down', hand: 'oneUp', leftHand: 'oneUp', rightHand: 'oneUp', leg: 'leg' };

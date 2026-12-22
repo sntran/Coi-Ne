@@ -13,7 +13,7 @@ import {
   makeRound, startState, stepTo, stateMoves, moves, canTake, dangerOf, legalMoves, judgeMove, goodWhiteMoves,
 } from '../logic/chess.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 
 const SHAPES = {
   pawn: '<circle cx="50" cy="31" r="12"/><path d="M38 78 Q40 56 44 45 H56 Q60 56 62 78 Z"/><path d="M37 47 H63" fill="none"/>',
@@ -26,7 +26,7 @@ const SHAPES = {
 
 /** A chess piece. The black pieces are the pieces of the other side. */
 export function pieceSvg(piece, black = false) {
-  const fill = black ? '#3b2a2a' : '#fff8ec';
+  const fill = black ? '#4f3540' : '#fff8ec';
   const line = black ? '#120c0c' : INK;
   const eye = black ? '#fff8ec' : INK;
   return `<svg viewBox="0 0 100 100" aria-hidden="true">

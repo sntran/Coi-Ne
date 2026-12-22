@@ -20,7 +20,7 @@ const RUNS = [
   'go:1', 'go:1.3', 'go:2', 'go:3.3', 'go:4.3', 'go:5', 'go:6', 'go:6.2',
   'chess:1', 'chess:2.3', 'chess:3.3', 'chess:4.3', 'chess:5', 'chess:5.3', 'chess:6', 'chess:6.3', 'chess:7', 'chess:7.3', 'chess:8', 'chess:8.3', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
   'lessons:1', 'lessons:1.2', 'lessons:2.3', 'lessons:3.1', 'lessons:5.3.1', 'lessons:6.2.2', 'lessons:7.5',
-  'market:1', 'market:3', 'market:4', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
+  'market:1', 'market:3', 'market:4', 'market:4.3', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
 
@@ -444,8 +444,10 @@ async function playOne(size, run) {
           await tapAt(boat);
           await wait(800);
           await check('tray');
-          for (let k = 0; k < 10; k++) {
-            const fr = await visible('.market-fruit:not(.is-taken)');
+          for (let k = 0; k < 20; k++) {
+            let fr = await visible('.market-fruit:not(.is-taken)');
+            // The boat gives more fruit after the tray is empty.
+            if (!fr.length) { await wait(900); fr = await visible('.market-fruit:not(.is-taken)'); }
             if (!fr.length) break;
             await tapAt(fr[0]);
             await wait(500);

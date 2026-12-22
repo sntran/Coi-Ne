@@ -84,10 +84,10 @@ export function mount(screen) {
   function showQuick(q) {
     const colors = ['#aab8cc', '#c9a27e', '#9fb7a0', '#d8a7b1'];
     const color = colors[Math.floor(Math.random() * colors.length)];
-    const pebbles = q.dots.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="11" fill="${color}" stroke="#3b2a2a" stroke-width="2.5"/>
+    const pebbles = q.dots.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="11" fill="${color}" stroke="#4f3540" stroke-width="2.5"/>
       <path d="M${x - 6} ${y - 4} q4 -3 8 -2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`).join('');
-    const leaf = `<g class="quick-leaf"><path d="M8 92 C4 50 30 10 92 8 C96 60 60 94 8 92 Z" fill="#7cb87a" stroke="#3b2a2a" stroke-width="3"/>
-      <path d="M12 88 L88 12 M30 70 L22 48 M44 56 L36 30 M58 42 L52 20 M30 70 L54 76 M44 56 L70 62 M58 42 L80 46" fill="none" stroke="#4f8f5a" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    const leaf = `<g class="quick-leaf"><path d="M8 92 C4 50 30 10 92 8 C96 60 60 94 8 92 Z" fill="#7fcc78" stroke="#4f3540" stroke-width="3"/>
+      <path d="M12 88 L88 12 M30 70 L22 48 M44 56 L36 30 M58 42 L52 20 M30 70 L54 76 M44 56 L70 62 M58 42 L80 46" fill="none" stroke="#4a9a58" stroke-width="2.5" stroke-linecap="round"/></g>`;
     const card = el('button', {
       class: 'quick-card is-covered',
       html: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="16" fill="#f6e7cf"/><g class="quick-dots">${pebbles}</g>${leaf}</svg>`,

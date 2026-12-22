@@ -10,8 +10,8 @@ import { mascot, setExpression } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { LINES, makeRound, lift } from '../logic/chichi.js';
 
-const INK = '#3b2a2a';
-const SKIN = '#f2c7a5';
+const INK = '#4f3540';
+const SKIN = '#ffd9b8';
 const STORY = [
   { scene: 'village', key: 'story.chichi.1' },
   { scene: 'chichi', key: 'story.chichi.2' },
@@ -36,7 +36,7 @@ function handMarkup() {
     <path d="M70 214 Q66 196 64 188 L136 188 Q134 198 130 214 Z" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
     <ellipse cx="102" cy="144" rx="64" ry="58" fill="${SKIN}" stroke="${INK}" stroke-width="4"/>
     <path d="M62 126 Q100 112 140 124 M66 150 Q96 140 128 152" fill="none" stroke="#d9a07e" stroke-width="3" stroke-linecap="round"/>
-    <circle class="chichi-spot" cx="102" cy="150" r="20" fill="none" stroke="#e0463c" stroke-width="3" stroke-dasharray="6 6"/>
+    <circle class="chichi-spot" cx="102" cy="150" r="20" fill="none" stroke="#ee5a52" stroke-width="3" stroke-dasharray="6 6"/>
     <circle class="chichi-tip" cx="102" cy="150" r="14" fill="#ffd9a8" stroke="${INK}" stroke-width="3"/>
     ${fingers}
   </svg>`;

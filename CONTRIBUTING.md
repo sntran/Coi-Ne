@@ -26,6 +26,8 @@ Do not put text in the HTML or the JavaScript. Each key must be in both files.
   gets the attribute `data-pad`. Then run `npm run pad`.
 - A move game (with the camera) must also work with touch, for a device with no camera. Use `bodyStage`
   from `js/core/bodystage.js`. Do not save or send the camera picture. Then run `npm run body`.
+- Draw the pictures in the one style of the site (see "How the pictures are made" in README.md). Use `kidHead`
+  for a child, `smileFace` for a thing with a face, and `mascot` for Sỏi.
 - Do not use timers, lives, scores that go down, or a "game over" screen.
 - A wrong answer gets a soft "Thử lại nha". Do not use a sound that means "wrong".
 - Put the game rules in `js/logic/`. These modules must not use the DOM. Add tests for them.

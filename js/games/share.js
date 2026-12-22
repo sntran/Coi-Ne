@@ -1,6 +1,7 @@
 // Game: Fair share (Chia đều). The start of the thinking for the times table.
 // Level 1: share things fairly. Level 2: equal groups. Level 3: rows of rice plants.
 
+import { kidHead, LINE } from '../core/kids.js';
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
@@ -10,37 +11,21 @@ import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, startPlates, give, takeBack, isFair, isFull, moods, skipCounts, fullRows, checkTotal } from '../logic/share.js';
 
-const INK = '#3b2a2a';
+const INK = LINE;
 const FRIENDS = [
-  { shirt: '#e0463c', hair: 'short' },
+  { shirt: '#ee5a52', hair: 'short' },
   { shirt: '#3f6fd8', hair: 'buns' },
-  { shirt: '#7cb87a', hair: 'bob' },
+  { shirt: '#7fcc78', hair: 'bob' },
   { shirt: '#f2a93b', hair: 'short' },
 ];
-const MOUTHS = {
-  happy: 'M-8 5 Q0 14 8 5',
-  wait: 'M-6 8 H6',
-  sad: 'M-8 11 Q0 3 8 11',
-};
-
 const thingName = (thing, n) => ({ key: `share.thing.${thing}.${n === 1 ? '1' : 'n'}` });
 
 /** The head of a friend. The mouth shows the mood. */
 function friendFace(i, mood) {
   const f = FRIENDS[i % FRIENDS.length];
-  const hair = {
-    short: `<path d="M-21 -6 Q-20 -30 0 -29 Q21 -30 21 -6 Q10 -20 -2 -18 Q-12 -18 -21 -6 Z" fill="${INK}"/>`,
-    buns: `<path d="M-21 -4 Q-20 -30 0 -29 Q21 -30 21 -4 Q10 -20 0 -19 Q-10 -20 -21 -4 Z" fill="${INK}"/>
-      <circle cx="-19" cy="-24" r="8" fill="${INK}"/><circle cx="19" cy="-24" r="8" fill="${INK}"/>`,
-    bob: `<path d="M-23 4 Q-24 -30 0 -30 Q24 -30 23 4 L17 6 Q15 -16 0 -16 Q-15 -16 -17 6 Z" fill="${INK}"/>`,
-  }[f.hair];
-  const tear = mood === 'sad' ? '<path d="M-12 2 q-3 6 0 8 q3 -2 0 -8z" fill="#8fd3f4"/>' : '';
   return `<svg viewBox="-30 -35 60 75" aria-hidden="true">
     <path d="M-26 40 Q-26 20 0 20 Q26 20 26 40 Z" fill="${f.shirt}" stroke="${INK}" stroke-width="3"/>
-    <circle cx="0" cy="-4" r="22" fill="#f2c7a5" stroke="${INK}" stroke-width="3"/>${hair}
-    <circle cx="-8" cy="-4" r="2.8" fill="${INK}"/><circle cx="8" cy="-4" r="2.8" fill="${INK}"/>
-    <circle cx="-14" cy="4" r="3.5" fill="#f5a3b5" opacity="0.7"/><circle cx="14" cy="4" r="3.5" fill="#f5a3b5" opacity="0.7"/>
-    <path d="${MOUTHS[mood]}" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>${tear}
+    ${kidHead({ x: 0, y: -4, r: 22, hair: f.hair, mood })}
   </svg>`;
 }
 

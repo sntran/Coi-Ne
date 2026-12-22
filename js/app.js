@@ -15,6 +15,7 @@ import { startRestClock } from './core/rest.js';
 import { watchUpdates, onUpdate, onReady } from './core/update.js';
 import { onInstall, promptInstall } from './core/install.js';
 import { initGamepad } from './core/gamepad.js';
+import { setScenery } from './core/scenery.js';
 
 const GAMES = new Set([...ALL_GAMES, 'stickers']);
 const app = document.getElementById('app');
@@ -31,6 +32,7 @@ async function route(keepSettings = false) {
   document.querySelectorAll('.overlay:not(.settings-layer):not(.rest-layer)').forEach((o) => o.remove());
   const match = location.hash.match(/^#\/play\/([a-z]+)(?:\/(.*))?$/);
   const id = match && GAMES.has(match[1]) ? match[1] : null;
+  setScenery(id || '');
   if (!id) {
     cleanup = renderHome(app) || (() => {});
     return;
@@ -67,6 +69,7 @@ function showStart() {
     play,
     dedication('start-dedication'),
   ]);
+  setScenery();
   app.replaceChildren(start);
   const stopUpdate = onUpdate((u) => {
     if (!start.isConnected && started) return stopUpdate();

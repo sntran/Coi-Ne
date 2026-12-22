@@ -19,13 +19,13 @@ import {
   defaultPattern, toggleStep, padsAt,
 } from '../logic/music.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const st = `stroke="${INK}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"`;
 const PICTURES = {
   trung: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M14 20 V100 M106 20 V100" ${st} fill="none"/>
     ${[0, 1, 2, 3, 4].map((i) => `<rect x="${18 + i * 4}" y="${24 + i * 16}" width="${84 - i * 8}" height="11" rx="5" fill="${i % 2 ? '#c9d97a' : '#a3c65c'}" ${st}/>`).join('')}</svg>`,
   trong: `<svg viewBox="0 0 120 120" aria-hidden="true"><ellipse cx="60" cy="44" rx="42" ry="16" fill="#f5deb3" ${st}/>
-    <path d="M18 44 V84 Q60 110 102 84 V44 Q60 70 18 44 Z" fill="#e0463c" ${st}/><path d="M30 60 L40 92 M60 70 V100 M90 60 L80 92" stroke="#ffd166" stroke-width="3"/>
+    <path d="M18 44 V84 Q60 110 102 84 V44 Q60 70 18 44 Z" fill="#ee5a52" ${st}/><path d="M30 60 L40 92 M60 70 V100 M90 60 L80 92" stroke="#ffd166" stroke-width="3"/>
     <path d="M86 10 L66 36 M100 20 L74 40" ${st}/></svg>`,
   sao: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="50" width="104" height="20" rx="10" fill="#d9b36a" ${st}/>
     ${[36, 52, 68, 84, 100].map((x) => `<circle cx="${x}" cy="60" r="4" fill="${INK}"/>`).join('')}<ellipse cx="18" cy="60" rx="4" ry="6" fill="${INK}"/></svg>`,
@@ -34,45 +34,45 @@ const PICTURES = {
   tranh: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M8 44 L112 30 L112 92 L8 82 Z" fill="#c28b5c" ${st}/>
     ${[0, 1, 2, 3, 4, 5].map((i) => `<path d="M14 ${50 + i * 5.5} L106 ${38 + i * 9}" stroke="#f3dca6" stroke-width="2"/><rect x="${44 + i * 6}" y="${45 + i * 7}" width="5" height="5" fill="#f5deb3" stroke="${INK}" stroke-width="1.5" transform="rotate(45 ${46 + i * 6} ${47 + i * 7})"/>`).join('')}</svg>`,
   piano: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="30" width="104" height="64" rx="8" fill="#fff" ${st}/>
-    ${['#e0463c', '#f7923a', '#ffd166', '#7cb87a', '#3f6fd8', '#9b6bd6'].map((c, i) => `<rect x="${12 + i * 16.5}" y="34" width="14" height="56" rx="4" fill="${c}" stroke="${INK}" stroke-width="2"/>`).join('')}</svg>`,
+    ${['#ee5a52', '#f7923a', '#ffd166', '#7fcc78', '#3f6fd8', '#a277e6'].map((c, i) => `<rect x="${12 + i * 16.5}" y="34" width="14" height="56" rx="4" fill="${c}" stroke="${INK}" stroke-width="2"/>`).join('')}</svg>`,
   drums: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M70 20 L70 70" ${st}/><ellipse cx="70" cy="22" rx="30" ry="6" fill="#ffd166" ${st}/>
-    <circle cx="44" cy="80" r="30" fill="#e0463c" ${st}/><circle cx="44" cy="80" r="20" fill="#f5deb3" ${st}/>
+    <circle cx="44" cy="80" r="30" fill="#ee5a52" ${st}/><circle cx="44" cy="80" r="20" fill="#f5deb3" ${st}/>
     <ellipse cx="94" cy="78" rx="18" ry="8" fill="#f5deb3" ${st}/><path d="M76 78 V98 Q94 108 112 98 V78" fill="#3f6fd8" ${st}/></svg>`,
-  beat: `<svg viewBox="0 0 120 120" aria-hidden="true">${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${14 + c * 24}" y="${14 + r * 24}" width="20" height="20" rx="5" fill="${[[1, 0, 1, 0], [1, 1, 1, 1], [0, 1, 0, 1], [1, 0, 0, 1]][r][c] ? ['#ffd166', '#f7923a', '#e0463c', '#3f6fd8'][r] : '#fff'}" stroke="${INK}" stroke-width="3"/>`).join('')).join('')}</svg>`,
+  beat: `<svg viewBox="0 0 120 120" aria-hidden="true">${[0, 1, 2, 3].map((r) => [0, 1, 2, 3].map((c) => `<rect x="${14 + c * 24}" y="${14 + r * 24}" width="20" height="20" rx="5" fill="${[[1, 0, 1, 0], [1, 1, 1, 1], [0, 1, 0, 1], [1, 0, 0, 1]][r][c] ? ['#ffd166', '#f7923a', '#ee5a52', '#3f6fd8'][r] : '#fff'}" stroke="${INK}" stroke-width="3"/>`).join('')).join('')}</svg>`,
   studio: `<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="8" y="16" width="104" height="88" rx="12" fill="#fff8ec" ${st}/>
-    ${[0, 1, 2].map((r) => `<path d="M20 ${38 + r * 26} H100" stroke="#e7d7c3" stroke-width="10" stroke-linecap="round"/>${[0, 1, 2, 3].map((k) => `<circle cx="${30 + k * 20 + r * 6}" cy="${38 + r * 26}" r="5" fill="${['#e0463c', '#3f6fd8', '#7cb87a'][r]}"/>`).join('')}`).join('')}
+    ${[0, 1, 2].map((r) => `<path d="M20 ${38 + r * 26} H100" stroke="#ecd9c6" stroke-width="10" stroke-linecap="round"/>${[0, 1, 2, 3].map((k) => `<circle cx="${30 + k * 20 + r * 6}" cy="${38 + r * 26}" r="5" fill="${['#ee5a52', '#3f6fd8', '#7fcc78'][r]}"/>`).join('')}`).join('')}
     <path d="M44 22 V96" stroke="#e56b9a" stroke-width="4"/></svg>`,
-  guitar: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M64 58 L104 18" stroke="#9c6b43" stroke-width="10" stroke-linecap="round"/>
+  guitar: `<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M64 58 L104 18" stroke="#ab7850" stroke-width="10" stroke-linecap="round"/>
     <path d="M40 46 C56 40 70 52 64 64 C78 70 76 92 60 98 C42 106 18 98 16 80 C14 64 30 60 40 46 Z" fill="#f7923a" ${st}/>
     <circle cx="44" cy="76" r="9" fill="${INK}"/><path d="M28 92 L102 20" stroke="#f3dca6" stroke-width="2"/></svg>`,
 };
 const PADS_ART = {
-  kick: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="42" fill="#e0463c" ${st}/><circle cx="50" cy="52" r="30" fill="#f5deb3" ${st}/><circle cx="50" cy="52" r="8" fill="#e8c38f"/></svg>`,
+  kick: `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="52" r="42" fill="#ee5a52" ${st}/><circle cx="50" cy="52" r="30" fill="#f5deb3" ${st}/><circle cx="50" cy="52" r="8" fill="#e8c38f"/></svg>`,
   snare: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="36" rx="40" ry="14" fill="#f5deb3" ${st}/><path d="M10 36 V66 Q50 86 90 66 V36 Q50 56 10 36 Z" fill="#c0c7d2" ${st}/><path d="M24 50 V72 M50 56 V80 M76 50 V72" stroke="${INK}" stroke-width="2"/></svg>`,
   hihat: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 30 V92" ${st}/><ellipse cx="50" cy="34" rx="40" ry="9" fill="#ffd166" ${st}/><ellipse cx="50" cy="46" rx="40" ry="9" fill="#ffd166" ${st}/></svg>`,
   crash: `<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M50 40 V94 M38 94 H62" ${st}/><ellipse cx="50" cy="34" rx="44" ry="12" fill="#ffd166" ${st}/><circle cx="50" cy="32" r="4" fill="${INK}"/><path d="M20 30 Q34 26 44 28" stroke="#fff" stroke-width="3" fill="none"/></svg>`,
   tomHigh: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="40" rx="30" ry="11" fill="#f5deb3" ${st}/><path d="M20 40 V64 Q50 80 80 64 V40 Q50 56 20 40 Z" fill="#3f6fd8" ${st}/></svg>`,
-  tomLow: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="34" rx="40" ry="13" fill="#f5deb3" ${st}/><path d="M10 34 V70 Q50 92 90 70 V34 Q50 54 10 34 Z" fill="#7cb87a" ${st}/></svg>`,
+  tomLow: `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="34" rx="40" ry="13" fill="#f5deb3" ${st}/><path d="M10 34 V70 Q50 92 90 70 V34 Q50 54 10 34 Z" fill="#7fcc78" ${st}/></svg>`,
 };
-const BEAT_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M18 56 L26 10 H38 L46 56 Z" fill="#f5deb3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M32 46 L44 18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="18" r="5" fill="#e0463c" stroke="${INK}" stroke-width="3"/></svg>`;
-const PLAY_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M22 14 L50 32 L22 50 Z" fill="#7cb87a" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const BEAT_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M18 56 L26 10 H38 L46 56 Z" fill="#f5deb3" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M32 46 L44 18" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="44" cy="18" r="5" fill="#ee5a52" stroke="${INK}" stroke-width="3"/></svg>`;
+const PLAY_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M22 14 L50 32 L22 50 Z" fill="#7fcc78" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></svg>`;
 // The pictures of the 4 sounds of the keyboard.
 const SOUND_ICONS = {
   piano: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><rect x="6" y="14" width="52" height="38" rx="6" fill="#fff" stroke="${INK}" stroke-width="4"/>${[18, 30, 42].map((x) => `<rect x="${x - 4}" y="14" width="8" height="22" fill="${INK}"/>`).join('')}</svg>`,
-  organ: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true">${[10, 22, 34, 46].map((x, i) => `<rect x="${x}" y="${14 + Math.abs(i - 1.5) * 8}" width="9" height="${40 - Math.abs(i - 1.5) * 8}" rx="4" fill="#ffd166" stroke="${INK}" stroke-width="3"/>`).join('')}<rect x="6" y="50" width="52" height="8" rx="3" fill="#9c6b43" stroke="${INK}" stroke-width="3"/></svg>`,
-  musicbox: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><rect x="8" y="26" width="40" height="28" rx="5" fill="#f7a8c4" stroke="${INK}" stroke-width="4"/><path d="M8 26 L14 14 H42 L48 26" fill="#f9c6d8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M48 40 H56 V30" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="40" r="5" fill="#ffd166" stroke="${INK}" stroke-width="3"/></svg>`,
-  strings: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M26 14 C18 14 18 26 24 28 C16 30 14 44 22 50 C28 54 36 54 42 50 C50 44 48 30 40 28 C46 26 46 14 38 14 Z" fill="#c2753d" stroke="${INK}" stroke-width="3.5"/><path d="M32 4 V46" stroke="${INK}" stroke-width="2.5"/><path d="M10 56 L54 22" stroke="#9c6b43" stroke-width="4" stroke-linecap="round"/></svg>`,
+  organ: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true">${[10, 22, 34, 46].map((x, i) => `<rect x="${x}" y="${14 + Math.abs(i - 1.5) * 8}" width="9" height="${40 - Math.abs(i - 1.5) * 8}" rx="4" fill="#ffd166" stroke="${INK}" stroke-width="3"/>`).join('')}<rect x="6" y="50" width="52" height="8" rx="3" fill="#ab7850" stroke="${INK}" stroke-width="3"/></svg>`,
+  musicbox: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><rect x="8" y="26" width="40" height="28" rx="5" fill="#ffabc9" stroke="${INK}" stroke-width="4"/><path d="M8 26 L14 14 H42 L48 26" fill="#f9c6d8" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M48 40 H56 V30" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/><circle cx="28" cy="40" r="5" fill="#ffd166" stroke="${INK}" stroke-width="3"/></svg>`,
+  strings: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M26 14 C18 14 18 26 24 28 C16 30 14 44 22 50 C28 54 36 54 42 50 C50 44 48 30 40 28 C46 26 46 14 38 14 Z" fill="#c2753d" stroke="${INK}" stroke-width="3.5"/><path d="M32 4 V46" stroke="${INK}" stroke-width="2.5"/><path d="M10 56 L54 22" stroke="#ab7850" stroke-width="4" stroke-linecap="round"/></svg>`,
 };
 const LABEL_MODES = ['solfa', 'letter', 'none'];
 const ZOOM_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><circle cx="27" cy="27" r="17" fill="#fff" stroke="${INK}" stroke-width="5"/><path d="M40 40 L56 56" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M19 27 H35 M27 19 V35" stroke="#3f6fd8" stroke-width="5" stroke-linecap="round"/></svg>`;
-const MUTED_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M10 25 H20 L33 14 V50 L20 39 H10 Z" fill="#d8cfc4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M42 24 L56 40 M56 24 L42 40" stroke="#e0463c" stroke-width="5" stroke-linecap="round"/></svg>`;
+const MUTED_ICON = `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M10 25 H20 L33 14 V50 L20 39 H10 Z" fill="#d8cfc4" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M42 24 L56 40 M56 24 L42 40" stroke="#ee5a52" stroke-width="5" stroke-linecap="round"/></svg>`;
 // The tempo of the beat maker: a turtle (slow), a duck (medium), and a rabbit (fast).
 const TEMPO_ICONS = {
-  slow: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><ellipse cx="30" cy="36" rx="20" ry="14" fill="#7cb87a" stroke="${INK}" stroke-width="4"/><circle cx="54" cy="36" r="7" fill="#a7d49b" stroke="${INK}" stroke-width="4"/><path d="M18 50 V56 M42 50 V56" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg>`,
+  slow: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><ellipse cx="30" cy="36" rx="20" ry="14" fill="#7fcc78" stroke="${INK}" stroke-width="4"/><circle cx="54" cy="36" r="7" fill="#a7d49b" stroke="${INK}" stroke-width="4"/><path d="M18 50 V56 M42 50 V56" stroke="${INK}" stroke-width="5" stroke-linecap="round"/></svg>`,
   mid: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M10 34 Q10 50 30 50 H44 Q54 50 54 40 Q54 32 46 32 L40 20 Q36 12 28 16 Q22 20 26 30 Z" fill="#ffd166" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/><path d="M26 18 L16 20 L26 24 Z" fill="#f7923a" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><circle cx="31" cy="21" r="2.5" fill="${INK}"/></svg>`,
-  fast: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><ellipse cx="30" cy="42" rx="18" ry="12" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="48" cy="34" r="9" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M46 26 Q42 8 48 6 Q54 8 52 26 M52 27 Q56 10 62 12" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M4 36 H12 M2 44 H10" stroke="#e0463c" stroke-width="4" stroke-linecap="round"/></svg>`,
+  fast: `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><ellipse cx="30" cy="42" rx="18" ry="12" fill="#fff" stroke="${INK}" stroke-width="4"/><circle cx="48" cy="34" r="9" fill="#fff" stroke="${INK}" stroke-width="4"/><path d="M46 26 Q42 8 48 6 Q54 8 52 26 M52 27 Q56 10 62 12" fill="#fff" stroke="${INK}" stroke-width="3.5" stroke-linejoin="round"/><path d="M4 36 H12 M2 44 H10" stroke="#ee5a52" stroke-width="4" stroke-linecap="round"/></svg>`,
 };
-const CHORD_COLORS = { C: '#e0463c', G: '#3f6fd8', Am: '#7cb87a', F: '#f7923a' };
+const CHORD_COLORS = { C: '#ee5a52', G: '#3f6fd8', Am: '#7fcc78', F: '#f7923a' };
 
 // The sound of each kind of note. A recording plays with the same functions.
 const SOUNDS = {
@@ -328,7 +328,7 @@ export function mount(screen, { path }) {
     visuals.trung = (i) => flash(tubes[i]);
   } else if (which === 'trong') {
     area.innerHTML = `<svg viewBox="0 0 300 300" class="drum-svg" role="img">
-      <circle cx="150" cy="150" r="144" class="drum-rim" fill="#e0463c" stroke="${INK}" stroke-width="5"/>
+      <circle cx="150" cy="150" r="144" class="drum-rim" fill="#ee5a52" stroke="${INK}" stroke-width="5"/>
       ${Array.from({ length: 16 }, (_, i) => { const a = (i / 16) * Math.PI * 2; return `<circle cx="${150 + Math.cos(a) * 126}" cy="${150 + Math.sin(a) * 126}" r="5" fill="#ffd166" pointer-events="none"/>`; }).join('')}
       <circle cx="150" cy="150" r="104" class="drum-skin" data-pad="" fill="#f5deb3" stroke="${INK}" stroke-width="5"/>
       <circle cx="150" cy="150" r="30" fill="#e8c38f" pointer-events="none"/></svg>`;

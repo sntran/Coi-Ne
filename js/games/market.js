@@ -1,5 +1,6 @@
 // Game: Floating market (Chợ nổi). The child buys fruit from the boats.
 
+import { kidHead } from '../core/kids.js';
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
@@ -8,7 +9,7 @@ import { picture, imageFile } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { FRUITS, makeOrder, addFruit, bagCounts, needOf } from '../logic/market.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const fruitName = (fruit, n) => ({ key: `market.fruit.${fruit}.${n === 1 ? '1' : 'n'}` });
 let introDone = false;
 
@@ -16,16 +17,21 @@ let introDone = false;
 function boatMarkup(fruit) {
   const file = imageFile(FRUITS[fruit]);
   return `<svg viewBox="0 0 160 140" aria-hidden="true">
-    <path d="M118 104 V14" stroke="#9c6b43" stroke-width="5" stroke-linecap="round"/>
-    <image href="${file}" x="100" y="0" width="36" height="36"/>
-    <path d="M46 70 L60 44 L74 70 Z" fill="#ecc98f" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/>
-    <rect x="50" y="68" width="20" height="30" rx="7" fill="#e0463c" stroke="${INK}" stroke-width="2.5"/>
-    <image href="${file}" x="76" y="74" width="22" height="22"/><image href="${file}" x="92" y="78" width="22" height="22"/>
-    <path d="M8 96 Q20 92 150 92 Q146 118 120 122 H40 Q16 120 8 96 Z" fill="#9c6b43" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M14 98 H148" stroke="#e0463c" stroke-width="4"/>
-    <ellipse cx="30" cy="108" rx="7" ry="5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="31" cy="108" r="2.6" fill="${INK}"/>
+    <ellipse cx="80" cy="123" rx="66" ry="7" fill="#fff" opacity="0.45"/>
+    <path d="M118 104 V14" stroke="${INK}" stroke-width="7.5" stroke-linecap="round"/><path d="M118 104 V14" stroke="#c98a55" stroke-width="4" stroke-linecap="round"/>
+    <image href="${file}" x="98" y="0" width="40" height="40"/>
+    <path d="M46 98 V84 Q46 72 60 72 Q74 72 74 84 V98 Z" fill="#ff8fb5" stroke="${INK}" stroke-width="2.5"/>
+    ${kidHead({ x: 60, y: 62, r: 14.5, hair: 'bob' })}
+    <path d="M36 57 Q50 46 60 34 Q70 46 84 57 Q60 64 36 57 Z" fill="#f6d59a" stroke="${INK}" stroke-width="2.5" stroke-linejoin="round"/><path d="M47 54 Q56 46 60 38" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+    <image href="${file}" x="76" y="72" width="24" height="24"/><image href="${file}" x="93" y="75" width="24" height="24"/>
+    <path d="M6 92 Q22 97 80 97 Q138 97 154 88 Q152 124 118 126 H42 Q10 124 6 92 Z" fill="#c98a55" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M9 97 Q30 103 80 103 Q132 103 151 95" fill="none" stroke="#ff7a72" stroke-width="5"/><path d="M40 120 H112" stroke="#a9683a" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+    <ellipse cx="28" cy="111" rx="8" ry="6.5" fill="#fff" stroke="${INK}" stroke-width="2"/><circle cx="29.5" cy="111" r="3.6" fill="${INK}"/><circle cx="28.3" cy="109.6" r="1.2" fill="#fff"/>
   </svg>`;
 }
+
+// More fruit than this do not fit on a small phone.
+const MAX_TRAY = 9;
 
 export function mount(screen) {
   const level = gameLevel('market');
@@ -72,15 +78,19 @@ export function mount(screen) {
     river.querySelectorAll('.is-open').forEach((n) => n.classList.remove('is-open'));
     boat.classList.add('is-open');
     sfx.tap();
-    // The boat has 6 fruit, or more when the order needs more.
-    const count = Math.max(6, needOf(order, fruit) - (order.basket[fruit] || 0));
+    fillTray(fruit);
+    speakAll([{ key: `market.fruit.${fruit}.1` }]);
+  }
+
+  /** The boat gives 6 fruit, or more when the order needs more. The rest comes when the tray is empty. */
+  function fillTray(fruit) {
+    const count = Math.min(MAX_TRAY, Math.max(6, needOf(order, fruit) - (order.basket[fruit] || 0)));
     const fruits = Array.from({ length: count }, () => {
       const b = el('button', { class: 'choice market-fruit', attrs: { type: 'button', 'aria-label': t(`market.fruit.${fruit}.1`) } }, [picture(FRUITS[fruit])]);
       onTap(b, () => take(fruit, b));
       return b;
     });
     tray.replaceChildren(...fruits);
-    speakAll([{ key: `market.fruit.${fruit}.1` }]);
   }
 
   async function take(fruit, button) {
@@ -104,7 +114,13 @@ export function mount(screen) {
     // In a bag, count from one again: the child sees the bags as groups.
     const have = order.basket[fruit];
     speak(`num.${item.bags ? ((have - 1) % item.per) + 1 : have}`);
-    if (!r.done) return;
+    if (!r.done) {
+      if (!tray.querySelector('.market-fruit:not(.is-taken)')) {
+        await wait(400);
+        if (alive && !busy && !tray.querySelector('.market-fruit:not(.is-taken)')) fillTray(fruit);
+      }
+      return;
+    }
     busy = true;
     burst(card);
     await wait(700);

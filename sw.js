@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '59b50b1bea7d';
+const VERSION = 'd91df90ed8a8';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -26,6 +26,7 @@ const FILES = [
   './js/core/bodystage.js',
   './js/core/camera-button.js',
   './js/core/clips.js',
+  './js/core/cute.js',
   './js/core/dance.js',
   './js/core/drag.js',
   './js/core/figure.js',
@@ -36,9 +37,11 @@ const FILES = [
   './js/core/icons.js',
   './js/core/images.js',
   './js/core/install.js',
+  './js/core/kids.js',
   './js/core/mascot.js',
   './js/core/recorder.js',
   './js/core/rest.js',
+  './js/core/scenery.js',
   './js/core/settings.js',
   './js/core/shapes.js',
   './js/core/sound.js',
@@ -296,6 +299,9 @@ const FILES = [
   './icons/icon-maskable-512.png',
   './icons/icon-maskable.svg',
   './icons/icon.svg',
+  './fonts/OFL.txt',
+  './fonts/baloo-2-latin.woff2',
+  './fonts/baloo-2-vietnamese.woff2',
   './audio/en/index.json',
   './audio/vi/index.json',
 ];

@@ -10,6 +10,7 @@ import { el, answer, wait, iconButton } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
+import { smileFace } from '../core/cute.js';
 import { runSide, runStep } from '../logic/body.js';
 import { makeRound, addStep, moveToward, stationAt, redAhead, allStopped, STOP_MS, RED_MS } from '../logic/train.js';
 
@@ -24,42 +25,46 @@ const LONG_RED_MS = 15000;
 const MAX_PUFFS = 6;
 
 const ENGINE = `<svg viewBox="0 0 100 70" aria-hidden="true">
-  <path d="M4 50 L0 62 H12 Z" fill="#ffd166" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="8" y="30" width="52" height="28" rx="5" fill="#e0463c" stroke="#3b2a2a" stroke-width="2.5"/>
-  <rect x="54" y="10" width="38" height="48" rx="5" fill="#3d8bfd" stroke="#3b2a2a" stroke-width="2.5"/>
-  <rect x="62" y="17" width="22" height="16" rx="3" fill="#cfeaff" stroke="#3b2a2a" stroke-width="2.5"/>
-  <rect x="16" y="14" width="11" height="16" fill="#3b2a2a"/>
-  <circle cx="10" cy="42" r="4" fill="#ffd166" stroke="#3b2a2a" stroke-width="2"/>
-  <g class="tr-wheel"><circle cx="24" cy="60" r="8" fill="#3b2a2a"/><path d="M24 53 V67 M17 60 H31" stroke="#ffd166" stroke-width="2"/></g>
-  <g class="tr-wheel"><circle cx="46" cy="60" r="8" fill="#3b2a2a"/><path d="M46 53 V67 M39 60 H53" stroke="#ffd166" stroke-width="2"/></g>
-  <g class="tr-wheel"><circle cx="76" cy="60" r="8" fill="#3b2a2a"/><path d="M76 53 V67 M69 60 H83" stroke="#ffd166" stroke-width="2"/></g>
+  <path d="M6 48 L0 62 H14 Z" fill="#ffd166" stroke="#4f3540" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M15 14 Q13 8 21.5 8 Q30 8 28 14 L26 31 H17 Z" fill="#4f3540"/><path d="M14 10 H29" stroke="#ffd166" stroke-width="4" stroke-linecap="round"/>
+  <path d="M40 30 Q40 22 47 22 Q54 22 54 30 Z" fill="#ffd166" stroke="#4f3540" stroke-width="2.5"/>
+  <rect x="7" y="28" width="54" height="31" rx="13" fill="#ff7a72" stroke="#4f3540" stroke-width="2.5"/>
+  <path d="M18 33.5 H46" stroke="#fff" stroke-width="3.5" stroke-linecap="round" opacity="0.6"/>
+  <rect x="54" y="12" width="38" height="47" rx="8" fill="#5fa8ff" stroke="#4f3540" stroke-width="2.5"/>
+  <rect x="50" y="6" width="46" height="9" rx="4.5" fill="#ffd166" stroke="#4f3540" stroke-width="2.5"/>
+  <rect x="61" y="20" width="24" height="17" rx="6" fill="#dff4ff" stroke="#4f3540" stroke-width="2.5"/><path d="M66 32 L73 24" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+  ${smileFace(29, 40, 0.95)}
+  <g class="tr-wheel"><circle cx="24" cy="60" r="9" fill="#4f3540"/><circle cx="24" cy="60" r="5.5" fill="#ffd166"/><path d="M24 55 V65 M19 60 H29" stroke="#4f3540" stroke-width="2"/></g><g class="tr-wheel"><circle cx="46" cy="60" r="9" fill="#4f3540"/><circle cx="46" cy="60" r="5.5" fill="#ffd166"/><path d="M46 55 V65 M41 60 H51" stroke="#4f3540" stroke-width="2"/></g><g class="tr-wheel"><circle cx="76" cy="60" r="9" fill="#4f3540"/><circle cx="76" cy="60" r="5.5" fill="#ffd166"/><path d="M76 55 V65 M71 60 H81" stroke="#4f3540" stroke-width="2"/></g>
 </svg>`;
 
 const CAR = `<svg viewBox="0 0 90 70" aria-hidden="true">
-  <rect x="4" y="12" width="82" height="46" rx="6" fill="#7cb87a" stroke="#3b2a2a" stroke-width="2.5"/>
-  <rect x="14" y="18" width="62" height="28" rx="4" fill="#fff8ec" stroke="#3b2a2a" stroke-width="2.5"/>
-  <path d="M0 50 H4 M86 50 H90" stroke="#3b2a2a" stroke-width="4"/>
-  <g class="tr-wheel"><circle cx="22" cy="60" r="8" fill="#3b2a2a"/><path d="M22 53 V67 M15 60 H29" stroke="#ffd166" stroke-width="2"/></g>
-  <g class="tr-wheel"><circle cx="68" cy="60" r="8" fill="#3b2a2a"/><path d="M68 53 V67 M61 60 H75" stroke="#ffd166" stroke-width="2"/></g>
+  <path d="M0 50 H4 M86 50 H90" stroke="#4f3540" stroke-width="4"/>
+  <rect x="4" y="14" width="82" height="45" rx="9" fill="#8ddb7e" stroke="#4f3540" stroke-width="2.5"/>
+  <rect x="1" y="7" width="88" height="9" rx="4.5" fill="#ffd166" stroke="#4f3540" stroke-width="2.5"/>
+  <rect x="14" y="19" width="62" height="27" rx="7" fill="#fffaf0" stroke="#4f3540" stroke-width="2.5"/>
+  <path d="M12 52 H78" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 9"/>
+  <g class="tr-wheel"><circle cx="22" cy="60" r="9" fill="#4f3540"/><circle cx="22" cy="60" r="5.5" fill="#ffd166"/><path d="M22 55 V65 M17 60 H27" stroke="#4f3540" stroke-width="2"/></g><g class="tr-wheel"><circle cx="68" cy="60" r="9" fill="#4f3540"/><circle cx="68" cy="60" r="5.5" fill="#ffd166"/><path d="M68 55 V65 M63 60 H73" stroke="#4f3540" stroke-width="2"/></g>
 </svg>`;
 
 const STATION = `<svg viewBox="0 0 80 70" aria-hidden="true">
-  <rect x="4" y="60" width="72" height="8" rx="2" fill="#c9ccd6" stroke="#3b2a2a" stroke-width="2"/>
-  <rect x="12" y="30" width="56" height="30" fill="#fff3dc" stroke="#3b2a2a" stroke-width="2.5"/>
-  <path d="M4 32 L40 8 L76 32 Z" fill="#e0463c" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round"/>
-  <rect x="32" y="40" width="16" height="20" fill="#b07a4a" stroke="#3b2a2a" stroke-width="2"/>
+  <rect x="3" y="59" width="74" height="9" rx="4" fill="#d9dbe8" stroke="#4f3540" stroke-width="2"/>
+  <rect x="12" y="30" width="56" height="30" rx="4" fill="#fff4dc" stroke="#4f3540" stroke-width="2.5"/>
+  <path d="M3 33 Q20 24 30 9 Q40 4 50 9 Q60 24 77 33 Q40 27 3 33 Z" fill="#ff8a80" stroke="#4f3540" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M20 26 Q28 20 33 12" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.6"/>
+  <path d="M32 60 V46 Q32 38 40 38 Q48 38 48 46 V60 Z" fill="#c98a55" stroke="#4f3540" stroke-width="2"/><circle cx="44.5" cy="50" r="1.3" fill="#ffd166"/>
+  <rect x="17" y="40" width="10" height="10" rx="2.5" fill="#8ad6fb" stroke="#4f3540" stroke-width="1.8"/><rect x="53" y="40" width="10" height="10" rx="2.5" fill="#8ad6fb" stroke="#4f3540" stroke-width="1.8"/>
 </svg>`;
 
 const LIGHT = `<svg viewBox="0 0 30 80" aria-hidden="true">
   <rect x="13" y="34" width="4" height="46" fill="#5b5f6b"/>
-  <rect x="3" y="2" width="24" height="40" rx="6" fill="#3b2a2a"/>
+  <rect x="3" y="2" width="24" height="40" rx="6" fill="#4f3540"/>
   <circle class="tr-lamp-red" cx="15" cy="13" r="7"/>
   <circle class="tr-lamp-green" cx="15" cy="31" r="7"/>
 </svg>`;
 
 const FOOT = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}>
-  <path d="M30 58 C18 58 16 46 18 36 C20 26 22 18 30 18 C38 18 42 26 42 36 C42 48 40 58 30 58 Z" fill="#f6c9a0" stroke="#3b2a2a" stroke-width="3"/>
-  <g fill="#f6c9a0" stroke="#3b2a2a" stroke-width="2.5"><circle cx="22" cy="12" r="4"/><circle cx="30" cy="8" r="4.5"/><circle cx="38" cy="10" r="4"/><circle cx="44" cy="15" r="3.5"/></g>
+  <path d="M30 58 C18 58 16 46 18 36 C20 26 22 18 30 18 C38 18 42 26 42 36 C42 48 40 58 30 58 Z" fill="#ffd9b8" stroke="#4f3540" stroke-width="3"/>
+  <g fill="#ffd9b8" stroke="#4f3540" stroke-width="2.5"><circle cx="22" cy="12" r="4"/><circle cx="30" cy="8" r="4.5"/><circle cx="38" cy="10" r="4"/><circle cx="44" cy="15" r="3.5"/></g>
 </svg>`;
 
 let saidIntro = false;

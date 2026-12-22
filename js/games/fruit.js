@@ -9,6 +9,7 @@ import { el, answer, wait, iconButton } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
+import { smileFace } from '../core/cute.js';
 import { PLAYER_COLORS } from '../logic/body.js';
 import {
   makeRound, stillNeeds, nextFruit, catchFruit, dropPlace, laneX, laneAt, inBasket, nextFallMs, LANES, MISS_ROW,
@@ -19,18 +20,22 @@ const MONKEY_MS = 750;
 // After a fruit that is not on the list, Sỏi says its name, but not more often than this.
 const WRONG_TALK_MS = 4500;
 
-const ARROW = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}><path d="M10 32 L34 10 V24 H54 V40 H34 V54 Z" fill="#ffd166" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const ARROW = (flip) => `<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"${flip ? ' style="transform: scaleX(-1)"' : ''}><path d="M10 32 L34 10 V24 H54 V40 H34 V54 Z" fill="#ffd166" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/></svg>`;
 
 const BASKET = `<svg viewBox="0 0 120 70" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M6 12 H114 L100 62 Q60 72 20 62 Z" fill="#d9a35b" stroke="#3b2a2a" stroke-width="3" stroke-linejoin="round"/>
-  <g stroke="#a8743a" stroke-width="3" fill="none"><path d="M14 30 Q60 38 106 30 M18 46 Q60 55 102 46"/><path d="M34 14 L42 65 M60 15 V68 M86 14 L78 65"/></g>
-  <rect x="2" y="4" width="116" height="14" rx="7" fill="var(--color)" stroke="#3b2a2a" stroke-width="3"/>
+  <path d="M7 12 H113 Q112 50 98 61 Q60 73 22 61 Q8 50 7 12 Z" fill="#eebb74" stroke="#4f3540" stroke-width="3" stroke-linejoin="round"/>
+  <g stroke="#cf9448" stroke-width="3" fill="none" stroke-linecap="round" opacity="0.75"><path d="M11 30 Q22 34 32 35 M88 35 Q98 34 109 30 M15 46 Q24 50 34 52 M86 52 Q96 50 105 46"/><path d="M22 20 L28 60 M98 20 L92 60"/></g>
+  <path d="M14 22 Q15 40 22 52" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.5"/>
+  ${smileFace(60, 35, 1.35)}
+  <rect x="2" y="3" width="116" height="16" rx="8" fill="var(--color)" stroke="#4f3540" stroke-width="3"/>
+  <path d="M10 8.5 H72" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.6"/>
 </svg>`;
 
 const LEAVES = `<svg viewBox="0 0 400 70" preserveAspectRatio="none" aria-hidden="true">
-  <path d="M0 0 H400 V34 Q384 58 360 40 Q340 66 312 44 Q290 68 262 46 Q238 70 210 46 Q184 68 158 46 Q132 70 106 44 Q84 64 58 42 Q36 62 16 44 Q6 46 0 36 Z" fill="#5aa05f" stroke="#3b2a2a" stroke-width="2.5"/>
-  <path d="M0 0 H400 V14 Q370 34 340 18 Q300 38 260 20 Q220 40 180 20 Q140 38 100 18 Q60 36 30 18 Q12 24 0 14 Z" fill="#7cc47f"/>
-  <path d="M0 27 H400" stroke="#8a5a2a" stroke-width="7"/>
+  <path d="M0 0 H400 V34 Q384 58 360 40 Q340 66 312 44 Q290 68 262 46 Q238 70 210 46 Q184 68 158 46 Q132 70 106 44 Q84 64 58 42 Q36 62 16 44 Q6 46 0 36 Z" fill="#4fae5c"/>
+  <path d="M0 0 H400 V26 Q380 46 356 30 Q334 52 306 34 Q284 56 256 36 Q232 58 204 36 Q178 56 152 36 Q126 58 100 34 Q78 52 52 32 Q30 50 12 34 Q4 34 0 28 Z" fill="#6fc76c"/>
+  <path d="M0 0 H400 V12 Q370 32 340 16 Q300 36 260 18 Q220 38 180 18 Q140 36 100 16 Q60 34 30 16 Q12 22 0 12 Z" fill="#95df85"/>
+  <circle cx="38" cy="40" r="4.5" fill="#fff"/><circle cx="38" cy="40" r="1.8" fill="#ffd166"/><circle cx="84" cy="30" r="4.5" fill="#fff"/><circle cx="84" cy="30" r="1.8" fill="#ffd166"/><circle cx="131" cy="46" r="4.5" fill="#fff"/><circle cx="131" cy="46" r="1.8" fill="#ffd166"/><circle cx="184" cy="34" r="4.5" fill="#fff"/><circle cx="184" cy="34" r="1.8" fill="#ffd166"/><circle cx="236" cy="48" r="4.5" fill="#fff"/><circle cx="236" cy="48" r="1.8" fill="#ffd166"/><circle cx="286" cy="32" r="4.5" fill="#fff"/><circle cx="286" cy="32" r="1.8" fill="#ffd166"/><circle cx="337" cy="46" r="4.5" fill="#fff"/><circle cx="337" cy="46" r="1.8" fill="#ffd166"/><circle cx="380" cy="30" r="4.5" fill="#fff"/><circle cx="380" cy="30" r="1.8" fill="#ffd166"/>
 </svg>`;
 
 let saidIntro = false;

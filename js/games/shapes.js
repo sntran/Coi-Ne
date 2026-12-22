@@ -9,7 +9,7 @@ import { draggable } from '../core/drag.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, findSlot, turn } from '../logic/shapes.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const COLORS = { circle: '#ffd23f', square: '#6cc6f0', triangle: '#e84a3f', rectangle: '#a3d65c' };
 
 function shapeNode(type, w, h, attrs) {

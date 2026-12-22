@@ -5,6 +5,7 @@ import { speak, speakAll, speakBoth, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { icons } from './icons.js';
 import { mascot } from './mascot.js';
+import { smileFace } from './cute.js';
 import { record, changeLevel, gameLevel, totalStars, rampStep, levelBack } from './state.js';
 import { picture } from './images.js';
 import { newSticker } from '../logic/stickers.js';
@@ -142,6 +143,12 @@ export function gameScreen(container, game) {
   };
 }
 
+// The star for 5 good answers in a row, with a face and with light around it.
+const BIG_STAR = `<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+  <g class="star-light" fill="#ffe9a6">${Array.from({ length: 12 }, (_, i) => `<path d="M60 60 L52 2 H68 Z" transform="rotate(${i * 30} 60 60)"/>`).join('')}</g>
+  <path d="M60 17 Q64 17 66.5 22 L75 40 L94.5 42.5 Q104 44.5 97 52 L83 66 L86.5 85.5 Q87.5 95 79 91 L60 81.5 L41 91 Q32.5 95 33.5 85.5 L37 66 L23 52 Q16 44.5 25.5 42.5 L45 40 L53.5 22 Q56 17 60 17 Z" fill="#ffd035" stroke="#e39a14" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M34 47 L50 45 L56 31" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" opacity="0.7"/>${smileFace(60, 56, 1.25)}</svg>`;
+
 function overlay(className = '') {
   const layer = el('div', { class: `overlay ${className}` });
   document.body.append(layer);
@@ -165,15 +172,18 @@ export function burst(anchor) {
     'M12 21 C4 15 2 11 2 8 C2 4 5 2 8 2 C10 2 11 3 12 5 C13 3 14 2 16 2 C19 2 22 4 22 8 C22 11 20 15 12 21 Z',
     'M12 3 A9 9 0 1 1 11.9 3 Z',
   ];
-  const colors = ['#ffd166', '#f7a8c4', '#7cb87a', '#8fd3f4', '#e0463c', '#ffd166', '#f7a8c4'];
+  const colors = ['#ffd166', '#ffabc9', '#7fcc78', '#8ad6fb', '#ff7a72', '#ffd166', '#c9b0f6', '#ffabc9', '#8ad6fb', '#ffc27a', '#7fcc78', '#ffd166'];
   colors.forEach((color, i) => {
     const angle = (i / colors.length) * Math.PI * 2;
+    // The bits go to two circles, one after the other.
+    const far = i % 2 ? 128 : 84;
     const p = el('span', {
       class: 'burst-bit',
-      html: `<svg viewBox="0 0 24 24"><path d="${bits[i % bits.length]}" fill="${color}"/></svg>`,
+      html: `<svg viewBox="0 0 24 24"><path d="${bits[i % bits.length]}" fill="${color}" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" paint-order="stroke"/></svg>`,
     });
-    p.style.setProperty('--dx', `${Math.cos(angle) * 90}px`);
-    p.style.setProperty('--dy', `${Math.sin(angle) * 90 - 40}px`);
+    p.style.setProperty('--dx', `${Math.cos(angle) * far}px`);
+    p.style.setProperty('--dy', `${Math.sin(angle) * far - 40}px`);
+    p.style.setProperty('--turn', `${i % 2 ? 160 : -160}deg`);
     layer.append(p);
   });
   document.body.append(layer);
@@ -264,7 +274,7 @@ async function easierLevel(game) {
 export function starPrompt(nextLevel, sticker = null, ask = false) {
   return new Promise((resolve) => {
     const layer = overlay('star-layer');
-    const star = el('div', { class: 'big-star', html: icons.star });
+    const star = el('div', { class: 'big-star', html: BIG_STAR });
     const soi = mascot('happy', 'star-soi');
     const prize = sticker ? el('div', { class: 'star-sticker' }, [picture(sticker)]) : null;
     const card = el('div', { class: 'dialog-card' }, [el('div', { class: 'star-row' }, [star, prize]), soi]);

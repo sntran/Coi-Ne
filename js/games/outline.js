@@ -2,7 +2,7 @@
 // Each large shape becomes one tap area with a white fill and a dark stroke.
 // Each small shape becomes a detail that the child cannot tap.
 
-export const OUTLINE_COLOR = '#3b2a2a';
+export const OUTLINE_COLOR = '#4f3540';
 export const MAX_AREAS = 12;
 // A shape is small when its smaller side is less than this part of the picture size.
 export const MIN_SIDE = 0.09;

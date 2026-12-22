@@ -29,20 +29,18 @@ const TOUCH_DOWN_MS = 900;
 const FLIP_MS = 550;
 
 const RING = '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="27" class="mv-ring-back"/><circle cx="32" cy="32" r="27" class="mv-ring" pathLength="100"/><text x="32" y="41" class="mv-count"></text></svg>';
-const UP_ICON = '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M32 10 L54 34 H40 V54 H24 V34 H10 Z" fill="#ffd166" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/></svg>';
-const DOWN_ICON = '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M32 54 L54 30 H40 V10 H24 V30 H10 Z" fill="#b9a5f0" stroke="#3b2a2a" stroke-width="4" stroke-linejoin="round"/></svg>';
+const UP_ICON = '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M32 10 L54 34 H40 V54 H24 V34 H10 Z" fill="#ffd166" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/></svg>';
+const DOWN_ICON = '<svg viewBox="0 0 64 64" class="icon" aria-hidden="true"><path d="M32 54 L54 30 H40 V10 H24 V30 H10 Z" fill="#b9a5f0" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/></svg>';
 
 // A narrow coconut tree at the right side. The rope is on the trunk.
 const TREE = `<svg viewBox="0 0 80 320" aria-hidden="true">
-  <path d="M44 318 Q36 200 50 72" stroke="#3b2a2a" stroke-width="20" fill="none" stroke-linecap="round"/>
-  <path d="M44 318 Q36 200 50 72" stroke="#b07a4a" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <g stroke="#7a4a2a" stroke-width="2.5" stroke-linecap="round"><path d="M37 290 H50 M36 250 H49 M37 210 H49 M39 170 H51 M42 130 H53 M46 98 H55"/></g>
-  <g fill="#5aa05f" stroke="#3b2a2a" stroke-width="2.5" stroke-linejoin="round">
-    <path d="M50 70 Q20 50 2 78 Q24 62 50 74 Z"/><path d="M50 70 Q80 48 78 86 Q68 64 50 74 Z"/>
-    <path d="M50 70 Q30 30 6 34 Q34 42 48 74 Z"/><path d="M50 70 Q66 26 80 30 Q62 44 52 74 Z"/>
-    <path d="M50 70 Q48 30 40 8 Q60 34 54 72 Z"/>
-  </g>
-  <g fill="#8a5a2a" stroke="#3b2a2a" stroke-width="2"><circle cx="44" cy="80" r="6"/><circle cx="56" cy="82" r="6"/></g>
+  <path d="M44 318 Q36 200 50 72" stroke="#4f3540" stroke-width="21" fill="none" stroke-linecap="round"/>
+  <path d="M44 318 Q36 200 50 72" stroke="#c98a55" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M39 310 Q32 200 46 82" stroke="#e3ad78" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+  <g stroke="#a0683a" stroke-width="3" stroke-linecap="round"><path d="M38 290 q6 5 12 0 M36 250 q6 5 12 0 M37 210 q6 5 12 0 M39 170 q6 5 12 0 M42 130 q6 5 11 0 M46 98 q5 4 9 0"/></g>
+  <g fill="#4fae5c"><path d="M50 72 Q20 44 -4 80 Q24 64 50 78 Z"/><path d="M50 72 Q82 44 88 88 Q70 66 50 78 Z"/></g>
+  <g fill="#6fc76c"><path d="M50 72 Q28 24 0 34 Q30 42 48 76 Z"/><path d="M50 72 Q68 20 88 30 Q66 44 52 76 Z"/></g>
+  <path d="M50 74 Q40 30 46 4 Q66 34 54 74 Z" fill="#95df85"/>
+  <g fill="#b97a48" stroke="#4f3540" stroke-width="2"><circle cx="43" cy="82" r="7.5"/><circle cx="58" cy="84" r="7.5"/></g><circle cx="40.5" cy="79.5" r="2" fill="#fff" opacity="0.7"/><circle cx="55.5" cy="81.5" r="2" fill="#fff" opacity="0.7"/>
 </svg>`;
 
 let saidIntro = false;

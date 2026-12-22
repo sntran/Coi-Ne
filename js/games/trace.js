@@ -9,7 +9,7 @@ import { gameLevel } from '../core/state.js';
 import { samplePath, advance, isDone, glyphsFor } from '../logic/trace.js';
 import { soundKey, wordKey } from '../logic/letters.js';
 
-const COLORS = ['#e0463c', '#3f6fd8', '#3fa35b', '#9b6bd6'];
+const COLORS = ['#ee5a52', '#3f6fd8', '#3fa35b', '#a277e6'];
 
 export function mount(screen) {
   const level = gameLevel('trace');
@@ -49,7 +49,7 @@ export function mount(screen) {
     strokes.forEach((s) => svg.append(s.done));
     // The controller finger can jump to the start dot with the D-pad.
     const start = svgEl('g', { class: 'trace-start', 'data-pad': '' });
-    start.append(svgEl('circle', { r: 7, fill: '#7cb87a', stroke: '#fff', 'stroke-width': 2.5 }));
+    start.append(svgEl('circle', { r: 7, fill: '#7fcc78', stroke: '#fff', 'stroke-width': 2.5 }));
     svg.append(start);
     // The points need the paths in the document.
     for (const s of strokes) {

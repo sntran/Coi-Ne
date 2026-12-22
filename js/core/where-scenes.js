@@ -3,7 +3,7 @@
 
 import { mascotMarkup } from './mascot.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const st = `stroke="${INK}" stroke-width="3" stroke-linejoin="round"`;
 
 const PARTS = {
@@ -15,18 +15,18 @@ const PARTS = {
   },
   table: {
     back: '',
-    front: `<rect x="50" y="80" width="8" height="60" fill="#9c6b43" ${st}/><rect x="142" y="80" width="8" height="60" fill="#9c6b43" ${st}/>
+    front: `<rect x="50" y="80" width="8" height="60" fill="#ab7850" ${st}/><rect x="142" y="80" width="8" height="60" fill="#ab7850" ${st}/>
       <rect x="36" y="68" width="128" height="12" rx="4" fill="#c28b5c" ${st}/>`,
   },
   basket: {
-    back: `<path d="M70 92 Q100 30 130 92" fill="none" stroke="#9c6b43" stroke-width="7" stroke-linecap="round"/>
-      <ellipse cx="100" cy="92" rx="36" ry="8" fill="#9c6b43" ${st}/>`,
+    back: `<path d="M70 92 Q100 30 130 92" fill="none" stroke="#ab7850" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="100" cy="92" rx="36" ry="8" fill="#ab7850" ${st}/>`,
     front: `<path d="M64 92 H136 L126 140 H74 Z" fill="#e8c38f" ${st}/>
       <path d="M68 108 H132 M72 124 H128" stroke="#c9a262" stroke-width="3"/>`,
   },
   tree: {
-    back: `<rect x="90" y="80" width="20" height="60" rx="4" fill="#9c6b43" ${st}/>`,
-    front: `<circle cx="100" cy="58" r="42" fill="#7cb87a" ${st}/><circle cx="72" cy="72" r="20" fill="#9fcf7a" ${st}/><circle cx="128" cy="72" r="20" fill="#9fcf7a" ${st}/>`,
+    back: `<rect x="90" y="80" width="20" height="60" rx="4" fill="#ab7850" ${st}/>`,
+    front: `<circle cx="100" cy="58" r="42" fill="#7fcc78" ${st}/><circle cx="72" cy="72" r="20" fill="#a5dc86" ${st}/><circle cx="128" cy="72" r="20" fill="#a5dc86" ${st}/>`,
   },
 };
 

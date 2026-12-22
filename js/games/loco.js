@@ -16,7 +16,7 @@ const STORY = [
   { scene: 'soi', key: 'story.loco.3' },
 ];
 const PEBBLE = `<svg viewBox="0 0 60 50" aria-hidden="true">
-  <ellipse cx="30" cy="27" rx="24" ry="19" fill="#aab8cc" stroke="#3b2a2a" stroke-width="4"/>
+  <ellipse cx="30" cy="27" rx="24" ry="19" fill="#aab8cc" stroke="#4f3540" stroke-width="4"/>
   <path d="M18 18 q8 -6 18 -4" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.8"/></svg>`;
 
 export function mount(screen) {

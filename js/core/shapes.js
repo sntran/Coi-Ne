@@ -2,7 +2,7 @@
 
 import { colorById } from '../logic/colors.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const SCALE = { small: 0.5, medium: 0.74, big: 1 };
 
 export function shapePath(shape) {

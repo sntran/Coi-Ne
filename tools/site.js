@@ -19,6 +19,7 @@ export const SITE_ITEMS = [
   'data',
   'pictures',
   'icons',
+  'fonts',
   'audio',
 ];
 

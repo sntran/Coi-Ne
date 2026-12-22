@@ -10,7 +10,7 @@ import { mascot } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, nearness, bleatGap, bleatGain, bleatPan, nearestGoat, isOnGoat, catchGoat } from '../logic/bitmat.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const STORY = [
   { scene: 'village', key: 'story.bitmat.1' },
   { scene: 'bitmat', key: 'story.bitmat.2' },
@@ -22,7 +22,7 @@ const HOLD_MS = 700;
 const HINT_MS = 25000;
 
 const GOAT = `<svg viewBox="0 0 120 100" aria-hidden="true">
-  <path d="M30 34 Q22 14 34 8 M44 32 Q44 12 56 10" fill="none" stroke="#9c6b43" stroke-width="6" stroke-linecap="round"/>
+  <path d="M30 34 Q22 14 34 8 M44 32 Q44 12 56 10" fill="none" stroke="#ab7850" stroke-width="6" stroke-linecap="round"/>
   <ellipse cx="72" cy="62" rx="34" ry="22" fill="#fff" stroke="${INK}" stroke-width="4"/>
   <path d="M50 80 V94 M62 82 V96 M84 82 V96 M96 80 V94" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
   <path d="M104 56 q12 -4 10 8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>

@@ -15,8 +15,8 @@ import {
   surroundRound, levelPuzzles, puzzleBoard, nextPuzzle, turnPuzzle, SURROUND_KINDS,
 } from '../logic/go.js';
 
-const INK = '#3b2a2a';
-const COLORS = { b: ['#3f7fd8', '#23508f'], r: ['#e0463c', '#9e2a22'] };
+const INK = '#4f3540';
+const COLORS = { b: ['#3f7fd8', '#23508f'], r: ['#ee5a52', '#9e2a22'] };
 // After this many wrong moves on one puzzle, the answer place glows.
 const HINT_AFTER = 2;
 // A puzzle with not more than this many wrong moves was a good round, and the child solved it well.

@@ -7,10 +7,10 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
+import { kidHead, LINE, SKIN } from '../core/kids.js';
 import { songWords, makeGame, tapLeg } from '../logic/nuna.js';
 
-const INK = '#3b2a2a';
-const SKIN = '#f2c7a5';
+const INK = LINE;
 const LINE_KEYS = Array.from({ length: 10 }, (_, i) => `dongdao.nuna.${i + 1}`);
 const STORY = [
   { scene: 'village', key: 'story.nuna.1' },
@@ -18,30 +18,25 @@ const STORY = [
   { scene: 'soi', key: 'story.nuna.3' },
 ];
 const KIDS = [
-  { shirt: '#e0463c', pants: '#3f6fd8', hair: 'buns' },
-  { shirt: '#3fa35b', pants: '#9c6b43', hair: 'short' },
-  { shirt: '#9b6bd6', pants: '#3f6fd8', hair: 'bob' },
+  { shirt: '#ee5a52', pants: '#3f6fd8', hair: 'buns' },
+  { shirt: '#3fa35b', pants: '#ab7850', hair: 'short' },
+  { shirt: '#a277e6', pants: '#3f6fd8', hair: 'bob' },
   { shirt: '#f0a23a', pants: '#2f8f8a', hair: 'short' },
 ];
 
 function bodyMarkup(kid) {
-  const hair = {
-    buns: `<path d="M-19 -6 Q-18 -32 0 -31 Q19 -32 19 -6 Q9 -20 0 -19 Q-9 -20 -19 -6 Z" fill="${INK}"/><circle cx="-17" cy="-27" r="8" fill="${INK}"/><circle cx="17" cy="-27" r="8" fill="${INK}"/>`,
-    short: `<path d="M-19 -8 Q-18 -32 0 -31 Q19 -32 19 -8 Q9 -22 -2 -20 Q-11 -20 -19 -8 Z" fill="${INK}"/>`,
-    bob: `<path d="M-21 2 Q-22 -32 0 -32 Q22 -32 21 2 L15 4 Q14 -18 0 -18 Q-14 -18 -15 4 Z" fill="${INK}"/>`,
-  }[kid.hair];
   return `<svg viewBox="-50 -40 100 90" aria-hidden="true">
     <path d="M-20 22 L-36 44 M20 22 L36 44" stroke="${SKIN}" stroke-width="9" stroke-linecap="round"/>
     <rect x="-22" y="14" width="44" height="36" rx="12" fill="${kid.shirt}" stroke="${INK}" stroke-width="3"/>
-    <circle cx="0" cy="-6" r="20" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>${hair}
-    <circle cx="-7" cy="-5" r="2.6" fill="${INK}"/><circle cx="7" cy="-5" r="2.6" fill="${INK}"/>
-    <path d="M-6 4 Q0 9 6 4" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M-14 26 V42" stroke="#fff" stroke-width="4.5" stroke-linecap="round" opacity="0.4"/>
+    ${kidHead({ x: 0, y: -8, r: 21, hair: kid.hair })}
   </svg>`;
 }
 
 function legMarkup(kid) {
   return `<svg viewBox="0 0 40 120" aria-hidden="true">
     <rect x="8" y="0" width="24" height="96" rx="12" fill="${kid.pants}" stroke="${INK}" stroke-width="3"/>
+    <path d="M14.5 12 V84" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity="0.3"/>
     <ellipse cx="20" cy="104" rx="15" ry="11" fill="${SKIN}" stroke="${INK}" stroke-width="3"/>
     <path d="M10 100 h20" stroke="#e8b08e" stroke-width="2" stroke-linecap="round"/>
   </svg>`;

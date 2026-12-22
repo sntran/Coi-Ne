@@ -19,7 +19,7 @@ export const PAD_TARGETS = 'button:not(:disabled), a[href], [role="button"], [da
 
 const FINGER = `<svg viewBox="0 0 64 64" aria-hidden="true">
   <path d="M20 6c3.3 0 6 2.7 6 6v17l2-.6c2.6-.8 5.3.5 6.3 3l.3.6 1.4-.4c2.6-.7 5.4.6 6.4 3.1l.2.5 1.2-.3c3-.7 6 1.2 6.6 4.2l2 10.4c1.5 7.6-3.5 15-11.2 16.3l-5.6 1c-6 1-12-1.8-15.2-7L10.5 45c-1.6-2.6-.9-6 1.6-7.6 2.3-1.5 5.3-1 7 .9l-5-.1V12c0-3.3 2.6-6 5.9-6Z"
-    fill="#fff8ec" stroke="#3b2a2a" stroke-width="3.5" stroke-linejoin="round"/>
+    fill="#fff8ec" stroke="#4f3540" stroke-width="3.5" stroke-linejoin="round"/>
   <circle cx="20" cy="9" r="5" fill="#ffd166" opacity="0.9"/>
 </svg>`;
 

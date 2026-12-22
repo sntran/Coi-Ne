@@ -577,6 +577,8 @@ The About page in the app shows the source and the license of each picture. The 
 - 118 pictures from [Twemoji](https://github.com/jdecked/twemoji) v15.1.0 (graphics © Twitter, Inc and other
   contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 52 of them are in the Coloring game.
 - Sỏi, the story pictures, the icons, and the game buttons are original SVG drawings in the code.
+- The font [Baloo 2](https://github.com/EkType/Baloo2), © The Baloo 2 Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org/).
+  The files in `fonts/` have the Latin and the Vietnamese letters, and the license is in `fonts/OFL.txt`.
 - The body tracker in `vendor/mediapipe/`: [MediaPipe](https://github.com/google-ai-edge/mediapipe)
   (the Tasks Vision files and the Pose Landmarker lite model), © Google LLC,
   [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The license and the notice are in that folder.
@@ -599,6 +601,19 @@ All saved data (settings, levels and steps, the solved Go puzzles, and the Galle
   also the plucked strings of the đàn tranh and the guitar (the Karplus-Strong method), so they work offline.
 - The game rules are in `js/logic/`. These modules do not use the DOM, so the tests can use them.
 
+## How the pictures are made
+
+All the pictures of the screens are SVG drawings in the code, in one style: round shapes, soft colors, a shine at
+the top left, and a soft dark line.
+
+- `js/core/scenery.js` has the landscape behind each screen. Each group of games has its own landscape. The clouds
+  move only on the start screen and on the home screen, so that a game gets all the speed. The picture stories and
+  the sticker book use the same trees and houses (`parts`).
+- `js/core/mascot.js` draws Sỏi. `js/core/kids.js` draws the head of a child, for all the games.
+- `js/core/cute.js` has the smile for things with a face, for example a drum, and the paw for the hands in the move games.
+- `js/core/game-icons.js` has the pictures of the game buttons.
+- The colors, the buttons, and the cards are at the start of `css/app.css`.
+
 ## Files
 
 | Path | Content |
@@ -611,6 +626,7 @@ All saved data (settings, levels and steps, the solved Go puzzles, and the Galle
 | `js/logic/` | The rules of the games, without the DOM. |
 | `data/` | The picture list, the Coloring groups, the letters, and the Go puzzles. |
 | `pictures/` | The picture files. |
+| `fonts/` | The font Baloo 2, and its license. |
 | `vendor/mediapipe/` | The body tracker of the move games. The service worker keeps it after the first use. |
 | `audio/` | Recorded voice files. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |

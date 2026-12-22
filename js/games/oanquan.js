@@ -1,5 +1,6 @@
 // Folk game 8: Ô ăn quan. The child plays against Sỏi.
 
+import { kidHead } from '../core/kids.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, onTap, iconButton, answer, wait, burst, reloadGame } from '../core/ui.js';
@@ -10,7 +11,7 @@ import {
   createGame, playMove, chooseMove, owner, isQuan, next, score, sideIsEmpty, LEVEL_RULES, soiSkill,
 } from '../logic/oanquan.js';
 
-const INK = '#3b2a2a';
+const INK = '#4f3540';
 const STORY = [
   { scene: 'village', key: 'story.oanquan.1' },
   { scene: 'oanquan', key: 'story.oanquan.2' },
@@ -91,11 +92,7 @@ export function mount(screen) {
 
   function kidIcon() {
     return `<svg viewBox="0 0 80 80">${'<g transform="translate(40 44) scale(0.95)">'}
-      <circle cx="0" cy="-8" r="22" fill="#f2c7a5" stroke="${INK}" stroke-width="3"/>
-      <path d="M-22 -8 Q-22 -34 0 -33 Q22 -34 22 -8 Q12 -22 0 -20 Q-12 -22 -22 -8Z" fill="${INK}"/>
-      <circle cx="-20" cy="-30" r="8" fill="${INK}"/><circle cx="20" cy="-30" r="8" fill="${INK}"/>
-      <circle cx="-7" cy="-6" r="3" fill="${INK}"/><circle cx="7" cy="-6" r="3" fill="${INK}"/>
-      <path d="M-6 3 Q0 8 6 3" fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round"/></g></svg>`;
+      ${kidHead({ x: 0, y: -2, r: 26, hair: 'buns' })}</g></svg>`;
   }
 
   function pocket(node, player) {
@@ -165,7 +162,7 @@ export function mount(screen) {
         const angle = (Math.atan2(to.y - from.y, to.x - from.x) * 180) / Math.PI;
         const arrow = svgEl('g', { class: 'oaq-arrow', transform: `translate(${to.x} ${to.y}) rotate(${angle})` });
         const pulse = svgEl('g', { class: 'oaq-arrow-pulse' });
-        pulse.append(svgEl('circle', { r: 44, fill: '#7cb87a', stroke: '#fff', 'stroke-width': 5 }));
+        pulse.append(svgEl('circle', { r: 44, fill: '#7fcc78', stroke: '#fff', 'stroke-width': 5 }));
         pulse.append(svgEl('path', { d: 'M-18 0 H16 M4 -14 L18 0 L4 14', fill: 'none', stroke: '#fff', 'stroke-width': 8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
         arrow.append(pulse);
         onTap(arrow, () => chooseDir(dir));
