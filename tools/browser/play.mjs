@@ -48,15 +48,16 @@ async function playOne(size, run) {
   // Helpers.
   const wait = (ms) => pg.waitForTimeout(ms);
   const score = (g) => pg.evaluate((g) => { const p = JSON.parse(localStorage.getItem('coine.progress') || '{}'); const x = (p.games || {})[g] || {}; return (x.streak || 0) + (x.stars || 0) * 100; }, g);
+  // A new round can remove the elements between two steps here. Do not wait long for an element that is gone.
   const visible = async (sel) => {
     const all = await pg.locator(sel).all();
     const out = [];
-    for (const l of all) { const bb = await l.boundingBox().catch(() => null); if (bb && bb.width > 2 && bb.height > 2) out.push(l); }
+    for (const l of all) { const bb = await l.boundingBox({ timeout: 1500 }).catch(() => null); if (bb && bb.width > 2 && bb.height > 2) out.push(l); }
     return out;
   };
   // A tap at the middle of the element, as a finger does. A covered element does not get it.
   const tapAt = async (loc) => {
-    const bb = await loc.boundingBox();
+    const bb = await loc.boundingBox({ timeout: 5000 }).catch(() => null);
     if (!bb) return false;
     await pg.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
     return true;

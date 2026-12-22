@@ -10,6 +10,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { loadPlaywright, startServer, newContext, pool, shot, ROOT, PLAY_SIZES } from './common.mjs';
 import { toPoints, partSpots, bodySize, neckOf, coverBox, P } from '../../js/logic/body.js';
+import { isPart } from '../../js/logic/cau.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
 const asLook = (d) => ({ w: d.w, h: d.h, poses: d.poses.map((p) => p.map(([x, y, v]) => ({ x, y, visibility: v }))) });
@@ -489,7 +490,8 @@ function bodyOf(look, i) {
 
 /**
  * Children that walk to the side. Each call of step() moves player i nearer to a place (a camera x),
- * at the speed of a child that steps (4 body sizes each second, also when the computer is slow).
+ * at the speed of a child that steps (4 body sizes each second). On a slow computer a step is not more
+ * than 1.2 body sizes: after a longer jump, the game takes the child for a new child.
  * look() gives the look with all the players at their places.
  */
 function walkers(base) {
@@ -499,7 +501,7 @@ function walkers(base) {
     step(i, x) {
       const { neck, size } = bodyOf(base, i);
       const d = x - (neck.x + dx[i]);
-      const dt = Math.min(0.4, (Date.now() - last[i]) / 1000);
+      const dt = Math.min(0.3, (Date.now() - last[i]) / 1000);
       last[i] = Date.now();
       dx[i] += Math.sign(d) * Math.min(Math.abs(d), size * 4 * dt);
       return Math.abs(x - (neck.x + dx[i]));
@@ -641,7 +643,9 @@ async function cauRound(page, look, who, { wrongFirst = false, missFirst = false
     info += again ? ' on the ground: again' : ` on the ground: STOP (${fell ? 'no new throw' : 'did not fall'})`;
   }
   let wrong = !wrongFirst;
-  let early = false;
+  let counts = false;
+  let want = '';
+  let done = 0;
   const hitters = new Set();
   const end = Date.now() + 120000;
   while (Date.now() < end && (await score(page, 'cau')) === before) {
@@ -650,13 +654,25 @@ async function cauRound(page, look, who, { wrongFirst = false, missFirst = false
       const n = document.querySelector('.cq-cau');
       const r = n.getBoundingClientRect();
       const d = document.querySelector('.cq-scene').dataset;
-      return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top, phase: d.phase, want: d.want, done: Number(d.done), part: n.dataset.part || '' };
+      const part = n.dataset.part || '';
+      // The tool sees each hit one time.
+      delete n.dataset.part;
+      return { x: r.left + r.width / 2 - s.left, y: r.top + r.height / 2 - s.top, phase: d.phase, want: d.want, done: Number(d.done), part };
     });
     if (!wrong && c.part) {
-      wrong = true;
-      early = c.done > 0;
-      if (early) info += ` (${c.part} done=${c.done})`;
+      // The shuttlecock goes up now. Only the part that Sỏi said counts. It can be that the right part
+      // touches it first, on the way. Then the wrong part comes at the next hit.
+      await page.waitForTimeout(300);
+      const now = await page.$eval('.cq-scene', (x) => Number(x.dataset.done));
+      const right = isPart(want, c.part);
+      wrong = !right;
+      counts = counts || now !== done + (right ? 1 : 0);
+      if (counts) info += ` (Sỏi said ${want}, hit with ${c.part}: ${done} to ${now})`;
+      done = now;
+      continue;
     }
+    want = c.want;
+    done = c.done;
     let part = c.want || (c.done % 2 ? 'head' : 'hand');
     // When Sỏi says the leg, the head does not stop the shuttlecock: thus a hand is the wrong part.
     if (!wrong) part = c.want.endsWith('and') ? 'head' : 'hand';
@@ -682,9 +698,9 @@ async function cauRound(page, look, who, { wrongFirst = false, missFirst = false
   }
   const ended = (await score(page, 'cau')) !== before;
   await setLook(page, look);
-  if (wrongFirst) info += wrong && !early ? ' wrong part: no count' : ' wrong part: COUNT';
+  if (wrongFirst) info += ` wrong part: ${counts ? 'COUNT' : wrong ? 'no count' : 'never'}`;
   if (who.length > 1) info += ` hitters=${hitters.size}`;
-  return { ok: ended && wrong && !early && !info.includes('STOP'), info: `${ended ? '' : 'the round does not end'}${info}` };
+  return { ok: ended && wrong && !counts && !info.includes('STOP'), info: `${ended ? '' : 'the round does not end'}${info}` };
 }
 
 /**
@@ -1216,9 +1232,11 @@ const CHECKS = {
       const on = await status('on');
       await page.waitForTimeout(500);
       const { video, live, kinds } = await page.$eval('.body-video', (v) => ({ video: v.videoWidth, live: v.srcObject?.getTracks().map((x) => `${x.kind} ${x.readyState}`).join(), kinds: window.__kinds }));
-      // The tracker gets the pictures. The speed comes after 2 seconds.
+      // The tracker gets the pictures. The speed comes after 2 seconds, or later on a slow computer.
       await page.waitForTimeout(3500);
-      const speed = await page.evaluate(async () => ({ ...(await import('/js/core/body.js')).trackerSpeed }));
+      const readSpeed = () => page.evaluate(async () => ({ ...(await import('/js/core/body.js')).trackerSpeed }));
+      let speed = await readSpeed();
+      for (const stop = Date.now() + 20000; speed.perSecond <= 1 && Date.now() < stop; speed = await readSpeed()) await page.waitForTimeout(500);
       ok = ok && on && video > 0 && live === 'video live' && (allow || kinds === 'video') && speed.perSecond > 1 && speed.worker === worker && !errors.length;
       return { ok, info: `${info}on=${on} video=${video} tracks=${live} from the button=${kinds ?? 'no'} worker=${speed.worker} looks=${speed.perSecond.toFixed(0)}/s ${speed.ms.toFixed(0)} ms ${errors.join(' | ')}` };
     } finally {
