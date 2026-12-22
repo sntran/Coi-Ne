@@ -478,7 +478,11 @@ async function playOne(size, run) {
         }, group);
         if (spot) await tapXY(spot.x, spot.y);
         await wait(900);
-        if (k === 1) await check('play');
+        // The new blocks fall past the house. On a slow computer that takes more time.
+        if (k === 1) {
+          await pg.waitForFunction(() => !document.querySelector('.bd-block.is-gone') && !document.getAnimations().some((a) => a instanceof CSSTransition && a.effect.target.matches('.bd-block')), null, { timeout: 5000 });
+          await check('play');
+        }
       }
       ok = await scored(g, before, 20000);
       await pg.locator('.vl-view').waitFor({ timeout: 15000 });
