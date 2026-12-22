@@ -7,8 +7,8 @@ export const FESTIVALS = {
   trungthu: ['lanterns', 'color'],
 };
 
-// The Southern mâm ngũ quả: "cầu vừa đủ xài" = mãng cầu, dừa, đu đủ, xoài.
-export const TRAY_FRUITS = ['mangcau', 'coconut', 'dudu', 'mango'];
+// The Southern mâm ngũ quả has five kinds of fruit: "cầu sung vừa đủ xài" = mãng cầu, sung, dừa, đu đủ, xoài.
+export const TRAY_FRUITS = ['mangcau', 'sung', 'coconut', 'dudu', 'mango'];
 export const OTHER_FRUITS = ['apple', 'banana', 'grapes', 'pineapple', 'strawberry'];
 
 export function makeTray(rand = Math.random) {

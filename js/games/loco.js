@@ -11,7 +11,7 @@ import { gameLevel, gameStep } from '../core/state.js';
 import { ROWS, SQUARES, PICK, makeRound, hopPath, hop } from '../logic/loco.js';
 
 const STORY = [
-  { scene: 'village', key: 'story.loco.1' },
+  { scene: 'loco', key: 'story.loco.1' },
   { scene: 'loco', key: 'story.loco.2' },
   { scene: 'soi', key: 'story.loco.3' },
 ];

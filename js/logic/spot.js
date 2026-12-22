@@ -1,6 +1,7 @@
 // Rules of the Find the differences game (Tìm điểm khác). These functions do not use the DOM.
 //
-// A scene has pictures in a grid of cells. Each picture stays in its cell, so no two pictures touch.
+// A scene is a set of shelves with toys. Each row of the grid is a shelf, and each picture stands on
+// its shelf. Each picture stays in its cell, so no two pictures touch.
 // The right scene is a copy of the left scene with some differences. The places use a box of
 // 100 x 75 units (4 x 3).
 
@@ -25,12 +26,14 @@ const ROUND = new Set(['ball', 'sun', 'watermelon', 'gift', 'cake', 'balloon']);
 // turn: upside down. size: larger.
 export const LEVELS = {
   1: { cols: 3, rows: 2, count: 6, size: 24, diffs: 3, kinds: ['missing', 'changed'] },
-  2: { cols: 4, rows: 3, count: 9, size: 18, diffs: 4, kinds: ['missing', 'changed', 'color', 'turn'] },
+  2: { cols: 4, rows: 3, count: 9, size: 16, diffs: 4, kinds: ['missing', 'changed', 'color', 'turn'] },
   3: { cols: 5, rows: 3, count: 12, size: 14, diffs: 5, kinds: ['missing', 'changed', 'color', 'turn', 'size'] },
 };
 
 // A larger picture is this much larger. The cell has room for it.
 export const GROW = 1.35;
+// The height of the board under each row.
+export const BOARD = 3;
 
 function levelOf(level) {
   return LEVELS[Math.min(3, Math.max(1, level))];
@@ -38,8 +41,9 @@ function levelOf(level) {
 
 /**
  * Make a new round.
- * @returns {{left: object[], right: object[], diffs: object[], level: number}}
- *   Each picture: {id, pic, x, y, size, hue, turn, grow}. x and y are the center.
+ * @returns {{left: object[], right: object[], diffs: object[], level: number, rows: number}}
+ *   Each picture: {id, pic, x, y, size, hue, turn, grow}. x and y are the center of a box that has
+ *   room for a larger picture. The picture stands on the bottom of this box (see standAt).
  *   Each difference: {id, kind, x, y, r, side, from, to}. side is the side that does not have
  *   the picture (for missing).
  */
@@ -53,9 +57,9 @@ export function makeRound(level, rand = Math.random) {
   const left = cells.map((cell, i) => {
     const cx = (cell % L.cols) * cw;
     const cy = Math.floor(cell / L.cols) * ch;
-    // The center moves in the cell, but a larger picture still fits in the cell.
+    // The picture moves to the side in the cell, but a larger picture still fits in the cell.
     const x = cx + room / 2 + rand() * Math.max(0, cw - room);
-    const y = cy + room / 2 + rand() * Math.max(0, ch - room);
+    const y = cy + ch - BOARD - room / 2;
     return { id: i, pic: pics[i], x: round(x), y: round(y), size: L.size, hue: 0, turn: false, grow: false };
   });
   const right = left.map((p) => ({ ...p }));
@@ -86,11 +90,17 @@ export function makeRound(level, rand = Math.random) {
     return diff;
   });
   for (const list of [left, right]) for (const p of list) p.hidden = Boolean(p.hidden);
-  return { left, right, diffs, level: Math.min(3, Math.max(1, level)) };
+  return { left, right, diffs, level: Math.min(3, Math.max(1, level)), rows: L.rows };
 }
 
 function round(n) {
   return Math.round(n * 10) / 10;
+}
+
+/** The size of a picture, and the y of its center: it stands on its board. */
+export function standAt(p) {
+  const size = p.grow ? p.size * GROW : p.size;
+  return { size, y: p.y + (p.size * GROW - size) / 2 };
 }
 
 /** The difference at a point (in units), which the child did not find yet. -1 if none. */

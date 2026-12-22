@@ -5,8 +5,8 @@
 // Each level has 2 steps (see STEPS in progress.js).
 export const FRUIT_STEPS = Object.freeze([2, 2, 2, 2]);
 
-// The fruit that grows on trees and is easy to see.
-export const FRUITS = Object.freeze(['mango', 'apple', 'banana', 'orange', 'pear', 'peach', 'strawberry', 'coconut']);
+// Fruit that hangs high on trees and tall plants in the South of Vietnam. A strawberry or an apple does not.
+export const FRUITS = Object.freeze(['mango', 'orange', 'banana', 'coconut', 'mangcau', 'dudu', 'chomchom', 'mangcut']);
 
 // After this many needed fruits in a row on the ground, the fruit falls more slowly.
 export const MISS_ROW = 3;

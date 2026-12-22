@@ -13,7 +13,7 @@ import { LINES, makeRound, lift } from '../logic/chichi.js';
 const INK = '#4f3540';
 const SKIN = '#ffd9b8';
 const STORY = [
-  { scene: 'village', key: 'story.chichi.1' },
+  { scene: 'chichi', key: 'story.chichi.1' },
   { scene: 'chichi', key: 'story.chichi.2' },
   { scene: 'soi', key: 'story.chichi.3' },
 ];

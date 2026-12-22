@@ -26,6 +26,6 @@ export function reasonKey(a, b) {
 }
 
 /** The hand of Sỏi. Sỏi chooses by chance. */
-export function soiHand(rand = Math.random) {
+export function friendHand(rand = Math.random) {
   return HANDS[Math.floor(rand() * HANDS.length)];
 }

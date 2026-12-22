@@ -57,6 +57,16 @@ export const POSES = Object.freeze({
   otherUp: { lean: -3, head: -4, hands: [[30, 140], [97, 36]], mood: 'open' },
   knees: { hip: [0, 11], fold: 0.62, nod: 5, hands: [[35, 163], [85, 163]], feet: [[43, 191], [77, 191]] },
   leg: { hip: [-4, 0], lean: -3, head: 5, hands: [[-9, 78], [125, 80]], feet: [[53, 191], [69, 170]], mood: 'calm' },
+  // The child sits on the ground. The knees go out to the sides.
+  sit: { hip: [0, 27], hands: [[37, 164], [83, 164]], feet: [[52, 190], [68, 190]] },
+  sitPlay: { hip: [0, 27], lean: 2, head: 5, hands: [[30, 158], [104, 152]], feet: [[52, 190], [68, 190]] },
+  sitThrow: { hip: [0, 27], head: -3, hands: [[36, 164], [101, 78]], feet: [[52, 190], [68, 190]], mood: 'open' },
+  // The hands lie on the legs, for a child that sits with the legs to the front.
+  lap: { hands: [[43, 160], [77, 160]], palms: [-14, -14] },
+  // The child holds or gives a thing in front of the body.
+  fists: { hands: [[36, 107], [84, 107]], palms: [0, 0] },
+  give: { lean: 1, hands: [[31, 141], [125, 104]], palms: [0, 0] },
+  sitGive: { hip: [0, 27], lean: 3, head: 4, hands: [[36, 164], [118, 144]], feet: [[52, 190], [68, 190]] },
   // The child touches a part of the body.
   ears: { nod: 1, head: 3, hands: [[26, 74], [94, 74]], palms: [28, 28] },
   nose: { head: -3, hands: [[31, 141], [72, 67]], palms: [0, 30] },
@@ -149,7 +159,7 @@ export function springStep(state, target, seconds) {
   state.rest = Math.min(0.1, state.rest + seconds);
   while (state.rest >= STEP) {
     state.rest -= STEP;
-    // The ends of the scarf stay behind when the body moves.
+    // The loose hair stays behind when the body moves.
     const tail = clamp(-speed.x * 0.5 - speed.lean * 0.25 + speed.y * 0.16, -48, 48);
     for (const key of Object.keys(now)) {
       const { k, z } = SPRINGS[key];

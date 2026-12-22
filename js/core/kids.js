@@ -62,3 +62,22 @@ export function kidHead({ x = 0, y = 0, r = 20, hair = 'short', mood = 'smile' }
     ${FACES[mood] || FACES.smile}
   </g>`;
 }
+
+/** The head and the shoulders of a child, as an SVG picture. */
+export const kidBust = ({ shirt, hair, mood = 'smile' }) => `<svg viewBox="-30 -39 60 79" aria-hidden="true">
+    <path d="M-26 40 Q-26 20 0 20 Q26 20 26 40 Z" fill="${shirt}" stroke="${LINE}" stroke-width="3"/>
+    ${kidHead({ x: 0, y: -4, r: 22, hair, mood })}
+  </svg>`;
+/** The children that play against the child. Sỏi is a pebble with no hands, so a game with hands is with them. */
+export const TI = Object.freeze({ shirt: '#f2a93b', hair: 'short' });
+export const NA = Object.freeze({ shirt: '#ee5a52', hair: 'buns' });
+
+/** A hand of a child. A closed hand is a fist. */
+export function handMarkup(open = false) {
+  const shape = open
+    ? 'M16 46 C8 30 20 22 28 36 L29 16 C29 6 40 6 41 16 L42 12 C43 3 53 4 52 14 L53 17 C55 8 64 10 63 19 L61 49 C61 66 51 74 38 74 C25 74 20 62 16 46 Z'
+    : 'M12 40 C12 22 24 12 42 12 C58 12 70 24 70 40 C70 60 57 70 40 70 C23 70 12 58 12 40 Z';
+  const folds = open ? 'M29 38 Q38 44 50 40' : 'M26 30 q8 -7 16 0 M43 30 q8 -7 15 1 M22 45 q6 4 13 1';
+  return `<svg viewBox="0 0 80 80" aria-hidden="true"><path d="${shape}" fill="${SKIN}" stroke="${LINE}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${folds}" fill="none" stroke="${SKIN_SHADE}" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+}

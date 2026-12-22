@@ -6,6 +6,7 @@ import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge, burst, tryAgain } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { playStory } from '../core/story.js';
+import { setScenery } from '../core/scenery.js';
 import {
   FESTIVALS, makeTray, placeFruit, makeLixi, takeLixi, makeLanterns, lightLantern,
 } from '../logic/festival.js';
@@ -118,6 +119,8 @@ export function mount(screen, { path }) {
   }
 
   function lanterns() {
+    // The game has a moon of its own, so there is no sun in the landscape.
+    setScenery('festival', true);
     let state = makeLanterns();
     const row = el('div', { class: 'fest-lanterns' }, state.lanterns.map((pic, i) => {
       const b = el('button', { class: 'fest-lantern', attrs: { type: 'button', 'aria-label': t(`pic.${pic}`) } }, [picture(pic)]);

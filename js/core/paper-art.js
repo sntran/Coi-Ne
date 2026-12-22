@@ -37,6 +37,13 @@ const FRUIT = {
   peach: `${c('M33 17 C46 9 60 20 58 37 C56 52 42 61 32 61 C20 61 7 50 6 36 C5 20 20 9 33 17 Z', 'pink')}${crayon('M45 21 L52 25 L45 31 L55 36 L45 42 L52 47 L40 53', 'red', 4)}${pen('M33 18 C26 28 26 38 31 46', 2.4, 'red')}${leaf(33, 16, 1)}${leaf(33, 16, 0.8, -112, 'leaf')}`,
   strawberry: `${c('M32 62 C18 56 5 38 9 26 C13 17 24 17 32 20 C40 17 51 17 55 26 C59 38 46 56 32 62 Z', 'red')}${[[20, 32], [32, 33], [44, 32], [26, 43], [38, 43], [32, 52]].map(([x, y]) => dot(x, y, 1.6, 'yellow', 2.3)).join('')}${c('M32 24 L18 27 L24 18 L15 12 L28 13 L32 4 L37 13 L49 12 L40 18 L47 27 Z', 'green')}`,
   coconut: `${disc(32, 34, 27, 'brown', { ry: 26 })}${disc(35, 32, 20, 'white', { ...FLAT, ry: 19 })}${disc(37, 31, 12.5, 'mist', { ...FLAT, ry: 11.5 })}${pen('M9 30 q3 -8 8 -12 M11 44 q-2 -4 -2 -8', 2, 'wood')}`,
+  mangcau: `${strip('M32 14 Q31 8 34 2', 'brown', 4)}${c('M32 10 C38 8 41 12 46 13 C53 15 55 21 57 26 C62 32 60 39 58 44 C56 52 50 56 44 59 C36 64 28 64 21 59 C14 56 9 51 7 44 C3 38 3 31 7 26 C9 20 12 15 19 13 C23 12 26 8 32 10 Z', 'leaf')}${crayon('M22 20 q5 6 10 0 q5 6 10 0 M13 30 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 5 9 0 M12 41 q5 6 10 0 q5 6 10 0 q5 6 10 0 q5 5 9 0 M20 51 q6 6 12 0 q6 6 12 0', 'green', 3.4)}${leaf(34, 10, 0.95)}`,
+  dudu: `${c('M32 2 C42 4 42 16 48 26 C58 42 56 62 32 63 C8 62 6 42 16 26 C22 16 22 4 32 2 Z', 'orange')}${f('M32 14 C38 18 38 26 42 33 C48 46 42 55 32 55 C22 55 16 46 22 33 C26 26 26 18 32 14 Z', 'yellow')}${[[32, 26], [28, 33], [36, 34], [31, 40], [25, 43], [38, 43], [32, 48]].map(([x, y]) => dot(x, y, 2.6, 'ink', 3)).join('')}`,
+  chomchom: `${crayon(Array.from({ length: 18 }, (_, i) => {
+    const a = (i * Math.PI) / 9;
+    return `M${(32 + 20 * Math.cos(a)).toFixed(1)} ${(36 + 20 * Math.sin(a)).toFixed(1)} L${(32 + (i % 2 ? 29 : 27) * Math.cos(a + 0.2)).toFixed(1)} ${(36 + (i % 2 ? 28 : 26) * Math.sin(a + 0.2)).toFixed(1)}`;
+  }).join(' '), 'green', 2.8)}${disc(32, 36, 21, 'red')}${crayon('M22 26 q-3 -4 -1 -7 M34 24 q0 -5 4 -6 M44 32 q5 -2 6 -5 M24 40 q-5 0 -7 3 M36 38 q3 3 7 2 M30 50 q-1 4 -4 5', 'pink', 2.8)}${leaf(32, 15, 1)}${leaf(32, 15, 0.7, -118, 'leaf')}`,
+  mangcut: `${disc(32, 37, 25.5, 'purple')}${disc(32, 38, 18.5, 'red', FLAT)}${[0, 1, 2, 3, 4, 5].map((k) => { const a = (k * Math.PI) / 3 + 0.3; return disc(32 + 9 * Math.cos(a), 38 + 9 * Math.sin(a), 6.6, 'white', { ...FLAT, rough: 0.3 }); }).join('')}${disc(32, 38, 3, 'pale', { ...FLAT, rough: 0.2 })}${c('M16 14 C20 7 27 9 32 13 C37 9 44 7 48 14 C44 20 37 20 32 17 C27 20 20 20 16 14 Z', 'green')}${strip('M32 14 V4', 'green', 4.4)}`,
   watermelon: `${c('M2 20 C10 62 54 62 62 20 Z', 'green')}${f('M7 20 C15 54 49 54 57 20 Z', 'white')}${f('M11 20 C19 48 45 48 53 20 Z', 'red')}${pen('M22 28 l1.6 4.4 M32 31 v4.8 M42 28 l-1.8 4.4 M27 39 l0.8 2.6 M37 39 l-0.8 2.6', 2.8)}`,
   pineapple: `${c('M30 25 C20 16 13 12 8 9 C18 7 25 9 29 13 C27 5 30 1 34 -1 C37 4 38 8 37 13 C41 7 48 5 57 7 C50 12 44 17 38 25 Z', 'green')}${c('M15 42 C15 27 24 22 33 22 C43 22 52 28 52 42 C52 56 44 64 33 64 C23 64 15 56 15 42 Z', 'yellow')}${pen('M18 37 L40 61 M26 25 L49 50 M48 33 L25 61 M40 24 L17 47', 2.2, 'orange')}`,
 };
@@ -112,6 +119,12 @@ export const bambooTree = (x, y, k = 1) => put(`${[[-20, 130, 'green'], [2, 164,
 export const hut = (x, y, k = 1) => put(`${c('M-44 -46 H44 V0 H-44 Z', 'straw')}${c('M-12 0 V-30 H12 V0 Z', 'brown')}${c('M-36 -34 H-20 V-18 H-36 Z M20 -34 H36 V-18 H20 Z', 'sea')}${c('M-62 -38 C-42 -52 -28 -72 -20 -88 L20 -88 C28 -72 42 -52 62 -38 C30 -44 -30 -44 -62 -38 Z', 'wood')}${pen('M-40 -47 Q-28 -60 -20 -78 M-16 -49 L-8 -80 M16 -49 L8 -80 M40 -47 Q28 -60 20 -78', 2.2, 'brown')}`, x, y, k);
 export const lotus = (x, y, k = 1) => put(`${c('M-60 4 C-60 -4 -36 -8 -24 -4 L-30 3 L-20 6 C-28 12 -58 12 -60 4 Z', 'green')}${c('M22 6 C24 -2 52 -4 60 4 C56 12 26 14 22 6 Z', 'leaf')}
   ${c('M0 2 Q-24 -2 -26 -18 Q-10 -16 0 2 Q-16 -14 -10 -30 Q4 -18 0 2 Q8 -20 12 -30 Q20 -14 0 2 Q12 -16 26 -18 Q24 -2 0 2 Z', 'pink')}${c('M0 2 Q-9 -16 0 -34 Q9 -16 0 2 Z', 'white')}${crayon('M0 -4 V-22 M-14 -5 Q-19 -9 -21 -13 M14 -5 Q19 -9 21 -13', 'red', 1.8, 0.3)}`, x, y, k);
+/** A ball with two crayon lines. (x, y) is its middle. */
+export const ballPaper = (x, y, r, fill = 'red') => `${disc(x, y, r, fill)}${crayon(`M${x - r * 0.86} ${y - r * 0.2} Q${x} ${y + r * 0.5} ${x + r * 0.86} ${y - r * 0.2} M${x - r * 0.62} ${y - r * 0.6} Q${x} ${y - r * 0.05} ${x + r * 0.62} ${y - r * 0.6}`, 'white', r * 0.17)}`;
+/** A paper lantern on a string. (x, y) is the top of the string. */
+export const lantern = (x, y, kind = 'round', k = 1) => put(`${strip('M0 0 V16', 'straw', 2, FLAT)}<circle cx="0" cy="36" r="40" fill="${PAPER.yellow}" opacity="0.2"/>${kind === 'star'
+  ? `${c(starPath(0, 37, 22, 0.5), 'red')}${c(starPath(0, 37, 11.5, 0.5), 'yellow', FLAT)}${strip('M-8 54 L-11 66 M8 54 L11 66', 'yellow', 3, FLAT)}`
+  : `${disc(0, 36, 20, 'orange', { ry: 18 })}${crayon('M-9 21 Q-15 36 -9 51 M9 21 Q15 36 9 51 M0 19 V53', 'yellow', 2.6)}${c('M-8 15 H8 V20 H-8 Z M-8 52 H8 V57 H-8 Z', 'yellow')}${strip('M0 57 V70', 'red', 3, FLAT)}`}`, x, y, k);
 /** The sun is a round piece of paper with crayon rays. It has no face. */
 export const sun = (x, y, r = 40) => `${crayon(Array.from({ length: 12 }, (_, i) => {
   const a = (i * Math.PI) / 6 + 0.1;
@@ -138,18 +151,18 @@ export function boat(fruit, { shirt = 'purple', hat = true, flip = false } = {})
   return `<g transform="${flip ? 'translate(134 96) scale(-0.72 0.72)' : 'translate(26 96) scale(0.72)'}">${pole}${seller}${pile}${hull}</g>`;
 }
 
-// The stork (con cò) has joints: the wing, the neck, and one leg. The box is 0 0 130 90. The scarf has
-// the color of the child.
+// The stork (con cò) has joints: the wing, the neck, and one leg. The box is 0 0 130 90. The ring
+// on the leg has the color of the child.
 const storkHead = (x, y) => `${pen(`M${x - 5} ${y - 9} q-4 -5 -10 -4 M${x - 2} ${y - 10} q-2 -6 -8 -7`, 2.8)}${c(`M${x + 8} ${y - 5} L${x + 28} ${y + 3} L${x + 7} ${y + 5} Z`, 'orange')}${disc(x, y, 10.5, 'white')}<g class="paper-eyes">${dot(x + 3.6, y - 1, 2.1, 'ink', 2.6)}</g>`;
-export const STORK_FLY = svg('0 0 130 90', `<g class="sk-body">${strip('M40 56 L10 66 M43 60 L14 73', 'red', 3.6)}
+export const STORK_FLY = svg('0 0 130 90', `<g class="sk-body">${strip('M40 56 L10 66 M43 60 L14 73', 'red', 3.6)}${c('M25 55 L32 53 L38 69 L31 72 Z', 'var(--color, #ee8434)', FLAT)}
   ${c('M36 46 C22 38 12 40 6 45 L14 49 L6 54 L16 57 L12 63 C22 63 32 58 38 53 Z', 'ink')}
-  <g class="sk-neck">${c('M74 58 C86 54 86 36 100 36 L98 24 C82 24 78 38 70 42 Z', 'white')}${c('M81 47 L91 37 L85 30 L74 40 Z', 'var(--color, #ee8434)', FLAT)}${storkHead(102, 28)}</g>
+  <g class="sk-neck">${c('M74 58 C86 54 86 36 100 36 L98 24 C82 24 78 38 70 42 Z', 'white')}${storkHead(102, 28)}</g>
   ${c('M32 50 C34 36 56 34 70 38 C84 41 88 50 78 57 C64 68 38 66 32 50 Z', 'white')}
   <g class="sk-wing">${c('M42 50 C38 34 40 24 45 17 L70 21 C74 32 74 44 70 51 C60 56 48 56 42 50 Z', 'white')}${crayon('M48 47 q-2 -11 2 -22 M57 50 q-1 -13 1 -25 M66 47 q1 -11 -1 -20', 'pale', 2.4)}<g class="sk-tip">${c('M45 17 C42 8 50 0 62 -3 C70 4 73 13 70 21 C64 26 50 24 45 17 Z', 'white')}${c('M45 17 C40 6 48 -4 62 -8 C73 0 74 12 70 21 L65 13 L60 21 L55 12 L50 20 Z', 'ink', FLAT)}</g></g></g>`);
-export const STORK_STAND = svg('0 0 130 90', `<g class="sk-stand">${strip('M56 56 L55 86 H61', 'red', 3.6)}
+export const STORK_STAND = svg('0 0 130 90', `<g class="sk-stand">${strip('M56 56 L55 86 H61', 'red', 3.6)}${c('M51 67 H60 V77 H50 Z', 'var(--color, #ee8434)', FLAT)}
   <g class="sk-leg">${strip('M66 56 L66.5 71', 'red', 3.6)}<g class="sk-shin">${strip('M66.5 71 L67 86 H73', 'red', 3.6)}</g></g>
   ${c('M44 50 C32 54 26 62 24 70 L33 67 L34 73 C42 68 48 62 50 56 Z', 'ink')}
-  <g class="sk-neck">${c('M70 50 C84 44 90 28 84 14 L72 16 C74 28 70 36 62 42 Z', 'white')}${c('M69 41 L82 36 L84 27 L73 28 Z', 'var(--color, #ee8434)', FLAT)}${storkHead(79, 15)}</g>
+  <g class="sk-neck">${c('M70 50 C84 44 90 28 84 14 L72 16 C74 28 70 36 62 42 Z', 'white')}${storkHead(79, 15)}</g>
   ${c('M36 56 C36 42 56 34 70 36 C84 40 82 54 70 60 C58 66 40 66 36 56 Z', 'white')}
   ${c('M40 52 C48 40 62 38 70 44 C70 54 60 60 50 60 C44 60 41 57 40 52 Z', 'white')}${c('M40 52 C43 62 52 64 62 59 L54 58 L56 52 L48 55 L47 48 Z', 'ink', FLAT)}</g>`);
 /** The rice field at the end of the sky. */
@@ -157,9 +170,12 @@ export const RICE = svg('0 0 100 70', `${c('M2 50 C2 38 14 36 24 38 C44 30 66 32
   ${[[16, 56], [38, 53], [62, 53], [84, 56]].map(([x, y]) => `${grass(x, y, 0.62)}${dot(x - 13, y - 13, 2.4, 'yellow')}${dot(x, y - 20, 2.4, 'yellow')}${dot(x + 13, y - 13, 2.4, 'yellow')}`).join('')}`);
 
 // The drums, the gong, and the lion (lân). The lion has a jaw, ears, and a beard that move.
-export const DRUM = svg('0 0 100 100', `${c('M8 40 C4 56 5 70 10 80 C30 97 70 97 90 80 C95 70 96 56 92 40 Z', 'var(--drum, #e4573d)')}${strip('M9 58 L22 82 L36 62 L50 88 L64 62 L78 82 L91 58', 'yellow', 5)}
+/** Three legs of wood: a drum stands on the ground. A small picture of the drum has no legs. */
+export const DRUM_LEGS = `<g class="dr-legs">${strip('M50 86 V124', 'brown', 6)}${strip('M24 80 L8 126 M76 80 L92 126', 'wood', 7)}${strip('M17 104 H83', 'wood', 5)}</g>`;
+export const DRUM = svg('0 0 100 100', `${DRUM_LEGS}${c('M8 40 C4 56 5 70 10 80 C30 97 70 97 90 80 C95 70 96 56 92 40 Z', 'var(--drum, #e4573d)')}${strip('M9 58 L22 82 L36 62 L50 88 L64 62 L78 82 L91 58', 'yellow', 5)}
   <g class="dr-face">${disc(50, 38, 43, 'white', { ry: 17 })}${crayon('M22 38 a28 9 0 1 0 56 0 a28 9 0 1 0 -56 0', 'wood', 2.6)}</g>${disc(50, 37, 7, 'var(--drum, #e4573d)', { ...FLAT, ry: 3.6 })}`);
-export const GONG = svg('0 0 100 100', `${strip('M30 6 L50 17 L70 6', 'red', 5)}<g class="dr-face">${disc(50, 56, 40, 'yellow', { step: 9 })}</g>${crayon('M20 56 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0', 'orange', 4)}${crayon('M29 56 a21 21 0 1 0 42 0 a21 21 0 1 0 -42 0', 'red', 3)}${disc(50, 56, 11, 'orange')}`);
+// The gong hangs from a frame of wood, or (over the head of a child) from two long ropes.
+export const GONG = svg('0 0 100 100', `<g class="dr-frame">${strip('M2 -4 V124 M98 -4 V124', 'wood', 6)}${strip('M-6 -4 H106', 'brown', 7)}${strip('M-5 125 H11 M89 125 H105', 'brown', 5)}</g><g class="dr-ropes">${strip('M30 8 V-900 M70 8 V-900', 'red', 3, FLAT)}</g>${strip('M30 -2 V8 L50 17 L70 8 V-2', 'red', 5)}<g class="dr-face">${disc(50, 56, 40, 'yellow', { step: 9 })}</g>${crayon('M20 56 a30 30 0 1 0 60 0 a30 30 0 1 0 -60 0', 'orange', 4)}${crayon('M29 56 a21 21 0 1 0 42 0 a21 21 0 1 0 -42 0', 'red', 3)}${disc(50, 56, 11, 'orange')}`);
 const FLUFF = (list, r, fill) => list.map(([x, y]) => disc(x, y, r, fill, { step: 6 })).join('');
 export const LION = svg('0 0 160 150', `${FLUFF([[26, 44], [15, 72], [20, 101], [134, 44], [145, 72], [140, 101], [48, 20], [112, 20], [80, 10]], 14, 'yellow')}
   <g class="dr-ear dr-ear-l">${c('M42 42 C24 40 14 24 20 14 C34 12 52 22 56 34 Z', 'red')}${f('M42 35 C32 33 26 26 27 21 C36 20 45 26 48 31 Z', 'white')}</g>
@@ -204,6 +220,8 @@ export const CAU = svg('0 0 100 120', `${c('M46 84 C16 68 4 42 10 14 C26 24 44 4
   ${pen('M47 78 C30 58 22 40 16 24 M54 78 C70 58 78 40 84 24 M49 72 C42 46 40 28 40 12 M53 72 C60 46 61 28 60 12', 2.2, 'white')}${c('M24 84 C40 78 60 78 76 84 V97 C60 104 40 104 24 97 Z', 'orange')}${c('M22 98 C40 105 60 105 78 98 V108 C60 117 40 117 22 108 Z', 'brown')}`);
 
 /** The tall coconut tree that holds the rope. The box is 0 0 80 320. */
+/** The post for one end of the rope. */
+export const POST = svg('0 0 60 400', `${c('M16 6 C22 0 38 0 44 6 L46 400 H14 Z', 'wood')}${disc(30, 7, 14, 'straw', { ry: 5 })}${crayon('M22 40 V110 M36 60 V150 M25 150 V230 M37 210 V300 M23 270 V360', 'brown', 3)}${strip('M12 24 L48 21 M12 31 L48 28', 'orange', 5)}`, 'aria-hidden="true" preserveAspectRatio="xMidYMin slice"');
 export const TALL_PALM = svg('0 0 80 320', `${c('M34 320 C30 230 32 150 44 74 L56 76 C46 150 46 230 54 320 Z', 'brown')}${pen('M36 290 q9 5 17 0 M35 250 q8 5 14 0 M36 210 q7 5 13 0 M38 170 q6 5 12 0 M41 130 q6 4 11 0 M45 98 q5 4 9 0', 3, 'wood')}
   ${c('M50 74 C30 46 8 52 -6 82 C16 66 34 68 50 82 Z', 'green')}${c('M50 74 C74 46 86 60 90 90 C76 68 64 68 50 82 Z', 'green')}${c('M50 74 C38 30 16 26 -4 38 C20 42 36 54 48 80 Z', 'leaf')}${c('M50 74 C58 30 74 24 90 34 C72 42 62 54 52 80 Z', 'leaf')}${c('M50 76 C38 40 40 18 48 2 C60 24 62 46 54 78 Z', 'green')}${disc(42, 83, 8, 'wood')}${disc(58, 85, 8, 'brown')}`);
 

@@ -164,7 +164,8 @@ test('cards: whole games come to an end', () => {
   }
 });
 
-test('fish: each animal has a picture', () => {
+test('fish: each animal has a picture, and no animal of the sea is in the pond', () => {
+  for (const a of ['whale', 'octopus', 'penguin', 'dolphin', 'shark']) assert.ok(!fish.ANIMALS.includes(a), a);
   for (const a of fish.ANIMALS) assert.ok(images[a] && vi[`pic.${a}`] && en[`pic.${a}`], a);
   assert.ok(fish.ANIMALS.length >= fish.LEVELS[3].kinds);
 });

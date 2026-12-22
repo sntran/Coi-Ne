@@ -1,10 +1,10 @@
-// Folk game 9: Tập tầm vông. Sỏi hides a candy. The child finds it.
+// Folk game 9: Tập tầm vông. Na hides a candy in one hand. The child finds it.
 
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
-import { mascot, setExpression, handMarkup } from '../core/mascot.js';
+import { kidBust, handMarkup, NA } from '../core/kids.js';
 import { picture } from '../core/images.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
@@ -13,14 +13,18 @@ import { makeRound, isCorrect } from '../logic/taptamvong.js';
 const STORY = [
   { scene: 'village', key: 'story.taptamvong.1' },
   { scene: 'taptamvong', key: 'story.taptamvong.2' },
-  { scene: 'soi', key: 'story.taptamvong.3' },
+  { scene: 'taptamvong', key: 'story.taptamvong.3' },
 ];
 
+// A rice bowl (chén) that stands upside down: the foot of the bowl is at the top.
 const CUP = `<svg viewBox="0 0 100 90" aria-hidden="true">
-  <path d="M8 78 Q8 16 50 16 Q92 16 92 78 Z" fill="#8ad6fb" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M4 78 H96 V86 H4 Z" fill="#fff" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
-  <path d="M22 50 Q50 40 78 50" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-  <rect x="40" y="6" width="20" height="12" rx="4" fill="#fff" stroke="#4f3540" stroke-width="4"/></svg>`;
+  <path d="M35 26 V16 H65 V26 Z" fill="#fff" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M4 82 C4 50 14 28 34 25 H66 C86 28 96 50 96 82 Z" fill="#fff" stroke="#4f3540" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M5.6 68 Q50 76 94.4 68 M7.6 59 Q50 66 92.4 59" fill="none" stroke="#5b9bd8" stroke-width="4" stroke-linecap="round"/>
+  <path d="M34 40 q4 -8 8 0 q-4 6 -8 0 M58 40 q4 -8 8 0 q-4 6 -8 0 M46 34 q4 -8 8 0 q-4 6 -8 0" fill="#5b9bd8"/>
+  <path d="M3 82 H97" stroke="#4f3540" stroke-width="6" stroke-linecap="round"/></svg>`;
+// The faces of Na.
+const MOODS = { happy: 'happy', curious: 'smile', thinking: 'wait' };
 
 export function mount(screen) {
   const level = gameLevel('taptamvong');
@@ -30,10 +34,12 @@ export function mount(screen) {
   let items = [];
   let accepting = false;
 
-  const soi = mascot('happy', 'ttv-soi');
+  const na = el('div', { class: 'ttv-kid' });
+  const showMood = (name) => { na.innerHTML = kidBust({ ...NA, mood: MOODS[name] }); };
+  showMood('happy');
   const table = el('div', { class: 'ttv-table' });
   const rhyme = el('div', { class: 'rhyme-text', attrs: { lang: 'vi' } });
-  const layout = el('div', { class: 'ttv-layout' }, [soi, rhyme, table]);
+  const layout = el('div', { class: 'ttv-layout' }, [na, rhyme, table]);
 
   function place(item, slot) {
     item.dataset.slot = String(slot);
@@ -98,10 +104,10 @@ export function mount(screen) {
     round = makeRound(level, Math.random, gameStep('taptamvong'));
     accepting = false;
     build();
-    setExpression(soi, 'happy');
+    showMood('happy');
     const candyItem = items[round.start];
     if (!round.showStart) {
-      // Level 1: the candy is in front of Sỏi. Then Sỏi hides the hands.
+      // Level 1: the candy is in front of Na. Then Na closes the hands.
       table.classList.add('show-candy');
       await speak('taptamvong.show');
       if (!alive) return;
@@ -119,11 +125,11 @@ export function mount(screen) {
       await wait(500);
       open(candyItem, false);
       await wait(500);
-      setExpression(soi, 'curious');
+      showMood('curious');
       await sing(swapAll);
     }
     if (!alive) return;
-    setExpression(soi, 'thinking');
+    showMood('thinking');
     accepting = true;
     screen.say(round.cups ? 'taptamvong.askCup' : 'taptamvong.askHand');
   }
@@ -138,13 +144,13 @@ export function mount(screen) {
     await wait(400);
     let result;
     if (correct) {
-      setExpression(soi, 'happy');
+      showMood('happy');
       result = await answer('taptamvong', true, item, ['taptamvong.found']);
     } else {
       const right = items.find((it) => it.dataset.hasCandy === 'true');
       await wait(300);
       open(right, true);
-      setExpression(soi, 'curious');
+      showMood('curious');
       await speak('taptamvong.here');
       result = await answer('taptamvong', false, item);
     }

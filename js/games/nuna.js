@@ -13,8 +13,8 @@ import { songWords, makeGame, tapLeg } from '../logic/nuna.js';
 const INK = LINE;
 const LINE_KEYS = Array.from({ length: 10 }, (_, i) => `dongdao.nuna.${i + 1}`);
 const STORY = [
-  { scene: 'village', key: 'story.nuna.1' },
-  { scene: 'nuna', key: 'story.nuna.2' },
+  { scene: 'nuna', key: 'story.nuna.1' },
+  { scene: 'nunaSing', key: 'story.nuna.2' },
   { scene: 'soi', key: 'story.nuna.3' },
 ];
 const KIDS = [

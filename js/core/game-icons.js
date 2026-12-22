@@ -2,7 +2,7 @@
 // Each button is an uneven piece of paper with a picture on it. The pictures have no text.
 
 import { PAPER, cut, disc, strip, crayon } from './paper.js';
-import { pen, put, dot, starPath, fruitAt, boat, STORK_STAND, DRUM, BASKET, ENGINE, CAU, kitePaper, bird } from './paper-art.js';
+import { pen, put, dot, starPath, fruitAt, boat, STORK_STAND, DRUM, DRUM_LEGS, BASKET, ENGINE, CAU, kitePaper, bird } from './paper-art.js';
 import { childFigure, childHead } from './puppet.js';
 
 const FLAT = { flat: true };
@@ -18,7 +18,7 @@ const magnifier = (x, y, r) => `${strip(`M${x + r * 0.75} ${y + r * 0.75} L${x +
 const note = (x, y, k, fill) => put(`${strip('M5 0 V-26 Q14 -24 17 -14', fill, 4.4)}${disc(0, 2, 6.4, fill, { ry: 5 })}`, x, y, k);
 
 // Each picture: the color of its paper, and the drawing in a box of 72 x 72.
-const ART = {
+export const ART = {
   coloring: ['yellow', `${c('M10 38 C8 14 26 5 44 9 C62 13 66 31 58 39 C52 45 46 39 42 45 C38 53 44 59 34 61 C20 63 12 53 10 38 Z', 'wood')}${bead(24, 27, 5, 'red')}${bead(39, 20, 5, 'white')}${bead(52, 28, 4.6, 'sea')}${bead(23, 43, 5, 'green')}${c('M65 4 L72 9 L52 50 L44 56 L45 46 Z', 'purple')}${crayon('M42 64 q6 -6 12 0 t12 -2', 'red', 4)}`],
   numbers: ['mist', `${strip('M18 14 C26 5 43 8 40 21 C38 28 32 30 27 31 C40 31 45 42 38 50 C32 57 20 55 15 47', 'red', 8.5)}${bead(57, 14, 7, 'yellow')}${bead(60, 35, 7, 'sea')}${bead(56, 56, 7, 'green')}`],
   share: ['blue', `${childHead({ x: 19, y: 22, r: 14, look: 'na' })}${childHead({ x: 55, y: 22, r: 14 })}${disc(19, 56, 17, 'white', { ry: 8 })}${disc(54, 56, 17, 'white', { ry: 8 })}${[13, 24, 48, 59].map((x) => bead(x, 52, 5.4, 'orange')).join('')}`],
@@ -44,16 +44,16 @@ const ART = {
   stork: ['leaf', `${c('M-4 58 Q36 50 76 58 V74 H-4 Z', 'blue')}${inside(STORK_STAND, 4, 4, 0.64)}${put(crayon('M0 0 l-5 -14 M4 0 l1 -18 M8 0 l6 -13', 'green', 3.6), 58, 62)}`],
   rope: ['mist', `${crayon('M4 36 Q0 74 36 73 Q72 74 68 36', 'sea', 4.6)}${child('jump', 'na', 36, 41, 0.34)}${c('M0 26 H8 V42 H0 Z M64 26 H72 V42 H64 Z', 'red')}`],
   train: ['mist', `${crayon('M-2 58 H74', 'brown', 4)}${inside(ENGINE, 2, 10, 0.69)}${disc(14, 6, 5, 'white')}${disc(27, -1, 6.5, 'white')}`],
-  drum: ['pink', `${inside(DRUM, 5, 10, 0.62)}${strip('M40 32 L66 4 M30 32 L52 -2', 'brown', 5.4)}`],
-  fruit: ['leaf', `${fruitAt('mango', 3, -4, 0.52, -8)}${fruitAt('strawberry', 40, 4, 0.44, 8)}<g style="--color:${PAPER.red}">${inside(BASKET, 2, 34, 0.57)}</g>`],
+  drum: ['pink', `${inside(DRUM.replace(DRUM_LEGS, ''), 5, 10, 0.62)}${strip('M40 32 L66 4 M30 32 L52 -2', 'brown', 5.4)}`],
+  fruit: ['leaf', `${fruitAt('mango', 3, -4, 0.52, -8)}${fruitAt('chomchom', 37, 1, 0.5, 8)}<g style="--color:${PAPER.red}">${inside(BASKET, 2, 34, 0.57)}</g>`],
   kite: ['blue', put(kitePaper(), 4, -2, 0.53, 6)],
   cau: ['orange', inside(CAU, 7, -2, 0.62)],
   oanquan: ['leaf', `${c('M18 16 H54 C76 16 76 56 54 56 H18 C-4 56 -4 16 18 16 Z', 'wood')}${crayon('M18 18 V54 M36 18 V54 M54 18 V54 M18 36 H54', 'brown', 3)}${bead(8, 36, 5.4, 'stone')}${bead(64, 36, 5.4, 'stone')}${[[27, 27], [45, 27], [24, 46], [31, 45], [45, 46]].map(([x, y]) => bead(x, y, 3, 'white')).join('')}`],
-  taptamvong: ['mist', `${fist(19, 44, 0.74)}${fist(53, 44, 0.74, -1)}${c(starPath(36, 14, 13), 'yellow')}`],
+  taptamvong: ['mist', `${fist(19, 44, 0.74)}${fist(53, 44, 0.74, -1)}${c('M25 14 L10 4 L14 14 L10 25 Z M47 14 L62 4 L58 14 L62 25 Z', 'orange')}${disc(36, 14, 12.5, 'red')}${crayon('M29 7 q7 7 0 14 M37 4 q7 10 0 20', 'white', 3)}`],
   oantuti: ['yellow', `${disc(18, 52, 17, 'stone', { ry: 14 })}${crayon('M9 50 q6 -7 13 -4', 'pale', 3.4)}${sheet(53, 50, 32, 34, 'white', 8)}${crayon('M42 44 L62 47 M41 52 L61 55 M40 60 L55 62', 'pale', 3)}${strip('M26 2 L46 24 M46 2 L26 24', 'purple', 5.4)}${strip('M18.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M43.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0', 'red', 4)}`],
   choichuyen: ['blue', `${strip('M4 58 L40 46 M12 66 L58 56 M32 64 L68 46 M22 50 L54 66', 'straw', 5.4)}${bead(36, 17, 13, 'red')}${crayon('M28 14 q8 -8 16 0', 'pink', 3)}${pen('M36 34 v7 M22 28 l-4 5 M50 28 l4 5', 3)}`],
   chichi: ['blue', `${put(c('M-20 42 V-4 C-20 -14 -9 -14 -9 -4 V8 V-14 C-9 -25 3 -25 3 -14 V8 V-12 C3 -22 14 -22 14 -12 V10 V-2 C14 -11 25 -11 25 -2 V24 C25 40 14 44 8 44 Z M-20 14 C-30 10 -36 20 -28 28 L-14 40 Z', 'skin'), 28, 24, 0.94)}${crayon('M20 52 q10 -10 20 -4', 'tan', 3)}${put(`${c('M-13 -34 H13 V-14 H-13 Z', 'red')}${c('M-9 -18 H9 V-6 C9 -1 5 1 4 1 V16 C4 22 -4 22 -4 16 V1 C-7 1 -9 -2 -9 -6 Z', 'tan')}`, 50, 34, 1, 38)}`],
-  nuna: ['leaf', `${childHead({ x: 18, y: 15, r: 13, look: 'na' })}${childHead({ x: 54, y: 15, r: 13, look: 'mi' })}${c('M6 28 H30 V44 H6 Z', 'red')}${c('M42 28 H66 V44 H42 Z', 'orange')}${[11, 25, 47, 61].map((x, i) => `${c(`M${x - 5} 42 H${x + 5} V${i === 2 ? 54 : 64} H${x - 5} Z`, 'sea')}${i === 2 ? '' : disc(x, 67, 5.4, 'skin', { ry: 4 })}`).join('')}`],
+  nuna: ['leaf', `${c('M8 30 H64 L74 72 H-2 Z', 'orange')}${crayon('M8 42 H65 M5 54 H68 M2 66 H71', 'yellow', 3)}${child('lap', 'na', 20, 37, 0.33)}${child('lap', 'mi', 52, 37, 0.33)}`],
   loco: ['mist', `${c('M24 50 H48 V72 H24 Z', 'white')}${c('M24 28 H48 V50 H24 Z', 'yellow')}${c('M12 6 H36 V28 H12 Z', 'pink')}${c('M36 6 H60 V28 H36 Z', 'white')}${crayon('M33 57 q4 -3 4 1 V66', 'ink', 3.4)}${disc(36, 39, 6, 'stone', { ry: 5 })}${pen('M58 62 q8 -4 6 -14 M64 48 l-5 4 M64 48 l4 5', 3)}`],
   bitmat: ['purple', `${childHead({ x: 34, y: 38, r: 27, look: 'ti', mood: 'open' })}${c('M6 34 L62 33 V45 L6 46 Z', 'red')}${c('M60 34 L74 26 L71 38 L75 48 L61 44 Z', 'red')}${crayon('M14 40 H52', 'pink', 3)}`],
   rongran: ['yellow', `${[[62, 32, 'red', 'ti'], [44, 40, 'green', 'na'], [26, 34, 'purple', 'mi'], [9, 41, 'sea', 'ti']].map(([x, y, fill, look]) => `${c(`M${x - 9} ${y + 6} H${x + 9} V${y + 25} H${x - 9} Z`, fill)}${childHead({ x, y, r: 10.5, look })}`).join('')}${crayon('M4 16 q9 -10 18 0 t18 0 t18 -2', 'orange', 5)}`],

@@ -9,23 +9,42 @@ export const FIGURE_WIDE_BOX = '-26 0 172 206';
 
 const FLAT = { flat: true };
 
-// Three children: Tí, Na, and Mi. Each has its own hair and clothes.
-const LOOKS = {
-  ti: { shirt: 'yellow', trim: 'orange', pants: 'sea', shoe: 'red', scarf: 'red' },
-  na: { shirt: 'red', trim: 'pink', pants: 'purple', shoe: 'yellow', scarf: 'sea' },
-  mi: { shirt: 'green', trim: 'leaf', pants: 'orange', shoe: 'purple', scarf: 'red' },
+// Three children: Tí, Na, and Mi. Each has its own hair and clothes. The clothes go together: a child that runs and
+// jumps has a T-shirt and shorts. The other people are for the picture stories. The checked scarf (khăn rằn) goes
+// with long clothes only.
+export const LOOKS = {
+  ti: { hair: 'ti', shirt: 'yellow', trim: 'orange', pants: 'sea', shoe: 'red' },
+  na: { hair: 'na', shirt: 'red', trim: 'pink', pants: 'purple', shoe: 'yellow' },
+  mi: { hair: 'mi', shirt: 'green', trim: 'leaf', pants: 'orange', shoe: 'purple' },
+  // New clothes for Tết: áo dài and long trousers.
+  tiTet: { hair: 'ti', shirt: 'sea', trim: 'yellow', pants: 'white', shoe: 'brown', long: true, dress: true },
+  naTet: { hair: 'na', shirt: 'red', trim: 'yellow', pants: 'white', shoe: 'brown', long: true, dress: true },
+  // Grandmother (bà), and the old doctor (thầy thuốc) of Rồng rắn lên mây: áo bà ba and long trousers.
+  ba: { hair: 'ba', shirt: 'purple', trim: 'pale', pants: 'ink', shoe: 'brown', long: true, buttons: true, scarf: 'red' },
+  thay: { hair: 'thay', shirt: 'brown', trim: 'straw', pants: 'ink', shoe: 'wood', long: true, buttons: true },
 };
-export const KIDS = Object.freeze(Object.keys(LOOKS));
+export const KIDS = Object.freeze(['ti', 'na', 'mi']);
+export const PEOPLE = Object.freeze(Object.keys(LOOKS));
 
 const HAIR_BACK = {
   ti: '',
-  na: `${disc(-21, -19, 9.5, 'ink')}${disc(21, -20, 9.5, 'ink')}${disc(-15, -14, 3.4, 'yellow', FLAT)}${disc(15, -15, 3.4, 'yellow', FLAT)}`,
+  na: '',
   mi: cut('M-29 20 C-33 -14 -22 -31 0 -31 C22 -31 33 -14 29 20 C22 25 14 24 10 20 L-10 20 C-14 24 -22 25 -29 20 Z', 'ink'),
+  ba: disc(0, -31, 10, 'pale'),
+  thay: '',
+};
+// The loose hair: [x, y, drawing]. It has its own joint, so it moves a little later than the head.
+const bun = (side) => `${disc(side * 6, -5.5, 9.5, 'ink')}${disc(side * 0.5, -0.5, 3.4, 'yellow', FLAT)}`;
+const HAIR_LOOSE = {
+  ti: [[4, -27, cut('M-6 3 C-5 -8 3 -12 11 -9 C7 -8 5 -5 6 3 Z', 'ink')]],
+  na: [[-15, -14, bun(-1)], [15, -14, bun(1)]],
 };
 const HAIR_FRONT = {
-  ti: cut('M-27 -1 C-30 -20 -18 -31 -2 -30 C1 -36 8 -37 13 -34 C10 -33 9 -31 9 -29 C22 -26 30 -14 26.5 -1 C24 -7 21 -11 17 -13 C8 -8 -2 -9 -9 -15 C-13 -9 -21 -7 -27 -1 Z', 'ink', FLAT),
+  ti: cut('M-27 -1 C-30 -20 -18 -31 -2 -30 L9 -29 C22 -26 30 -14 26.5 -1 C24 -7 21 -11 17 -13 C8 -8 -2 -9 -9 -15 C-13 -9 -21 -7 -27 -1 Z', 'ink', FLAT),
   na: cut('M-27 2 C-31 -18 -18 -30 0 -30 C18 -30 31 -18 27 2 C24 -8 18 -15 2 -17 C-10 -16 -22 -11 -27 2 Z', 'ink', FLAT),
   mi: cut('M-27 4 C-31 -18 -18 -30 0 -30 C18 -30 31 -18 27 4 C26 -3 24 -7 22 -9 L-22 -8 C-24 -6 -26 -2 -27 4 Z', 'ink', FLAT),
+  ba: cut('M-27 3 C-31 -18 -18 -30 0 -30 C18 -30 31 -18 27 3 C24 -10 14 -17 0 -18 C-14 -17 -24 -10 -27 3 Z', 'pale', FLAT),
+  thay: `${cut('M-27 4 C-29 -8 -25 -16 -20 -18 L-21 -4 Z M27 4 C29 -8 25 -16 20 -18 L21 -4 Z', 'white', FLAT)}${cut('M-46 -13 C-30 -20 -14 -34 0 -48 C14 -34 30 -20 46 -13 C22 -7 -22 -7 -46 -13 Z', 'straw')}${crayon('M0 -45 L-15 -12 M0 -45 L15 -12 M-22 -27 Q0 -21 22 -27', 'wood', 1.8)}`,
 };
 
 /** Crayon lines on the hair. */
@@ -33,7 +52,11 @@ const HAIR_LINES = {
   ti: crayon('M-19 -12 Q-16 -22 -6 -25 M-10 -17 Q-5 -23 4 -25', 'stone', 1.8, 0.3),
   na: crayon('M-20 -9 Q-14 -21 -3 -25 M20 -9 Q15 -20 7 -24', 'stone', 1.8, 0.3),
   mi: crayon('M-14 -12 V-24 M-5 -11 V-27 M5 -11 V-27 M14 -12 V-24', 'stone', 1.8, 0.3),
+  ba: crayon('M-19 -10 Q-14 -21 -3 -25 M19 -10 Q14 -21 5 -25', 'white', 1.8, 0.3),
+  thay: '',
 };
+/** The beard of the old doctor. */
+const BEARD = { thay: cut('M-14 9 C-8 6 -4 7 0 8.6 C4 7 8 6 14 9 C13 22 7 34 0 38 C-7 34 -13 22 -14 9 Z', 'white') };
 
 const eyes = `<g class="pp-eyes"><ellipse cx="-9.5" cy="2" rx="2.7" ry="3.5" fill="${PAPER.ink}"/><ellipse cx="9.5" cy="2" rx="2.7" ry="3.5" fill="${PAPER.ink}"/></g>`;
 const MOUTHS = {
@@ -43,45 +66,54 @@ const MOUTHS = {
   open: `<path d="M-6.5 10 Q0 11.6 6.5 10 Q6 18.6 0 18.6 Q-6 18.6 -6.5 10 Z" fill="${PAPER.ink}"/><path d="M-3.8 16.6 Q0 13.4 3.8 16.6 Q2 18.6 0 18.6 Q-2 18.6 -3.8 16.6 Z" fill="${PAPER.red}"/>`,
 };
 
-const head = (look, mood) => `${HAIR_BACK[look]}${disc(-26, 3, 5, 'skin')}${disc(26, 3, 5, 'skin')}
+const headOf = (look, mood) => `${HAIR_BACK[look]}${disc(-26, 3, 5, 'skin')}${disc(26, 3, 5, 'skin')}
   ${cut('M-26 -2 C-26 -20 -14 -27 0 -27 C14 -27 26 -20 26 -2 C26 15 14 25 0 25 C-14 25 -26 15 -26 -2 Z', 'skin')}
   ${HAIR_FRONT[look]}${HAIR_LINES[look]}${scribble(-17, 10, 5, 3.6, 'tan', { width: 2, gap: 2.2 })}${scribble(17, 10, 5, 3.6, 'tan', { width: 2, gap: 2.2 })}
-  <path d="M-1.8 6.8 Q0 8.6 1.8 6.8" fill="none" stroke="${PAPER.tan}" stroke-width="2" stroke-linecap="round"/>${eyes}<g class="pp-mouth">${MOUTHS[mood] || MOUTHS.smile}</g>`;
+  <path d="M-1.8 6.8 Q0 8.6 1.8 6.8" fill="none" stroke="${PAPER.tan}" stroke-width="2" stroke-linecap="round"/>${BEARD[look] || ''}${eyes}<g class="pp-mouth">${MOUTHS[mood] || MOUTHS.smile}</g>`;
 
 // Each part hangs down from its joint at (0, 0).
 const torso = (c) => `${cut('M-13 -52 C-19 -51 -21 -46 -20.5 -38 L-18.5 1 C-18 5 18 5 18.5 1 L20.5 -38 C21 -46 19 -51 13 -52 C6 -49 -6 -49 -13 -52 Z', c.shirt)}
-  ${crayon('M-16 -12 H16.5 M-16.5 -21 H16.5', c.trim, 4.6, 0.5)}`;
-const pelvis = (c) => cut('M-18 -6 L18 -6 L19 8 C10 12 -10 12 -19 8 Z', c.pants);
-const thigh = (c) => `${cut('M-6.6 -3 C-7 10 -6 20 -5.2 27 C-3.5 31 3.5 31 5.2 27 C6 20 7 10 6.6 -3 Z', 'skin')}${cut('M-9.4 -4 C-10 4 -9.6 10 -9 15 L9 14 C9.6 9 10 4 9.4 -4 Z', c.pants, FLAT)}`;
-const shin = () => cut('M-5.2 -2 C-6.4 6 -5.6 15 -4 25 L4 25 C5.6 15 6.4 6 5.2 -2 C3 -5 -3 -5 -5.2 -2 Z', 'skin', FLAT);
+  ${c.long ? crayon(c.buttons ? 'M0 -44 V-2 M-3 -36 H3 M-3 -26 H3 M-3 -16 H3 M-3 -6 H3' : 'M0 -50 Q9 -44 15 -36', c.trim, 2.2, 0.3) : crayon('M-16 -12 H16.5 M-16.5 -21 H16.5', c.trim, 4.6, 0.5)}`;
+/** The shorts or the trousers. An áo dài has two long panels over them. */
+const pelvis = (c) => (c.dress ? cut('M-18.5 -6 L18.5 -6 L22 36 C10 40 -10 40 -22 36 Z', c.shirt) : cut('M-18 -6 L18 -6 L19 8 C10 12 -10 12 -19 8 Z', c.pants));
+const thigh = (c) => (c.long ? cut('M-9 -4 C-9.6 8 -9 20 -8 28 C-5 32 5 32 8 28 C9 20 9.6 8 9 -4 Z', c.pants)
+  : `${cut('M-6.6 -3 C-7 10 -6 20 -5.2 27 C-3.5 31 3.5 31 5.2 27 C6 20 7 10 6.6 -3 Z', 'skin')}${cut('M-9.4 -4 C-10 4 -9.6 10 -9 15 L9 14 C9.6 9 10 4 9.4 -4 Z', c.pants, FLAT)}`);
+const shin = (c) => (c.long ? cut('M-8 -2 C-8.6 6 -8.4 14 -8 22 L8 22 C8.4 14 8.6 6 8 -2 C5 -6 -5 -6 -8 -2 Z', c.pants, FLAT)
+  : cut('M-5.2 -2 C-6.4 6 -5.6 15 -4 25 L4 25 C5.6 15 6.4 6 5.2 -2 C3 -5 -3 -5 -5.2 -2 Z', 'skin', FLAT));
 const foot = (c, side) => cut(side < 0 ? 'M5 -6 C6 0 6 4 4 6 L-13 6 C-17 5 -16 -1 -11 -2 C-8 -3 -6 -5 -5 -7 Z' : 'M-5 -6 C-6 0 -6 4 -4 6 L13 6 C17 5 16 -1 11 -2 C8 -3 6 -5 5 -7 Z', c.shoe);
-const arm = (c) => `${cut('M-5.4 -2 C-5.8 10 -5 20 -4.4 27 C-3 30.5 3 30.5 4.4 27 C5 20 5.8 10 5.4 -2 Z', 'skin')}${cut('M-7.4 -3 C-8.6 4 -8.2 9 -7.6 14 L7.6 13 C8.2 8 8.6 4 7.4 -3 C5 -8 -5 -8 -7.4 -3 Z', c.shirt, FLAT)}`;
-const forearm = () => cut('M-4.4 -1.5 C-5.4 6 -4.6 16 -3.4 27 L3.4 27 C4.6 16 5.4 6 4.4 -1.5 C3 -4.6 -3 -4.6 -4.4 -1.5 Z', 'skin', FLAT);
+const arm = (c) => (c.long ? cut('M-7 -3 C-8 8 -7 20 -6 28 C-4 32 4 32 6 28 C7 20 8 8 7 -3 C5 -8 -5 -8 -7 -3 Z', c.shirt)
+  : `${cut('M-5.4 -2 C-5.8 10 -5 20 -4.4 27 C-3 30.5 3 30.5 4.4 27 C5 20 5.8 10 5.4 -2 Z', 'skin')}${cut('M-7.4 -3 C-8.6 4 -8.2 9 -7.6 14 L7.6 13 C8.2 8 8.6 4 7.4 -3 C5 -8 -5 -8 -7.4 -3 Z', c.shirt, FLAT)}`);
+const forearm = (c) => `${cut('M-4.4 -1.5 C-5.4 6 -4.6 16 -3.4 27 L3.4 27 C4.6 16 5.4 6 4.4 -1.5 C3 -4.6 -3 -4.6 -4.4 -1.5 Z', 'skin', FLAT)}${c.long ? cut('M-6 -1.5 C-6.6 6 -6.6 14 -6.8 21 L6.8 21 C6.6 14 6.6 6 6 -1.5 C4 -5.4 -4 -5.4 -6 -1.5 Z', c.shirt, FLAT) : ''}`;
 const hand = (side) => cut(side < 0 ? 'M-3.6 -3 C-6.4 1 -6.6 8 -3 11.4 C1 13.6 5 10.6 5.4 5.6 C8 6 9.4 3.4 7.8 1.6 C6.4 0 5 -1.6 3.6 -3 Z' : 'M3.6 -3 C6.4 1 6.6 8 3 11.4 C-1 13.6 -5 10.6 -5.4 5.6 C-8 6 -9.4 3.4 -7.8 1.6 C-6.4 0 -5 -1.6 -3.6 -3 Z', 'skin');
-/** The lines of the checked scarf (khăn rằn). */
-const lines = (d, color) => crayon(d, color, 1.9, 0.2);
-const scarf = (c) => `${cut('M-13 -5 C-6 1 6 1 13 -5 L15 2 C7 9 -7 9 -15 2 Z', 'white')}${lines('M-9 -2 L-10.5 4 M-3 0 L-3.6 6 M3 0 L3.6 6 M9 -2 L10.5 4 M-13 -1.4 Q0 7 13 -1.4', c.scarf)}`;
-const tail = (c) => `${cut('M-3.6 -2 L-4.6 22 L4.6 23 L3.6 -2 Z', 'white')}${lines('M-4 5 L4 5.6 M-4.3 11 L4.2 11.6 M-4.5 17 L4.4 17.6', c.scarf)}`;
+/** The neck and the collar, or the checked scarf (khăn rằn) of a person with long clothes. */
+const neck = (c) => (c.scarf
+  ? `${cut('M-13 -5 C-6 1 6 1 13 -5 L15 2 C7 9 -7 9 -15 2 Z', 'white')}${cut('M4 3 L3.4 27 L12.6 28 L11.6 2 Z', 'white')}${crayon('M-9 -2 L-10.5 4 M-3 0 L-3.6 6 M3 0 L3.6 6 M9 -2 L10.5 4 M-13 -1.4 Q0 7 13 -1.4 M4 10 L12.2 10.6 M3.7 16 L12.4 16.6 M3.5 22 L12.6 22.6', c.scarf, 1.9, 0.2)}`
+  : `${cut('M-6 -8 L6 -8 L8.4 3 C4 8.6 -4 8.6 -8.4 3 Z', 'skin', FLAT)}${crayon('M-10.4 0.6 Q-7 8 0 8.4 Q7 8 10.4 0.6', c.trim, 3.4, 0.3)}`);
 
 // From the back to the front. The hands are last, so that they can lie on the head and on the body.
-const ORDER = ['thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'pelvis', 'torso', 'armL', 'armR', 'foreL', 'foreR', 'scarf', 'tail', 'head', 'handL', 'handR'];
+const ORDER = ['thighL', 'thighR', 'shinL', 'shinR', 'footL', 'footR', 'pelvis', 'torso', 'armL', 'armR', 'foreL', 'foreR', 'neck', 'hairL', 'hairR', 'head', 'handL', 'handR'];
 
+const loose = (i) => (c) => HAIR_LOOSE[c.hair]?.[i]?.[2] || '';
 const DRAW = {
   thighL: thigh, thighR: thigh, shinL: shin, shinR: shin, footL: (c) => foot(c, -1), footR: (c) => foot(c, 1),
-  pelvis, torso, armL: arm, armR: arm, foreL: forearm, foreR: forearm, scarf, tail, handL: () => hand(-1), handR: () => hand(1),
+  pelvis, torso, armL: arm, armR: arm, foreL: forearm, foreR: forearm, neck, hairL: loose(0), hairR: loose(1), handL: () => hand(-1), handR: () => hand(1),
 };
 
 /** The place of each part, as the text of a transform. */
-function places(s, air = false) {
+function places(s, look, air = false) {
   const j = joints(s);
   const put = (p, turn, size = '') => `translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${turn.toFixed(2)})${size}`;
-  const low = { x: j.neck.x, y: j.neck.y + 1 };
+  const head = put(j.head, s.lean + s.head);
+  // The loose hair goes with the head, and it turns a little more.
+  const hair = (i) => {
+    const at = HAIR_LOOSE[LOOKS[look].hair]?.[i];
+    return at ? `${head} translate(${at[0]} ${at[1]}) rotate(${(s.tail * 0.5).toFixed(2)})` : head;
+  };
   // The feet stand flat. In the air, the toes point down.
   const toe = air ? 26 : 0;
   return {
     pelvis: put(j.hip, s.lean), torso: put(j.hip, s.lean, ` scale(${(1 + 0.12 * s.fold).toFixed(3)} ${j.k.toFixed(3)})`),
-    scarf: put(low, s.lean), tail: put({ x: low.x + 8, y: low.y + 3 }, s.lean + s.tail),
-    head: put(j.head, s.lean + s.head),
+    neck: put({ x: j.neck.x, y: j.neck.y + 1 }, s.lean), head, hairL: hair(0), hairR: hair(1),
     armL: put(j.shoulderL, s.armL), armR: put(j.shoulderR, s.armR), foreL: put(j.elbowL, s.foreL), foreR: put(j.elbowR, s.foreR),
     handL: put(j.handL, s.foreL + s.palmL), handR: put(j.handR, s.foreR - s.palmR),
     thighL: put(j.hipL, s.thighL), thighR: put(j.hipR, s.thighR), shinL: put(j.kneeL, s.shinL), shinR: put(j.kneeR, s.shinR),
@@ -91,21 +123,21 @@ function places(s, air = false) {
 
 /** The picture of a child from the angles of its joints, as SVG content. */
 export function stateFigure(state, look = 'ti', mood = 'smile') {
-  const c = LOOKS[look] || LOOKS.ti;
-  const at = places(state);
-  return `<g class="bp-child">${ORDER.map((part) => `<g data-part-of="${part}" transform="${at[part]}">${part === 'head' ? head(look, mood) : DRAW[part](c)}</g>`).join('')}</g>`;
+  const c = LOOKS[look];
+  const at = places(state, look);
+  return `<g class="bp-child">${ORDER.map((part) => `<g data-part-of="${part}" transform="${at[part]}">${part === 'head' ? headOf(c.hair, mood) : DRAW[part](c)}</g>`).join('')}</g>`;
 }
 
 /**
  * The picture of a child in a pose, as SVG content.
  * @param {string} pose a name from POSES: down, up, out, head, hips, oneUp, knees, leg, ...
- * @param {'ti'|'na'} look which child
+ * @param {string} look a name from PEOPLE
  */
 export const childFigure = (pose = 'down', look = 'ti') => stateFigure({ ...solve(pose), tail: 0 }, look, POSES[pose]?.mood);
 
 /** The head of a child, for small pictures. (x, y): the middle of the head; r: half of its width. */
 export const childHead = ({ x = 0, y = 0, r = 26, look = 'ti', mood = 'smile', turn = 0 } = {}) => (
-  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${(r / 26).toFixed(3)})">${head(look, mood)}</g>`);
+  `<g transform="translate(${x} ${y}) rotate(${turn}) scale(${(r / 26).toFixed(3)})">${(HAIR_LOOSE[LOOKS[look].hair] || []).map(([hx, hy, body]) => `<g transform="translate(${hx} ${hy})">${body}</g>`).join('')}${headOf(LOOKS[look].hair, mood)}</g>`);
 
 // The places of the parts of the body that the child names: [part of the puppet, x, y, radius].
 const SPOTS = {
@@ -162,7 +194,7 @@ export function puppet({ look = 'ti', box = FIGURE_BOX, pose = 'down' } = {}) {
   let drawnAt = 0;
   const drawn = {};
   function draw(air) {
-    const at = places(state.now, air);
+    const at = places(state.now, look, air);
     for (const name of ORDER) {
       if (drawn[name] === at[name]) continue;
       drawn[name] = at[name];

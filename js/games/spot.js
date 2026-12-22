@@ -7,13 +7,16 @@ import { sfx } from '../core/sound.js';
 import { el, answer, wait, reloadGame } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { gameLevel } from '../core/state.js';
-import { makeRound, diffAt, goodRound, WIDTH, HEIGHT, GROW } from '../logic/spot.js';
+import { makeRound, diffAt, goodRound, standAt, WIDTH, HEIGHT, BOARD } from '../logic/spot.js';
 
-const BACK = `<svg viewBox="0 0 100 75" preserveAspectRatio="none" class="spot-bg" aria-hidden="true">
-  <rect width="100" height="75" fill="#dff1fb"/>
-  <path d="M0 44 Q20 34 42 42 T100 38 V75 H0 Z" fill="#cfe8b0"/>
-  <path d="M0 56 Q30 50 60 56 T100 54 V75 H0 Z" fill="#b9dc94"/>
-  <circle cx="90" cy="9" r="5" fill="#fff3c4"/></svg>`;
+/** Shelves on a wall. Each row of toys stands on a board. */
+const shelves = (rows) => `<svg viewBox="0 0 100 75" preserveAspectRatio="none" class="spot-bg" aria-hidden="true">
+  <rect width="100" height="75" fill="#fdf0d2"/>
+  <path d="M10 0 V75 M30 0 V75 M50 0 V75 M70 0 V75 M90 0 V75" stroke="#f8e3b6" stroke-width="5"/>
+  ${Array.from({ length: rows }, (_, i) => {
+    const y = ((i + 1) * HEIGHT) / rows - BOARD;
+    return `<rect x="0" y="${y}" width="100" height="${BOARD}" fill="#d9a066"/><rect x="0" y="${y}" width="100" height="0.8" fill="#eec08a"/><rect x="0" y="${y + BOARD - 0.7}" width="100" height="0.7" fill="#b57d47"/>`;
+  }).join('')}</svg>`;
 
 // What Sỏi says for each kind of difference.
 function sayFound(d) {
@@ -42,12 +45,12 @@ export function mount(screen) {
   }
 
   function panel(list, side) {
-    const box = el('button', { class: `spot-panel spot-${side}`, html: BACK, attrs: { type: 'button', 'aria-label': t('spot.picture') } });
+    const box = el('button', { class: `spot-panel spot-${side}`, html: shelves(round.rows), attrs: { type: 'button', 'aria-label': t('spot.picture') } });
     for (const p of list) {
       if (p.hidden) continue;
-      const size = p.grow ? p.size * GROW : p.size;
+      const { size, y } = standAt(p);
       const img = picture(p.pic, 'spot-pic');
-      place(img, p.x, p.y, size);
+      place(img, p.x, y, size);
       if (p.turn) img.classList.add('is-turned');
       if (p.hue) img.style.filter = `hue-rotate(${p.hue}deg) saturate(1.5)`;
       box.append(img);

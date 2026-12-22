@@ -10,6 +10,7 @@ import { PALETTE } from '../js/logic/colors.js';
 import * as fruit from '../js/logic/fruit.js';
 import * as kite from '../js/logic/kite.js';
 import * as cau from '../js/logic/cau.js';
+import { paperArt } from '../js/core/paper-art.js';
 
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
 const data = read('./data/poses.json');
@@ -34,12 +35,12 @@ test('the steps of the three games match the progress', () => {
   }
 });
 
-test('fruit: each fruit has a picture and a name', () => {
-  const files = read('../data/images.json');
+test('fruit: each fruit has a picture and a name, and it hangs high in the South of Vietnam', () => {
   for (const lang of ['vi', 'en']) {
     const words = read(`../lang/${lang}.json`);
-    for (const id of fruit.FRUITS) assert.ok(files[id] && words[`pic.${id}`], `${lang} ${id}`);
+    for (const id of fruit.FRUITS) assert.ok(paperArt(id) && words[`pic.${id}`], `${lang} ${id}`);
   }
+  for (const id of ['strawberry', 'apple', 'pear', 'peach', 'watermelon', 'pineapple']) assert.ok(!fruit.FRUITS.includes(id), `a monkey in a tree has no ${id}`);
 });
 
 test('fruit: rounds at each level', () => {

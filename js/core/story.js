@@ -1,159 +1,131 @@
-// The short picture story at the start of each folk game.
-// The pictures are original SVG scenes of children in a Vietnamese village.
+// The short picture story at the start of each folk game, in cut paper and crayon. Each scene shows what its
+// text says: who sits, who holds a thing, and if it is day or night. Then the picture and the voice do not conflict.
 
 import { speakAll, stopSpeech } from './speech.js';
 import { el, iconButton, onTap } from './ui.js';
 import { mascotMarkup } from './mascot.js';
-import { parts } from './scenery.js';
-import { kidHead, LINE, SKIN } from './kids.js';
+import { PAPER, cut, disc, strip, crayon, scribble } from './paper.js';
+import { put, sun, cloudPaper, hut, palm, bambooTree, bush, grass, flower, starPath } from './paper-art.js';
+import { childFigure } from './puppet.js';
+import { ART } from './game-icons.js';
+import { solve, joints } from '../logic/puppet.js';
 
-const INK = LINE;
 const seen = new Set();
+const FLAT = { flat: true };
+const LAND = { step: 11, rough: 1.4, high: -0.8 };
 
-/** A child. pose: 'stand', 'sit', or 'squat'. hair: 'bob', 'short', or 'buns'. */
-export function kid(x, y, { shirt = '#ee5a52', pants = '#3f6fd8', hair = 'short', pose = 'stand', arms = 'down', flip = false } = {}) {
-  const s = flip ? -1 : 1;
-  const head = kidHead({ x: 0, y: -13, r: 19, hair });
-  const armPath = {
-    down: 'M-14 12 L-20 34 M14 12 L20 34',
-    up: 'M-14 12 L-24 -6 M14 12 L24 -6',
-    front: 'M-14 12 L-4 30 M14 12 L26 26',
-    back: 'M-14 12 L-10 32 M14 12 L10 32',
-  }[arms];
-  const shine = '<path d="M-10 14 V30" stroke="#fff" stroke-width="3.4" stroke-linecap="round" opacity="0.4"/>';
-  let body;
-  if (pose === 'stand') {
-    body = `<path d="M-8 40 L-9 62 M8 40 L9 62" stroke="${pants}" stroke-width="9" stroke-linecap="round"/>
-      <path d="${armPath}" stroke="${SKIN}" stroke-width="7" stroke-linecap="round"/>
-      <rect x="-15" y="4" width="30" height="38" rx="10" fill="${shirt}" stroke="${INK}" stroke-width="2.5"/>${shine}`;
-  } else {
-    body = `<path d="M-10 34 Q-24 38 -26 48 M10 34 Q24 38 26 48" stroke="${pants}" stroke-width="10" stroke-linecap="round" fill="none"/>
-      <path d="${armPath}" stroke="${SKIN}" stroke-width="7" stroke-linecap="round"/>
-      <rect x="-15" y="4" width="30" height="34" rx="10" fill="${shirt}" stroke="${INK}" stroke-width="2.5"/>${shine}`;
-  }
-  return `<g transform="translate(${x} ${y}) scale(${s} 1)">${body}${head}</g>`;
+/** A person that stands (or sits) on the ground at (x, y). flip: a mirror picture; on: more things on the person. */
+const who = (look, pose, x, y, { k = 0.6, flip = false, on = '' } = {}) => (
+  `<g transform="translate(${x} ${y}) scale(${flip ? -k : k} ${k}) translate(-60 -197)">${childFigure(pose, look)}${on}</g>`);
+/** The place of a hand of a person from who(). */
+function handOf(pose, side, x, y, { k = 0.6, flip = false } = {}) {
+  const p = joints(solve(pose))[side];
+  return [x + (p.x - 60) * k * (flip ? -1 : 1), y + (p.y + 5 - 197) * k];
 }
+const soi = (x, y, w) => `<g transform="translate(${x - w / 2} ${y - w * 0.9}) scale(${w / 122})">${mascotMarkup('happy').replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '')}</g>`;
+/** A round paper above the people. It shows a thing larger. */
+const inset = (id, x, y, r) => `${disc(x, y, r, 'white', { step: 10 })}${put(ART[id][1], x - r * 0.72, y - r * 0.72, (r * 1.44) / 72)}`;
 
-const { cloud, roundTree, palm, bamboo, hut, flower, bush } = parts;
+/** The big banyan tree (cây đa) of the village, with roots that hang down. */
+const banyan = (x, y, k) => put(`${cut('M-26 2 C-18 -8 -16 -30 -18 -52 L18 -52 C16 -30 18 -8 28 2 L12 0 L4 -8 L-4 0 L-12 -6 Z', 'brown')}${strip('M-34 -58 Q-36 -30 -33 -8 M36 -58 Q38 -34 35 -14 M-46 -62 Q-48 -46 -46 -34 M48 -62 Q50 -50 48 -40', 'wood', 2.6, FLAT)}
+  ${cut('M-70 -58 C-86 -78 -70 -98 -52 -98 C-46 -122 -14 -130 2 -118 C22 -132 52 -120 54 -100 C76 -98 86 -76 70 -58 C54 -44 34 -50 24 -54 C6 -44 -10 -46 -24 -54 C-40 -44 -58 -46 -70 -58 Z', 'green')}
+  ${scribble(-38, -78, 18, 12, 'leaf', { width: 4, gap: 6 })}${scribble(26, -88, 20, 13, 'leaf', { width: 4, gap: 6 })}`, x, y, k);
+/** The mai tree of Tết: brown branches with yellow flowers. */
+const maiTree = (x, y, k) => put(`${strip('M0 0 Q-4 -26 2 -46 Q8 -72 2 -98 M1 -40 Q-22 -56 -34 -80 M4 -52 Q26 -62 38 -88 M-14 -56 Q-32 -56 -44 -66 M18 -62 Q34 -58 46 -64', 'brown', 6)}
+  ${[[2, -100], [-34, -84], [38, -92], [-46, -68], [48, -66], [-18, -66], [20, -72], [4, -78], [-26, -98], [26, -106], [-10, -90], [-32, -58], [34, -72]].map(([a, b]) => `${[0, 72, 144, 216, 288].map((t) => `<g transform="translate(${a} ${b}) rotate(${t})">${disc(0, -4.4, 3.6, 'yellow', { flat: true, rough: 0 })}</g>`).join('')}${disc(a, b, 2, 'orange', { flat: true, rough: 0 })}`).join('')}`, x, y, k);
 
-function village(extra = '', night = false) {
-  const sky = night
-    ? `<rect width="400" height="260" fill="#3b4580"/><path d="M0 108 Q200 52 400 108 V200 H0 Z" fill="#5a64a6"/>
-      <circle cx="340" cy="46" r="34" fill="#fff4c2" opacity="0.2"/><circle cx="340" cy="46" r="24" fill="#fff0b0"/><circle cx="336" cy="42" r="17" fill="#fff8d8"/>
-      ${[[40, 30], [110, 60], [180, 24], [250, 50], [300, 90], [70, 86], [226, 78]].map(([x, y]) => `<path d="M${x} ${y - 5} l1.5 3.5 l3.5 1.5 l-3.5 1.5 l-1.5 3.5 l-1.5 -3.5 l-3.5 -1.5 l3.5 -1.5 z" fill="#fff4c2"/>`).join('')}`
-    : `<rect width="400" height="260" fill="#bfe8ff"/><path d="M0 102 Q200 58 400 102 V200 H0 Z" fill="#e6f7ff"/>
-      <circle cx="340" cy="46" r="32" fill="#ffe389" opacity="0.45"/><circle cx="340" cy="46" r="24" fill="#ffd35c"/><circle cx="336" cy="42" r="17" fill="#ffe389"/>
-      ${cloud(20, 14, 0.42)}${cloud(230, 26, 0.36)}`;
-  return `${sky}
-    <path d="M0 150 Q60 108 130 142 Q230 98 300 138 Q350 118 400 140 V260 H0 Z" fill="#c4ecad"/>
-    <path d="M0 168 Q90 138 200 160 Q300 138 400 164 V260 H0 Z" fill="#9fdc8c"/>
-    ${roundTree(202, 180, 0.74, false)}${bamboo(300, 176, 0.62)}${palm(357, 182, 0.6)}
-    <path d="M0 192 Q200 172 400 192 V260 H0 Z" fill="#f4dcae"/><path d="M0 206 Q200 188 400 206" fill="none" stroke="#fff" stroke-width="4" opacity="0.35"/>
-    ${hut(86, 186, 0.95)}${bush(20, 186, 0.5)}${flower(146, 182, '#ff9cc0', 0.7)}${flower(270, 180, '#fff', 0.7)}${flower(286, 184, '#ffc27a', 0.6)}
+const DAY = `${cut('M-6 -6 H406 V190 H-6 Z', 'mist', FLAT)}${sun(342, 44, 22)}${cloudPaper(34, 10, 0.42)}${cloudPaper(226, 22, 0.36)}`;
+const NIGHT = `${cut('M-6 -6 H406 V190 H-6 Z', 'purple', FLAT)}${disc(342, 46, 24, 'straw')}${disc(334, 40, 4, 'yellow', FLAT)}${disc(350, 54, 5, 'yellow', FLAT)}
+  ${crayon([[40, 26], [112, 54], [176, 20], [246, 46], [292, 24], [74, 78], [22, 60]].map(([x, y]) => `M${x - 4} ${y} H${x + 4} M${x} ${y - 4} V${y + 4}`).join(' '), 'yellow', 2.4)}`;
+
+/** A yard in the village. tree: 'da' (banyan), 'mai', or none. */
+function village(extra = '', { night = false, tree = 'da' } = {}) {
+  return `${night ? NIGHT : DAY}
+    ${cut('M-6 150 C50 100 120 118 160 136 C220 96 300 112 330 132 C360 118 390 120 406 128 V200 H-6 Z', night ? 'sea' : 'leaf', LAND)}
+    ${cut('M-6 172 C90 148 200 160 280 156 C330 152 380 158 406 164 V210 H-6 Z', 'green', LAND)}
+    ${bambooTree(330, 180, 0.66)}${palm(380, 184, 1.05)}${tree === 'da' ? banyan(206, 184, 0.92) : ''}${tree === 'mai' ? maiTree(214, 186, 0.96) : ''}
+    ${hut(74, 184, 0.96)}
+    ${cut('M-6 186 C100 172 300 172 406 186 V266 H-6 Z', night ? 'stone' : 'straw', LAND)}${bush(12, 192, 0.5)}${grass(142, 190, 0.5)}${grass(280, 188, 0.5)}
     ${extra}`;
 }
 
-const pebbleDot = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="3.5" ry="2.6" fill="#7d8ca3"/>`;
-
 function river() {
-  return `
-    <rect width="400" height="260" fill="#bfe8ff"/><path d="M0 68 Q200 32 400 68 V160 H0 Z" fill="#e6f7ff"/>
-    <circle cx="60" cy="46" r="32" fill="#ffe389" opacity="0.45"/><circle cx="60" cy="46" r="24" fill="#ffd35c"/><circle cx="56" cy="42" r="17" fill="#ffe389"/>
-    ${cloud(150, 18, 0.45)}${cloud(300, 34, 0.38)}
-    <path d="M0 120 Q100 96 200 116 Q300 96 400 116 V150 H0 Z" fill="#9fdc8c"/>
-    ${palm(70, 134, 0.62)}${palm(150, 130, 0.5)}${palm(326, 134, 0.66)}${hut(234, 134, 0.5)}
-    <path d="M0 140 Q50 133 100 140 T200 140 T300 140 T400 140 V260 H0 Z" fill="#8fdcf5"/><path d="M0 176 Q50 169 100 176 T200 176 T300 176 T400 176 V260 H0 Z" fill="#74cdee"/>
-    <path d="M0 220 Q50 213 100 220 T200 220 T300 220 T400 220 V260 H0 Z" fill="#5dbde4"/>
-    <path d="M40 160 q12 -6 24 0 M270 162 q12 -6 24 0 M150 200 q12 -6 24 0 M330 204 q12 -6 24 0 M60 242 q12 -6 24 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>`;
+  const waves = (list) => crayon(list.map(([x, y]) => `M${x} ${y} q6 -6 12 0 t12 0`).join(' '), 'white', 2.8);
+  return `${cut('M-6 -6 H406 V190 H-6 Z', 'mist', FLAT)}${sun(58, 42, 22)}${cloudPaper(150, 14, 0.44)}${cloudPaper(300, 30, 0.36)}
+    ${cut('M-6 126 C60 96 160 98 220 114 C300 94 360 98 406 110 V170 H-6 Z', 'leaf', LAND)}${palm(76, 134, 0.9)}${palm(152, 130, 0.7)}${palm(330, 134, 0.95)}${hut(236, 134, 0.56)}${grass(196, 134, 0.4)}
+    ${cut('M-6 142 Q22 134 50 142 T106 142 T162 142 T218 142 T274 142 T330 142 T386 142 T442 142 V266 H-6 Z', 'blue', LAND)}${waves([[40, 166], [270, 168], [150, 176]])}
+    ${cut('M-6 196 Q28 186 62 196 T130 196 T198 196 T266 196 T334 196 T402 196 T470 196 V266 H-6 Z', 'sea', LAND)}${waves([[90, 216], [330, 214], [210, 232], [40, 244]])}`;
 }
 
 /** Backgrounds for the sticker book. */
 export const backdrops = {
-  village: () => village(''),
-  night: () => village('', true),
+  village: () => village(),
+  night: () => village('', { night: true }),
   river,
 };
 
+const pebble = (x, y, r = 3.4, fill = 'stone') => disc(x, y, r, fill, { ry: r * 0.76, rough: 0.3 });
+/** The fists of the child that hides a pebble. */
+const FISTS = [[36, 111], [84, 111]].map(([x, y]) => `${disc(x, y, 11, 'skin')}${crayon(`M${x - 5} ${y - 3} v7 M${x} ${y - 4} v7 M${x + 5} ${y - 3} v7`, 'tan', 1.8, 0.3)}`).join('');
+const headAt = (pose) => joints(solve(pose)).head;
+/** The cloth over the eyes. */
+const blindfold = (pose) => put(`${cut('M-28 -6 L28 -6 V9 L-28 8 Z', 'purple')}${cut('M27 -5 L42 -13 L39 0 L44 10 L27 7 Z', 'purple')}${crayon('M-20 1.4 H20', 'pale', 2.4)}`, headAt(pose).x, headAt(pose).y);
+/** Crayon lines for a voice, at the left (-1) or the right (1) of a mouth. */
+const voice = (x, y, side) => crayon(`M${x} ${y - 6} q${5 * side} 6 0 12 M${x + 7 * side} ${y - 10} q${8 * side} 10 0 20`, 'orange', 3);
+const note = (x, y, color) => `${crayon(`M${x + 4} ${y} V${y - 17} l9 -4`, color, 3)}${disc(x, y, 4.6, color, { ry: 3.6 })}`;
+
+/** The board of Ô ăn quan on the ground: 10 squares and a half circle at each end. */
+const BOARD = `${crayon('M136 212 H264 M136 244 H264 M136 228 H264 M136 212 V244 M161.6 212 V244 M187.2 212 V244 M212.8 212 V244 M238.4 212 V244 M264 212 V244 M136 212 C112 212 112 244 136 244 M264 212 C288 212 288 244 264 244', 'brown', 2.8, 0.4)}
+  ${[0, 1, 2, 3, 4].map((i) => [220, 236].map((y) => pebble(145 + i * 25.6, y - 2) + pebble(153 + i * 25.6, y + 1) + pebble(146 + i * 25.6, y + 3.4)).join('')).join('')}${pebble(127, 228, 6.4)}${pebble(273, 228, 6.4)}`;
+/** The squares of Lò cò, drawn with chalk on the yard. */
+const SQUARES = `${cut('M58 206 L318 202 L346 250 L30 254 Z', 'stone')}
+  ${crayon('M62 220 L332 216 M48 242 L342 238 M62 220 L48 242 M110 219.4 L99 241.4 M158 218.6 L151 240.6 M206 218 L203 240 M260 217 L262 239.4 M332 216 L342 238 M206 229 L261 228.4 M154.6 229.6 L154.6 229.8', 'white', 3, 0.4)}`;
+const SEAT_MAT = `${cut('M58 192 L342 192 L372 256 L28 256 Z', 'orange')}${crayon('M52 206 H348 M46 220 H354 M40 234 H360 M34 247 H366', 'yellow', 3)}`;
+const sitters = () => ['na', 'ti', 'mi'].map((look, i) => who(look, 'lap', 110 + i * 90, 252, { k: 0.56 })).join('');
+/** The dragon: each child holds the child in front. The first child is drawn first, so the arms lie on the backs. */
+const line = (from) => ['mi', 'ti', 'na', 'ti'].map((look, i) => who(look, i === 3 ? 'down' : 'give', from + i * 38, 246 - (i % 2) * 2, { k: 0.56 })).reverse().join('');
+
+/** A star lantern or a carp lantern on a stick that a hand holds. */
+function lantern(kind, [x, y], side) {
+  const [tx, ty] = [x + 14 * side, y - 40];
+  const body = kind === 'star'
+    ? `${cut(starPath(0, 22, 19, 0.5), 'red')}${cut(starPath(0, 22, 10, 0.5), 'yellow', FLAT)}`
+    : `${cut(`M-16 20 C-10 8 10 8 16 18 L28 9 L26 32 L16 24 C10 33 -10 33 -16 20 Z`, 'orange')}${crayon('M-2 13 q5 7 0 15 M6 13 q5 7 0 14', 'yellow', 2.4)}${disc(-9, 18, 2, 'ink', FLAT)}`;
+  return `${strip(`M${x - 3 * side} ${y + 12} L${tx} ${ty}`, 'wood', 3.4)}<circle cx="${tx + 6 * side}" cy="${ty + 24}" r="34" fill="${PAPER.yellow}" opacity="0.22"/>${strip(`M${tx} ${ty} L${tx + 6 * side} ${ty + 8}`, 'straw', 1.8, FLAT)}${put(body, tx + 6 * side, ty + 4, 0.95)}`;
+}
+
 /** The pictures for the stories. */
 export const scenes = {
-  village: () => village(`${kid(150, 190, { shirt: '#ee5a52', hair: 'buns', arms: 'up' })}${kid(250, 196, { shirt: '#3fa35b', pants: '#ab7850', arms: 'up', flip: true })}${kid(360, 200, { shirt: '#f7923a', hair: 'bob' })}`),
-  oanquan: () => village(`
-    <g stroke="${INK}" stroke-width="2.5" fill="none">
-      <path d="M150 214 H270 V244 H150 Z M150 214 A15 15 0 0 0 150 244 M270 214 A15 15 0 0 1 270 244 M150 229 H270 M174 214 V244 M198 214 V244 M222 214 V244 M246 214 V244"/>
-    </g>
-    ${[160, 186, 210, 234, 258].map((x) => pebbleDot(x, 221) + pebbleDot(x + 5, 224) + pebbleDot(x, 236) + pebbleDot(x + 5, 238)).join('')}
-    <ellipse cx="140" cy="229" rx="6" ry="5" fill="#7d8ca3"/><ellipse cx="280" cy="229" rx="6" ry="5" fill="#7d8ca3"/>
-    ${kid(110, 196, { shirt: '#ee5a52', hair: 'buns', pose: 'squat', arms: 'front' })}
-    ${kid(310, 196, { shirt: '#6cc6f0', pose: 'squat', arms: 'front', flip: true })}`),
-  taptamvong: () => village(`
-    ${kid(150, 186, { shirt: '#f58fb8', hair: 'bob', arms: 'back' })}
-    ${kid(250, 186, { shirt: '#3fa35b', arms: 'front', flip: true })}
-    <path d="M200 120 q0 -16 12 -16 q12 0 12 12 q0 10 -12 12 v8" fill="none" stroke="${INK}" stroke-width="4" stroke-linecap="round"/>
-    <circle cx="212" cy="138" r="3" fill="${INK}"/>`),
-  oantuti: () => village(`
-    ${kid(140, 186, { shirt: '#f7923a', hair: 'short', arms: 'front' })}
-    ${kid(260, 186, { shirt: '#a277e6', hair: 'buns', arms: 'front', flip: true })}
-    <g stroke="${INK}" stroke-width="2.5"><circle cx="176" cy="206" r="9" fill="${SKIN}"/>
-    <path d="M224 214 l-8 -18 M228 212 l2 -20" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/><circle cx="226" cy="214" r="8" fill="${SKIN}"/></g>`),
-  choichuyen: () => village(`
-    ${kid(140, 200, { shirt: '#ee5a52', hair: 'buns', pose: 'sit', arms: 'up' })}
-    ${kid(270, 200, { shirt: '#f58fb8', hair: 'bob', pose: 'sit', arms: 'front', flip: true })}
-    <circle cx="164" cy="112" r="11" fill="#f7923a" stroke="${INK}" stroke-width="2.5"/>
-    <g stroke="#ab7850" stroke-width="4" stroke-linecap="round">
-      <path d="M180 240 L214 232 M190 246 L226 244 M200 236 L236 238 M214 248 L246 242 M178 250 L206 250"/>
-    </g>`),
-  tet: () => village(`
-    ${[[188, 96], [204, 84], [220, 98], [196, 112], [214, 118], [178, 116], [230, 112], [204, 102]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" fill="#ffd23f" stroke="${INK}" stroke-width="1.5"/>`).join('')}
-    <g stroke="${INK}" stroke-width="2"><path d="M60 150 V158 M112 150 V158" /><ellipse cx="60" cy="166" rx="9" ry="10" fill="#ee5a52"/><ellipse cx="112" cy="166" rx="9" ry="10" fill="#ee5a52"/></g>
-    ${kid(160, 196, { shirt: '#ee5a52', hair: 'buns', arms: 'front' })}
-    ${kid(262, 190, { shirt: '#a277e6', pants: '#4f3540', hair: 'bob', arms: 'front', flip: true })}
-    <rect x="200" y="196" width="18" height="24" rx="3" fill="#ee5a52" stroke="${INK}" stroke-width="2"/><circle cx="209" cy="206" r="4" fill="#ffd23f"/>`),
-  trungthu: () => village(`
-    ${kid(140, 196, { shirt: '#ee5a52', hair: 'buns', arms: 'up' })}
-    ${kid(250, 196, { shirt: '#3fa35b', arms: 'up', flip: true })}
-    <g stroke="${INK}" stroke-width="2"><path d="M116 176 L108 130 M274 176 L282 130" stroke-width="3"/>
-      <path d="M108 104 L113 118 L128 118 L116 127 L121 142 L108 133 L95 142 L100 127 L88 118 L103 118 Z" fill="#ee5a52"/>
-      <ellipse cx="284" cy="120" rx="16" ry="11" fill="#f7923a"/><path d="M298 120 L310 112 V128 Z" fill="#ffd23f"/></g>
-    <circle cx="108" cy="124" r="22" fill="#ffd166" opacity="0.25"/><circle cx="284" cy="120" r="22" fill="#ffd166" opacity="0.25"/>`, true),
-  chichi: () => village(`
-    ${kid(120, 196, { shirt: '#3f6fd8', pose: 'sit', arms: 'front' })}
-    ${kid(290, 196, { shirt: '#f58fb8', hair: 'buns', pose: 'sit', arms: 'front', flip: true })}
-    ${kid(205, 170, { shirt: '#f7923a', hair: 'bob', pose: 'sit', arms: 'front' })}
-    <g stroke="${INK}" stroke-width="2.5" stroke-linejoin="round">
-      <path d="M176 224 Q172 206 186 202 L226 200 Q240 204 236 222 Q226 236 204 236 Q182 236 176 224 Z" fill="${SKIN}"/>
-      <path d="M186 204 L180 190 M196 201 L194 186 M208 200 L210 185 M220 201 L226 188" stroke="${SKIN}" stroke-width="7" stroke-linecap="round"/>
-      <path d="M150 222 L196 218 M262 222 L214 216" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/>
-    </g>`),
-  nuna: () => village(`
-    ${[[110, '#ee5a52', 'buns'], [200, '#3fa35b', 'short'], [290, '#a277e6', 'bob']].map(([x, shirt, hair]) => `
-      <g stroke="${INK}" stroke-width="2.5"><rect x="${x - 15}" y="222" width="11" height="32" rx="5" fill="#3f6fd8"/><rect x="${x + 4}" y="222" width="11" height="32" rx="5" fill="#3f6fd8"/>
-      <ellipse cx="${x - 9}" cy="254" rx="8" ry="5" fill="${SKIN}"/><ellipse cx="${x + 9}" cy="254" rx="8" ry="5" fill="${SKIN}"/></g>
-      ${kid(x, 188, { shirt, hair, pose: 'sit', arms: 'down' }).replace(/<path d="M-10 34[^>]*\/>/, '')}`).join('')}
-    <path d="M232 246 l-8 -10" stroke="${SKIN}" stroke-width="6" stroke-linecap="round"/>`),
-  loco: () => village(`
-    <g stroke="#fff" stroke-width="2.5" fill="none" opacity="0.95">
-      <path d="M120 250 L150 214 H200 L186 250 Z M150 214 L166 196 H212 L200 214 M166 196 L178 182 H226 L212 196"/>
-      <path d="M178 182 L190 168 H262 L248 182 Z M226 182 L236 168 M190 168 L200 156 H244 L234 168"/>
-      <path d="M200 156 L208 146 H280 L270 156 Z M244 156 L252 146"/>
-    </g>
-    <ellipse cx="226" cy="175" rx="5" ry="4" fill="#7d8ca3" stroke="${INK}" stroke-width="1.5"/>
-    ${kid(150, 172, { shirt: '#ee5a52', hair: 'buns', arms: 'up' }).replace('M8 40 L9 62', 'M8 40 L16 52')}
-    ${kid(320, 196, { shirt: '#6cc6f0', arms: 'front', flip: true })}`),
-  bitmat: () => village(`
-    ${kid(200, 186, { shirt: '#f7923a', hair: 'short', arms: 'up' })}
-    <rect x="182" y="170" width="36" height="9" rx="3" fill="#ee5a52" stroke="${INK}" stroke-width="2"/>
-    <path d="M216 174 l12 6 l-2 -10 z" fill="#ee5a52" stroke="${INK}" stroke-width="2"/>
-    ${kid(100, 200, { shirt: '#f58fb8', hair: 'bob', arms: 'up' })}
-    ${kid(310, 196, { shirt: '#3fa35b', hair: 'buns', arms: 'up', flip: true })}
-    <g fill="none" stroke="${INK}" stroke-width="2.5" stroke-linecap="round">
-      <path d="M78 150 q-6 -8 0 -16 M70 154 q-10 -12 0 -24"/><path d="M332 146 q6 -8 0 -16 M340 150 q10 -12 0 -24"/></g>`),
-  rongran: () => village(`
-    ${[[70, '#a277e6', 'bob'], [120, '#3fa35b', 'short'], [170, '#f58fb8', 'buns'], [220, '#ee5a52', 'short']].map(([x, shirt, hair]) => kid(x, 196, { shirt, hair, arms: 'front' })).join('')}
-    <g transform="translate(250 190)">${mascotMarkup('happy').replace('<svg ', '<svg width="54" height="50" ')}</g>
-    ${kid(340, 190, { shirt: '#f4ecd8', pants: '#ab7850', hair: 'short', arms: 'front', flip: true })}
-    <g stroke="${INK}" stroke-width="2"><path d="M330 184 Q340 200 350 184" fill="#fff"/><path d="M314 162 L340 148 L366 162 Z" fill="#ecc98f"/></g>`),
-  soi: () => village(`<g transform="translate(140 110) scale(1)">${mascotMarkup('happy').replace('<svg ', '<svg width="120" height="110" ')}</g>
-    ${kid(300, 196, { shirt: '#ee5a52', hair: 'buns', arms: 'up', flip: true })}`),
+  village: () => village(`${who('na', 'up', 142, 238)}${who('ti', 'danceA', 212, 246)}${who('mi', 'up', 284, 238)}`),
+  oanquan: () => village(`${BOARD}${who('na', 'sitPlay', 82, 246)}${who('ti', 'sitPlay', 318, 246, { flip: true })}`),
+  taptamvong: () => village(`${who('na', 'fists', 142, 244, { k: 0.66, on: FISTS })}${who('ti', 'give', 268, 244, { k: 0.66, flip: true })}
+    ${disc(316, 84, 26, 'white')}${crayon('M307 76 q1 -10 10 -10 q10 1 9 10 q-1 6 -9 9 v6 M317 101 v0.6', 'purple', 5)}`),
+  oantuti: () => village(`${who('ti', 'give', 132, 244, { k: 0.66 })}${who('na', 'give', 268, 244, { k: 0.66, flip: true })}${inset('oantuti', 200, 72, 44)}`),
+  // The porch of a house: two girls sit on the floor of wood.
+  choichuyen: () => `${cut('M-6 -6 H406 V200 H-6 Z', 'straw', FLAT)}${cut('M150 62 H250 V190 H150 Z', 'brown')}${crayon('M200 66 V188', 'wood', 3)}${cut('M56 78 H112 V130 H56 Z M288 78 H344 V130 H288 Z', 'sea')}${crayon('M84 80 V128 M58 104 H110 M316 80 V128 M290 104 H342', 'white', 3)}
+    ${cut('M-6 -6 H406 V38 C300 48 100 48 -6 38 Z', 'wood')}${crayon('M20 4 V36 M70 4 V40 M120 4 V42 M170 4 V43 M220 4 V43 M270 4 V42 M320 4 V40 M370 4 V37', 'brown', 3)}
+    ${cut('M-6 184 H406 V266 H-6 Z', 'wood', { step: 14 })}${crayon('M0 204 H400 M0 226 H400 M0 248 H400', 'brown', 2.6)}${cut('M14 36 H28 V214 H14 Z M372 36 H386 V214 H372 Z', 'brown')}
+    ${who('na', 'sitThrow', 124, 244, { k: 0.72 })}${who('mi', 'sitPlay', 288, 246, { k: 0.72, flip: true })}
+    ${disc(172, 92, 11, 'red')}${crayon('M163 90 q9 6 18 0', 'white', 2.6)}${crayon('M160 116 q-3 -5 0 -10 M184 116 q3 -5 0 -10', 'white', 3)}
+    ${[[176, 236, 214, 226], [184, 246, 226, 240], [196, 228, 236, 236], [204, 250, 240, 246], [180, 254, 212, 252]].map(([a, b, x, y]) => strip(`M${a} ${b} L${x} ${y}`, 'straw', 4.4)).join('')}`,
+  // Tết: the yellow mai tree, new clothes, and lucky money from Grandmother. Bánh tét is on the small table.
+  tet: () => village(`${cut('M14 226 H76 V233 H14 Z M20 232 H27 V250 H20 Z M63 232 H70 V250 H63 Z', 'brown')}${[[32, 218], [56, 218], [44, 207]].map(([x, y]) => `${cut(`M${x - 13} ${y - 6} H${x + 13} V${y + 7} H${x - 13} Z`, 'green')}${crayon(`M${x - 6} ${y - 5} V${y + 6} M${x + 1} ${y - 5} V${y + 6} M${x + 8} ${y - 5} V${y + 6}`, 'straw', 1.8, 0.2)}`).join('')}
+    ${who('ba', 'give', 146, 246, { k: 0.72 })}${who('naTet', 'give', 252, 246, { k: 0.6, flip: true })}${who('tiTet', 'down', 312, 242, { k: 0.6 })}
+    ${cut('M192 170 L206 167 L210 188 L196 191 Z', 'red')}${disc(201, 179, 4, 'yellow', FLAT)}`, { tree: 'mai' }),
+  // Trung Thu: the full moon, and each child holds a lantern on a stick.
+  trungthu: () => village(`${who('na', 'oneUp', 156, 246, { k: 0.66 })}${who('ti', 'otherUp', 262, 246, { k: 0.66 })}
+    ${lantern('star', handOf('oneUp', 'handL', 156, 246, { k: 0.66 }), -1)}${lantern('carp', handOf('otherUp', 'handR', 262, 246, { k: 0.66 }), 1)}`, { night: true }),
+  chichi: () => village(`${who('mi', 'sit', 200, 226)}${who('ti', 'sitGive', 116, 248)}${who('na', 'sitGive', 284, 248, { flip: true })}${inset('chichi', 200, 62, 42)}`),
+  // The children sit on a mat with the legs to the front.
+  nuna: () => village(`${SEAT_MAT}${sitters()}`),
+  nunaSing: () => village(`${SEAT_MAT}${sitters()}${crayon('M192 208 q-9 22 0 42 q9 6 14 0 q7 -22 0 -42 q-7 -6 -14 0', 'purple', 4)}${note(150, 128, 'red')}${note(248, 122, 'purple')}`),
+  loco: () => village(`${SQUARES}${pebble(127, 230, 6, 'ink')}${who('na', 'leg', 180, 234)}${who('ti', 'down', 352, 236, { k: 0.56 })}`),
+  bitmat: () => village(`${who('na', 'up', 82, 240)}${who('mi', 'up', 326, 240)}${who('ti', 'out', 204, 250, { k: 0.66, on: blindfold('out') })}`),
+  bitmatCall: () => village(`${who('na', 'up', 82, 240)}${who('mi', 'up', 326, 240)}${who('ti', 'out', 204, 250, { k: 0.66, on: blindfold('out') })}${voice(110, 160, 1)}${voice(298, 160, -1)}`),
+  rongran: () => village(line(130)),
+  rongranDoctor: () => village(`${line(64)}${who('thay', 'give', 318, 246, { k: 0.72, flip: true })}`),
+  rongranSoi: () => village(`${line(64)}${soi(236, 246, 58)}`),
+  soi: () => village(`${soi(176, 244, 124)}${who('na', 'up', 294, 244, { k: 0.66 })}`),
 };
 
 /**

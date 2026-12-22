@@ -12,8 +12,8 @@ import { makeRound, nearness, bleatGap, bleatGain, bleatPan, nearestGoat, isOnGo
 
 const INK = '#4f3540';
 const STORY = [
-  { scene: 'village', key: 'story.bitmat.1' },
-  { scene: 'bitmat', key: 'story.bitmat.2' },
+  { scene: 'bitmat', key: 'story.bitmat.1' },
+  { scene: 'bitmatCall', key: 'story.bitmat.2' },
   { scene: 'soi', key: 'story.bitmat.3' },
 ];
 // The finger must stay on the goat for this time. A ring around the finger fills in this time.

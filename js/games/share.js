@@ -1,7 +1,7 @@
 // Game: Fair share (Chia đều). The start of the thinking for the times table.
 // Level 1: share things fairly. Level 2: equal groups. Level 3: rows of rice plants.
 
-import { kidHead, LINE } from '../core/kids.js';
+import { kidBust } from '../core/kids.js';
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
@@ -11,7 +11,6 @@ import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, startPlates, give, takeBack, isFair, isFull, moods, skipCounts, fullRows, checkTotal } from '../logic/share.js';
 
-const INK = LINE;
 const FRIENDS = [
   { shirt: '#ee5a52', hair: 'short' },
   { shirt: '#3f6fd8', hair: 'buns' },
@@ -21,13 +20,7 @@ const FRIENDS = [
 const thingName = (thing, n) => ({ key: `share.thing.${thing}.${n === 1 ? '1' : 'n'}` });
 
 /** The head of a friend. The mouth shows the mood. */
-function friendFace(i, mood) {
-  const f = FRIENDS[i % FRIENDS.length];
-  return `<svg viewBox="-30 -35 60 75" aria-hidden="true">
-    <path d="M-26 40 Q-26 20 0 20 Q26 20 26 40 Z" fill="${f.shirt}" stroke="${INK}" stroke-width="3"/>
-    ${kidHead({ x: 0, y: -4, r: 22, hair: f.hair, mood })}
-  </svg>`;
-}
+const friendFace = (i, mood) => kidBust({ ...FRIENDS[i % FRIENDS.length], mood });
 
 function digitChoices(round, onPick) {
   return round.choices.map((n) => {

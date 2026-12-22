@@ -1,32 +1,36 @@
-// Folk game 10: Oẳn tù tì (rock, paper, scissors). The child plays against Sỏi.
+// Folk game 10: Oẳn tù tì (rock, paper, scissors). The child plays against Tí.
 
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, wait, langBadge, celebrate } from '../core/ui.js';
-import { mascot, setExpression } from '../core/mascot.js';
+import { kidBust, TI } from '../core/kids.js';
 import { picture } from '../core/images.js';
 import { playStory } from '../core/story.js';
-import { HANDS, outcome, reasonKey, soiHand } from '../logic/oantuti.js';
+import { HANDS, outcome, reasonKey, friendHand } from '../logic/oantuti.js';
 
 const PICTURE = { bua: 'rock', bao: 'paper', keo: 'scissors' };
 const STORY = [
   { scene: 'village', key: 'story.oantuti.1' },
   { scene: 'oantuti', key: 'story.oantuti.2' },
-  { scene: 'soi', key: 'story.oantuti.3' },
+  { scene: 'oantuti', key: 'story.oantuti.3' },
 ];
+
+const MOODS = { happy: 'happy', curious: 'smile', thinking: 'wait' };
 
 export function mount(screen) {
   let alive = true;
   let accepting = false;
 
-  const soi = mascot('happy', 'ott-soi');
-  const soiHandBox = el('div', { class: 'ott-hand is-soi' }, [picture('rock')]);
+  const ti = el('div', { class: 'ott-kid' });
+  const showMood = (name) => { ti.innerHTML = kidBust({ ...TI, mood: MOODS[name] }); };
+  showMood('happy');
+  const tiHandBox = el('div', { class: 'ott-hand is-ti' }, [picture('rock')]);
   const kidHandBox = el('div', { class: 'ott-hand is-kid' }, [picture('rock')]);
   const chant = el('div', { class: 'rhyme-text', attrs: { lang: 'vi' } });
   const reason = el('div', { class: 'ott-reason' });
   const arena = el('div', { class: 'ott-arena' }, [
-    el('div', { class: 'ott-side' }, [soi, soiHandBox]),
+    el('div', { class: 'ott-side' }, [ti, tiHandBox]),
     reason,
     el('div', { class: 'ott-side' }, [kidHandBox]),
   ]);
@@ -46,11 +50,11 @@ export function mount(screen) {
 
   async function round() {
     accepting = false;
-    arena.classList.remove('is-shown', 'kid-wins', 'soi-wins');
+    arena.classList.remove('is-shown', 'kid-wins', 'ti-wins');
     reason.replaceChildren();
-    showHand(soiHandBox, 'bua');
+    showHand(tiHandBox, 'bua');
     showHand(kidHandBox, 'bua');
-    setExpression(soi, 'curious');
+    showMood('curious');
     arena.classList.add('is-shaking');
     chant.textContent = t('dongdao.oantuti', undefined, 'vi');
     chant.classList.add('is-on');
@@ -68,9 +72,9 @@ export function mount(screen) {
     sfx.tap();
     button.classList.add('bounce');
     setTimeout(() => button.classList.remove('bounce'), 500);
-    const other = soiHand();
+    const other = friendHand();
     showHand(kidHandBox, hand);
-    showHand(soiHandBox, other);
+    showHand(tiHandBox, other);
     arena.classList.add('is-shown');
     sfx.flip();
     const result = outcome(hand, other);
@@ -78,17 +82,17 @@ export function mount(screen) {
     const why = reasonKey(hand, other);
     reason.replaceChildren(el('div', { class: 'ott-why', text: t(why) }));
     if (result === 'win') arena.classList.add('kid-wins');
-    if (result === 'lose') arena.classList.add('soi-wins');
-    await speakAll([{ key: 'oantuti.soiShows', params: { h: { key: `oantuti.hand.${other}` } } }, { key: why }]);
+    if (result === 'lose') arena.classList.add('ti-wins');
+    await speakAll([{ key: 'oantuti.friendShows', params: { h: { key: `oantuti.hand.${other}` } } }, { key: why }]);
     if (!alive) return;
     if (result === 'win') {
-      setExpression(soi, 'happy');
+      showMood('happy');
       await celebrate(kidHandBox, ['oantuti.kidWins']);
     } else if (result === 'lose') {
-      setExpression(soi, 'happy');
-      await speak('oantuti.soiWins');
+      showMood('happy');
+      await speak('oantuti.friendWins');
     } else {
-      setExpression(soi, 'thinking');
+      showMood('thinking');
       await speak('oantuti.tie');
     }
     await wait(900);

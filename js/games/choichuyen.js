@@ -11,15 +11,15 @@ import { createRound, throwBall, pickStick, needed, stickLayout, STICKS } from '
 
 const RHYME_LINES = 28;
 const STORY = [
-  { scene: 'village', key: 'story.choichuyen.1' },
+  { scene: 'choichuyen', key: 'story.choichuyen.1' },
   { scene: 'choichuyen', key: 'story.choichuyen.2' },
   { scene: 'soi', key: 'story.choichuyen.3' },
 ];
 
 const BALL = `<svg viewBox="0 0 100 100" aria-hidden="true">
-  <circle cx="50" cy="52" r="40" fill="#f7923a" stroke="#4f3540" stroke-width="5"/>
-  <path d="M30 30 Q40 20 54 20" fill="none" stroke="#ffd9a8" stroke-width="7" stroke-linecap="round"/>
-  <path d="M46 12 Q50 4 58 6" fill="none" stroke="#3fa35b" stroke-width="6" stroke-linecap="round"/></svg>`;
+  <circle cx="50" cy="50" r="40" fill="#ee5a52" stroke="#4f3540" stroke-width="5"/>
+  <path d="M13 42 Q50 74 87 42 M24 25 Q50 46 76 25" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+  <path d="M34 19 Q42 15 50 15" fill="none" stroke="#ffb3ab" stroke-width="6" stroke-linecap="round"/></svg>`;
 const STICK = `<svg viewBox="0 0 140 30" aria-hidden="true">
   <rect x="4" y="8" width="132" height="14" rx="7" fill="#d9b36a" stroke="#4f3540" stroke-width="4"/>
   <path d="M20 13 H60" stroke="#f3dca6" stroke-width="3" stroke-linecap="round"/></svg>`;

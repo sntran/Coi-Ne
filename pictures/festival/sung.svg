@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" stroke="#3b2a2a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M100 14 V120 M100 60 L56 84 M100 54 L146 80 M100 90 L74 128 M100 92 L128 128" fill="none" stroke="#7a5230" stroke-width="9"/>
+<path d="M100 40 Q60 48 40 18 Q80 2 100 40 Z" fill="#7cb87a"/>
+<path d="M100 36 Q144 48 164 16 Q120 -2 100 36 Z" fill="#5fa56a"/>
+<path d="M44.6 73.0 Q19.0 81.1 23.0 105.4 Q28.4 127.0 50.0 127.0 Q71.6 127.0 77.0 105.4 Q81.0 81.1 55.4 73.0 Z" fill="#a3d65c"/>
+<circle cx="50" cy="114.8" r="3.8" fill="#3b2a2a" stroke="none"/>
+<path d="M144.6 71.0 Q119.0 79.1 123.0 103.4 Q128.4 125.0 150.0 125.0 Q171.6 125.0 177.0 103.4 Q181.1 79.1 155.4 71.0 Z" fill="#a3d65c"/>
+<circle cx="150" cy="112.8" r="3.8" fill="#3b2a2a" stroke="none"/>
+<path d="M66.4 122.0 Q39.8 130.4 44.0 155.6 Q49.6 178.0 72.0 178.0 Q94.4 178.0 100.0 155.6 Q104.2 130.4 77.6 122.0 Z" fill="#e8795a"/>
+<circle cx="72" cy="165.4" r="3.9" fill="#3b2a2a" stroke="none"/>
+<path d="M124.4 124.0 Q97.8 132.4 102.0 157.6 Q107.6 180.0 130.0 180.0 Q152.4 180.0 158.0 157.6 Q162.2 132.4 135.6 124.0 Z" fill="#a3d65c"/>
+<circle cx="130" cy="167.4" r="3.9" fill="#3b2a2a" stroke="none"/>
+<path d="M94.8 92.0 Q70.1 99.8 74.0 123.2 Q79.2 144.0 100.0 144.0 Q120.8 144.0 126.0 123.2 Q129.9 99.8 105.2 92.0 Z" fill="#f2a25c"/>
+<circle cx="100" cy="132.3" r="3.6" fill="#3b2a2a" stroke="none"/>
+</svg>

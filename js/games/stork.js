@@ -7,6 +7,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, onTap, answer, burst, wait } from '../core/ui.js';
+import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { STORK_FLY, STORK_STAND, RICE } from '../core/paper-art.js';
@@ -31,6 +32,7 @@ export function mount(screen) {
 
   let alive = true;
   let mode = 'setup';
+  let dropGround = () => {};
   let round = null;
   let lastFlaps = 0;
   let listening = false;
@@ -247,11 +249,14 @@ export function mount(screen) {
   stage.ready.then((m) => {
     if (!alive) return;
     mode = m;
+    // The rice field lies on the ground.
+    if (mode === 'touch') dropGround = groundUnder(sky, 0.9);
     newRound();
   });
 
   return () => {
     alive = false;
+    dropGround();
     listening = false;
     stage.stop();
   };

@@ -13,8 +13,8 @@ import { shuffle, sample } from './random.js';
 export const KID = 0;
 export const SOI = 1;
 
-// Animals of the water, for a game about fishing.
-export const ANIMALS = ['fish', 'crab', 'octopus', 'whale', 'turtle', 'duck', 'frog', 'penguin', 'snail'];
+// Animals that live in a pond or at a pond. An animal of the sea is not in this list.
+export const ANIMALS = ['fish', 'crab', 'shrimp', 'turtle', 'duck', 'frog', 'snail', 'swan', 'otter'];
 
 // Each level: the number of animals, and the cards in a hand. At level 3, Sỏi remembers the
 // animals that the child asked for.

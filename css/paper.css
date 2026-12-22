@@ -52,6 +52,14 @@
 .sc-river { position: absolute; left: 0; bottom: 0; width: 100%; height: 64%; }
 .scene-market .sc-sun { left: 30%; top: 12%; }
 .scene-move .sc-sun { left: 27%; top: 11%; }
+/* The near ground: a thing of the game stands on it (see groundUnder in js/core/scenery.js). */
+.sc-near { position: absolute; left: 0; bottom: 0; width: 100%; overflow: visible; }
+.sc-near[hidden] { display: none; }
+.is-paper .scene-night { background: var(--p-purple); }
+.scene-night.is-game::after { background: var(--grain); }
+.sc-stars { position: absolute; left: 0; top: 0; width: 100%; height: 60%; }
+.scene-night .sc-moon { left: 72%; top: 15%; }
+.no-moon .sc-moon { display: none; }
 
 /* The landscape at the top of the home screen has a sky of its own. */
 .home-land { background: linear-gradient(var(--p-mist) 70%, transparent 70%); }

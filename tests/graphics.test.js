@@ -9,12 +9,12 @@ import { sceneOf, sceneMarkup, homeLand, PAPER_SCENES } from '../js/core/scenery
 import { icons } from '../js/core/icons.js';
 import { PAPER } from '../js/core/paper.js';
 import * as art from '../js/core/paper-art.js';
-import { KIDS, SPOT_NAMES, childFigure, childHead } from '../js/core/puppet.js';
+import { KIDS, PEOPLE, LOOKS, SPOT_NAMES, childFigure, childHead } from '../js/core/puppet.js';
 import { POSES } from '../js/logic/puppet.js';
 import { FRUITS as CATCH_FRUITS } from '../js/logic/fruit.js';
 import { FRUITS as MARKET_FRUITS } from '../js/logic/market.js';
 import { FRIENDS } from '../js/logic/train.js';
-import { kidHead } from '../js/core/kids.js';
+import { kidHead, kidBust, TI, NA } from '../js/core/kids.js';
 import { mascotMarkup, EXPRESSIONS } from '../js/core/mascot.js';
 import { gameIcon, ALL_GAMES, EXPLORE_APPS } from '../js/core/game-icons.js';
 import { scenes, backdrops } from '../js/core/story.js';
@@ -33,7 +33,7 @@ function checkSvg(markup, name) {
 
 test('each group of games has its own landscape, and the home screen too', () => {
   const names = new Set(ALL_GAMES.map(sceneOf));
-  assert.deepEqual([...names].sort(), ['explore', 'folk', 'learn', 'market', 'move', 'think']);
+  assert.deepEqual([...names].sort(), ['explore', 'folk', 'learn', 'market', 'move', 'night', 'think']);
   assert.equal(sceneOf(''), 'home');
   assert.equal(sceneOf('stickers'), 'home');
   const css = readText('css/app.css');
@@ -44,6 +44,8 @@ test('each group of games has its own landscape, and the home screen too', () =>
 });
 
 test('the drawings of the heads, the faces, and the stories are good SVG', () => {
+  checkSvg(kidBust(TI), 'Tí');
+  checkSvg(kidBust({ ...NA, mood: 'wait' }), 'Na');
   for (const hair of ['short', 'bob', 'buns', 'none']) {
     for (const mood of ['smile', 'calm', 'happy', 'wait', 'sad', 'blind']) checkSvg(kidHead({ x: 3, y: 4, r: 21, hair, mood }), `${hair} ${mood}`);
   }
@@ -54,6 +56,37 @@ test('the drawings of the heads, the faces, and the stories are good SVG', () =>
   for (const id of [...ALL_GAMES, ...EXPLORE_APPS]) {
     checkSvg(gameIcon(id), id);
   }
+});
+
+test('the clothes of a person go together: a scarf and a long dress are only for a person with long trousers', () => {
+  for (const [name, look] of Object.entries(LOOKS)) if (look.scarf || look.dress) assert.ok(look.long, name);
+  for (const kid of KIDS) assert.ok(!LOOKS[kid].scarf && !LOOKS[kid].long, `${kid} runs and jumps in the sun`);
+});
+
+test('the sun and the moon do not shine at the same time', () => {
+  assert.equal(sceneOf('drum'), 'night', 'the lion dance is on the evening of Trung Thu');
+  for (const name of new Set([...ALL_GAMES.map(sceneOf), 'home'])) {
+    const markup = sceneMarkup(name);
+    const night = ['night', 'think'].includes(name);
+    assert.equal(markup.includes('sc-moon'), night, name);
+    assert.equal(markup.includes('class="sc-sun"'), !night, name);
+  }
+});
+
+test('each game story uses scenes that exist, and each scene is in a story or in the sticker book', () => {
+  const used = new Set();
+  for (const file of readdirSync(join(ROOT, 'js/games'))) {
+    for (const [, name] of readText(`js/games/${file}`).matchAll(/scene: '(\w+)'/g)) {
+      assert.ok(scenes[name], `${file}: no scene ${name}`);
+      used.add(name);
+    }
+  }
+  for (const name of Object.keys(scenes)) assert.ok(used.has(name), `no story uses ${name}`);
+});
+
+test('Sỏi is a pebble: no text gives Sỏi a hand', () => {
+  assert.doesNotMatch(readText('lang/vi.json'), /tay (của )?Sỏi|Sỏi (nắm|cầm|giấu)/);
+  assert.doesNotMatch(readText('lang/en.json'), /Sỏi's hand|hands? of Sỏi|Sỏi hides (a|the) |Sỏi (and .{1,20} )?holds? /);
 });
 
 /** Each color of a cut paper picture is a color of PAPER, a crayon, or a color of the child or the game. */
@@ -72,9 +105,10 @@ test('the cut paper pictures use only the colors of the paper and the crayons', 
   for (const e of EXPRESSIONS) checkPaper(mascotMarkup(e), `Sỏi ${e}`);
   for (const [name, icon] of Object.entries(icons)) checkPaper(icon, `icon ${name}`);
   checkPaper(homeLand(), 'land of the home screen');
-  for (const name of ['home', 'move']) checkPaper(sceneMarkup(name), `landscape ${name}`);
+  for (const name of ['home', 'move', 'night']) checkPaper(sceneMarkup(name), `landscape ${name}`);
+  for (const [name, draw] of Object.entries({ ...scenes, ...backdrops })) checkPaper(draw(), `story ${name}`);
   for (const [name, value] of Object.entries(art)) if (typeof value === 'string') checkPaper(value, name);
-  for (const look of KIDS) {
+  for (const look of PEOPLE) {
     for (const pose of Object.keys(POSES)) checkPaper(childFigure(pose, look), `${look} ${pose}`);
     for (const mood of ['smile', 'calm', 'open', 'sad']) checkPaper(childHead({ look, mood }), `${look} ${mood}`);
   }

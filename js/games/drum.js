@@ -8,6 +8,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, answer, burst, wait, onTap } from '../core/ui.js';
+import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { DRUM, GONG, LION } from '../core/paper-art.js';
@@ -48,6 +49,7 @@ export function mount(screen) {
 
   let alive = true;
   let mode = 'setup';
+  let dropGround = () => {};
   let round = null;
   let lastBeat = [];
   let listening = false;
@@ -336,11 +338,14 @@ export function mount(screen) {
     if (!alive) return;
     mode = m;
     scene.classList.toggle('is-touch', mode === 'touch');
+    // The drums stand on the ground.
+    if (mode === 'touch') dropGround = groundUnder(pads, 1.22);
     newRound();
   });
 
   return () => {
     alive = false;
+    dropGround();
     listening = false;
     token++;
     stage.stop();

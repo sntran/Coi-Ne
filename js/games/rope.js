@@ -1,8 +1,8 @@
-// Move game: Nhảy dây (Jump the rope). Sỏi and a coconut tree hold a long rope. The rope turns,
-// and when it comes down to the ground, the children jump over it. At level 1 the rope stays on
-// the ground, and each jump is good. At level 4 the rope also comes high, at the head: then the
-// children sit down, and the rope goes over them. With no camera, the child taps the jump button
-// (and the sit button). The rules are in js/logic/rope.js.
+// Move game: Nhảy dây (Jump the rope). A long rope goes from a post to a coconut tree. Sỏi sits on
+// the post and turns the rope. When the rope comes down to the ground, the children jump over it.
+// At level 1 the rope stays on the ground, and each jump is good. At level 4 the rope also comes
+// high, at the head: then the children sit down, and the rope goes over them. With no camera, the
+// child taps the jump button (and the sit button). The rules are in js/logic/rope.js.
 
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
@@ -12,7 +12,7 @@ import { mascot } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { puppet } from '../core/puppet.js';
-import { TALL_PALM, ARROW_ICON } from '../core/paper-art.js';
+import { TALL_PALM, POST, ARROW_ICON } from '../core/paper-art.js';
 import { PLAYER_COLORS, bounceStep } from '../logic/body.js';
 import { makeRound, ropeKind, cleared, nextTurnMs, maxTurns, ropeAt } from '../logic/rope.js';
 
@@ -41,13 +41,14 @@ export function mount(screen) {
   const line = svgEl('path', { class: 'rp-line' });
   svg.append(shadow, line);
   const soi = mascot('happy', 'rp-soi');
+  const post = el('div', { class: 'rp-post', html: POST });
   const tree = el('div', { class: 'rp-tree', html: TALL_PALM });
   const child = puppet({ look: 'na' });
   const kid = el('div', { class: 'rp-kid' }, [child.node]);
   const buttons = el('div', { class: 'rp-buttons' });
   const marks = el('div', { class: 'mv-marks', attrs: { 'aria-hidden': 'true' } });
   const center = el('div', { class: 'fz-center' });
-  scene.append(ground, tree, kid, svg, soi, buttons, center);
+  scene.append(ground, tree, post, kid, svg, soi, buttons, center);
   stage.layer.append(scene, marks);
 
   let alive = true;
@@ -251,10 +252,10 @@ export function mount(screen) {
     return list;
   }
 
-  /** The ends of the rope: the hand of Sỏi, and the trunk of the tree. */
+  /** The ends of the rope: the post under Sỏi, and the trunk of the tree. */
   function ends() {
     return {
-      a: { x: soi.offsetLeft + soi.offsetWidth * 0.86, y: soi.offsetTop + soi.offsetHeight * 0.5 },
+      a: { x: post.offsetLeft + post.offsetWidth * 0.66, y: post.offsetTop + post.offsetWidth * 0.6 },
       b: { x: tree.offsetLeft + tree.offsetWidth * 0.52, y: tree.offsetTop + tree.offsetHeight * 0.52 },
     };
   }

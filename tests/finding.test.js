@@ -26,6 +26,20 @@ test('spot: the two scenes differ only at the differences', () => {
   }
 });
 
+test('spot: each picture stands on the board of its shelf, also when a picture grows', () => {
+  for (const level of [1, 2, 3]) {
+    const r = spot.makeRound(level, seeded(level));
+    assert.equal(r.rows, spot.LEVELS[level].rows);
+    for (const p of [...r.left, ...r.right]) {
+      for (const grow of [false, true]) {
+        const { size, y } = spot.standAt({ ...p, grow });
+        const board = (y + size / 2 + spot.BOARD) / (spot.HEIGHT / r.rows);
+        assert.ok(Math.abs(board - Math.round(board)) < 0.01, `level ${level}: a picture hangs in the air`);
+      }
+    }
+  }
+});
+
 test('spot: no two pictures touch, also when a picture grows', () => {
   for (const level of [1, 2, 3]) {
     for (let seed = 1; seed <= 60; seed++) {

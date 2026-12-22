@@ -15,9 +15,9 @@ import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught,
 
 const INK = LINE;
 const STORY = [
-  { scene: 'village', key: 'story.rongran.1' },
-  { scene: 'rongran', key: 'story.rongran.2' },
-  { scene: 'soi', key: 'story.rongran.3' },
+  { scene: 'rongran', key: 'story.rongran.1' },
+  { scene: 'rongranDoctor', key: 'story.rongran.2' },
+  { scene: 'rongranSoi', key: 'story.rongran.3' },
 ];
 const FRIENDS = [
   { shirt: '#ee5a52', hair: 'buns' },

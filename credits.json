@@ -461,13 +461,6 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/1f476.svg": {
-    "title": "Twemoji: Baby",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f476.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
   "pictures/twemoji/1f414.svg": {
     "title": "Twemoji: Chicken",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f414.svg",
@@ -552,13 +545,6 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/1f9d1-200d-2695-fe0f.svg": {
-    "title": "Twemoji: Health worker",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9d1-200d-2695-fe0f.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
   "pictures/twemoji/1f43b.svg": {
     "title": "Twemoji: Bear",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f43b.svg",
@@ -615,13 +601,6 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/1f478.svg": {
-    "title": "Twemoji: Princess",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f478.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
   "pictures/twemoji/2600.svg": {
     "title": "Twemoji: Sun",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2600.svg",
@@ -646,27 +625,6 @@
   "pictures/twemoji/1f993.svg": {
     "title": "Twemoji: Zebra",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f993.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/270a.svg": {
-    "title": "Twemoji: Raised fist",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270a.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/270b.svg": {
-    "title": "Twemoji: Raised hand",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270b.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/270c.svg": {
-    "title": "Twemoji: Victory hand",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270c.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
@@ -797,27 +755,6 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/1f469.svg": {
-    "title": "Twemoji: Woman",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f475.svg": {
-    "title": "Twemoji: Old woman",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f475.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f468.svg": {
-    "title": "Twemoji: Man",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f468.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
   "pictures/twemoji/1f346.svg": {
     "title": "Twemoji: Eggplant",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f346.svg",
@@ -863,13 +800,6 @@
   "pictures/twemoji/1f9f8.svg": {
     "title": "Twemoji: Teddy bear",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9f8.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f96d.svg": {
-    "title": "Twemoji: Mango",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f96d.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
@@ -946,6 +876,104 @@
   },
   "pictures/paper/grain.png": {
     "title": "Hạt giấy (paper grain)",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original",
+    "licenseUrl": ""
+  },
+  "pictures/twemoji/1f469-1f3fb.svg": {
+    "title": "Twemoji: Woman: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f468-1f3fb.svg": {
+    "title": "Twemoji: Man: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f468-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f469-1f3fb-200d-2695-fe0f.svg": {
+    "title": "Twemoji: Woman health worker: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469-1f3fb-200d-2695-fe0f.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f478-1f3fb.svg": {
+    "title": "Twemoji: Princess: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f478-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f990.svg": {
+    "title": "Twemoji: Shrimp",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f990.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f9a2.svg": {
+    "title": "Twemoji: Swan",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9a2.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f9a6.svg": {
+    "title": "Twemoji: Otter",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9a6.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/festival/sung.svg": {
+    "title": "Trái sung",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original",
+    "licenseUrl": ""
+  },
+  "pictures/twemoji/1f475-1f3fb.svg": {
+    "title": "Twemoji: Old woman: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f475-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/1f476-1f3fb.svg": {
+    "title": "Twemoji: Baby: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f476-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/270a-1f3fb.svg": {
+    "title": "Twemoji: Raised fist: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270a-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/270b-1f3fb.svg": {
+    "title": "Twemoji: Raised hand: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270b-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/twemoji/270c-1f3fb.svg": {
+    "title": "Twemoji: Victory hand: light skin tone",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270c-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/festival/xoai.svg": {
+    "title": "Trái xoài",
     "source": "original",
     "author": "Coi Nè",
     "license": "original",

@@ -50,11 +50,3 @@ export function mascot(expression = 'happy', className = '') {
 export function setExpression(wrap, expression) {
   wrap.innerHTML = mascotMarkup(expression);
 }
-
-/** A hand of Sỏi. A closed hand is a fist. */
-export function handMarkup(open = false) {
-  const body = open
-    ? cut('M16 46 C8 30 20 22 28 36 L29 16 C29 6 40 6 41 16 L42 12 C43 3 53 4 52 14 L53 17 C55 8 64 10 63 19 L61 49 C61 66 51 74 38 74 C25 74 20 62 16 46 Z', 'stone')
-    : `${cut('M12 40 C12 22 24 12 42 12 C58 12 70 24 70 40 C70 60 57 70 40 70 C23 70 12 58 12 40 Z', 'stone')}${crayon('M26 30 q8 -7 16 0 M43 30 q8 -7 15 1 M22 45 q6 4 13 1', 'pale', 3.4)}`;
-  return `<svg viewBox="0 0 80 80" aria-hidden="true">${body}</svg>`;
-}

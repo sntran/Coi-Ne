@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'f3f002fae407';
+const VERSION = 'c9c433473523';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-22';
 const CACHE = `coine-${VERSION}`;
@@ -170,6 +170,8 @@ const FILES = [
   './pictures/festival/long-den-ca-chep.svg',
   './pictures/festival/mam-ngu-qua.svg',
   './pictures/festival/mang-cau.svg',
+  './pictures/festival/sung.svg',
+  './pictures/festival/xoai.svg',
   './pictures/paper/grain.png',
   './pictures/twemoji/1f315.svg',
   './pictures/twemoji/1f319.svg',
@@ -239,11 +241,12 @@ const FILES = [
   './pictures/twemoji/1f455.svg',
   './pictures/twemoji/1f457.svg',
   './pictures/twemoji/1f462.svg',
-  './pictures/twemoji/1f468.svg',
-  './pictures/twemoji/1f469.svg',
-  './pictures/twemoji/1f475.svg',
-  './pictures/twemoji/1f476.svg',
-  './pictures/twemoji/1f478.svg',
+  './pictures/twemoji/1f468-1f3fb.svg',
+  './pictures/twemoji/1f469-1f3fb-200d-2695-fe0f.svg',
+  './pictures/twemoji/1f469-1f3fb.svg',
+  './pictures/twemoji/1f475-1f3fb.svg',
+  './pictures/twemoji/1f476-1f3fb.svg',
+  './pictures/twemoji/1f478-1f3fb.svg',
   './pictures/twemoji/1f4a1.svg',
   './pictures/twemoji/1f50b.svg',
   './pictures/twemoji/1f514.svg',
@@ -258,16 +261,17 @@ const FILES = [
   './pictures/twemoji/1f955.svg',
   './pictures/twemoji/1f95a.svg',
   './pictures/twemoji/1f965.svg',
-  './pictures/twemoji/1f96d.svg',
   './pictures/twemoji/1f96e.svg',
   './pictures/twemoji/1f980.svg',
   './pictures/twemoji/1f981.svg',
   './pictures/twemoji/1f986.svg',
   './pictures/twemoji/1f98a.svg',
   './pictures/twemoji/1f98b.svg',
+  './pictures/twemoji/1f990.svg',
   './pictures/twemoji/1f993.svg',
+  './pictures/twemoji/1f9a2.svg',
+  './pictures/twemoji/1f9a6.svg',
   './pictures/twemoji/1f9c3.svg',
-  './pictures/twemoji/1f9d1-200d-2695-fe0f.svg',
   './pictures/twemoji/1f9e6.svg',
   './pictures/twemoji/1f9e7.svg',
   './pictures/twemoji/1f9f8.svg',
@@ -284,9 +288,9 @@ const FILES = [
   './pictures/twemoji/26f5.svg',
   './pictures/twemoji/2702.svg',
   './pictures/twemoji/2708.svg',
-  './pictures/twemoji/270a.svg',
-  './pictures/twemoji/270b.svg',
-  './pictures/twemoji/270c.svg',
+  './pictures/twemoji/270a-1f3fb.svg',
+  './pictures/twemoji/270b-1f3fb.svg',
+  './pictures/twemoji/270c-1f3fb.svg',
   './pictures/twemoji/2764.svg',
   './pictures/twemoji/2b50.svg',
   './pictures/vietnam/ao-dai.svg',

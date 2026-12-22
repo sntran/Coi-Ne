@@ -6,6 +6,7 @@
 // js/logic/cau.js.
 
 import { t } from '../core/i18n.js';
+import { setScenery } from '../core/scenery.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, answer, burst, wait, iconButton } from '../core/ui.js';
@@ -170,6 +171,8 @@ export function mount(screen) {
     if (!alive) return;
     const legs = mode === 'touch' || bodies().length === 0 || frame.players.filter((p) => p.present).every((p) => p.legs);
     round = makeRound(gameLevel('cau'), gameStep('cau'), Math.random, { legs, last: lastHits });
+    // The shuttlecock flies to the moon, so it is night then.
+    setScenery('cau', round.kind === 'down');
     lastHits = round.hits;
     done = 0;
     cau = null;

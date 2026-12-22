@@ -7,6 +7,7 @@
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, answer, wait, iconButton } from '../core/ui.js';
+import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { paperPicture, friendPicture, ENGINE, CAR, STATION, LIGHT, FOOT_ICON } from '../core/paper-art.js';
@@ -40,6 +41,7 @@ export function mount(screen) {
 
   let alive = true;
   let mode = 'setup';
+  let dropGround = () => {};
   let round = null;
   let lastFriend = '';
   let listening = false;
@@ -317,11 +319,14 @@ export function mount(screen) {
     mode = m;
     band.classList.toggle('is-touch', mode === 'touch');
     if (mode === 'touch') feet.replaceChildren(...footButtons());
+    // The rails lie on the ground.
+    if (mode === 'touch') dropGround = groundUnder(band, 0.89);
     newRound();
   });
 
   return () => {
     alive = false;
+    dropGround();
     listening = false;
     stage.stop();
   };

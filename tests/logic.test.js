@@ -455,7 +455,9 @@ test('festivals: the Southern fruit tray, lì xì, and lanterns', () => {
   const images = readJson('data/images.json');
   for (const f of [...TRAY_FRUITS, ...LANTERNS, 'lixi', 'mamnguqua', 'fullmoon']) assert.ok(images[f], f);
   let s = makeTray(seeded(4));
-  assert.equal(s.choices.length, 6);
+  // Ngũ is five: the tray has five kinds of fruit.
+  assert.equal(TRAY_FRUITS.length, 5);
+  assert.equal(s.choices.length, 7);
   const wrong = s.choices.find((c) => !TRAY_FRUITS.includes(c));
   assert.equal(placeFruit(s, wrong).event, 'wrong');
   TRAY_FRUITS.forEach((f, i) => {
