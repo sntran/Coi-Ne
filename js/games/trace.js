@@ -5,11 +5,13 @@ import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, answer, wait, reloadGame, iconButton } from '../core/ui.js';
 import { picture } from '../core/images.js';
+import { PAPER, wax } from '../core/paper.js';
 import { gameLevel } from '../core/state.js';
 import { samplePath, advance, isDone, glyphsFor } from '../logic/trace.js';
 import { soundKey, wordKey } from '../logic/letters.js';
 
-const COLORS = ['#ee5a52', '#3f6fd8', '#3fa35b', '#a277e6'];
+// A crayon for each stroke.
+const COLORS = ['red', 'deep', 'green', 'purple'];
 
 export function mount(screen) {
   const level = gameLevel('trace');
@@ -42,14 +44,14 @@ export function mount(screen) {
     strokes = (window.coineStrokes[item.glyph] || []).map((d, k) => {
       const guide = svgEl('path', { d, class: 'trace-guide' });
       const center = svgEl('path', { d, class: 'trace-center' });
-      const done = svgEl('path', { d, class: 'trace-done', stroke: COLORS[k % COLORS.length] });
+      const done = svgEl('path', { d, class: 'trace-done', stroke: wax(COLORS[k % COLORS.length]) });
       svg.append(guide, center);
       return { d, guide, done, index: 0, points: [] };
     });
     strokes.forEach((s) => svg.append(s.done));
     // The controller finger can jump to the start dot with the D-pad.
     const start = svgEl('g', { class: 'trace-start', 'data-pad': '' });
-    start.append(svgEl('circle', { r: 7, fill: '#7fcc78', stroke: '#fff', 'stroke-width': 2.5 }));
+    start.append(svgEl('circle', { r: 7, fill: PAPER.leaf, stroke: PAPER.white, 'stroke-width': 2.5 }));
     svg.append(start);
     // The points need the paths in the document.
     for (const s of strokes) {

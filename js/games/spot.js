@@ -6,16 +6,17 @@ import { speak, stopSpeech } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, answer, wait, reloadGame } from '../core/ui.js';
 import { picture } from '../core/images.js';
+import { PAPER, cut, crayon } from '../core/paper.js';
 import { gameLevel } from '../core/state.js';
 import { makeRound, diffAt, goodRound, standAt, WIDTH, HEIGHT, BOARD } from '../logic/spot.js';
 
-/** Shelves on a wall. Each row of toys stands on a board. */
+/** Shelves on a wall. Each row of toys stands on a board. The wallpaper has crayon stripes. */
 const shelves = (rows) => `<svg viewBox="0 0 100 75" preserveAspectRatio="none" class="spot-bg" aria-hidden="true">
-  <rect width="100" height="75" fill="#fdf0d2"/>
-  <path d="M10 0 V75 M30 0 V75 M50 0 V75 M70 0 V75 M90 0 V75" stroke="#f8e3b6" stroke-width="5"/>
+  <rect width="100" height="75" fill="${PAPER.cream}"/>
+  ${crayon('M8 0 V75 M25 0 V75 M42 0 V75 M59 0 V75 M76 0 V75 M93 0 V75', 'straw', 1.6, 0.4)}
   ${Array.from({ length: rows }, (_, i) => {
     const y = ((i + 1) * HEIGHT) / rows - BOARD;
-    return `<rect x="0" y="${y}" width="100" height="${BOARD}" fill="#d9a066"/><rect x="0" y="${y}" width="100" height="0.8" fill="#eec08a"/><rect x="0" y="${y + BOARD - 0.7}" width="100" height="0.7" fill="#b57d47"/>`;
+    return `${cut(`M-1 ${y} L101 ${y} L101 ${y + BOARD} L-1 ${y + BOARD} Z`, 'wood', { rough: 0.25, step: 5, high: 0.6 })}${crayon(`M4 ${y + BOARD / 2} H34 M42 ${y + BOARD / 2} H60 M70 ${y + BOARD / 2} H95`, 'straw', 0.7, 0.2)}`;
   }).join('')}</svg>`;
 
 // What Sỏi says for each kind of difference.

@@ -5,11 +5,11 @@ import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, reloadGame, langBadge, iconButton } from '../core/ui.js';
 import { icons } from '../core/icons.js';
+import { PAPER, disc, wax } from '../core/paper.js';
 import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { TONES, makeQuestion, checkTone, wordKey } from '../logic/tones.js';
 
-const INK = '#4f3540';
 // A picture of the movement of the voice for each tone. The hand follows the arrow.
 const GESTURE = {
   ngang: 'M14 32 H86',
@@ -19,14 +19,14 @@ const GESTURE = {
   nga: 'M12 36 Q26 12 42 32 T72 26 L86 14',
   nang: 'M22 18 L48 44',
 };
-const COLORS = { ngang: '#7fcc78', sac: '#ee5a52', huyen: '#3f6fd8', hoi: '#a277e6', nga: '#f7923a', nang: '#ab7850' };
+const COLORS = { ngang: 'green', sac: 'red', huyen: 'deep', hoi: 'purple', nga: 'orange', nang: 'brown' };
 
 function gesture(tone) {
-  const end = tone === 'nang' ? `<circle cx="56" cy="52" r="9" fill="${COLORS[tone]}"/>` : '';
+  const end = tone === 'nang' ? disc(56, 52, 9, COLORS[tone]) : '';
   return `<svg viewBox="0 0 100 64" class="tone-gesture" aria-hidden="true">
-    <path d="${GESTURE[tone]}" pathLength="100" fill="none" stroke="#ecd9c6" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
-    <path d="${GESTURE[tone]}" pathLength="100" class="tone-path" fill="none" stroke="${COLORS[tone]}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
-    ${end}<circle r="6" fill="${INK}" class="tone-dot"><animateMotion dur="0.9s" fill="freeze" begin="indefinite" path="${GESTURE[tone]}"/></circle></svg>`;
+    <path d="${GESTURE[tone]}" pathLength="100" fill="none" stroke="${PAPER.cream}" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="${GESTURE[tone]}" pathLength="100" class="tone-path" fill="none" stroke="${wax(COLORS[tone])}" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    ${end}<circle r="6" fill="${PAPER.ink}" class="tone-dot"><animateMotion dur="0.9s" fill="freeze" begin="indefinite" path="${GESTURE[tone]}"/></circle></svg>`;
 }
 
 function play(node) {

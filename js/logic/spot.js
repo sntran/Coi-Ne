@@ -20,6 +20,9 @@ export const PICTURES = [
 
 // An upside-down round picture looks the same. These pictures do not turn.
 const ROUND = new Set(['ball', 'sun', 'watermelon', 'gift', 'cake', 'balloon']);
+// A picture that is mostly white, gray, or black looks almost the same in other colors. These pictures change to
+// a different picture.
+export const PALE = new Set(['ball', 'elephant', 'bee', 'rabbit', 'daisy']);
 
 // Each level: the grid, the size of a picture, the number of differences, and the kinds of differences.
 // missing: one side does not have the picture. changed: another picture. color: other colors.
@@ -73,6 +76,7 @@ export function makeRound(level, rand = Math.random) {
     let kind = kinds[i];
     const p = right[id];
     if (kind === 'turn' && ROUND.has(p.pic)) kind = 'color';
+    if (kind === 'color' && PALE.has(p.pic)) kind = 'changed';
     const diff = { id, kind, x: p.x, y: p.y, r: (L.size * GROW) / 2 + 2, side: null, from: p.pic, to: p.pic };
     if (kind === 'missing') {
       diff.side = pick(rand, ['left', 'right']);

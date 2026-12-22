@@ -5,6 +5,7 @@ import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
 import { picture } from '../core/images.js';
+import { cut, disc, crayon } from '../core/paper.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeQuestion, checkAnswer } from '../logic/numbers.js';
 import { shuffle } from '../logic/random.js';
@@ -82,15 +83,13 @@ export function mount(screen) {
 
   // Quick look: the pebbles show for a short time. Then a leaf covers them. A tap shows them again.
   function showQuick(q) {
-    const colors = ['#aab8cc', '#c9a27e', '#9fb7a0', '#d8a7b1'];
-    const color = colors[Math.floor(Math.random() * colors.length)];
-    const pebbles = q.dots.map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="13" ry="11" fill="${color}" stroke="#4f3540" stroke-width="2.5"/>
-      <path d="M${x - 6} ${y - 4} q4 -3 8 -2" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.8"/>`).join('');
-    const leaf = `<g class="quick-leaf"><path d="M8 92 C4 50 30 10 92 8 C96 60 60 94 8 92 Z" fill="#7fcc78" stroke="#4f3540" stroke-width="3"/>
-      <path d="M12 88 L88 12 M30 70 L22 48 M44 56 L36 30 M58 42 L52 20 M30 70 L54 76 M44 56 L70 62 M58 42 L80 46" fill="none" stroke="#4a9a58" stroke-width="2.5" stroke-linecap="round"/></g>`;
+    const [stone, line] = [['stone', 'pale'], ['wood', 'straw'], ['sea', 'blue'], ['tan', 'pink']][Math.floor(Math.random() * 4)];
+    const pebbles = q.dots.map(([x, y]) => `${disc(x, y, 13, stone, { ry: 11 })}${crayon(`M${x - 6} ${y - 3} q5 -3 10 -1`, line, 2.4, 0.3)}`).join('');
+    const leaf = `<g class="quick-leaf">${cut('M8 92 C4 50 30 10 92 8 C96 60 60 94 8 92 Z', 'leaf', { step: 8 })}
+      ${crayon('M12 88 L88 12 M30 70 L22 48 M44 56 L36 30 M58 42 L52 20 M30 70 L54 76 M44 56 L70 62 M58 42 L80 46', 'green', 3)}</g>`;
     const card = el('button', {
       class: 'quick-card is-covered',
-      html: `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="3" y="3" width="94" height="94" rx="16" fill="#f6e7cf"/><g class="quick-dots">${pebbles}</g>${leaf}</svg>`,
+      html: `<svg viewBox="0 0 100 100" aria-hidden="true">${cut('M5 6 L95 4 L96 95 L4 96 Z', 'cream', { flat: true, step: 10 })}<g class="quick-dots">${pebbles}</g>${leaf}</svg>`,
       attrs: { type: 'button', 'aria-label': t('numbers.quickLook') },
     });
     let timer = 0;

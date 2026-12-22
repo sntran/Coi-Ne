@@ -10,13 +10,14 @@ import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { BUBBLE } from '../core/paper-art.js';
 import { PALETTE } from '../logic/colors.js';
+import { PAPER } from '../logic/paper-colors.js';
 import { PLAYER_COLORS, reachBox } from '../logic/body.js';
 import { soundKey } from '../logic/letters.js';
 import {
   makeRound, isTarget, nextValue, bubbleRadius, floatBox, makeBubble, moveBubbles, touches, pushAway, ON_SCREEN,
 } from '../logic/bubbles.js';
 
-const hexOf = (id) => PALETTE.find((c) => c.id === id)?.hex || '#7cc6f2';
+const hexOf = (id) => PALETTE.find((c) => c.id === id)?.hex || PAPER.blue;
 // After a bubble that is not the answer, Sỏi says the instruction again, but not more often than this.
 const REMIND_MS = 5000;
 

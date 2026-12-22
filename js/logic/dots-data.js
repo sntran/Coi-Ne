@@ -1,5 +1,5 @@
 // Pictures for the dot-to-dot game. Each picture is a list of points on a grid of 100 x 100.
-// This file is data only.
+// The color is a name from PAPER in js/logic/paper-colors.js. This file is data only.
 
 export const DESIGNS = {
   1: [
@@ -7,7 +7,7 @@ export const DESIGNS = {
       "id": "star",
       "name": "pic.star",
       "pic": "star",
-      "color": "#ffd23f",
+      "color": "yellow",
       "points": [
         [
           50.0,
@@ -55,7 +55,7 @@ export const DESIGNS = {
       "id": "house",
       "name": "pic.house",
       "pic": "house",
-      "color": "#f7923a",
+      "color": "orange",
       "points": [
         [
           22,
@@ -91,7 +91,7 @@ export const DESIGNS = {
       "id": "fish",
       "name": "pic.goldfish",
       "pic": "goldfish",
-      "color": "#6cc6f0",
+      "color": "blue",
       "points": [
         [
           12,
@@ -135,7 +135,7 @@ export const DESIGNS = {
       "id": "nonla",
       "name": "pic.nonla",
       "pic": "nonla",
-      "color": "#ecc98f",
+      "color": "straw",
       "points": [
         [
           50,
@@ -167,7 +167,7 @@ export const DESIGNS = {
       "id": "heart",
       "name": "shape.heart",
       "pic": "heart",
-      "color": "#f58fb8",
+      "color": "pink",
       "points": [
         [
           50,
@@ -207,7 +207,7 @@ export const DESIGNS = {
       "id": "kite",
       "name": "pic.caidieu",
       "pic": "kite",
-      "color": "#e84a3f",
+      "color": "red",
       "points": [
         [
           50,
@@ -233,7 +233,7 @@ export const DESIGNS = {
       "id": "flower",
       "name": "pic.daisy",
       "pic": "daisy",
-      "color": "#f58fb8",
+      "color": "pink",
       "points": [
         [
           50.0,
@@ -305,7 +305,7 @@ export const DESIGNS = {
       "id": "rocket",
       "name": "pic.rocket",
       "pic": "rocket",
-      "color": "#e84a3f",
+      "color": "red",
       "points": [
         [
           50,
@@ -365,7 +365,7 @@ export const DESIGNS = {
       "id": "cat",
       "name": "pic.cat",
       "pic": "cat",
-      "color": "#f7923a",
+      "color": "orange",
       "points": [
         [
           20,
@@ -417,7 +417,7 @@ export const DESIGNS = {
       "id": "boat",
       "name": "pic.sailboat",
       "pic": "sailboat",
-      "color": "#3f6fd8",
+      "color": "deep",
       "points": [
         [
           54,
@@ -469,7 +469,7 @@ export const DESIGNS = {
       "id": "butterfly",
       "name": "pic.butterfly",
       "pic": "butterfly",
-      "color": "#9b6bd6",
+      "color": "purple",
       "points": [
         [
           50,
@@ -557,7 +557,7 @@ export const DESIGNS = {
       "id": "denongsao",
       "name": "pic.denongsao",
       "pic": "denongsao",
-      "color": "#e0463c",
+      "color": "red",
       "points": [
         [
           50.0,

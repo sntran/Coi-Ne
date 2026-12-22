@@ -12,6 +12,7 @@ import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { KITE, STAR, CLOUD } from '../core/paper-art.js';
 import { PALETTE } from '../logic/colors.js';
+import { PAPER } from '../logic/paper-colors.js';
 import { PLAYER_COLORS } from '../logic/body.js';
 import { makeRound, isNext, steerOf, flyKite, wayPlace, starPlaces, CHOOSE_S } from '../logic/kite.js';
 
@@ -23,7 +24,7 @@ const HOME_MS = 1100;
 // The words of Sỏi are at the bottom of the screen on a device with no voice. No star is under them.
 const CAPTION_H = 92;
 
-const hexOf = (id) => PALETTE.find((c) => c.id === id)?.hex || '#ffd23f';
+const hexOf = (id) => PALETTE.find((c) => c.id === id)?.hex || PAPER.yellow;
 // The notes for the stars: the tune goes up with each star.
 const NOTES = [523.25, 587.33, 698.46, 784, 880, 1046.5];
 

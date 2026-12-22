@@ -6,17 +6,22 @@ import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, answer, wait, reloadGame, tryAgain, langBadge } from '../core/ui.js';
 import { draggable } from '../core/drag.js';
+import { PAPER, cut } from '../core/paper.js';
+import { oval } from '../logic/paper.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, findSlot, turn } from '../logic/shapes.js';
 
-const INK = '#4f3540';
-const COLORS = { circle: '#ffd23f', square: '#6cc6f0', triangle: '#e84a3f', rectangle: '#a3d65c' };
+const COLORS = { circle: 'yellow', square: 'blue', triangle: 'red', rectangle: 'leaf' };
 
-function shapeNode(type, w, h, attrs) {
-  if (type === 'circle') return svgEl('ellipse', { cx: w / 2, cy: h / 2, rx: w / 2, ry: h / 2, ...attrs });
-  if (type === 'triangle') return svgEl('path', { d: `M${w / 2} 0 L${w} ${h} L0 ${h} Z`, ...attrs });
-  return svgEl('rect', { x: 0, y: 0, width: w, height: h, rx: Math.min(w, h) * 0.12, ...attrs });
+/** The path of a shape in a box of w x h. */
+function shapeLine(type, w, h) {
+  if (type === 'circle') return oval(w / 2, h / 2, w / 2, h / 2);
+  if (type === 'triangle') return `M${w / 2} 0 L${w} ${h} L0 ${h} Z`;
+  return `M0 0 L${w} 0 L${w} ${h} L0 ${h} Z`;
 }
+
+/** A shape of paper. */
+const shapePiece = (type, w, h) => cut(shapeLine(type, w, h), COLORS[type], { rough: 0.5, step: 6, high: 0.7 });
 
 export function mount(screen) {
   const level = gameLevel('shapes');
@@ -36,8 +41,9 @@ export function mount(screen) {
     const svg = svgEl('svg', { viewBox: '0 0 100 100', class: 'sb-outline' });
     round.design.slots.forEach((slot, i) => {
       const g = svgEl('g', { transform: `translate(${slot.x} ${slot.y}) rotate(${slot.rot}) translate(${-slot.w / 2} ${-slot.h / 2})` });
-      g.append(shapeNode(slot.type, slot.w, slot.h, {
-        fill: filled.has(i) ? 'none' : '#fffdf8', stroke: '#b9a58c', 'stroke-width': 1.2, 'stroke-dasharray': '3 2.2', 'stroke-linejoin': 'round',
+      g.append(svgEl('path', {
+        d: shapeLine(slot.type, slot.w, slot.h),
+        fill: filled.has(i) ? 'none' : PAPER.cream, stroke: PAPER.wood, 'stroke-width': 1.2, 'stroke-dasharray': '3 2.2', 'stroke-linejoin': 'round',
       }));
       svg.append(g);
     });
@@ -48,7 +54,7 @@ export function mount(screen) {
     const w = p.w * scale;
     const h = p.h * scale;
     const svg = svgEl('svg', { viewBox: `-2 -2 ${p.w + 4} ${p.h + 4}`, width: w + 4 * scale, height: h + 4 * scale });
-    svg.append(shapeNode(p.type, p.w, p.h, { fill: COLORS[p.type], stroke: INK, 'stroke-width': 1.6, 'stroke-linejoin': 'round' }));
+    svg.innerHTML = shapePiece(p.type, p.w, p.h);
     return svg;
   }
 

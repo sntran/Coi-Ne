@@ -4,10 +4,10 @@ import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { picture } from '../core/images.js';
+import { PAPER, cut, wax } from '../core/paper.js';
 import { gameLevel } from '../core/state.js';
 import { makeRound, tapDot, hitRadius, PAD_RADIUS } from '../logic/dots.js';
 
-const INK = '#4f3540';
 
 export function mount(screen) {
   const level = gameLevel('dots');
@@ -34,14 +34,17 @@ export function mount(screen) {
     const pts = state.design.points;
     svg.replaceChildren();
     if (state.next >= pts.length) {
-      svg.append(svgEl('polygon', { points: pts.map((p) => p.join(',')).join(' '), fill: state.design.color, stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round', class: 'dots-fill' }));
+      // The picture is ready: it becomes a piece of paper.
+      const piece = svgEl('g', { class: 'dots-fill' });
+      piece.innerHTML = cut(`M${pts.map((p) => p.join(' ')).join('L')}Z`, state.design.color, { rough: 0.5, step: 6 });
+      svg.append(piece);
     } else if (state.next > 1) {
-      svg.append(svgEl('polyline', { points: pts.slice(0, state.next).map((p) => p.join(',')).join(' '), fill: 'none', stroke: INK, 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      svg.append(svgEl('polyline', { points: pts.slice(0, state.next).map((p) => p.join(',')).join(' '), fill: 'none', stroke: wax('ink'), 'stroke-width': 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
     }
     pts.forEach((p, i) => {
       const g = svgEl('g', { class: `dot ${i < state.next ? 'is-done' : ''} ${i === state.next ? 'is-next' : ''}`, transform: `translate(${p[0]} ${p[1]})` });
       if (i === state.next) g.append(svgEl('circle', { r: 6, class: 'dot-ring' }));
-      g.append(svgEl('circle', { r: 2.8, fill: i < state.next ? '#3fa35b' : INK }));
+      g.append(svgEl('circle', { r: 2.8, fill: i < state.next ? PAPER.green : PAPER.ink }));
       const label = svgEl('text', { x: p[0] > 50 ? 4 : -4, y: -4, 'text-anchor': p[0] > 50 ? 'start' : 'end', class: 'dot-num' });
       label.textContent = String(i + 1);
       g.append(label);

@@ -8,7 +8,7 @@ import { el, onTap, iconButton, langBadge, celebrate, confirmDialog, burst } fro
 import { icons } from '../core/icons.js';
 import { picture, svgText } from '../core/images.js';
 import { getGallery, putInGallery, deleteFromGallery } from '../core/state.js';
-import { makeOutline } from './outline.js';
+import { makeOutline, fillOf } from './outline.js';
 import { PALETTE, WHITE } from '../logic/colors.js';
 import {
   createColoring, fillArea, clearAll, undo, canUndo, isComplete, findPicture, findGroup,
@@ -105,8 +105,8 @@ async function showGallery(screen) {
     onTap(b, () => go(`edit/${item.id}`));
     grid.append(cell);
     svgText(pic.file).then((text) => {
-      const { areas } = makeOutline(text, host);
-      areas.forEach((a, i) => { if (item.fills[i]) a.setAttribute('fill', item.fills[i]); });
+      const { svg, areas } = makeOutline(text, host);
+      areas.forEach((a, i) => { if (item.fills[i]) a.setAttribute('fill', fillOf(svg, item.fills[i])); });
     }).catch(() => {});
   }
   screen.say('coloring.galleryOpen');
@@ -178,15 +178,16 @@ async function showCanvas(screen, pictureId, galleryId) {
   }
 
   let areas = [];
+  let outline = null;
   function paint() {
-    areas.forEach((a, i) => a.setAttribute('fill', state.fills[i] || WHITE));
+    areas.forEach((a, i) => a.setAttribute('fill', fillOf(outline, state.fills[i] || WHITE)));
     undoBtn.disabled = !canUndo(state);
     undoBtn.classList.toggle('is-off', !canUndo(state));
   }
 
   try {
     const text = await svgText(pic.file);
-    ({ areas } = makeOutline(text, host));
+    ({ svg: outline, areas } = makeOutline(text, host));
     // The D-pad of a game controller can go to each part of the picture.
     areas.forEach((a) => { a.dataset.pad = ''; });
   } catch {

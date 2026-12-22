@@ -1,7 +1,7 @@
 // Game: Fair share (Chia đều). The start of the thinking for the times table.
 // Level 1: share things fairly. Level 2: equal groups. Level 3: rows of rice plants.
 
-import { kidBust } from '../core/kids.js';
+import { kidFace } from '../core/puppet.js';
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
@@ -11,16 +11,13 @@ import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeRound, startPlates, give, takeBack, isFair, isFull, moods, skipCounts, fullRows, checkTotal } from '../logic/share.js';
 
-const FRIENDS = [
-  { shirt: '#ee5a52', hair: 'short' },
-  { shirt: '#3f6fd8', hair: 'buns' },
-  { shirt: '#7fcc78', hair: 'bob' },
-  { shirt: '#f2a93b', hair: 'short' },
-];
+const FRIENDS = ['ti', 'na', 'mi', 'su'];
+// The mouth for each mood of the rules.
+const MOODS = { happy: 'open', wait: 'calm', sad: 'sad' };
 const thingName = (thing, n) => ({ key: `share.thing.${thing}.${n === 1 ? '1' : 'n'}` });
 
 /** The head of a friend. The mouth shows the mood. */
-const friendFace = (i, mood) => kidBust({ ...FRIENDS[i % FRIENDS.length], mood });
+const friendFace = (i, mood) => kidFace(FRIENDS[i % FRIENDS.length], MOODS[mood]);
 
 function digitChoices(round, onPick) {
   return round.choices.map((n) => {

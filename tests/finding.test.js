@@ -68,6 +68,15 @@ test('spot: a round picture does not turn upside down', () => {
   }
 });
 
+test('spot: a picture that is mostly white, gray, or black does not only change its color', () => {
+  for (const id of spot.PALE) assert.ok(spot.PICTURES.includes(id), id);
+  for (let i = 0; i < 300; i++) {
+    const { right, diffs } = spot.makeRound(3, seeded(i));
+    for (const d of diffs) assert.equal(right[d.id].hue !== 0, d.kind === 'color');
+    for (const p of right) assert.ok(!p.hue || !spot.PALE.has(p.pic), p.pic);
+  }
+});
+
 test('spot: a tap finds a difference once', () => {
   const r = spot.makeRound(2, seeded(7));
   const d = r.diffs[0];

@@ -1,8 +1,12 @@
 // Change a flat SVG picture into a coloring outline.
-// Each large shape becomes one tap area with a white fill and a dark stroke.
+// Each large shape becomes one tap area with a white fill and a dark crayon line around it. A tap
+// fills it with the wax of a crayon (see fillOf).
 // Each small shape becomes a detail that the child cannot tap.
 
-export const OUTLINE_COLOR = '#4f3540';
+import { PAPER } from '../logic/paper-colors.js';
+import { PALETTE, colorByHex } from '../logic/colors.js';
+
+export const OUTLINE_COLOR = PAPER.ink;
 export const MAX_AREAS = 12;
 // A shape is small when its smaller side is less than this part of the picture size.
 export const MIN_SIDE = 0.09;
@@ -45,6 +49,31 @@ function ownFill(el) {
   return inherited(el, 'fill') || '#000000';
 }
 
+// The grain of the wax has the same size on the screen for each picture: this many tiles in the width.
+const TILES = 5;
+let pictures = 0;
+
+/** Make the crayons of one picture: its own patterns, because each picture has its own units. */
+function addWax(svg) {
+  const width = svg.viewBox?.baseVal?.width || 100;
+  const id = `wax${pictures += 1}`;
+  const holder = document.createElementNS('http://www.w3.org/2000/svg', 'defs');
+  holder.innerHTML = PALETTE.filter((c) => PAPER[c.paper]).map((c) => {
+    const tile = document.querySelector(`#crayon-${c.paper} image`)?.getAttribute('href') || '';
+    const size = width / TILES;
+    // Under the wax there is a thin color, so that the area looks full.
+    return `<pattern id="${id}-${c.paper}" width="${size}" height="${size}" patternUnits="userSpaceOnUse"><rect width="${size}" height="${size}" fill="${c.hex}" opacity="0.62"/><image href="${tile}" width="${size}" height="${size}"/></pattern>`;
+  }).join('');
+  svg.prepend(holder);
+  svg.dataset.wax = id;
+}
+
+/** The fill of an area: the wax of the crayon with this color. An old color has no crayon, so it stays flat. */
+export function fillOf(svg, hex) {
+  const paper = colorByHex(hex)?.paper;
+  return PAPER[paper] ? `url(#${svg.dataset.wax}-${paper}) ${hex}` : hex;
+}
+
 /**
  * Make an outline SVG element from SVG text.
  * The function must attach the SVG to the document to measure the shapes.
@@ -77,6 +106,7 @@ export function makeOutline(svgText, host) {
   shapes.forEach((el) => el.setAttribute('fill', '#ffffff'));
 
   host.replaceChildren(svg);
+  addWax(svg);
   const box = svg.getBoundingClientRect();
   const size = Math.max(1, Math.min(box.width, box.height));
 
