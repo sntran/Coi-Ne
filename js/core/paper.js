@@ -4,15 +4,9 @@
 // parts. See CONTRIBUTING.md.
 
 import { roughPath, oval } from '../logic/paper.js';
+import { PAPER } from '../logic/paper-colors.js';
 
-// All the colors of the cut paper pictures. Do not add a color: use the nearest one.
-export const PAPER = Object.freeze({
-  ink: '#2b2f48', white: '#fffaf0', cream: '#f8ecd6', straw: '#efcf8e',
-  red: '#e4573d', orange: '#ee8434', yellow: '#f4b631', pink: '#f1a598',
-  leaf: '#93bf62', green: '#3f8f6b', blue: '#7cc2d0', sea: '#2f86a0',
-  purple: '#6b5897', brown: '#8a5538', wood: '#c98a52',
-  stone: '#7f8ca6', pale: '#a7b3c7', mist: '#cfe6e4', skin: '#e9b48c', tan: '#d3936a',
-});
+export { PAPER };
 
 const color = (name) => PAPER[name] || name;
 
@@ -40,6 +34,9 @@ export function strip(d, fill, width = 4, { flat = false, rough = 0.6 } = {}) {
   return `${flat ? '' : `<path ${line} transform="translate(0.6 1.6)" stroke="${PAPER.ink}" opacity="0.2"/>`}<path ${line} stroke="${color(fill)}"/>`;
 }
 
+/** The paint of a crayon, for the fill or the stroke of a shape. The color is for a page with no patterns. */
+export const wax = (name) => (PAPER[name] ? `url(#crayon-${name}) ${PAPER[name]}` : name);
+
 /**
  * A crayon line. The grain of the wax is in js/core/crayon.js.
  * @param {string} d the path of the line
@@ -49,8 +46,7 @@ export function strip(d, fill, width = 4, { flat = false, rough = 0.6 } = {}) {
  */
 export function crayon(d, name, width = 4, rough = 0.8) {
   const path = rough ? roughPath(d, { size: rough, step: 5, seed: 4 }) : d;
-  const paint = PAPER[name] ? `url(#crayon-${name}) ${PAPER[name]}` : name;
-  return `<path d="${path}" fill="none" stroke="${paint}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  return `<path d="${path}" fill="none" stroke="${wax(name)}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 
 /**

@@ -419,408 +419,9 @@
     "license": "original",
     "licenseUrl": ""
   },
-  "pictures/twemoji/1f986.svg": {
-    "title": "Twemoji: Duck",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f986.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f41f.svg": {
-    "title": "Twemoji: Fish",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f41f.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/2b50.svg": {
-    "title": "Twemoji: Star",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2b50.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1fab7.svg": {
-    "title": "Twemoji: Lotus",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fab7.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
   "pictures/twemoji/1f3ee.svg": {
     "title": "Twemoji: Red paper lantern",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f3ee.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f338.svg": {
-    "title": "Twemoji: Cherry blossom",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f338.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f414.svg": {
-    "title": "Twemoji: Chicken",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f414.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f426.svg": {
-    "title": "Twemoji: Bird",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f426.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f36c.svg": {
-    "title": "Twemoji: Candy",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f36c.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f343.svg": {
-    "title": "Twemoji: Leaf fluttering in wind",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f343.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f431.svg": {
-    "title": "Twemoji: Cat face",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f431.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f697.svg": {
-    "title": "Twemoji: Automobile",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f697.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f336.svg": {
-    "title": "Twemoji: Hot pepper",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f336.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f50b.svg": {
-    "title": "Twemoji: Battery",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f50b.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1faad.svg": {
-    "title": "Twemoji: Folding hand fan",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1faad.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f462.svg": {
-    "title": "Twemoji: Boot",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f462.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f981.svg": {
-    "title": "Twemoji: Lion",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f981.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f6b2.svg": {
-    "title": "Twemoji: Bicycle",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f6b2.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f43b.svg": {
-    "title": "Twemoji: Bear",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f43b.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f436.svg": {
-    "title": "Twemoji: Dog face",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f436.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f452.svg": {
-    "title": "Twemoji: Hat with bow",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f452.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f366.svg": {
-    "title": "Twemoji: Soft ice cream",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f366.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f9c3.svg": {
-    "title": "Twemoji: Beverage box",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9c3.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f319.svg": {
-    "title": "Twemoji: Crescent moon",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f319.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1faba.svg": {
-    "title": "Twemoji: Nest with eggs",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1faba.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f437.svg": {
-    "title": "Twemoji: Pig face",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f437.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/2600.svg": {
-    "title": "Twemoji: Sun",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2600.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f333.svg": {
-    "title": "Twemoji: Deciduous tree",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f333.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f3bb.svg": {
-    "title": "Twemoji: Violin",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f3bb.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f993.svg": {
-    "title": "Twemoji: Zebra",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f993.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1fad6.svg": {
-    "title": "Twemoji: Teapot",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fad6.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f404.svg": {
-    "title": "Twemoji: Cow",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f404.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f349.svg": {
-    "title": "Twemoji: Watermelon",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f349.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f35a.svg": {
-    "title": "Twemoji: Cooked rice",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f35a.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f95a.svg": {
-    "title": "Twemoji: Egg",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f95a.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1fa81.svg": {
-    "title": "Twemoji: Kite",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fa81.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1fa80.svg": {
-    "title": "Twemoji: Yo-yo",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fa80.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f98a.svg": {
-    "title": "Twemoji: Fox",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f98a.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f42d.svg": {
-    "title": "Twemoji: Mouse face",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f42d.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f98b.svg": {
-    "title": "Twemoji: Butterfly",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f98b.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f34c.svg": {
-    "title": "Twemoji: Banana",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f34c.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f352.svg": {
-    "title": "Twemoji: Cherries",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f352.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f351.svg": {
-    "title": "Twemoji: Peach",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f351.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f41e.svg": {
-    "title": "Twemoji: Lady beetle",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f41e.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f980.svg": {
-    "title": "Twemoji: Crab",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f980.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f419.svg": {
-    "title": "Twemoji: Octopus",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f419.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f388.svg": {
-    "title": "Twemoji: Balloon",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f388.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f435.svg": {
-    "title": "Twemoji: Monkey face",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f435.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f346.svg": {
-    "title": "Twemoji: Eggplant",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f346.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/2702.svg": {
-    "title": "Twemoji: Scissors",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2702.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f965.svg": {
-    "title": "Twemoji: Coconut",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f965.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f331.svg": {
-    "title": "Twemoji: Seedling",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f331.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/2764.svg": {
-    "title": "Twemoji: Red heart",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2764.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f329.svg": {
-    "title": "Twemoji: Cloud with lightning",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f329.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f9f8.svg": {
-    "title": "Twemoji: Teddy bear",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9f8.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f9e7.svg": {
-    "title": "Twemoji: Red envelope",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9e7.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f96e.svg": {
-    "title": "Twemoji: Moon cake",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f96e.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f315.svg": {
-    "title": "Twemoji: Full moon",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f315.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
@@ -860,20 +461,6 @@
     "license": "original",
     "licenseUrl": ""
   },
-  "pictures/festival/mang-cau.svg": {
-    "title": "Trái mãng cầu",
-    "source": "original",
-    "author": "Coi Nè",
-    "license": "original",
-    "licenseUrl": ""
-  },
-  "pictures/festival/du-du.svg": {
-    "title": "Trái đu đủ",
-    "source": "original",
-    "author": "Coi Nè",
-    "license": "original",
-    "licenseUrl": ""
-  },
   "pictures/paper/grain.png": {
     "title": "Hạt giấy (paper grain)",
     "source": "original",
@@ -881,102 +468,936 @@
     "license": "original",
     "licenseUrl": ""
   },
-  "pictures/twemoji/1f469-1f3fb.svg": {
-    "title": "Twemoji: Woman: light skin tone",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469-1f3fb.svg",
+  "pictures/cut/airplane.svg": {
+    "title": "Twemoji: Airplane (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2708.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/1f468-1f3fb.svg": {
-    "title": "Twemoji: Man: light skin tone",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f468-1f3fb.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f469-1f3fb-200d-2695-fe0f.svg": {
-    "title": "Twemoji: Woman health worker: light skin tone",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469-1f3fb-200d-2695-fe0f.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f478-1f3fb.svg": {
-    "title": "Twemoji: Princess: light skin tone",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f478-1f3fb.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f990.svg": {
-    "title": "Twemoji: Shrimp",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f990.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f9a2.svg": {
-    "title": "Twemoji: Swan",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9a2.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/twemoji/1f9a6.svg": {
-    "title": "Twemoji: Otter",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9a6.svg",
-    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
-    "license": "CC BY 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
-  },
-  "pictures/festival/sung.svg": {
-    "title": "Trái sung",
+  "pictures/cut/aodai.svg": {
+    "title": "Áo dài",
     "source": "original",
     "author": "Coi Nè",
-    "license": "original",
-    "licenseUrl": ""
+    "license": "original"
   },
-  "pictures/twemoji/1f475-1f3fb.svg": {
-    "title": "Twemoji: Old woman: light skin tone",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f475-1f3fb.svg",
+  "pictures/cut/apple.svg": {
+    "title": "Twemoji: Red apple (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f34e.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/1f476-1f3fb.svg": {
-    "title": "Twemoji: Baby: light skin tone",
+  "pictures/cut/automobile.svg": {
+    "title": "Twemoji: Automobile (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f697.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/baby.svg": {
+    "title": "Twemoji: Baby: light skin tone (cut from paper: other edges and colors)",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f476-1f3fb.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/270a-1f3fb.svg": {
-    "title": "Twemoji: Raised fist: light skin tone",
-    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270a-1f3fb.svg",
+  "pictures/cut/backpack.svg": {
+    "title": "Twemoji: Backpack (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f392.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/270b-1f3fb.svg": {
-    "title": "Twemoji: Raised hand: light skin tone",
+  "pictures/cut/ball.svg": {
+    "title": "Twemoji: Soccer ball (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/26bd.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/balloon.svg": {
+    "title": "Twemoji: Balloon (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f388.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/banana.svg": {
+    "title": "Banana",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/banhchung.svg": {
+    "title": "Bánh chưng",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/banhtet.svg": {
+    "title": "Bánh tét",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/basket.svg": {
+    "title": "Twemoji: Basket (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9fa.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/batpho.svg": {
+    "title": "Bát phở",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/battery.svg": {
+    "title": "Twemoji: Battery (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f50b.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/bear.svg": {
+    "title": "Bear",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/bee.svg": {
+    "title": "Twemoji: Honeybee (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f41d.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/bell.svg": {
+    "title": "Twemoji: Bell (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f514.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/bicycle.svg": {
+    "title": "Twemoji: Bicycle (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f6b2.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/bird.svg": {
+    "title": "Twemoji: Bird (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f426.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/blossom.svg": {
+    "title": "Twemoji: Cherry blossom (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f338.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/boot.svg": {
+    "title": "Twemoji: Boot (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f462.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/bulb.svg": {
+    "title": "Twemoji: Light bulb (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f4a1.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/bus.svg": {
+    "title": "Twemoji: Oncoming bus (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f68d.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/butterfly.svg": {
+    "title": "Twemoji: Butterfly (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f98b.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/caidieu.svg": {
+    "title": "Cái diều",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/cake.svg": {
+    "title": "Twemoji: Birthday cake (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f382.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/candy.svg": {
+    "title": "Twemoji: Candy (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f36c.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/canoe.svg": {
+    "title": "Twemoji: Canoe (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f6f6.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/car.svg": {
+    "title": "Twemoji: Oncoming automobile (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f698.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/carrot.svg": {
+    "title": "Twemoji: Carrot (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f955.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/cat.svg": {
+    "title": "Cat face",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/caydachucuoi.svg": {
+    "title": "Cây đa chú Cuội",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/caytre.svg": {
+    "title": "Cây tre",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/cherries.svg": {
+    "title": "Twemoji: Cherries (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f352.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/chick.svg": {
+    "title": "Twemoji: Front-facing baby chick (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f425.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/chili.svg": {
+    "title": "Twemoji: Hot pepper (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f336.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/coconut.svg": {
+    "title": "Coconut",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/contrau.svg": {
+    "title": "Con trâu",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/corn.svg": {
+    "title": "Twemoji: Ear of corn (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f33d.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/cow.svg": {
+    "title": "Twemoji: Cow face (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f42e.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/cow2.svg": {
+    "title": "Twemoji: Cow (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f404.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/crab.svg": {
+    "title": "Twemoji: Crab (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f980.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/dad.svg": {
+    "title": "Twemoji: Man: light skin tone (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f468-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/daisy.svg": {
+    "title": "Twemoji: Blossom (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f33c.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/denongsao.svg": {
+    "title": "Đèn ông sao",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/dog.svg": {
+    "title": "Dog face",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/door.svg": {
+    "title": "Twemoji: Door (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f6aa.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/dress.svg": {
+    "title": "Twemoji: Dress (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f457.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/duck.svg": {
+    "title": "Twemoji: Duck (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f986.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/dudu.svg": {
+    "title": "Trái đu đủ",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/egg.svg": {
+    "title": "Twemoji: Egg (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f95a.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/eggplant.svg": {
+    "title": "Twemoji: Eggplant (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f346.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/elephant.svg": {
+    "title": "Twemoji: Elephant (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f418.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/fan.svg": {
+    "title": "Twemoji: Folding hand fan (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1faad.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/fish.svg": {
+    "title": "Twemoji: Tropical fish (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f420.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/fox.svg": {
+    "title": "Twemoji: Fox (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f98a.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/frog.svg": {
+    "title": "Twemoji: Frog (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f438.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/fullmoon.svg": {
+    "title": "Full moon",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/gift.svg": {
+    "title": "Twemoji: Wrapped gift (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f381.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/goldfish.svg": {
+    "title": "Twemoji: Fish (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f41f.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/grandma.svg": {
+    "title": "Twemoji: Old woman: light skin tone (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f475-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/grapes.svg": {
+    "title": "Twemoji: Grapes (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f347.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/hat.svg": {
+    "title": "Twemoji: Hat with bow (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f452.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/heart.svg": {
+    "title": "Red heart",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/hen.svg": {
+    "title": "Twemoji: Chicken (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f414.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/hibiscus.svg": {
+    "title": "Twemoji: Hibiscus (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f33a.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/hoamai.svg": {
+    "title": "Hoa mai",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/hoasen.svg": {
+    "title": "Hoa sen",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/house.svg": {
+    "title": "Twemoji: House (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f3e0.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/icecream.svg": {
+    "title": "Twemoji: Soft ice cream (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f366.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/juice.svg": {
+    "title": "Twemoji: Beverage box (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9c3.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/kite.svg": {
+    "title": "Twemoji: Kite (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fa81.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/ladybug.svg": {
+    "title": "Twemoji: Lady beetle (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f41e.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/lantern.svg": {
+    "title": "Twemoji: Red paper lantern (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f3ee.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/leaf.svg": {
+    "title": "Twemoji: Leaf fluttering in wind (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f343.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/lion.svg": {
+    "title": "Twemoji: Lion (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f981.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/lixi.svg": {
+    "title": "Red envelope",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/lollipop.svg": {
+    "title": "Twemoji: Lollipop (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f36d.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/longdencachep.svg": {
+    "title": "Lồng đèn cá chép",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/mamnguqua.svg": {
+    "title": "Mâm ngũ quả",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/mangcau.svg": {
+    "title": "Trái mãng cầu",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/mango.svg": {
+    "title": "Trái xoài",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/mom.svg": {
+    "title": "Twemoji: Woman: light skin tone (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/monkey.svg": {
+    "title": "Monkey face",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/moon.svg": {
+    "title": "Crescent moon",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/mooncake.svg": {
+    "title": "Twemoji: Moon cake (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f96e.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/rabbit.svg": {
+    "title": "Twemoji: Rabbit face (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f430.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/mouse.svg": {
+    "title": "Twemoji: Mouse face (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f42d.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/mushroom.svg": {
+    "title": "Twemoji: Mushroom (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f344.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/nest.svg": {
+    "title": "Twemoji: Nest with eggs (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1faba.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/nonla.svg": {
+    "title": "Nón lá",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/nurse.svg": {
+    "title": "Twemoji: Woman health worker: light skin tone (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f469-1f3fb-200d-2695-fe0f.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/octopus.svg": {
+    "title": "Twemoji: Octopus (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f419.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/orange.svg": {
+    "title": "Twemoji: Tangerine (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f34a.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/otter.svg": {
+    "title": "Twemoji: Otter (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9a6.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/palm.svg": {
+    "title": "Twemoji: Palm tree (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f334.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/paper.svg": {
+    "title": "Twemoji: Raised hand: light skin tone (cut from paper: other edges and colors)",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270b-1f3fb.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/twemoji/270c-1f3fb.svg": {
-    "title": "Twemoji: Victory hand: light skin tone",
+  "pictures/cut/peach.svg": {
+    "title": "Peach",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/pear.svg": {
+    "title": "Twemoji: Pear (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f350.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/penguin.svg": {
+    "title": "Twemoji: Penguin (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f427.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/pig.svg": {
+    "title": "Pig face",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/pineapple.svg": {
+    "title": "Twemoji: Pineapple (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f34d.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/princess.svg": {
+    "title": "Twemoji: Princess: light skin tone (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f478-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/rice.svg": {
+    "title": "Twemoji: Cooked rice (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f35a.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/riceball.svg": {
+    "title": "Twemoji: Rice ball (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f359.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/rock.svg": {
+    "title": "Twemoji: Raised fist: light skin tone (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270a-1f3fb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/rocket.svg": {
+    "title": "Twemoji: Rocket (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f680.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/rooster.svg": {
+    "title": "Twemoji: Rooster (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f413.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/rose.svg": {
+    "title": "Twemoji: Rose (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f339.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/sailboat.svg": {
+    "title": "Twemoji: Sailboat (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/26f5.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/scissors.svg": {
+    "title": "Twemoji: Victory hand: light skin tone (cut from paper: other edges and colors)",
     "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/270c-1f3fb.svg",
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   },
-  "pictures/festival/xoai.svg": {
-    "title": "Trái xoài",
+  "pictures/cut/scissors2.svg": {
+    "title": "Twemoji: Scissors (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2702.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/seedling.svg": {
+    "title": "Twemoji: Seedling (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f331.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/shrimp.svg": {
+    "title": "Twemoji: Shrimp (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f990.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/snail.svg": {
+    "title": "Twemoji: Snail (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f40c.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/socks.svg": {
+    "title": "Twemoji: Socks (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9e6.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/star.svg": {
+    "title": "Star",
     "source": "original",
     "author": "Coi Nè",
-    "license": "original",
-    "licenseUrl": ""
+    "license": "original"
+  },
+  "pictures/cut/strawberry.svg": {
+    "title": "Twemoji: Strawberry (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f353.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/sun.svg": {
+    "title": "Sun",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/sunflower.svg": {
+    "title": "Twemoji: Sunflower (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f33b.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/sung.svg": {
+    "title": "Trái sung",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/swan.svg": {
+    "title": "Twemoji: Swan (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9a2.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/taxi.svg": {
+    "title": "Twemoji: Oncoming taxi (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f696.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/teapot.svg": {
+    "title": "Twemoji: Teapot (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fad6.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/teddy.svg": {
+    "title": "Twemoji: Teddy bear (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f9f8.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/thunder.svg": {
+    "title": "Twemoji: Cloud with lightning (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f329.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/tomato.svg": {
+    "title": "Twemoji: Tomato (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f345.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/tree.svg": {
+    "title": "Twemoji: Deciduous tree (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f333.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/tshirt.svg": {
+    "title": "Twemoji: T-shirt (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f455.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/tulip.svg": {
+    "title": "Twemoji: Tulip (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f337.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/turtle.svg": {
+    "title": "Twemoji: Turtle (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f422.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/umbrella.svg": {
+    "title": "Twemoji: Umbrella (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/2602.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/violin.svg": {
+    "title": "Twemoji: Violin (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f3bb.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/watermelon.svg": {
+    "title": "Watermelon",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/whale.svg": {
+    "title": "Twemoji: Spouting whale (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f433.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/xichlo.svg": {
+    "title": "Xích lô",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original"
+  },
+  "pictures/cut/yoyo.svg": {
+    "title": "Twemoji: Yo-yo (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1fa80.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/cut/zebra.svg": {
+    "title": "Twemoji: Zebra (cut from paper: other edges and colors)",
+    "source": "https://github.com/jdecked/twemoji/blob/v15.1.0/assets/svg/1f993.svg",
+    "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
+    "license": "CC BY 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
   }
 }
