@@ -20,6 +20,9 @@ let trackerPromise = null;
 let tracker = null;
 let delegate = '';
 
+/** The camera picture that the tracker needs: the front camera, and a small picture. */
+export const CAMERA = { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } };
+
 const url = (file) => new URL(`${BASE}${file}`, location.href).href;
 
 /**
@@ -108,10 +111,7 @@ async function openCamera() {
   }
   const start = performance.now();
   try {
-    return await navigator.mediaDevices.getUserMedia({
-      audio: false,
-      video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 }, frameRate: { ideal: 30 } },
-    });
+    return await navigator.mediaDevices.getUserMedia({ audio: false, video: CAMERA });
   } catch (e) {
     const took = performance.now() - start;
     const name = e?.name || '';
@@ -141,6 +141,7 @@ export async function testCamera() {
  * Start the camera and the tracker.
  * @param {object} options
  * @param {HTMLVideoElement} options.video the video element that shows the camera
+ * @param {MediaStream} [options.opened] a camera that is open already (see camera-button.js)
  * @param {(state: {status: string, progress?: number}) => void} options.onStatus
  *   'camera' (opens the camera), 'ask' (the browser asks the person), 'loading' (with progress), 'on',
  *   or an error: 'blocked', 'denied', 'unsupported', 'none', 'busy', 'offline' (the files are not in the cache, and there is no network),
@@ -149,7 +150,7 @@ export async function testCamera() {
  *   the poses of each look of the tracker: lists of 33 points with x and y from 0 to 1
  * @returns {() => void} stop: the camera turns off
  */
-export function startBody({ video, onStatus, onLook }) {
+export function startBody({ video, opened, onStatus, onLook }) {
   let stopped = false;
   let stream = null;
   let answered = false;
@@ -175,10 +176,10 @@ export function startBody({ video, onStatus, onLook }) {
   (async () => {
     onStatus({ status: 'camera' });
     cameraPermission().then((p) => {
-      if (p?.state === 'prompt' && !stopped && !answered) onStatus({ status: 'ask' });
+      if (p?.state === 'prompt' && !opened && !stopped && !answered) onStatus({ status: 'ask' });
     });
     try {
-      stream = await openCamera();
+      stream = opened || await openCamera();
       answered = true;
     } catch (e) {
       answered = true;

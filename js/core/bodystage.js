@@ -12,6 +12,8 @@ import { sfx } from './sound.js';
 import { el, iconButton, wait } from './ui.js';
 import { mascot } from './mascot.js';
 import { startBody, cameraPermission } from './body.js';
+import { cameraButton } from './camera-button.js';
+import { installState } from './install.js';
 import { cameraSteps } from '../logic/camera.js';
 import {
   PLAYER_COLORS, toPoints, trackPlayers, isPresent, framing, handsOf, partSpots, legsSeen, neckOf, coverBox, toStage, seen,
@@ -113,13 +115,37 @@ export function bodyStage(screen) {
     return b;
   }
 
+  /** The steps for the parent, when the browser blocks the camera and its button does not help. */
+  function showSteps(on) {
+    steps.replaceChildren(...(on ? cameraSteps(navigator.userAgent, installState.installed) : [])
+      .map((key) => el('li', { text: t(key, { host: location.host }) })));
+  }
+
+  /** The camera button of the browser. A tap makes the browser ask, also after "never allow". */
+  function askButton() {
+    return cameraButton({
+      open: (stream) => {
+        if (alive && mode === 'setup' && ['ask', 'blocked', 'denied'].includes(status)) start(stream);
+        else stream.getTracks().forEach((track) => track.stop());
+      },
+      fail: () => {
+        if (alive && status === 'blocked') showSteps(true);
+      },
+      press: () => {
+        if (!alive) return;
+        if (status === 'blocked') showSteps(true);
+        else if (status === 'denied') start();
+      },
+    });
+  }
+
   function onStatus(s) {
     if (!alive) return;
     status = s.status;
     root.dataset.status = status;
     if (status === 'camera' || status === 'ask') {
       show(status === 'ask' ? 'body.setup.ask' : 'body.setup.camera', undefined, { speakIt: status === 'ask' });
-      setButtons([touchButton()]);
+      setButtons([status === 'ask' && askButton(), touchButton()].filter(Boolean));
     } else if (status === 'loading') {
       ring.style.setProperty('--p', String(Math.round((s.progress || 0) * 100)));
       if (!root.classList.contains('is-loading')) {
@@ -140,14 +166,11 @@ export function bodyStage(screen) {
       root.classList.remove('is-loading');
       root.classList.add('is-error');
       show(`body.err.${status}`);
-      const again = iconButton('again', 'body.retry', () => {
-        root.classList.remove('is-error');
-        start();
-      }, 'body-retry');
+      const ask = status === 'blocked' || status === 'denied' ? askButton() : null;
+      const again = ask || iconButton('again', 'body.retry', () => start(), 'body-retry');
       setButtons(status === 'none' || status === 'unsupported' ? [touchButton()] : [again, touchButton()]);
-      steps.replaceChildren(...(status === 'blocked' ? cameraSteps(navigator.userAgent) : [])
-        .map((key) => el('li', { text: t(key, { host: location.host }) })));
-      root.classList.toggle('has-steps', status === 'blocked');
+      showSteps(status === 'blocked' && !ask);
+      root.classList.toggle('has-steps', status === 'blocked' || Boolean(ask));
       watchPermission();
     }
   }
@@ -157,9 +180,10 @@ export function bodyStage(screen) {
     permission ||= await cameraPermission();
     if (!permission) return;
     permission.onchange = () => {
-      if (!alive || permission.state !== 'granted' || !root.classList.contains('is-error')) return;
-      root.classList.remove('is-error');
-      start();
+      // The camera button gives its own picture. Wait for it a moment, and do not open the camera two times.
+      setTimeout(() => {
+        if (alive && permission.state === 'granted' && root.classList.contains('is-error')) start();
+      }, 1500);
     };
   }
 
@@ -211,12 +235,12 @@ export function bodyStage(screen) {
     go.then(() => wait(200)).then(() => { if (alive) resolveReady('camera'); });
   }
 
-  function start() {
+  function start(opened) {
     stopCamera();
     mode = 'setup';
     root.classList.add('is-setup');
     root.classList.remove('is-touch', 'is-error');
-    stopCamera = startBody({ video, onStatus, onLook });
+    stopCamera = startBody({ video, opened, onStatus, onLook });
   }
 
   // The part of the stage that the bar of buttons does not cover.

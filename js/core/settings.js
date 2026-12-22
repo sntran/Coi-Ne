@@ -9,6 +9,7 @@ import {
 import { putClip, deleteClip } from './clips.js';
 import { canRecord, startRecording, releaseMicrophone } from './recorder.js';
 import { cameraPermission, testCamera } from './body.js';
+import { cameraButton, hasCameraButton } from './camera-button.js';
 import { cameraSteps } from '../logic/camera.js';
 import { recordableGroups, clipId } from '../logic/recordings.js';
 import { el, onTap, iconButton, holdButton, dedication } from './ui.js';
@@ -18,7 +19,7 @@ import { MAX_LEVELS } from '../logic/progress.js';
 import { REST_OPTIONS } from '../logic/rest.js';
 import { ALL_GAMES } from './game-icons.js';
 import { onUpdate, applyUpdate } from './update.js';
-import { onInstall, promptInstall } from './install.js';
+import { onInstall, promptInstall, installState } from './install.js';
 
 export const HOLD_MS = 3000;
 let changeHandler = () => {};
@@ -133,15 +134,30 @@ function voiceReportLine() {
 function cameraRow() {
   const line = el('p', { class: 'camera-state', attrs: { role: 'status' } });
   const steps = el('ol', { class: 'camera-steps' });
+  const again = el('div', { class: 'camera-again' });
   const show = (text, ok, help = false) => {
     line.textContent = text;
     line.className = `camera-state ${ok ? 'voice-ok' : 'voice-warn'}`;
-    steps.replaceChildren(...(help ? cameraSteps(navigator.userAgent) : []).map((key) => el('li', { text: t(key, { host: location.host }) })));
+    // The button of the browser asks again, also after "never allow". With no button, or when it does
+    // not help, the steps show.
+    const showSteps = () => steps.replaceChildren(...cameraSteps(navigator.userAgent, installState.installed)
+      .map((key) => el('li', { text: t(key, { host: location.host }) })));
+    const ask = help && cameraButton({
+      open: (stream) => {
+        stream.getTracks().forEach((track) => track.stop());
+        show(t('settings.cameraWorks'), true);
+      },
+      fail: showSteps,
+      press: showSteps,
+    });
+    again.replaceChildren(...(ask ? [ask] : []));
+    steps.replaceChildren();
+    if (help && !ask) showSteps();
   };
   const showState = async () => {
     const permission = await cameraPermission();
     const state = permission?.state || 'unknown';
-    show(t(`settings.cameraState.${state}`), state === 'granted' || state === 'prompt', state === 'denied');
+    show(t(state === 'denied' && hasCameraButton() ? 'settings.cameraAskAgain' : `settings.cameraState.${state}`), state === 'granted' || state === 'prompt', state === 'denied');
     if (permission) permission.onchange = () => { if (line.isConnected) showState(); };
   };
   const test = el('button', { class: 'set-pill is-on', text: t('settings.cameraTest'), attrs: { type: 'button' } });
@@ -152,7 +168,7 @@ function cameraRow() {
     else show(`${t('settings.cameraError', { error: r.detail })} ${t(`body.err.${r.reason}`)}`, false, r.reason === 'blocked');
   });
   showState();
-  return el('div', { class: 'set-camera' }, [row('settings.camera', test, 'settings.cameraHint'), line, steps]);
+  return el('div', { class: 'set-camera' }, [row('settings.camera', test, 'settings.cameraHint'), line, again, steps]);
 }
 
 function levelRows() {

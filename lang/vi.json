@@ -1289,7 +1289,7 @@
   "body.setup.ok": "Sỏi thấy con rồi! Mình chơi nha!",
   "body.setup.okMany": "Sỏi thấy {n} bạn rồi! Mình chơi chung nha!",
   "body.setup.where": "Con đâu rồi? Con đứng trước máy ảnh nha.",
-  "body.err.denied": "Sỏi chưa mở được máy ảnh. Ba mẹ bấm Thử lại, rồi bấm Cho phép nha. Hoặc chơi bằng tay.",
+  "body.err.denied": "Sỏi chưa mở được máy ảnh. Ba mẹ mở giùm con nha!",
   "body.err.none": "Máy này không có máy ảnh. Con chơi bằng tay nha.",
   "body.err.busy": "Máy ảnh đang bận. Ba mẹ tắt ứng dụng khác rồi thử lại nha.",
   "body.err.offline": "Lần đầu, trò này cần mạng để tải về. Ba mẹ mở mạng rồi thử lại nha. Hoặc chơi bằng tay.",
@@ -1481,5 +1481,9 @@
   "settings.cameraState.unknown": "Trình duyệt không cho biết có được dùng máy ảnh hay không. Ba mẹ bấm Thử máy ảnh.",
   "settings.cameraWait": "Đang mở máy ảnh…",
   "settings.cameraWorks": "Máy ảnh mở được.",
-  "settings.cameraError": "Máy ảnh không mở được ({error})."
+  "settings.cameraError": "Máy ảnh không mở được ({error}).",
+  "camera.steps.app.1": "Về màn hình chính. Nhấn giữ biểu tượng Coi Nè, rồi bấm Cài đặt trang web.",
+  "camera.steps.app.2": "Bấm Camera, rồi bấm Cho phép. Sau đó mở lại Coi Nè.",
+  "camera.steps.app.3": "Nếu vẫn không được: mở Cài đặt của máy, Ứng dụng, Chrome, Quyền, Camera, rồi bấm Cho phép.",
+  "settings.cameraAskAgain": "Trình duyệt đang chặn máy ảnh. Bấm nút này để trình duyệt hỏi lại."
 }

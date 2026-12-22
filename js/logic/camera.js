@@ -28,9 +28,16 @@ export function cameraReason({ supported = true, name = '', permission = 'unknow
   return 'none';
 }
 
-/** The keys of the steps that show a parent how to allow the camera on this device. */
-export function cameraSteps(userAgent = '') {
-  return /android/i.test(userAgent)
+/**
+ * The keys of the steps that show a parent how to allow the camera on this device.
+ * @param {string} userAgent
+ * @param {boolean} installed the app runs from the home screen: it has no menu of the browser, but its
+ *   icon on Android has "Site settings"
+ */
+export function cameraSteps(userAgent = '', installed = false) {
+  const android = /android/i.test(userAgent);
+  if (android && installed) return ['camera.steps.app.1', 'camera.steps.app.2', 'camera.steps.app.3'];
+  return android
     ? ['camera.steps.android.1', 'camera.steps.android.2', 'camera.steps.android.3']
     : ['camera.steps.other.1', 'camera.steps.other.2'];
 }

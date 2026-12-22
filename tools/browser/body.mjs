@@ -52,9 +52,10 @@ function onPart(look, i, part) {
  * A page of a move game. camera: 'fake' (test poses), 'none' (no camera), 'blocked' (the browser
  * blocks the camera, with no question), or 'denied' (a person closes the question after a moment).
  */
-async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false }) {
+async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false }) {
   const ctx = await newContext(browser, size);
   if (android) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); });
+  if (oldBrowser) await ctx.addInitScript(() => { delete window.HTMLCameraElement; });
   await ctx.addInitScript(([g, L, S, cam]) => {
     if (!sessionStorage.getItem('set')) {
       sessionStorage.setItem('set', '1');
@@ -686,6 +687,27 @@ async function cauRound(page, look, who, { wrongFirst = false, missFirst = false
   return { ok: ended && wrong && !early && !info.includes('STOP'), info: `${ended ? '' : 'the round does not end'}${info}` };
 }
 
+/**
+ * The camera button of the browser: 'none', 'ok', or the problem. The browser ignores the taps when
+ * something covers the button, also a shadow. This uses the same test as the browser.
+ */
+function askButton(page) {
+  return page.evaluate(() => new Promise((ok) => {
+    const node = document.querySelector('.camera-btn');
+    if (!node) {
+      ok('none');
+      return;
+    }
+    const io = new IntersectionObserver(([e]) => {
+      io.disconnect();
+      const { width, height } = e.boundingClientRect;
+      const low = innerHeight < 560 ? 76 : 80;
+      ok(!e.isVisible ? 'covered' : height < low || width < 80 ? `small ${Math.round(width)}x${Math.round(height)}` : 'ok');
+    }, { trackVisibility: true, delay: 100 });
+    io.observe(node);
+  }));
+}
+
 /** Tap the middle of an element. */
 async function tapOn(page, selector) {
   const r = await page.locator(selector).first().boundingBox();
@@ -1091,63 +1113,113 @@ const CHECKS = {
     return { ...r, ok: r.ok && r.info.includes('hitters=2') };
   },
 
-  // The permission for the camera: the browser blocks it (the steps for the parent come, and the game
-  // starts again when the parent allows it), and a person closes the question. Then the settings.
-  async permission(size) {
-    const out = [];
-    for (const kind of ['blocked', 'denied']) {
-      // Android has the longest steps.
-      const { ctx, page, errors } = await bodyPage(size, { game: 'fruit', camera: kind, android: true });
+  // The permission for the camera. 'old': the browser blocks the camera and has no camera button, thus
+  // the steps for the parent come. 'blocked': the camera button of the browser comes, and the steps
+  // come when the button did not help. 'denied': a person closed the question. Then the settings.
+  permission: [
+    ...['old', 'blocked', 'denied'].map((kind) => async (size) => {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'fruit', camera: kind === 'old' ? 'blocked' : kind, android: true, oldBrowser: kind === 'old' });
       const err = await until(page, () => document.querySelector('.body-stage').classList.contains('is-error'), null, 6000);
       const status = await page.$eval('.body-stage', (s) => s.dataset.status);
-      const steps = await page.locator('.body-steps li').count();
-      const buttons = await page.locator('.body-buttons .icon-btn').count();
-      await page.waitForTimeout(400);
-      await shot(page, `camera-${kind}-${size}`);
-      const fits = await page.$eval('.body-card', (c) => {
+      const steps = () => page.locator('.body-steps li').count();
+      const fits = () => page.$eval('.body-card', (c) => {
         const r = c.getBoundingClientRect();
         const s = c.closest('.body-stage').getBoundingClientRect();
         return r.top >= s.top && r.bottom <= s.bottom && r.left >= s.left && r.right <= s.right;
       });
-      let again = true;
+      await page.waitForTimeout(500);
+      await shot(page, `camera-${kind}-${size}`);
+      const buttons = await page.locator('.body-buttons > *').count();
+      const button = await askButton(page);
+      let ok = err && status === (kind === 'old' ? 'blocked' : kind) && buttons === 2 && await fits();
+      ok = ok && await steps() === (kind === 'old' ? 3 : 0) && button === (kind === 'old' ? 'none' : 'ok');
+      let info = `${kind}: status=${status} buttons=${buttons} button=${button}`;
       if (kind === 'blocked') {
+        await page.$eval('.camera-btn', (b) => b.dispatchEvent(new Event('cancel')));
+        await page.waitForTimeout(700);
+        await shot(page, `camera-steps-${size}`);
+        const after = `${await steps()} ${await askButton(page)} ${await fits()}`;
+        ok = ok && after === '3 ok true';
+        info += ` after a "no": ${after}`;
+      }
+      if (kind === 'denied') {
+        // A press with a game controller: the page asks again by itself.
+        await page.$eval('.camera-btn', (b) => b.dispatchEvent(new MouseEvent('click', { bubbles: true })));
+        const asked = await until(page, () => window.__cameraCalls === 2, null, 4000);
+        ok = ok && asked;
+        info += ` controller: asked again=${asked}`;
+      }
+      if (kind === 'old') {
         await page.evaluate(() => window.__allowCamera());
-        again = await until(page, () => window.__cameraCalls === 2, null, 3000);
+        const again = await until(page, () => window.__cameraCalls === 2, null, 4000);
+        ok = ok && again;
+        info += ` allowed: again=${again}`;
       }
       await ctx.close();
-      const ok = err && status === kind && steps === (kind === 'blocked' ? 3 : 0) && buttons === 2 && fits && again && !errors.length;
-      out.push({ ok, info: `${kind}: status=${status} steps=${steps} buttons=${buttons} fits=${fits} again=${again} ${errors.join(' | ')}` });
-    }
-    return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
-  },
+      return { ok: ok && !errors.length, info: `${info} ${errors.join(' | ')}` };
+    }),
+    async (size) => {
+      const { ctx, page, errors } = await bodyPage(size, { game: 'fruit', camera: 'blocked' });
+      await page.evaluate(() => { location.hash = '#/'; });
+      const gear = page.locator('.settings-btn').first();
+      await gear.waitFor();
+      await page.waitForTimeout(500);
+      const r = await gear.boundingBox();
+      await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2);
+      await page.mouse.down();
+      await page.waitForSelector('.set-camera', { timeout: 6000 });
+      await page.mouse.up();
+      await page.locator('.camera-again .camera-btn').waitFor();
+      await page.locator('.camera-again').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(600);
+      const button = await askButton(page);
+      await shot(page, `camera-settings-${size}`);
+      await ctx.close();
+      return { ok: button === 'ok' && !errors.length, info: `settings: button=${button} ${errors.join(' | ')}` };
+    },
+  ],
 
   // The real camera code and the real body tracker, with the test camera of the browser. The other
-  // checks give test bodies in place of the camera.
-  async camera(size) {
+  // checks give test bodies in place of the camera. With no permission, the camera button comes, and
+  // a tap on it opens the camera (this browser has no window, thus the test gives the permission).
+  camera: [true, false].map((allow) => async (size) => {
     const real = await chromium.launch({ channel: 'chromium', args: ['--use-fake-device-for-media-stream'] });
     try {
-      const out = [];
-      for (const allow of [true, false]) {
-        const ctx = await newContext(real, size);
-        if (allow) await ctx.grantPermissions(['camera'], { origin: new URL(server.url).origin });
-        const page = await ctx.newPage();
-        const errors = [];
-        page.on('pageerror', (e) => errors.push(e.message));
-        await page.goto(server.url);
-        await page.locator('.play-btn').click({ force: true });
-        await page.waitForTimeout(300);
-        await page.evaluate(() => { location.hash = '#/play/kite'; });
-        const want = allow ? 'on' : 'blocked';
-        const got = await until(page, (w) => document.querySelector('.body-stage')?.dataset.status === w, want, 30000);
-        const video = await page.$eval('.body-video', (v) => v.videoWidth);
-        await ctx.close();
-        out.push({ ok: got && (video > 0) === allow && !errors.length, info: `${want}=${got} video=${video} ${errors.join(' | ')}` });
+      const { origin } = new URL(server.url);
+      const ctx = await newContext(real, size);
+      if (allow) await ctx.grantPermissions(['camera'], { origin });
+      const page = await ctx.newPage();
+      const errors = [];
+      page.on('pageerror', (e) => errors.push(e.message));
+      await page.goto(server.url);
+      await page.locator('.play-btn').click({ force: true });
+      await page.waitForTimeout(300);
+      await page.evaluate(() => { location.hash = '#/play/kite'; });
+      const status = (want) => until(page, (w) => document.querySelector('.body-stage')?.dataset.status === w, want, 30000);
+      let info = '';
+      let ok = true;
+      if (!allow) {
+        const blocked = await status('blocked');
+        await page.waitForTimeout(800);
+        const button = await askButton(page);
+        await page.evaluate(() => {
+          window.__kinds = '';
+          document.querySelector('.camera-btn').addEventListener('track', (e) => { window.__kinds += e.target.track.kind; });
+        });
+        await ctx.grantPermissions(['camera'], { origin });
+        await page.locator('.camera-btn').click();
+        info = `blocked=${blocked} button=${button} `;
+        ok = blocked && button === 'ok';
       }
-      return { ok: out.every((o) => o.ok), info: out.map((o) => o.info).join('; ') };
+      const on = await status('on');
+      await page.waitForTimeout(500);
+      const { video, live, kinds } = await page.$eval('.body-video', (v) => ({ video: v.videoWidth, live: v.srcObject?.getTracks().map((x) => `${x.kind} ${x.readyState}`).join(), kinds: window.__kinds }));
+      ok = ok && on && video > 0 && live === 'video live' && (allow || kinds === 'video') && !errors.length;
+      return { ok, info: `${info}on=${on} video=${video} tracks=${live} from the button=${kinds ?? 'no'} ${errors.join(' | ')}` };
     } finally {
       await real.close();
     }
-  },
+  }),
 
   // With no camera, the child plays with touch.
   async touch(size) {
@@ -1156,7 +1228,7 @@ const CHECKS = {
       const { ctx, page, errors } = await bodyPage(size, { game: 'body', camera });
       const err = await until(page, () => document.querySelector('.body-stage').classList.contains('is-error'), null, 6000);
       const text = await message(page);
-      const buttons = await page.locator('.body-buttons .icon-btn').count();
+      const buttons = await page.locator('.body-buttons > *').count();
       await shot(page, `body-${camera}-${size}`);
       await playByTouch(page);
       await until(page, () => document.querySelector('.bp-big .bp-hit'));

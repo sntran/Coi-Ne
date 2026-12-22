@@ -1289,7 +1289,7 @@
   "body.setup.ok": "Sỏi can see you! Let's play!",
   "body.setup.okMany": "Sỏi can see {n} children! Let's play together!",
   "body.setup.where": "Where are you? Stand in front of the camera.",
-  "body.err.denied": "Sỏi cannot open the camera. Ask a parent to tap Try again, then Allow. Or play with touch.",
+  "body.err.denied": "Sỏi cannot open the camera yet. Ask a parent to help!",
   "body.err.none": "This device has no camera. Play with touch.",
   "body.err.busy": "The camera is busy. Ask a parent to close the other app, then try again.",
   "body.err.offline": "The first time, this game needs the internet to download. Ask a parent to connect, then try again. Or play with touch.",
@@ -1481,5 +1481,9 @@
   "settings.cameraState.unknown": "The browser does not tell if the camera is allowed. Tap Test the camera.",
   "settings.cameraWait": "The camera opens…",
   "settings.cameraWorks": "The camera works.",
-  "settings.cameraError": "The camera did not open ({error})."
+  "settings.cameraError": "The camera did not open ({error}).",
+  "camera.steps.app.1": "Go to the home screen. Touch and hold the Coi Nè icon, then tap Site settings.",
+  "camera.steps.app.2": "Tap Camera, then tap Allow. Then open Coi Nè again.",
+  "camera.steps.app.3": "If it still does not work: open the settings of the device, Apps, Chrome, Permissions, Camera, then tap Allow.",
+  "settings.cameraAskAgain": "The browser blocks the camera. Tap this button, and the browser asks again."
 }

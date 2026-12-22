@@ -25,10 +25,13 @@ test('camera: a block is different from a "no"', () => {
 
 test('camera: the steps for a parent are in both languages', () => {
   const phone = 'Mozilla/5.0 (Linux; Android 16; K) AppleWebKit/537.36 Chrome/143.0.0.0 Mobile Safari/537.36';
-  assert.notDeepEqual(cameraSteps(phone), cameraSteps('Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)'));
+  const ipad = 'Mozilla/5.0 (iPad; CPU OS 18_0 like Mac OS X)';
+  assert.notDeepEqual(cameraSteps(phone), cameraSteps(ipad));
+  assert.notDeepEqual(cameraSteps(phone, true), cameraSteps(phone), 'the installed app has no menu of the browser');
+  assert.deepEqual(cameraSteps(ipad, true), cameraSteps(ipad));
   for (const lang of ['vi', 'en']) {
     const texts = JSON.parse(readFileSync(new URL(`../lang/${lang}.json`, import.meta.url), 'utf8'));
-    for (const key of [...cameraSteps(phone), ...cameraSteps('')]) assert.ok(texts[key], `${lang} ${key}`);
+    for (const key of [...cameraSteps(phone), ...cameraSteps(phone, true), ...cameraSteps('')]) assert.ok(texts[key], `${lang} ${key}`);
     for (const r of ['unsupported', 'blocked', 'denied', 'busy', 'none']) assert.ok(texts[`body.err.${r}`], `${lang} ${r}`);
   }
 });
