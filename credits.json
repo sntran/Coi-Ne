@@ -1399,5 +1399,12 @@
     "author": "Twitter, Inc and other contributors (jdecked/twemoji)",
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0/"
+  },
+  "pictures/world/home-tall.webp": {
+    "title": "Làng của con (Phòng của con, Sỏi)",
+    "source": "original",
+    "author": "Coi Nè",
+    "license": "original",
+    "licenseUrl": ""
   }
 }
