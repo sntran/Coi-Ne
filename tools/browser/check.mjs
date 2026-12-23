@@ -104,7 +104,7 @@ export const layoutCheck = ({ route, mayScroll }) => {
         for (const pic of stage.querySelectorAll('svg, img, canvas')) {
           if (pic.ownerSVGElement || !shown(pic) || isControl(pic)) continue;
           // The snow island is larger than the screen, and the snow falls over all of it. The buttons are over both.
-          if (pic.closest('.sn-world, .sn-fx')) continue;
+          if (pic.closest('.sn-land, .sn-fx')) continue;
           let r = pic.getBoundingClientRect();
           if (area(r) < 8000) continue;
           // The landscape of the sticker book goes on behind its frame, and the board cuts it. So its box is the frame.

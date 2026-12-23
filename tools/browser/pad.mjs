@@ -7,7 +7,9 @@
 // play: the controller starts the app, opens a game, plays some games, holds the settings button,
 //   drags, and uses B (back) and Y (say again). The tool ends with exit code 1 when a check fails.
 
-import { loadPlaywright, startServer, newContext, pool, quiet, PLAY_SIZES } from './common.mjs';
+import fs from 'node:fs';
+import { loadPlaywright, startServer, newContext, pool, quiet, PLAY_SIZES, shot } from './common.mjs';
+import { newSnow, put } from '../../js/logic/snow.js';
 import { MAX_LEVELS } from '../../js/logic/progress.js';
 import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
@@ -28,13 +30,14 @@ const server = await startServer();
 const browser = await chromium.launch();
 
 /** A page with a test controller. window.__pad holds its buttons and sticks. */
-async function padPage(size, progress = {}) {
+async function padPage(size, progress = {}, snow = null) {
   const ctx = await newContext(browser, size);
-  await ctx.addInitScript((games) => {
+  await ctx.addInitScript(([games, island]) => {
     if (!sessionStorage.getItem('set')) {
       sessionStorage.setItem('set', '1');
       localStorage.setItem('coine.progress', JSON.stringify({ games }));
       localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
+      if (island) localStorage.setItem('coine.snow', JSON.stringify(island));
     }
     window.__pad = { buttons: Array(17).fill(false), axes: [0, 0, 0, 0] };
     // Keep each element that listens for a touch, to find the ones that the D-pad cannot reach.
@@ -50,7 +53,7 @@ async function padPage(size, progress = {}) {
       axes: window.__pad.axes.slice(),
     });
     Object.defineProperty(Navigator.prototype, 'getGamepads', { configurable: true, value: () => { window.__reads = (window.__reads || 0) + 1; return [make(), null, null, null]; } });
-  }, progress);
+  }, [progress, snow]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -437,8 +440,8 @@ const PLAYS = {
     }
     return null;
   },
-  // Đảo tuyết with no camera: open the present, put a thing on the snow, drag it with A and the stick, look to the side,
-  // and throw a snowball.
+  // Đảo tuyết with no camera: open the present, put a thing on the snow, drag it with A and the stick, build with a block,
+  // take the block away with the eraser, and throw a snowball.
   async snow(page, c) {
     await start(page, c, '#/play/snow');
     await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
@@ -448,8 +451,8 @@ const PLAYS = {
     await quiet(page);
     if (!(await c.goTo('.sn-thing[data-id="gift"] .sn-touch'))) return 'the finger cannot go to the present';
     await c.press(A);
-    await page.waitForFunction(() => JSON.parse(localStorage.getItem('coine.snow')).opened === 1, null, { timeout: 5000 });
-    await page.waitForFunction(() => !document.querySelector('.sn-got'), null, { timeout: 15000 });
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('coine.snow')).got.length === 1, null, { timeout: 5000 });
+    await page.waitForFunction(() => document.querySelector('.sn-card[data-thing="penguin"]') && !document.querySelector('.sn-got'), null, { timeout: 15000 });
     if (!(await c.goTo('.sn-card[data-thing="penguin"]'))) return 'the finger cannot go to the penguin card';
     await c.press(A);
     const cell = () => page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('coine.snow')).cells).find(([, l]) => l.some((x) => x.id === 'penguin'))?.[0]);
@@ -459,18 +462,57 @@ const PLAYS = {
     if (!(await c.goTo('.sn-thing[data-id="penguin"] .sn-touch'))) return 'the finger cannot go to the penguin';
     await c.set(A, true);
     await c.axis(0, 0.9);
-    await c.wait(450);
+    await c.wait(330);
     await c.axis(0, 0);
     await c.set(A, false);
     await c.wait(500);
     const now = await cell();
     if (!now || now === was) return `the penguin did not move (${was}, ${now})`;
+    const blocks = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().filter((x) => x.id === 'snow').length);
+    const before = await blocks();
+    if (!(await c.goTo('.sn-card[data-thing="snow"]'))) {
+      // On a small screen the block is on the next page of the library.
+      if (!(await c.goTo('.sn-next'))) return 'the finger cannot go to the next page';
+      await c.press(A);
+      await c.wait(600);
+      if (!(await c.goTo('.sn-card[data-thing="snow"]'))) return 'the finger cannot go to the snow block';
+    }
+    await c.press(A);
+    await c.wait(300);
+    if (!(await c.goTo('.sn-thing[data-id="snow"][data-at^="6,9,"] .sn-touch'))) return 'the finger cannot go to a block';
+    await c.press(A);
+    await c.wait(300);
+    if ((await blocks()) !== before + 1) return 'the block is not on the island';
+    if (!(await c.goTo('.sn-erase'))) return 'the finger cannot go to the eraser';
+    await c.press(A);
+    await c.wait(300);
+    if (!(await c.goTo('.sn-thing[data-id="snow"][data-at^="6,9,"] .sn-touch'))) return 'the finger cannot go to the new block';
+    await c.press(A);
+    await c.wait(300);
+    if ((await blocks()) !== before) return 'the eraser does not take the block away';
     if (!(await c.goTo('.sn-mode'))) return 'the finger cannot go to the snowball button';
     await c.press(A);
     await c.wait(500);
-    if (!(await c.goTo('.sn-thing[data-id="snowman"] .sn-touch'))) return 'the finger cannot go to the snowman';
+    if (!(await c.goTo('.sn-thing[data-id="soi"] .sn-touch'))) return 'the finger cannot go to Sỏi';
     await c.press(A);
     return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
+  },
+  // Đảo tuyết with the camera: one hand is in the air, and the controller is in the other hand. A chooses under the hand.
+  async remote(page, c) {
+    await page.evaluate((one) => {
+      const poses = one.poses.map((q) => q.map(([x, y, visibility]) => ({ x, y, visibility })));
+      globalThis.__coineFakeBody = { look: () => ({ w: one.w, h: one.h, poses }) };
+    }, JSON.parse(fs.readFileSync(new URL('../../tests/data/poses.json', import.meta.url), 'utf8')).one);
+    await start(page, c, '#/play/snow');
+    await page.waitForFunction(() => document.querySelector('.sn-scene')?.dataset.mode === 'camera' && document.querySelector('.sn-hand:not(.is-hidden)'), null, { timeout: 20000 });
+    if (!(await page.locator('.pad-finger').count())) return 'the finger is not on the screen at the start';
+    await c.wait(3200);
+    await c.press(A);
+    if (await page.locator('.pad-finger').count()) return 'the game does not take the button';
+    if (!(await page.locator('.sn-hand:not(.is-hidden)').count())) return 'the hand is away';
+    // The D-pad brings the finger back.
+    await c.press(DIR.right);
+    return (await page.locator('.pad-finger').count()) ? null : 'the finger does not come back';
   },
   // Cờ vây, level 2: go to the good move with the D-pad, and press A.
   async go(page, c) {
@@ -507,7 +549,8 @@ async function start(page, c, route) {
 
 async function play(size, name) {
   const progress = name === 'go' ? { go: { level: 2 } } : {};
-  const { ctx, page, errors } = await padPage(size, progress);
+  // On the snow island, one block stands where each screen shows it.
+  const { ctx, page, errors } = await padPage(size, progress, name === 'snow' ? put(newSnow(), 'snow', 6, 9) : null);
   const c = controls(page);
   let why;
   try {
@@ -516,6 +559,8 @@ async function play(size, name) {
     why = `error: ${e.message}`;
   }
   if (!why && errors.length) why = `ERRORS ${[...new Set(errors)].slice(0, 3).join(' | ')}`;
+  // With SHOTS=<folder>, there is a picture of the screen where a play failed.
+  if (why) await shot(page, `pad-${name}-${size}`).catch(() => {});
   await ctx.close();
   return why;
 }
