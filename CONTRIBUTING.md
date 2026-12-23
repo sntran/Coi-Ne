@@ -28,7 +28,10 @@ Do not put text in the HTML or the JavaScript. Each key must be in both files.
   from `js/core/bodystage.js`. Do not save or send the camera picture. Then run `npm run body`.
 - Look at the full screen before you add a picture or a text, and make sure that things do not conflict: clothes, day
   and night, the ground, and what the text says (see "The pictures must make sense" in README.md).
-- Draw new pictures in the style of cut paper and crayon (see "How the pictures are made" in README.md). Use the
+- The village, the room, Sỏi, and the game buttons are 3D toys. For a new one, make a model in `tools/world/` and draw it
+  with `node tools/world/make.mjs` (see "The pictures of the village" in README.md). A new game needs a toy in
+  `tools/world/icons.js`, a place in `PLACE_GAMES` in `js/logic/world.js`, and `npm run world`.
+- Draw new pictures in a game in the style of cut paper and crayon (see "How the pictures are made" in README.md). Use the
   tools in `js/core/paper.js` and only the colors of `PAPER`. Use `puppet` for a child that moves, `childHead`
   for the head of a child, and `mascot` for Sỏi. A thing has no face. Do not put other
   colors in a style: use the `--p-` variables of `css/paper.css`.

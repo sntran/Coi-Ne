@@ -26,23 +26,25 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 ## How to play
 
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
-2. The home screen shows Sỏi, the pebble, and one picture button for each game.
-   The first group is the village of the child (Làng của con): the houses and the farm stay from day to day.
+2. The home screen is the map of the village (see "The village" below). Tap a place: the child and Sỏi, the puppy, walk
+   there. Each place has some games.
+   The button with four squares, or the signpost near the house, opens the list of all the games.
+   The first group of the list has the games that build something that stays: the houses and the farm.
    Then come the learning games, and the move games (Trò chơi vận động):
    the child stands in front of the camera and plays with the body. After them are the folk games (Trò chơi dân gian).
    The next group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles, and two card games.
    The last group has the explore games: the floating market, the instruments, the festivals,
    Flock Ahead, a game for the car, and Smashterpiece, a game to carve a statue from a block of stone.
-   The **sticker book** button is at the left of Sỏi.
+   The **sticker book** button is at the top left of the map.
 3. Tap a game. The voice says the name of the game, and then the game opens.
 4. In each game:
-   - The **Home** button (the house) is at the top left.
+   - The **Home** button (the house) is at the top left. It goes back to the place, or to the list.
    - The **speaker** button speaks the instruction again.
    - The small **EN** button on a picture, a word, a color, a number, or a shape speaks the Vietnamese word
      and then the English word. In English mode, the button is **VI**.
 5. After 5 correct answers in a row, the child gets a star. The games also grow with the child
    (see "How the games grow with the child" below). The child does not choose a level.
-6. Each star also gives a new sticker for the sticker book.
+6. Each star also gives a new sticker for the sticker book, and a new thing for the room of the child.
 7. After the rest time (20 minutes by default), Sỏi gets sleepy and asks the child to rest.
    A parent holds the button for 3 seconds to play again.
 
@@ -141,7 +143,7 @@ but inside a level each round is the same.
 
 ### Settings for parents
 
-Hold the gear button on the home screen for 3 seconds. The settings let you change:
+Hold the gear button on the map for 3 seconds. The settings let you change:
 
 - The language: Vietnamese (the default) or English.
 - The voice: on or off. When the voice is off, the games show the text with a speaker icon.
@@ -150,6 +152,7 @@ Hold the gear button on the home screen for 3 seconds. The settings let you chan
 - The voice of the device for each language, if the device has more than one voice.
 - **Record your own voice** (see below).
 - The level of each game.
+- **Open all the places of the village**: the child can go to all the places and all the games, with no repair and no star.
 - The **rest time**: off, 15, 20, or 30 minutes.
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
@@ -171,6 +174,32 @@ data**, and download Vietnamese.
 ## The games
 
 ### The village (Làng của con)
+
+The child lives in a small village of the South: a house, a garden, the yard of the đình, a banyan tree, and a floating
+market on the canal. On the other side of the canal are a school, a workshop, a nhà rông, a field, and a car.
+
+On the first day, three things are broken. A bubble on the map shows each of them:
+
+| Repair | What the child does |
+| --- | --- |
+| The roof | Drag each tile piece to the hole with the same shape. |
+| The garden | Pull out the weeds and count them. Then drag each plant to the bed with the same plant. |
+| The bridge | Put the planks in the order of their numbers, 1 to 5. Then the clouds on the other side go away, and boats come. |
+
+- A wrong piece goes back, and Sỏi says "Thử lại nha". After two mistakes, the right hole or plank shows itself. A repair
+  that is not complete stays as it is for the next time.
+- A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
+  47 games at one time. The list always has all of them, and a parent can open all the places in the settings.
+- After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
+- **The room** (Phòng của con): each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16
+  things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows
+  the newest picture that the child saved in the Coloring game.
+- There are no coins, no shop, no tasks with a time limit, and nothing gets lost.
+
+The rules are in `js/logic/world.js`. The pictures are 3D toys that a tool draws one time (see "The pictures of the
+village" below). The phone or the tablet shows only pictures, so the village needs no 3D graphics on the device.
+
+Two games of the list also build something that stays.
 
 Most games here are short rounds. These two games build something that stays: the houses of the village, and
 the animals and the beds of the farm. The village is in the browser of the device, as the stars are.
@@ -346,7 +375,7 @@ children. Coi Nè starts before that: how the pieces move.
 ### Flock Ahead, in its own folder
 
 Flock Ahead is not a game inside Coi Nè. It is a 3D app (three.js) with its own page, its own
-service worker, and its own caches, in the folder `flock-ahead/`. The home screen opens it with
+service worker, and its own caches, in the folder `flock-ahead/`. The car of the village and the list open it with
 `flock-ahead/?home=../`, and its round Home button comes back to Coi Nè.
 
 - The source is in mkfifo/games, in the folder `workers/flock-ahead/public`. I change the game
@@ -364,7 +393,7 @@ service worker, and its own caches, in the folder `flock-ahead/`. The home scree
 ### Smashterpiece, in its own folder
 
 Smashterpiece is not a game inside Coi Nè. It is a 3D app (three.js) with its own page, its own
-service worker, and its own caches, in the folder `smashterpiece/`. The home screen opens it with
+service worker, and its own caches, in the folder `smashterpiece/`. The workshop of the village and the list open it with
 `smashterpiece/?home=..%2F&lang=vi` (or `lang=en`). Its start screen then shows a round Home
 button at the top left, and the game starts in the language of Coi Nè. A language that the child
 chose in the settings of Smashterpiece comes first.
@@ -480,7 +509,7 @@ The tests check:
 
 ## Check the games in a browser
 
-Five more checks open the site in a real browser (Chromium) and play it like a child. They need
+Six more checks open the site in a real browser (Chromium) and play it like a child. They need
 Playwright, which is not part of the site. Install it one time:
 
 ```sh
@@ -495,6 +524,7 @@ npx playwright install chromium
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
 | `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
+| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, and the room. |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, and plays each instrument of Ban nhạc tí hon. |
 
 You can give sizes and other limits, for example:
@@ -645,6 +675,32 @@ The Vietnamese texts use Southern words, for example "nha", "vô", "trái", "heo
 "dù", "nón", "tô phở", "chén cơm", "lồng đèn", "trái banh", "lượm", and "ba mẹ".
 The đồng dao texts are the traditional texts.
 
+## The pictures of the village
+
+The village, the room, and Sỏi are 3D models in code, in `tools/world/`. The tool opens them in Chromium with three.js
+(the copy of Flock Ahead), draws them with soft shadows, and saves WebP pictures in `pictures/world/`. The app has only
+these pictures, and `data/world.json` with the place of each thing in percent of its picture.
+
+```sh
+node tools/world/make.mjs                    # all the pictures (about 12 minutes on 4 processor cores)
+node tools/world/make.mjs view:home:tall     # only one view
+OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture in another folder
+```
+
+- `village.js` has the ground, the places, and the ways. `houses.js`, `nature.js`, `people.js`, `soi.js`, and `room.js` have
+  the models. `scenes.js` has the cameras, and `draw.js` has the light.
+- There is a tall picture and a wide picture of the map and of each place. A picture covers the screen, and a narrow
+  phone shows its middle.
+- The good picture is always at the back. Over it are small pictures with the difference: the broken roof, the weeds, the
+  broken bridge, and the clouds.
+- `icons.js` has the 47 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
+- After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
+
+Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
+much for many phones, and it uses the battery. A picture of the map has about 0.4 MB, and it looks the same on each
+device. All the pictures of the village have about 6.5 MB. In a test with a processor that is four times slower than a
+usual computer, the map moves with 59 frames each second, and the pictures of a screen use about 9 MB of memory.
+
 ## Pictures and licenses
 
 The About page in the app shows the source and the license of each picture. The full list is in `credits.json`.
@@ -654,7 +710,9 @@ The About page in the app shows the source and the license of each picture. The 
   cut from paper again.
 - 104 pictures from [Twemoji](https://github.com/jdecked/twemoji) v15.1.0 (graphics © Twitter, Inc and other
   contributors, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). 51 of them are in the Coloring game.
-- Sỏi, the story pictures, the icons, and the game buttons are original SVG drawings in the code.
+- The village, the room, Sỏi, and the game buttons in `pictures/world/`, and the icon of the app in `icons/`: original 3D
+  models, drawn by `tools/world/`.
+- The story pictures and the other icons are original SVG drawings in the code.
 - The font [Baloo 2](https://github.com/EkType/Baloo2), © The Baloo 2 Project Authors, [SIL Open Font License 1.1](https://openfontlicense.org/).
   The files in `fonts/` have the Latin and the Vietnamese letters, and the license is in `fonts/OFL.txt`.
 - The body tracker in `vendor/mediapipe/`: [MediaPipe](https://github.com/google-ai-edge/mediapipe)
@@ -717,8 +775,9 @@ back to McIntyre, Schumacher, and Woodhouse,
 
 ## How the pictures are made
 
-All the pictures are SVG drawings, and all the screens have one style: **cut paper and crayon**. The things are cut from
-paper, and a child draws on them with crayon:
+There are two styles. The village, the room, Sỏi, and the game buttons are **soft 3D toys** (see
+[The pictures of the village](#the-pictures-of-the-village)). In the games, the pictures are SVG drawings in the style
+**cut paper and crayon**. The things are cut from paper, and a child draws on them with crayon:
 
 - The pieces are flat. They have uneven edges, light paper grain, and a small hard shadow. They have no dark line
   around them, no shine, and no soft light.
@@ -737,15 +796,15 @@ paper, and a child draws on them with crayon:
 - `js/core/shapes.js` and `js/core/where-scenes.js` have the shapes and the places of the learning games.
 - `pictures/cut/` has the small pictures of the games, for example the fruit on the cards. `tools/paper-pictures.mjs`
   makes these files (see [Add a picture to a game](#add-a-picture-to-a-game)).
-- `js/core/game-icons.js` has the pictures of the game buttons. `js/core/icons.js` has the pictures of the other buttons.
-- `js/core/mascot.js` draws Sỏi.
+- `tools/world/icons.js` has the 3D models of the game buttons. `js/core/icons.js` has the pictures of the other buttons.
+- `js/core/mascot.js` shows Sỏi. The faces are pictures from `tools/world/soi.js`.
 - `js/core/scenery.js` has the landscape behind each screen. Each group of games has its own landscape. The clouds
-  move only on the start screen and on the home screen, so that a game gets all the speed. A game with a
+  move only on the list of the games, so that a game gets all the speed. A game with a
   moon has a night landscape. `groundUnder` puts the ground under the rails, the rice field, or the drums.
 - `js/core/story.js` has the picture stories of the folk games and the festivals, and the pictures of the sticker book.
 - `js/core/puppet.js` draws the children: the puppet that moves, the head, the small child, and the hand.
-- `css/paper.css` has the colors, the look of the paper cards and buttons, and the landscapes. `css/app.css` has all the
-  other styles. It uses only the color variables of `css/paper.css`.
+- `css/paper.css` has the colors, the look of the paper cards and buttons, and the landscapes. `css/world.css` has the
+  styles of the village. `css/app.css` has all the other styles. It uses only the color variables of `css/paper.css`.
 
 The Coloring game shows the outline of a picture, and the child fills it with crayon.
 
@@ -791,15 +850,15 @@ To add a pose, add it to `POSES`. To add a movement, add its poses and their tim
 | `index.html` | The page. It has no text. |
 | `lang/vi.json`, `lang/en.json` | All the text of the app. |
 | `js/app.js` | Start, the Play button, and the screens. |
-| `js/core/` | Voice, sounds, Sỏi, the home screen, the settings, and shared parts. |
+| `js/core/` | Voice, sounds, Sỏi, the map and the places of the village, the room, the list of the games, the settings, and shared parts. |
 | `js/games/` | One module for each game. |
 | `js/logic/` | The rules of the games, without the DOM. |
 | `data/` | The picture list, the Coloring groups, the letters, and the Go puzzles. |
-| `pictures/` | The picture files. `pictures/cut/` has the paper pictures of the games. |
+| `pictures/` | The picture files. `pictures/cut/` has the paper pictures of the games, and `pictures/world/` has the pictures of the village. |
 | `fonts/` | The font Baloo 2, and its license. |
 | `vendor/mediapipe/` | The body tracker of the move games. The service worker keeps it after the first use. |
 | `audio/` | Recorded voice files. |
 | `voices/`, `data/voices/` | The two voices of the app, and the lists of their clips. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |
 | `tests/` | The unit tests. |
-| `tools/` | Tools for the parent. They are not part of the site. `tools/browser/` has the browser checks, and `tools/voices/` makes the voices. |
+| `tools/` | Tools for the parent. They are not part of the site. `tools/browser/` has the browser checks, `tools/voices/` makes the voices, and `tools/world/` draws the pictures of the village. |
