@@ -53,11 +53,12 @@ export const layoutCheck = ({ route, mayScroll }) => {
         }
         const badge = c.classList.contains('lang-badge');
         // The pebble in a lò cò square is only a picture in the square.
-        // A tap near a weed or a hole of the roof goes to the nearest one (see js/core/repair.js).
+        // A tap near a weed or a hole of the roof goes to the nearest one (see js/core/repair.js). A tap near a part of the
+        // body goes to the nearest part (see js/games/body.js).
         // The 7 x 7 Go board is for older children (levels 5 and 6). Its places can be 44 px, the usual
         // smallest touch size, so that the board fits on a phone.
         const min = c.matches('.go-board.is-large .go-spot') ? 44 : 56;
-        if (!badge && !c.matches('.loco-square .loco-pebble, .w-weed, .w-hole') && (r.width < min || r.height < min)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        if (!badge && !c.matches('.loco-square .loco-pebble, .w-weed, .w-hole, .bp-hit') && (r.width < min || r.height < min)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
         // A placed piece is done: only its shape shows, and its box can reach past the edge.
         if (c.matches('.is-placed')) continue;
         if (r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2) {
@@ -81,13 +82,13 @@ export const layoutCheck = ({ route, mayScroll }) => {
             covered += 1; by = name(hc);
           }
         }
-        if (c.matches('.is-placed, .cc-stick')) covered = 0;
+        if (c.matches('.is-placed, .cc-stick, .bp-hit')) covered = 0;
         if (covered >= 2) res.push(`covered ${name(c)} ${covered}/${pts.length} by ${by}`);
       }
       // Geometric overlap, whatever is on top.
       const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing, .bp-hit')).map((c) => ({ c, r: c.getBoundingClientRect() }));
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]; const bb = boxes[j];
         if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;

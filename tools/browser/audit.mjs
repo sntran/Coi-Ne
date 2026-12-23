@@ -86,7 +86,8 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
     if (level > 1 || !(await touch.isVisible())) continue;
     await touch.click({ force: true });
     await page.waitForTimeout(2200);
-    const inGame = await page.evaluate(layoutCheck, { route, mayScroll: false });
+    // The landscape goes past the edge on purpose, and the buttons are over it. So only the controls count here.
+    const inGame = (await page.evaluate(layoutCheck, { route, mayScroll: false })).filter((p) => !/^(picture|drawing) /.test(p));
     if (errors.length) inGame.push(`ERRORS ${[...new Set(errors)].slice(0, 3).join(' | ')}`);
     if (inGame.length) {
       found.push(`${size} L${level} ${route} with touch: ${inGame.join('; ')}`);

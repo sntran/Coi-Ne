@@ -19,6 +19,8 @@ const REPEAT_MS = 11000;
 // When one child finished, the others have this time. Then the round ends.
 const OTHERS_MS = 10000;
 
+const TAP_FAR = 24;
+
 /** A child that shows one part. With hits, each part of the child takes a tap. */
 function partPicture(part, { hits = null, number = 0, look = 'ti' } = {}) {
   const child = puppet({ look });
@@ -29,11 +31,21 @@ function partPicture(part, { hits = null, number = 0, look = 'ti' } = {}) {
     child.spots(part, 3, { class: 'bp-spot' });
     child.show(part);
   } else {
-    // Each part has a place to tap that is bigger than its picture.
+    // Each part has a place to tap that is bigger than its picture. On a low screen, these places are small and near to
+    // each other. So a tap goes to the nearest place, up to TAP_FAR px from its edge.
+    const places = [];
     for (const p of SPOT_NAMES) {
       if (p === 'up') continue;
-      for (const c of child.spots(p, 5, { class: 'bp-hit', 'data-part': p, 'aria-label': t(`body.part.${p}`), role: 'button' })) onTap(c, () => hits(p, c));
+      for (const c of child.spots(p, 5, { class: 'bp-hit', 'data-part': p, 'aria-label': t(`body.part.${p}`), role: 'button', 'data-pad': '' })) places.push([p, c]);
     }
+    onTap(child.node, (e) => {
+      const at = places.map(([p, c]) => {
+        const r = c.getBoundingClientRect(), x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
+        return { p, c, far: Math.hypot(x, y) - r.width / 2 };
+      }).sort((a, b) => a.far - b.far)[0];
+      if (at?.far < TAP_FAR) hits(at.p, at.c);
+    });
+    delete child.node.dataset.pad;
   }
   const card = el('div', { class: 'bp-card', dataset: { part } }, [child.node]);
   card.child = child;
