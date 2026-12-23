@@ -86,9 +86,9 @@ export function renderRoom(container) {
   function roomThing(id) {
     const node = el('div', { class: `w-thing w-thing-${id}`, attrs: { role: 'button', tabindex: '0', 'aria-label': t(`room.thing.${id}`) } }, [
       el('img', { attrs: { alt: '', draggable: 'false' } }),
-      // The parts that take the touch (see css/world.css). The D-pad of a controller can go to the near part.
-      el('span', { class: 'w-thing-near', dataset: { pad: '' } }),
-      el('span', { class: 'w-thing-touch' }),
+      // The parts that take the touch (see css/world.css). The D-pad of a controller goes to the part on the picture.
+      el('span', { class: 'w-thing-near' }),
+      el('span', { class: 'w-thing-touch', dataset: { pad: '' } }),
     ]);
     const tap = () => {
       sfx.flip();
