@@ -1,0 +1,198 @@
+// The drawing engine of the village pictures. It runs in a browser page (tools/world/page.html).
+//
+// A picture is the mean of many frames. In each frame the sun is at a slightly different place, and the light of the
+// sky comes from a different side. So the shadows are soft, the corners are darker, and the edges are smooth.
+
+import * as T from 'three';
+import { C, V } from './lib.js';
+
+const renderer = new T.WebGLRenderer({ antialias: false, alpha: true, preserveDrawingBuffer: true });
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = T.PCFShadowMap;
+renderer.outputColorSpace = T.LinearSRGBColorSpace;
+renderer.toneMapping = T.NoToneMapping;
+
+/** Paint that takes light from its normal only, so that leaves and thin sheets look soft from both sides. */
+export function paint(more = {}) {
+  const m = new T.MeshLambertMaterial({ vertexColors: true, side: T.DoubleSide, ...more });
+  m.onBeforeCompile = (s) => {
+    s.fragmentShader = s.fragmentShader.replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal; float faceDirection = 1.0;');
+  };
+  return m;
+}
+
+const quad = new T.Mesh(new T.PlaneGeometry(2, 2));
+const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+const FULL = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
+const add = new T.ShaderMaterial({
+  uniforms: { a: { value: null }, b: { value: null } },
+  vertexShader: FULL,
+  fragmentShader: 'uniform sampler2D a, b; varying vec2 u; void main(){ gl_FragColor = texture2D(a, u) + min(texture2D(b, u), vec4(12.)); }',
+  blending: T.NoBlending,
+});
+// From light to color: a soft limit for the bright places, a little glow, and a little more contrast.
+const grade = new T.ShaderMaterial({
+  uniforms: { t: { value: null }, n: { value: 1 }, ex: { value: 1 }, glow: { value: 0 }, k: { value: 1 }, px: { value: new T.Vector2() } },
+  vertexShader: FULL,
+  blending: T.NoBlending,
+  fragmentShader: `uniform sampler2D t; uniform float n, ex, glow, k; uniform vec2 px; varying vec2 u;
+    vec3 neutral(vec3 c){ float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); const float s=.76; if(p<s) return c; float d=1.-s; float q=1.-d*d/(p+d-s); c*=q/p; float g=1.-1./(.15*(p-q)+1.); return mix(c,vec3(q),g); }
+    vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055, step(.0031308,c)); }
+    void main(){
+      vec4 s = texture2D(t,u)/n; vec3 c = s.rgb/max(s.a,.002)*ex;
+      if (glow > 0.) { vec3 g = vec3(0.); for (float i=0.;i<48.;i++){ float a=i*2.39996, r=sqrt(i/48.)*34.*k; g += max(texture2D(t,u+vec2(cos(a),sin(a))*r*px).rgb/n*ex-.78,0.); } c += g/48.*glow; }
+      c = neutral(c); float l=dot(c,vec3(.2126,.7152,.0722)); c = mix(vec3(l),c,1.04); c = mix(c, c*c*(3.-2.*c), .1);
+      gl_FragColor = vec4(srgb(clamp(c,0.,1.)), clamp(s.a,0.,1.)); }`,
+});
+const pass = (material, target) => {
+  quad.material = material;
+  renderer.setRenderTarget(target);
+  renderer.render(quad, flat);
+};
+/** A number between 0 and 1 for the frame i, spread evenly (Halton). */
+const spread = (i, base) => {
+  let f = 1, r = 0, n = i;
+  while (n > 0) { f /= base; r += f * (n % base); n = Math.floor(n / base); }
+  return r;
+};
+
+/**
+ * Draw meshes and give the pixels.
+ * @param {object} o
+ *   cam, width, height (pixels), frames, crop: { x, y, w, h } a part of the picture, exposure, glow
+ *   show: meshes that we see. hide: meshes that only hold the light and hide what is behind them (for a cutout).
+ *   cast: meshes that make a shadow, but that we do not see.
+ *   light: { sun: [x, y, z], sunColor, sunPower, sky, ground, skyPower, fill, center, reach, soft, size }
+ *   fog: [color, near, far] or null, back: a color, or null for no background
+ */
+export function draw({ cam, width, height, frames = 24, crop = null, exposure = 0.98, glow = 0, show, hide = [], cast = [], light, fog = null, back = null }) {
+  const scene = new T.Scene();
+  const { x, y, w, h } = crop || { x: 0, y: 0, w: width, h: height };
+  const keep = [];
+  const put = (mesh, change) => {
+    const old = mesh.material;
+    keep.push(() => { mesh.material = old; });
+    if (change) mesh.material = change(old.clone());
+    scene.add(mesh);
+  };
+  show.forEach((m) => put(m));
+  hide.forEach((m) => put(m, (q) => Object.assign(q, { colorWrite: false })));
+  cast.forEach((m) => put(m, (q) => Object.assign(q, { colorWrite: false, depthWrite: false })));
+  hide.forEach((m) => { m.renderOrder = -1; });
+  show.forEach((m) => { m.renderOrder = 0; });
+  if (fog) scene.fog = new T.Fog(...fog);
+  if (back) scene.background = C(back);
+  const lamp = (size) => {
+    const l = new T.DirectionalLight('#fff', 1);
+    l.castShadow = true;
+    l.shadow.mapSize.set(size, size);
+    Object.assign(l.shadow.camera, { left: -light.reach, right: light.reach, top: light.reach, bottom: -light.reach, near: 1, far: 160 });
+    l.shadow.bias = -0.0006;
+    l.shadow.normalBias = 0.035;
+    l.target.position.set(...light.center);
+    scene.add(l, l.target);
+    return l;
+  };
+  const sun = lamp(light.size || 4096), sky = lamp((light.size || 4096) / 2);
+  scene.add(new T.HemisphereLight(light.sky || '#dcecf5', light.ground, light.fill));
+  const near = { minFilter: T.NearestFilter, magFilter: T.NearestFilter };
+  const one = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, ...near });
+  let sum = new T.WebGLRenderTarget(w, h, { type: T.FloatType, depthBuffer: false, ...near });
+  let next = sum.clone();
+  renderer.setClearColor(0x000000, 0);
+  renderer.setRenderTarget(sum);
+  renderer.clear();
+  const center = V(...light.center), way = V(...light.sun).normalize(), soft = light.soft || 0.065;
+  for (let i = 0; i < frames; i++) {
+    const a = spread(i + 1, 2), b = spread(i + 1, 3), c = spread(i + 1, 5), d = spread(i + 1, 7);
+    sun.position.copy(center).addScaledVector(way.clone().add(V(a - 0.5, b - 0.5, c - 0.5).multiplyScalar(soft)).normalize(), 80);
+    sun.color.set(light.sunColor);
+    sun.intensity = light.sunPower;
+    const th = 6.28318 * c, rad = Math.sqrt(d * 0.94), up = Math.sqrt(1 - rad * rad);
+    sky.position.copy(center).addScaledVector(V(rad * Math.cos(th), up, rad * Math.sin(th)), 80);
+    sky.color.copy(C('#bcd9f2')).lerp(C('#fff0d8'), rad * 0.75);
+    sky.intensity = light.skyPower;
+    cam.setViewOffset(width, height, x + a - 0.5, y + b - 0.5, w, h);
+    renderer.setRenderTarget(one);
+    renderer.setClearColor(0x000000, 0);
+    renderer.clear();
+    renderer.render(scene, cam);
+    add.uniforms.a.value = sum.texture;
+    add.uniforms.b.value = one.texture;
+    pass(add, next);
+    [sum, next] = [next, sum];
+  }
+  cam.clearViewOffset();
+  const out = new T.WebGLRenderTarget(w, h, { depthBuffer: false, ...near });
+  Object.assign(grade.uniforms, { t: { value: sum.texture }, n: { value: frames }, ex: { value: exposure }, glow: { value: glow }, k: { value: width / 412 }, px: { value: new T.Vector2(1 / w, 1 / h) } });
+  pass(grade, out);
+  const raw = new Uint8Array(w * h * 4);
+  renderer.readRenderTargetPixels(out, 0, 0, w, h, raw);
+  // The first row of WebGL is the last row of a picture.
+  const data = new Uint8ClampedArray(raw.length);
+  for (let r = 0; r < h; r++) data.set(raw.subarray((h - 1 - r) * w * 4, (h - r) * w * 4), r * w * 4);
+  [one, sum, next, out].forEach((q) => q.dispose());
+  sun.shadow.map?.dispose();
+  sky.shadow.map?.dispose();
+  keep.forEach((f) => f());
+  return { width: w, height: h, data };
+}
+
+/** Put a soft shadow under a cutout. floor: the light floor with the shadow, bare: the same floor without it. */
+export function withShadow(cut, floor, bare, [r, g, b] = [58, 38, 40], power = 0.9) {
+  const { data } = cut;
+  for (let i = 0; i < data.length; i += 4) {
+    const lum = (q) => q.data[i] * 0.3 + q.data[i + 1] * 0.59 + q.data[i + 2] * 0.11 + 1;
+    const dark = Math.min(1, Math.max(0, (1 - lum(floor) / lum(bare)) * 1.35 - 0.02)) * power;
+    const a = data[i + 3] / 255, s = dark * (1 - a), all = a + s;
+    if (!all) continue;
+    [r, g, b].forEach((q, k) => { data[i + k] = (data[i + k] * a + q * s) / all; });
+    data[i + 3] = all * 255;
+  }
+  return cut;
+}
+
+/** The smallest box around the pixels that are not empty: { x, y, w, h }. */
+export function boxOf({ width, height, data }, limit = 6) {
+  let x0 = width, y0 = height, x1 = -1, y1 = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) if (data[(y * width + x) * 4 + 3] > limit) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  return x1 < 0 ? { x: 0, y: 0, w: 1, h: 1 } : { x: x0, y: y0, w: x1 - x0 + 1, h: y1 - y0 + 1 };
+}
+
+/** Cut a part out of a picture. */
+export function cutBox(q, { x, y, w, h }) {
+  const data = new Uint8ClampedArray(w * h * 4);
+  for (let r = 0; r < h; r++) data.set(q.data.subarray(((y + r) * q.width + x) * 4, ((y + r) * q.width + x + w) * 4), r * w * 4);
+  return { width: w, height: h, data };
+}
+
+/** Put pictures next to each other: list of [picture, x, y]. */
+export function sheetOf(width, height, list) {
+  const data = new Uint8ClampedArray(width * height * 4);
+  for (const [q, x, y] of list) for (let r = 0; r < q.height; r++) data.set(q.data.subarray(r * q.width * 4, (r + 1) * q.width * 4), ((y + r) * width + x) * 4);
+  return { width, height, data };
+}
+
+/** The picture as a WebP file (base64). */
+export async function webp({ width, height, data }, quality = 0.84) {
+  const canvas = new OffscreenCanvas(width, height);
+  canvas.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
+  return base64(canvas, { type: 'image/webp', quality });
+}
+
+async function base64(canvas, type) {
+  const bytes = new Uint8Array(await (await canvas.convertToBlob(type)).arrayBuffer());
+  let text = '';
+  for (let i = 0; i < bytes.length; i += 8192) text += String.fromCharCode(...bytes.subarray(i, i + 8192));
+  return btoa(text);
+}
+
+/** A smaller square PNG file (base64), with round corners if wanted. */
+export async function smallPng({ width, height, data }, size, round) {
+  const all = new OffscreenCanvas(width, height), canvas = new OffscreenCanvas(size, size), g = canvas.getContext('2d');
+  all.getContext('2d').putImageData(new ImageData(data, width, height), 0, 0);
+  if (round) { g.beginPath(); g.roundRect(0, 0, size, size, size * 0.22); g.clip(); }
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(all, 0, 0, size, size);
+  return base64(canvas, { type: 'image/png' });
+}

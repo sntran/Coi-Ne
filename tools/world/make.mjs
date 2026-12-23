@@ -1,0 +1,57 @@
+// Make the 3D pictures of the village.
+//
+//   node tools/world/make.mjs              all the pictures
+//   node tools/world/make.mjs soi map:tall     some scenes
+//
+// The models are code (houses.js, nature.js, people.js, soi.js). A browser draws them one time, and the app shows
+// the pictures. So a phone does not have to draw one million triangles, and the pictures work offline.
+// OUT names a different folder for a test. FAST=1 makes small and noisy pictures, to test a model. WORKERS is the number of browsers at the same time.
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { ROOT, loadPlaywright, startServer, pool } from '../browser/common.mjs';
+
+const PLACES = ['home', 'garden', 'bridge', 'dinh', 'banyan', 'market', 'school', 'workshop', 'car', 'rong', 'field'];
+const ALL = [
+  'map:tall', 'map:wide', ...PLACES.flatMap((id) => [`view:${id}:tall`, `view:${id}:wide`]),
+  'icon', 'games', 'soi:happy,curious,thinking,sad', 'soi:angry,scared,surprised,sleepy', 'walk',
+  'room', 'room:bed,rug,lamp,plant', 'room:table,chair,shelf,toys', 'room:hammock,drum,fishbowl,cat', 'room:star,frame,clock,kite',
+];
+const wanted = process.argv.slice(2);
+const jobs = (wanted.length ? wanted : ALL).map((x) => x.split(':'));
+const out = path.resolve(ROOT, process.env.OUT || 'pictures/world');
+const { chromium } = await loadPlaywright();
+const server = await startServer();
+const problems = [];
+// The places of the pieces, of the points, and of the things: data/world.json. A run of some scenes changes only their parts.
+const dataFile = process.env.OUT ? path.join(out, 'world.json') : path.join(ROOT, 'data/world.json');
+const world = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : {};
+const keep = { map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; } };
+fs.mkdirSync(out, { recursive: true });
+
+await pool(jobs, Number(process.env.WORKERS || 2), async ([scene, ...args]) => {
+  const start = Date.now();
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  try {
+    const page = await browser.newPage();
+    page.setDefaultTimeout(0);
+    page.on('pageerror', (e) => problems.push(`${scene}: ${e.message}`));
+    page.on('console', (m) => { if (m.type() === 'error' && !/favicon|404/.test(m.text())) problems.push(`${scene}: ${m.text().slice(0, 400)}`); });
+    if (process.env.FAST) await page.addInitScript(() => { window.quality = { frames: 6, scale: 0.5 }; });
+    await page.goto(`${server.url}tools/world/page.html`);
+    await page.waitForFunction('window.ready', null, { timeout: 20000 });
+    const { files, data } = await page.evaluate(([name, rest]) => window.make(name, ...rest), [scene, args]);
+    // The icons of the app are PNG files in their own folder.
+    const icons = process.env.OUT ? out : path.join(ROOT, 'icons');
+    for (const [name, body] of files) fs.writeFileSync(name.endsWith('.png') ? path.join(icons, name) : path.join(out, `${name}.webp`), Buffer.from(body, 'base64'));
+    if (data) keep[scene](data, ...args);
+    console.log(`${[scene, ...args].join(':')}: ${files.length} pictures, ${Math.round((Date.now() - start) / 1000)} s`);
+  } catch (e) {
+    problems.push(`${scene}: ${e.message.slice(0, 600)}`);
+  } finally {
+    await browser.close();
+  }
+});
+server.close();
+if (Object.keys(world).length) fs.writeFileSync(dataFile, `${JSON.stringify(world, null, 1).replace(/\[\s+([^[\]{}]*?)\s+\]/g, (_, list) => `[${list.replace(/\s+/g, ' ')}]`)}\n`);
+if (problems.length) { console.error([...new Set(problems)].join('\n')); process.exit(1); }

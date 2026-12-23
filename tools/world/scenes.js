@@ -1,0 +1,244 @@
+// The scenes of the village pictures: which models, which camera, and which light.
+
+import * as T from 'three';
+import { Build, V, C, reseed } from './lib.js';
+import { draw, paint, withShadow, boxOf, cutBox, sheetOf, webp, smallPng } from './draw.js';
+import * as K from './people.js';
+import * as S from './soi.js';
+import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './village.js';
+import { HOLES } from './houses.js';
+import { things, FLOOR, WALL, ROOM, emptyRoom } from './room.js';
+import { ICONS, TURN } from './icons.js';
+
+/** For a fast test: fewer frames, and smaller pictures. */
+const quality = { frames: 24, scale: 1, ...window.quality };
+
+const model = (fn, seed = 3) => { reseed(seed); const b = new Build(); fn(b); return b; };
+const mesh = (fn, seed) => model(fn, seed).mesh(paint());
+
+/** The light for one small thing. */
+const SMALL = { sun: [-0.45, 1, 0.85], sunColor: '#fff0d2', sunPower: 3.0, ground: '#e8c9a0', skyPower: 2.4, fill: 1.35, center: [0, 0.6, 0], reach: 4, soft: 0.16, size: 1024 };
+
+/** A camera that looks at a point from far away, so that the lines stay almost parallel. */
+export function lens({ at, high, aspect, up = 0.3, around = 0, fov = 14 }) {
+  const far = high / 2 / Math.tan((fov * Math.PI) / 360);
+  const cam = new T.PerspectiveCamera(fov, aspect, Math.max(0.5, far - 30), far + 60);
+  cam.position.set(at[0] + Math.sin(around) * Math.cos(up) * far, at[1] + Math.sin(up) * far, at[2] + Math.cos(around) * Math.cos(up) * far);
+  cam.lookAt(V(...at));
+  cam.updateMatrixWorld();
+  cam.updateProjectionMatrix();
+  return cam;
+}
+
+/** One thing with its soft shadow and no background. */
+export function thing(solid, { width, height, cam, frames = 32, light = SMALL, shadow = 0.8, exposure = 1 }) {
+  const o = { cam, width, height, frames, light, exposure };
+  const cut = draw({ ...o, show: [solid] });
+  if (!shadow) return cut;
+  const floor = mesh((b) => b.box(30, 0.1, 30, '#e9e2d4', [0, -0.05, 0], { round: 0.001, seg: 1, vary: 0 }));
+  return withShadow(cut, draw({ ...o, show: [floor], cast: [solid] }), draw({ ...o, show: [floor] }), undefined, shadow);
+}
+
+/** The part of the picture where some meshes are, with a border: { x, y, w, h } in pixels. */
+function areaOf(meshes, cam, width, height, border = 0.02) {
+  const p = V(0, 0, 0); let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  for (const { geometry } of meshes) { const a = geometry.attributes.position; for (let i = 0; i < a.count; i += 7) { p.fromBufferAttribute(a, i).project(cam); const x = (p.x + 1) / 2, y = (1 - p.y) / 2; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } }
+  const from = (v, size) => Math.floor(Math.max(0, v - border) * size), to = (v, size) => Math.ceil(Math.min(1, v + border) * size);
+  const x = from(x0, width), y = from(y0, height);
+  return { x, y, w: Math.max(1, to(x1, width) - x), h: Math.max(1, to(y1, height) - y) };
+}
+/** The parts of a picture that are different in a second picture. The other pixels are empty, and the edge is soft. */
+function difference(base, other, limit = 9) {
+  const { width: w, height: h } = base, n = w * h;
+  let mask = new Float32Array(n);
+  for (let i = 0; i < n; i++) { const k = i * 4; const d = Math.max(Math.abs(base.data[k] - other.data[k]), Math.abs(base.data[k + 1] - other.data[k + 1]), Math.abs(base.data[k + 2] - other.data[k + 2])); mask[i] = d > limit ? 1 : 0; }
+  const blur = (from, r, dx, dy) => { const to = new Float32Array(n); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let q = 0; for (let k = -r; k <= r; k++) { const X = x + dx * k, Y = y + dy * k; if (X >= 0 && X < w && Y >= 0 && Y < h) q += from[Y * w + X]; } to[y * w + x] = q / (2 * r + 1); } return to; };
+  mask = blur(blur(mask, 4, 1, 0), 4, 0, 1);
+  const data = new Uint8ClampedArray(other.data);
+  // One wrong pixel is noise. A group of them is a change.
+  for (let i = 0; i < n; i++) data[i * 4 + 3] = 255 * Math.min(1, Math.max(0, (mask[i] - 0.06) * 5));
+  return { width: w, height: h, data };
+}
+const percent = (v, size) => Math.round((v / size) * 10000) / 100;
+/** A picture without its empty border, and its place in the large picture, in percent. */
+function placed(cut, area, width, height, limit = 6) {
+  const b = boxOf(cut, limit);
+  return { picture: cutBox(cut, b), box: [percent(area.x + b.x, width), percent(area.y + b.y, height), percent(b.w, width), percent(b.h, height)] };
+}
+
+/** Soft clouds: a blur takes away the hard lines between the balls. */
+function soften({ width, height, data }, size) {
+  const canvas = () => Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
+  const from = canvas(), to = canvas();
+  from.putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
+  to.filter = `blur(${size}px) brightness(1.05)`;
+  to.drawImage(from.canvas, 0, 0);
+  return { width, height, data: to.getImageData(0, 0, width, height).data };
+}
+
+const DAY = { sun: [-0.55, 0.9, 0.5], sunColor: '#fff0d2', sunPower: 3.3, ground: '#cdd6a0', skyPower: 2.1, fill: 0.85 };
+const LAYOUTS = { tall: [1200, 1600], wide: [1600, 1200] };
+const VIEWS = { tall: [1080, 1440], wide: [1440, 1080] };
+const LAND = ['ground', 'water', 'grass', 'yard', 'dinh', 'children', 'banyan', 'pier', 'school', 'workshop', 'car', 'rong', 'field', 'kites', 'plantsNear', 'plantsFar'];
+const sized = ([w, h]) => [Math.round(w * quality.scale), Math.round(h * quality.scale)];
+
+/** The meshes of a village. Each group becomes a mesh when a picture needs it. */
+function groupsOf(village) {
+  const ready = {};
+  const get = (name) => { ready[name] ||= village.make[name]().mesh(paint(name === 'clouds' ? { emissive: '#e6eefa', emissiveIntensity: 0.2 } : {})); if (name === 'grass') ready[name].castShadow = false; return ready[name]; };
+  return (names) => names.map(get);
+}
+
+/** The camera of each close view: [u, v, y, high (the size of the view), up, around]. The first is for a tall picture, the second for a wide one. */
+const CAMERAS = {
+  home: [[5.0, -2.75, 0.5, 14.6, 0.42, 0.1], [5.6, -2.8, 1.3, 11.4, 0.4, 0.1]],
+  garden: [[4.4, 5.6, 0.2, 12.6, 0.62, -0.04], [5.4, 5.6, 0.2, 9.4, 0.62, -0.04]],
+  bridge: [[27.6, 1.6, 0.4, 11.6, 0.72, 0.06], [28.4, 1.6, 0.4, 9.0, 0.72, 0.06]],
+  dinh: [[13.6, -4.0, 0.8, 18.6, 0.44, 0.1], [15.6, -4.0, 1.8, 14.4, 0.42, 0.1]],
+  banyan: [[14.4, 6.2, 0.4, 14.6, 0.36, 0.0], [15.6, 6.2, 1.4, 11.4, 0.34, 0.0]],
+  market: [[25.6, -4.9, 0.0, 15.2, 0.5, 0.0], [28.0, -5.0, 0.4, 10.4, 0.5, 0.0]],
+  school: [[33.0, -4.6, 0.6, 16.6, 0.42, 0.1], [35.6, -4.7, 1.4, 12.6, 0.4, 0.1]],
+  workshop: [[33.6, 6.4, 0.6, 12.6, 0.44, -0.08], [35.0, 6.4, 1.0, 9.8, 0.42, -0.08]],
+  car: [[41.4, 6.2, 0.6, 10.6, 0.44, 0.0], [42.4, 5.8, 0.6, 8.0, 0.42, 0.0]],
+  rong: [[45.4, 6.6, 2.4, 20.0, 0.36, -0.12], [47.2, 6.6, 3.6, 15.6, 0.34, -0.12]],
+  field: [[45.4, -4.0, 2.4, 20.0, 0.42, 0.0], [47.4, -4.4, 3.2, 15.6, 0.4, 0.0]],
+};
+/** The houses in front of a place. They are not in its view, because they hide the place. */
+const IN_FRONT = {
+  dinh: ['home', 'yard'], banyan: ['garden', 'yard'], market: ['home', 'yard', 'dinh', 'children', 'plantsNear', 'school'], school: ['home', 'yard', 'dinh', 'children', 'boats', 'plantsNear'],
+  workshop: ['banyan', 'boats'], car: ['workshop', 'banyan'], rong: ['workshop', 'banyan'], field: ['school', 'dinh', 'boats'],
+};
+/** What the child repairs in a view: the groups of the first day, and the pieces. */
+const REPAIRS = {
+  home: { id: 'roof', good: ['home'], bad: ['homeBroken'], pieces: Object.keys(HOLES).map((id) => `roof-${id}`) },
+  garden: { id: 'garden', good: ['garden'], bad: ['gardenBroken'], pieces: PLANTS.map((id) => `plant-${id}`), extra: WEEDS.map((_, n) => `weed-${n + 1}`) },
+  bridge: { id: 'bridge', good: ['bridge', 'boats'], bad: ['bridgeBroken'], pieces: [1, 2, 3, 4, 5].map((n) => `plank-${n}`) },
+};
+const GOOD = ['home', 'garden', 'bridge', 'boats'];
+
+export const MOODS = ['happy', 'curious', 'thinking', 'sad', 'angry', 'scared', 'surprised', 'sleepy'];
+
+export const scenes = {
+  /** The faces of Sỏi, sitting. The box has the same shape as the old drawing (122 x 112). */
+  async soi(moods = '') {
+    const width = 366, height = 336, cam = lens({ at: [0, 0.92, 0], high: 2.06, aspect: width / height, up: 0.16, around: 0 });
+    const out = (moods ? moods.split(',') : MOODS).map((mood) => [`soi-${mood}`, thing(mesh((b) => S.puppy(b, 0, 0, 0, 0.3, 1, { mood, turn: -0.14 })), { width, height, cam, shadow: 0.55 })]);
+    // The closed eyes of a happy Sỏi, to put over the picture for a moment.
+    if (moods.includes('happy')) {
+      const one = (shut) => thing(mesh((b) => S.puppy(b, 0, 0, 0, 0.3, 1, { turn: -0.14, shut })), { width, height, cam, shadow: 0.55 });
+      out.push(['soi-blink', difference(one(false), one(true))]);
+    }
+    return { pictures: out };
+  },
+
+  /** The pictures of the game buttons. */
+  async games(ids = '') {
+    const size = 256, cam = lens({ at: [0, 0.98, 0], high: 2.5, aspect: 1, up: 0.26, around: 0 });
+    return { pictures: (ids ? ids.split(',') : Object.keys(ICONS)).map((id) => [`game-${id}`, thing(mesh((b) => b.at(0, 0, 0, TURN[id] || 0, 1, () => ICONS[id](b))), { width: size, height: size, cam, shadow: 0.55 })]) };
+  },
+
+  /** The icon of the app: the face of Sỏi in front of the hills. Drawn large, and then made smaller for each file. */
+  async icon() {
+    const big = 1024, land = mesh((b) => {
+      b.ball(9, '#a5cf6d', [-5.5, -8.1, -6], { seg: 60, rows: 40 }); b.ball(9, '#8fc05c', [6, -8.4, -4.6], { seg: 60, rows: 40 });
+    });
+    const soi = mesh((b) => S.puppy(b, 0, 0, 0, 0.12, 1, { mood: 'happy', turn: -0.06 }));
+    // The maskable icon has more space around the face, because a phone cuts its edge.
+    const one = (high, y) => draw({ cam: lens({ at: [0, y, 0], high, aspect: 1, up: 0.06 }), width: big, height: big, frames: 32, light: SMALL, back: '#bfe3ea', show: [land, soi] });
+    return { pictures: [['icon', one(1.86, 1.12)], ['icon-maskable', one(2.3, 1.12)]], png: { icon: [512, 192], 'icon-maskable': [512, 180] } };
+  },
+
+  /** The map of the village (tall or wide), its first day, and its clouds. The data has the points of the places. */
+  async map(layout) {
+    const wide = layout === 'wide', [width, height] = sized(LAYOUTS[layout]);
+    const village = makeVillage({ wide }), get = groupsOf(village);
+    const cam = wide ? lens({ at: [-0.9, 1.2, 0.6], high: 42, aspect: width / height, up: 0.56, fov: 20 }) : lens({ at: [0, 1.6, -4.0], high: 43, aspect: width / height, up: 0.6, fov: 20 });
+    const far = cam.position.distanceTo(V(0, 1.6, -4));
+    const light = { ...DAY, center: [0, 0, wide ? 0 : -4], reach: wide ? 40 : 36 };
+    const o = { cam, width, height, frames: quality.frames, light, fog: ['#dbeceb', far + 15, far + 62], back: '#dbeceb' };
+    const base = draw({ ...o, show: get([...LAND, ...GOOD]) });
+    const pictures = [[`map-${layout}`, base]], patches = {};
+    for (const { id, good, bad } of Object.values(REPAIRS)) {
+      const crop = areaOf(get([...good, ...bad]), cam, width, height, 0.03), more = id === 'garden' ? ['weeds'] : [];
+      const now = draw({ ...o, crop, show: get([...LAND, ...GOOD.filter((n) => !good.includes(n)), ...bad, ...more]) });
+      const { picture, box } = placed(difference(cutBox(base, crop), now), crop, width, height);
+      pictures.push([`map-${layout}-${id}`, picture]); patches[id] = box;
+    }
+    const [clouds] = get(['clouds']);
+    const cut = draw({ ...o, back: null, show: [clouds], hide: get([...LAND.filter((n) => n !== 'kites'), 'home', 'garden', 'bridgeBroken']) });
+    const { picture, box } = placed(soften(cut, 9 * quality.scale), { x: 0, y: 0 }, width, height);
+    pictures.push([`map-${layout}-clouds`, picture, 0.7]); patches.clouds = box;
+    const point = ([u, v], up = 0) => { const [x, y, z] = village.spot(u, v); const p = V(x, Math.max(y, 0) + up, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; };
+    const stops = Object.fromEntries(Object.entries(STOPS).map(([id, at]) => { const [x, y] = point(at, id === 'bridge' ? 1.5 : 0), [, top] = point(at, id === 'bridge' ? 2.5 : 1); return [id, [x, y, Math.round((y - top) * 100) / 100]]; }));
+    return { pictures, data: { size: LAYOUTS[layout], places: Object.fromEntries(Object.entries(PLACES).map(([id, at]) => [id, point(at)])), stops, ways: WAYS, patches } };
+  },
+
+  /** A close view of a place. If the child repairs it, also its first day and the pieces. */
+  async view(id, layout) {
+    const wide = layout === 'wide', [width, height] = sized(VIEWS[layout]), [u, v, y, high, up, around] = CAMERAS[id][wide ? 1 : 0];
+    const village = makeVillage(), get = groupsOf(village), [cx, cy, cz] = village.spot(u, v);
+    const cam = lens({ at: [cx, Math.max(0, cy) + y, cz], high, aspect: width / height, up, around, fov: 20 });
+    const far = cam.position.distanceTo(V(cx, cy, cz));
+    const light = { ...DAY, center: [cx, 0, cz - 3], reach: 20 };
+    const o = { cam, width, height, frames: quality.frames, light, fog: ['#dbeceb', far + 12, far + 56], back: '#dbeceb' };
+    const rest = GOOD.filter((n) => !REPAIRS[id]?.good.includes(n));
+    const hidden = IN_FRONT[id] || [];
+    const base = draw({ ...o, show: get([...LAND, ...GOOD].filter((n) => !hidden.includes(n))) });
+    const pictures = [[`${id}-${layout}`, base]], data = { size: VIEWS[layout] };
+    const repair = REPAIRS[id];
+    if (repair) {
+      const crop = areaOf(get([...repair.good, ...repair.bad]), cam, width, height, 0.03);
+      const bad = draw({ ...o, crop, show: get([...LAND, ...rest, ...repair.bad]) });
+      const first = placed(difference(cutBox(base, crop), bad), crop, width, height);
+      pictures.push([`${id}-${layout}-first`, first.picture]); data.first = first.box; data.pieces = {};
+      for (const name of [...repair.pieces, ...(repair.extra || [])]) {
+        const area = areaOf(get([name]), cam, width, height, 0.01);
+        const cut = draw({ ...o, back: null, crop: area, show: get([name]), hide: get(repair.bad) });
+        const { picture, box } = placed(cut, area, width, height);
+        pictures.push([`${name}-${layout}`, picture]); data.pieces[name] = box;
+      }
+    }
+    return { pictures, data };
+  },
+
+  /** The child and Sỏi on the map: they stand, or they walk (two steps), to the viewer or away. Three pictures in a row. */
+  async walk() {
+    const w = 200, h = 230, cam = lens({ at: [0, 0.86, 0], high: 2.35, aspect: w / h, up: 0.5 });
+    const kid = (b, ry, k) => K.kid(b, 0, 0, 0, ry, { top: '#f2b035', low: '#3f6f8c', style: 'bob', arms: [0.3, 0.3], front: [k * 0.75, -k * 0.75], walk: -k * 0.17, mood: 'open', s: 1.06 });
+    const soi = (b, ry, k) => S.puppy(b, 0, 0, 0, ry, 0.94, { pose: 'stand', step: k });
+    const row = (fn, ry) => sheetOf(w * 3, h, [0, 1, -1].map((k, i) => [thing(mesh((b) => fn(b, ry, k)), { width: w, height: h, cam, frames: 24, shadow: 0.6 }), i * w, 0]));
+    return { pictures: [['kid-front', row(kid, 0.5)], ['kid-back', row(kid, Math.PI - 0.6)], ['soi-front', row(soi, 0.55)], ['soi-back', row(soi, Math.PI - 0.6)]] };
+  },
+
+  /** The room: with no name, the empty room and its floor and walls. With names, the things (with commas between them). */
+  async room(names = '') {
+    const size = Math.round(1200 * quality.scale), cam = lens({ at: [0.05, 0.92, 0], high: 7.7, aspect: 1, up: 0.5, around: 0.72 });
+    const light = { sun: [0.82, 1.1, 0.72], sunColor: '#ffe9c4', sunPower: 2.7, ground: '#e8b98a', skyPower: 2.7, fill: 1.35, center: [0, 1, 0], reach: 6.5, soft: 0.13, size: 2048 };
+    const o = { cam, width: size, height: size, frames: quality.frames + 8, light, exposure: 0.95 };
+    const at = (x, y, z) => { const p = V(x, y, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; };
+    if (!names) {
+      const { x: X, z: Z, high } = ROOM;
+      const data = { floor: [at(-X, 0, -Z), at(X, 0, -Z), at(X, 0, Z), at(-X, 0, Z)], back: [at(-X, high, -Z), at(X, high, -Z), at(X, 0.8, -Z), at(-X, 0.8, -Z)], left: [at(-X, high, Z), at(-X, high, -Z), at(-X, 0.8, -Z), at(-X, 0.8, Z)] };
+      return { pictures: [['room', draw({ ...o, show: [mesh((b) => emptyRoom(b), 21)] })]], data };
+    }
+    const floor = mesh((b) => b.box(40, 0.1, 40, '#e9e2d4', [0, -0.05, 0], { round: 0.001, seg: 1, vary: 0 }));
+    const bare = draw({ ...o, show: [floor], frames: 12 }), pictures = [], data = {};
+    for (const name of names.split(',')) {
+      const wall = name in WALL, scale = wall ? WALL[name] : FLOOR[name];
+      // A thing of the floor has two turns. A thing of the wall has one picture for each wall.
+      for (const [turn, ry] of wall ? [['back', 0], ['left', Math.PI / 2]] : [['a', 0], ['b', Math.PI / 2]]) {
+        const y = wall ? 1.2 : 0, solid = mesh((b) => b.at(0, y, 0, ry, scale, () => things[name](b)));
+        const crop = areaOf([solid], cam, size, size, 0.1), part = { ...o, crop };
+        const cut = draw({ ...part, show: [solid] });
+        if (!wall) withShadow(cut, draw({ ...part, show: [floor], cast: [solid] }), cutBox(bare, crop), [70, 44, 34], 0.75);
+        const { picture, box } = placed(cut, crop, size, size, 10), [ax, ay] = at(0, y, 0);
+        pictures.push([`room-${name}-${turn}`, picture]);
+        // The size of the picture in percent of the room, and the point of the thing in the picture (0 to 1).
+        data[`${name}-${turn}`] = [box[2], box[3], Math.round(((ax - box[0]) / box[2]) * 1000) / 1000, Math.round(((ay - box[1]) / box[3]) * 1000) / 1000];
+        if (name === 'frame') { const p = (x, q) => { const c = Math.cos(ry), s = Math.sin(ry), X = x * scale, Y = q * scale, Z = 0.06 * scale; const [px, py] = at(X * c + Z * s, y + Y, -X * s + Z * c); return [Math.round(((px - box[0]) / box[2]) * 1000) / 1000, Math.round(((py - box[1]) / box[3]) * 1000) / 1000]; }; data[`paper-${turn}`] = [p(-0.4, 0.31), p(0.4, 0.31), p(-0.4, -0.31)]; }
+      }
+    }
+    return { pictures, data };
+  },
+};
+export { webp, smallPng, boxOf, cutBox, sheetOf, model, mesh, K, S, C };
