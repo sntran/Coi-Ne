@@ -5,9 +5,9 @@ Coi Nè is a set of educational web games for children of 3 to 5 years old.
 
 The site is at <https://sntran.github.io/Coi-Ne/>.
 
-> Built for Trần Quỳnh An Yên, with love from Dad, Trần Nguyễn Sơn.
+> Built for An Nhiên and An Yên, with love from Mom Quỳnh Uyển and Dad Sơn.
 >
-> Làm tặng Trần Quỳnh An Yên, với tất cả tình thương của Ba, Trần Nguyễn Sơn.
+> Làm tặng An Nhiên và An Yên, với tất cả tình thương của mẹ Quỳnh Uyển và ba Sơn.
 
 The dedication is also on the first screen, below the Play button, and at the top of the About page.
 The text is in `dedication.to` and `dedication.from` in the language files.
@@ -26,7 +26,7 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
 ## How to play
 
 1. Open the site. Tap the large red **Play** button. (iPad browsers speak only after a tap.)
-2. The home screen is the map of the village (see "The village" below). Tap a place: the child and Sỏi, the puppy, walk
+2. The home screen is the map of the village (see "The village" below). Tap a place: the child and Sỏi, the dog, walk
    there. Each place has some games.
    The button with four squares, or the signpost near the house, opens the list of all the games.
    The first group of the list has the games that build something that stays: the houses and the farm.
@@ -191,8 +191,8 @@ On the first day, three things are broken. A bubble on the map shows each of the
 - A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
   47 games at one time. The list always has all of them, and a parent can open all the places in the settings.
 - After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
-- **The room** (Phòng của con): each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16
-  things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows
+- **The room** (Phòng của con) is the inside of the house, with the same posts, bricks, and shutters. The village is
+  around it. Each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16 things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows
   the newest picture that the child saved in the Coloring game.
 - There are no coins, no shop, no tasks with a time limit, and nothing gets lost.
 
@@ -693,6 +693,11 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   phone shows its middle.
 - The good picture is always at the back. Over it are small pictures with the difference: the broken roof, the weeds, the
   broken bridge, and the clouds.
+- **Sỏi** is a tan Shiba Inu puppy with two leaves on the head. This dog looks like the yellow village dog of Vietnam
+  (chó cỏ).
+- **The room** has its own picture with a clear background. Behind it is a larger picture of the village from the same
+  camera (the scene `outside`), so that the two pictures fit. When you change the camera of the room, draw all the `room`
+  and `outside` scenes again.
 - `icons.js` has the 47 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
@@ -821,7 +826,7 @@ and ask if it can be true:
 - **Things are at their correct place.** A pond has no whale. A monkey in a tree of the South has no strawberry.
 - **The picture shows what the text says.** When the text says that the children sit, they sit. When it says five kinds
   of fruit, there are five.
-- **Sỏi is a pebble.** Sỏi has eyes, a mouth, and a leaf, but no hands. A game with hands is with Tí or Na.
+- **Sỏi is a dog.** Sỏi has paws, but no hands. A game with hands is with Tí or Na.
 
 Some of these rules have tests: clothes, sun and moon, the animals of the pond, the fruit of the monkey, the shelves,
 and the hands of Sỏi. You must look for the others.

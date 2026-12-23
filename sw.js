@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'd247a02fa61c';
+const VERSION = '51cf32813f44';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-23';
 const CACHE = `coine-${VERSION}`;
@@ -524,6 +524,8 @@ const FILES = [
   './pictures/world/room-kite-left.webp',
   './pictures/world/room-lamp-a.webp',
   './pictures/world/room-lamp-b.webp',
+  './pictures/world/room-out-tall.webp',
+  './pictures/world/room-out-wide.webp',
   './pictures/world/room-plant-a.webp',
   './pictures/world/room-plant-b.webp',
   './pictures/world/room-rug-a.webp',
