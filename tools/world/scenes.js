@@ -9,8 +9,10 @@ import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './villa
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, TURN } from './icons.js';
-import { SNOW_VIEW, SNOW_THINGS, snowThing, snowGround, snowBall } from './snow.js';
-import { PICTURES, THINGS, TURNS, isLine } from '../../js/logic/snow.js';
+import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall } from './snow.js';
+import { snowGround, mitten, podium, snowCap } from './snow-land.js';
+import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
+import { PLAYER_COLORS } from '../../js/logic/body.js';
 
 /** For a fast test: fewer frames, and smaller pictures. */
 const quality = { frames: 24, scale: 1, ...window.quality };
@@ -285,29 +287,48 @@ export const scenes = {
     return { pictures, data };
   },
 
-  /** The snow island: with no name, the ground. With names, the friends, the things, and the blocks (with commas between them). */
-  async snow(names = '') {
-    const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [66, 92, 132];
-    if (!names) {
-      const [w, h] = PICTURES.ground, width = Math.round(1800 * quality.scale), height = Math.round((width * h) / w), cam = view(PICTURES.ground);
-      const light = { ...SNOW_LIGHT, center: [0, 0, 0], reach: 10, size: 4096 };
-      return { pictures: [['snow-ground', foam(draw({ cam, width, height, frames: quality.frames, light, exposure: 0.92, show: [mesh(snowGround, 9)] }), 22 * quality.scale, [222, 244, 251], 0.75), 0.86],
-        ['snow-ball', draw({ cam: view([2.06, 2.06, 0]), width: 160, height: 160, frames: quality.frames, light: SNOW_LIGHT, exposure: 0.95, show: [mesh(snowBall)] })]] };
+  /** The snow island. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */
+  async snow(names = 'land') {
+    const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [84, 74, 140];
+    if (names === 'land') {
+      const [w, h] = PICTURES.ground, width = Math.round(2600 * quality.scale), height = Math.round((width * h) / w), cam = view(PICTURES.ground);
+      const light = { ...SNOW_LIGHT, center: [0, 0, 0], reach: 17, size: 4096 };
+      return { pictures: [['snow-ground', foam(draw({ cam, width, height, frames: quality.frames, light, exposure: 0.94, show: [mesh(snowGround, 9)] }), 22 * quality.scale, [236, 226, 250], 0.7), 0.82]] };
+    }
+    if (names === 'more') {
+      const size = Math.round(200 * quality.scale), o = { width: size, height: size, frames: quality.frames, light: SMALL };
+      const front = (y, high, up = 0.12) => lens({ at: [0, y, 0], high, aspect: 1, up, around: 0 });
+      return { pictures: [
+        ['snow-ball', draw({ cam: view([2.06, 2.06, 0]), width: 160, height: 160, frames: quality.frames, light: SNOW_LIGHT, exposure: 0.95, show: [mesh(snowBall)] })],
+        ...PLAYER_COLORS.map((c, i) => [`snow-mitten-${i + 1}`, draw({ ...o, cam: front(0.86, 1.72), show: [mesh((b) => b.at(0.12, 0, 0, -0.16, 1, () => mitten(b, i === 0 ? '#d9453a' : c)))] })]),
+        ['snow-podium', draw({ ...o, width: size * 2, height: size * 2, cam: lens({ at: [0, 0.32, 0], high: 2.4, aspect: 1, up: LOOK_DOWN, around: 0 }), light: SNOW_LIGHT, show: [mesh(podium)] })],
+        ['snow-cap', draw({ ...o, cam: front(0.05, 2.7), show: [mesh((b) => b.at(-0.14, 0, 0, 0, 1, () => snowCap(b)))] })],
+        ['snow-glow-light', glowLight(Math.round(160 * quality.scale)), 0.7],
+      ] };
     }
     const pictures = [];
     for (const id of names === 'all' ? SNOW_THINGS : names.split(',')) {
-      const big = PICTURES[id], cam = view(big || PICTURES.thing), size = Math.round((big ? 560 : 340) * quality.scale), block = THINGS[id]?.kind === 'block';
-      const o = { cam, width: size, height: size, frames: quality.frames + 4, light: big ? { ...SNOW_LIGHT, reach: 5 } : SNOW_LIGHT, exposure: 0.95 };
+      const big = PICTURES[id], cam = view(big || PICTURES.thing), size = Math.round((big ? Math.min(700, big[0] * 146) : 340) * quality.scale), still = THINGS[id]?.kind === 'block' || RIM[id];
+      const o = { cam, width: size, height: size, frames: quality.frames + 4, light: big ? { ...SNOW_LIGHT, reach: big[0] } : SNOW_LIGHT, exposure: 0.96 };
       const floor = mesh((b) => b.box(30, 0.1, 30, '#e9eef4', [0, -0.05, 0], { round: 0.001, seg: 1, vary: 0 })), bare = draw({ ...o, show: [floor], frames: 12 });
-      for (const turn of isLine(id) ? TURNS : ['']) for (const state of block ? [''] : ['a', 'b']) {
-        const solid = mesh((b) => snowThing(b, id, turn, state === 'b'));
-        const cut = withShadow(draw({ ...o, show: [solid] }), draw({ ...o, show: [floor], cast: [solid] }), bare, COLD, 0.5);
+      for (const turn of isLine(id) ? TURNS : ['']) for (const state of still ? [''] : ['a', 'b', 'c']) {
+        const solid = mesh((b) => snowThing(b, id, turn, state));
+        const cut = withShadow(draw({ ...o, show: [solid] }), draw({ ...o, show: [floor], cast: [solid] }), bare, COLD, 0.55, 0.16);
         pictures.push([['snow', id, turn, state].filter(Boolean).join('-'), cut]);
       }
     }
     return { pictures };
   },
 };
-/** The cool light of a clear winter day. The sun is at the left, and the shadows are blue. */
-const SNOW_LIGHT = { sun: [-0.2, 1.25, 1.05], sunColor: '#fff1d8', sunPower: 2.7, ground: '#cfdcea', skyPower: 2.3, fill: 1.4, center: [0, 0.6, 0], reach: 2.6, soft: 0.16, size: 1024 };
+/** The light of a winter evening. The sun is low at the left, with a pink light, and the shadows are violet. */
+const SNOW_LIGHT = { sun: [-0.25, 1.3, 1.1], sunColor: '#ffdcc4', sunPower: 2.55, sky: '#d9d4ff', ground: '#c9bfe6', skyPower: 2.05, fill: 1.55, center: [0, 0.6, 0], reach: 2.8, soft: 0.16, size: 1024 };
+/** Warm light around a lamp: strong in the middle, and nothing at the edge. */
+function glowLight(size) {
+  const data = new Uint8ClampedArray(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const r = Math.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2), k = Math.max(0, 1 - r) ** 1.8;
+    data.set([255, 206 + 30 * k, 120 + 80 * k, 255 * k], (y * size + x) * 4);
+  }
+  return { width: size, height: size, data };
+}
 export { webp, smallPng, boxOf, cutBox, sheetOf, model, mesh, K, S, C };

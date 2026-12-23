@@ -138,12 +138,13 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
   return { width: w, height: h, data };
 }
 
-/** Put a soft shadow under a cutout. floor: the light floor with the shadow, bare: the same floor without it. */
-export function withShadow(cut, floor, bare, [r, g, b] = [58, 38, 40], power = 0.9) {
-  const { data } = cut;
+/** Put a soft shadow under a cutout. floor: the light floor with the shadow, bare: the same floor without it. fade: the part at the edge of the picture where a long shadow ends softly. */
+export function withShadow(cut, floor, bare, [r, g, b] = [58, 38, 40], power = 0.9, fade = 0) {
+  const { data, width, height } = cut;
   for (let i = 0; i < data.length; i += 4) {
     const lum = (q) => q.data[i] * 0.3 + q.data[i + 1] * 0.59 + q.data[i + 2] * 0.11 + 1;
-    const dark = Math.min(1, Math.max(0, (1 - lum(floor) / lum(bare)) * 1.35 - 0.02)) * power;
+    const x = (i / 4) % width, y = Math.floor(i / 4 / width), edge = fade ? Math.min(1, Math.min(x, y, width - 1 - x, height - 1 - y) / (fade * width)) : 1;
+    const dark = Math.min(1, Math.max(0, (1 - lum(floor) / lum(bare)) * 1.35 - 0.02)) * power * edge;
     const a = data[i + 3] / 255, s = dark * (1 - a), all = a + s;
     if (!all) continue;
     [r, g, b].forEach((q, k) => { data[i + k] = (data[i + k] * a + q * s) / all; });
