@@ -20,14 +20,17 @@ const withHands = (left, right) => ONE.map((p, i) => {
   return p;
 });
 const empty = () => ({ ...s.newSnow(), cells: {} });
-const row = (...ids) => ids.reduce((snow, id, i) => s.put(snow, id, 1 + i, 7, 'x'), empty());
+const row = (...ids) => ids.reduce((snow, id, i) => s.put(snow, id, 1 + i, 12, 'x'), empty());
+const has = (file) => assert.ok(existsSync(join(ROOT, file)), file);
 
 test('snow: each thing has its pictures and its name in both languages', () => {
   const names = ['vi', 'en'].map((lang) => readJson(`lang/${lang}.json`));
   for (const id of [...Object.keys(s.THINGS), ...Object.keys(s.FIXED)]) {
-    for (const turn of s.TURNS) for (const state of ['a', 'b']) assert.ok(existsSync(join(ROOT, s.snowFile(id, turn, state))), s.snowFile(id, turn, state));
+    for (const turn of s.TURNS) for (const state of ['a', 'b', 'c']) has(s.snowFile(id, turn, state));
     for (const words of names) assert.ok(words[`snow.thing.${id}`], id);
   }
+  for (const id of [...Object.keys(s.RIM), 'ground', 'ball', 'glow-light', 'podium', 'cap', 'mitten-1', 'mitten-2', 'mitten-3']) has(id.startsWith('mitten') ? `pictures/world/snow-${id}.webp` : s.snowFile(id));
+  assert.equal(s.GIFTS.length, 25);
   assert.equal(s.GIFTS.length + s.FIRST.length, Object.keys(s.THINGS).length);
 });
 
@@ -35,20 +38,20 @@ test('snow: Sỏi asks for each of the other move games', () => {
   assert.deepEqual([...s.QUESTS].sort(), MOVE_GAMES.filter((g) => g !== 'snow').sort());
 });
 
-test('snow: the island of the first day has a snowman, a fir tree, and a present', () => {
-  const snow = s.newSnow();
-  assert.deepEqual(s.listThings(snow).map((t) => t.id).sort(), ['fir', 'snowman']);
+test('snow: the island of the first day has a snowman, fir trees, some blocks, and a present', () => {
+  const snow = s.newSnow(), kinds = s.listThings(snow).map((t) => t.id);
+  assert.equal(kinds.filter((id) => id === 'snowman').length, 1);
+  assert.ok(kinds.filter((id) => id === 'fir').length > 1 && kinds.some((id) => s.BLOCKS.includes(id)));
+  for (const t of s.listThings(snow)) assert.ok(s.onIsland(t.x, t.y) && !s.fixedAt(t.x, t.y), `${t.id} ${t.x},${t.y}`);
   assert.equal(s.topAt(snow, s.FIXED.gift.x, s.FIXED.gift.y).id, 'gift');
-  assert.deepEqual(s.owned(snow), ['fir', 'snowman', 'snow', 'ice']);
+  assert.deepEqual(s.owned(snow), ['snowman', 'fir', ...s.BLOCKS]);
   assert.deepEqual(s.normalizeSnow(JSON.parse(JSON.stringify(snow))), snow);
 });
 
 test('snow: things stand on the snow and on blocks, and not on each other', () => {
   let snow = empty();
-  assert.equal(s.put(snow, 'fox', 4, 4), snow, 'the tree stays');
-  assert.equal(s.put(snow, 'fox', 0, 0), snow, 'the corner is water');
-  assert.equal(s.put(snow, 'fox', 9, 3), snow);
-  for (let i = 0; i < s.HIGH + 2; i++) snow = s.put(snow, 'snow', 2, 2);
+  for (const [x, y, why] of [[7, 7, 'the tree stays'], [6, 8, 'the tree is wide'], [0, 0, 'the corner is water'], [15, 3, 'outside'], [6, 10, 'Sỏi stays'], [9, 9, 'the presents have their place']]) assert.equal(s.put(snow, 'fox', x, y), snow, why);
+  for (let i = 0; i < s.HIGH + 2; i++) snow = s.put(snow, s.BLOCKS[i % s.BLOCKS.length], 2, 2);
   assert.equal(s.stackAt(snow, 2, 2).length, s.HIGH, 'a stack has a limit');
   snow = s.put(s.take(snow, 2, 2).snow, 'fox', 2, 2);
   assert.equal(s.topAt(snow, 2, 2).id, 'fox');
@@ -56,66 +59,82 @@ test('snow: things stand on the snow and on blocks, and not on each other', () =
   const taken = s.take(snow, 2, 2);
   assert.equal(taken.thing.id, 'fox');
   assert.equal(s.stackAt(taken.snow, 2, 2).length, s.HIGH - 1);
-  assert.equal(s.take(snow, 7, 7).thing, null);
+  assert.equal(s.take(snow, 12, 12).thing, null);
 });
 
 test('snow: a full island takes no more things', () => {
   let snow = empty();
-  for (let i = 0; i < 400; i++) { const c = s.freeNear(snow, 4, 4); if (!c) break; snow = s.put(snow, 'snow', c.x, c.y); }
+  for (let i = 0; i < s.MAX_THINGS + 20; i++) { const c = s.freeNear(snow, 7, 7); if (!c) break; snow = s.put(snow, 'snow', c.x, c.y); }
   assert.equal(s.countThings(snow), s.MAX_THINGS);
 });
 
 test('snow: the free cell is near, and it has nothing on it', () => {
-  const snow = s.put(empty(), 'snow', 4, 7);
-  const c = s.freeNear(snow, 4, 7);
-  assert.equal(Math.abs(c.x - 4) + Math.abs(c.y - 7), 1);
+  const snow = s.put(empty(), 'snow', 4, 12);
+  const c = s.freeNear(snow, 4, 12);
+  assert.equal(Math.abs(c.x - 4) + Math.abs(c.y - 12), 1);
   assert.equal(s.stackAt(snow, c.x, c.y).length, 0);
 });
 
 test('snow: friends give the hit to the things beside them, and a deco ends the chain', () => {
-  const list = s.chain(row('snowman', 'fox', 'cat', 'bell', 'bear'), 1, 7);
+  const list = s.chain(row('snowman', 'fox', 'cat', 'bell', 'bear'), 1, 12);
   assert.deepEqual(list.map((t) => [t.id, t.step]), [['snowman', 0], ['fox', 1], ['cat', 2], ['bell', 3]]);
   assert.equal(s.friendsIn(list), 3);
-  assert.deepEqual(s.chain(empty(), 1, 7), [], 'only snow');
+  assert.deepEqual(s.chain(empty(), 1, 12), [], 'only snow');
 });
 
 test('snow: a penguin gives the hit only along its line', () => {
   let snow = row('snowman', 'penguin', 'fox');
-  snow = s.put(snow, 'cat', 2, 6);
-  assert.deepEqual(s.chain(snow, 2, 7).map((t) => t.id), ['penguin', 'fox', 'snowman']);
-  snow = s.turn(snow, 2, 7);
-  assert.deepEqual(s.chain(snow, 2, 7).map((t) => t.id), ['penguin', 'cat']);
-  assert.equal(s.turn(snow, 1, 7), snow, 'a snowman has no line');
+  snow = s.put(snow, 'cat', 2, 11);
+  assert.deepEqual(s.chain(snow, 2, 12).map((t) => t.id), ['penguin', 'fox', 'snowman']);
+  snow = s.turn(snow, 2, 12);
+  assert.deepEqual(s.chain(snow, 2, 12).map((t) => t.id), ['penguin', 'cat']);
+  assert.equal(s.turn(snow, 1, 12), snow, 'a snowman has no line');
 });
 
 test('snow: a new penguin looks along the line where a friend stands', () => {
-  const snow = s.put(empty(), 'fox', 2, 6);
-  assert.equal(s.topAt(s.put(snow, 'penguin', 2, 7), 2, 7).turn, 'y');
-  assert.equal(s.topAt(s.put(snow, 'penguin', 3, 6), 3, 6).turn, 'x');
+  const snow = s.put(empty(), 'fox', 2, 11);
+  assert.equal(s.topAt(s.put(snow, 'penguin', 2, 12), 2, 12).turn, 'y');
+  assert.equal(s.topAt(s.put(snow, 'penguin', 3, 11), 3, 11).turn, 'x');
 });
 
-test('snow: ice gives the hit, snow does not, and a high friend is too far', () => {
-  assert.deepEqual(s.chain(row('fox', 'ice', 'cat'), 1, 7).map((t) => t.id), ['fox', 'ice', 'cat']);
-  assert.deepEqual(s.chain(row('fox', 'snow', 'cat'), 1, 7).map((t) => t.id), ['fox', 'snow']);
+test('snow: ice gives the hit, the other blocks do not, and a high friend is too far', () => {
+  assert.deepEqual(s.chain(row('fox', 'ice', 'cat'), 1, 12).map((t) => t.id), ['fox', 'ice', 'cat']);
+  for (const id of ['snow', 'stone', 'wood', 'brick', 'glow']) assert.deepEqual(s.chain(row('fox', id, 'cat'), 1, 12).map((t) => t.id), ['fox', id]);
   let snow = row('fox');
-  for (const id of ['snow', 'snow', 'cat']) snow = s.put(snow, id, 2, 7);
-  assert.deepEqual(s.chain(snow, 1, 7).map((t) => t.id), ['fox']);
+  for (const id of ['snow', 'snow', 'cat']) snow = s.put(snow, id, 2, 12);
+  assert.deepEqual(s.chain(snow, 1, 12).map((t) => t.id), ['fox']);
+});
+
+test('snow: an elephant throws its snowball to a friend that is far away', () => {
+  let snow = s.put(empty(), 'elephant', 1, 12, 'x');
+  snow = s.put(s.put(snow, 'fox', 6, 12), 'cat', 7, 12);
+  const list = s.chain(snow, 1, 12);
+  assert.deepEqual(list.map((t) => t.id), ['elephant', 'fox', 'cat']);
+  assert.deepEqual(list[0].shot, { x: 6, y: 12, h: 0, hit: true });
+  assert.ok(list[1].step > 1, 'the ball needs time');
+  // With nothing in front, the ball falls on the snow of the island.
+  const miss = s.shotOf(snow, { id: 'elephant', x: 3, y: 3, h: 0, turn: 'y' });
+  assert.equal(miss.hit, false);
+  assert.ok(s.onIsland(miss.x, miss.y));
 });
 
 test('snow: a ring of friends stops, and each friend moves one time', () => {
   let snow = empty();
-  for (const [x, y] of [[1, 6], [2, 6], [2, 7], [1, 7]]) snow = s.put(snow, 'fox', x, y);
-  const list = s.chain(snow, 1, 6);
+  for (const [x, y] of [[1, 11], [2, 11], [2, 12], [1, 12]]) snow = s.put(snow, 'fox', x, y);
+  for (const [x, y] of [[3, 3], [3, 4]]) snow = s.put(snow, 'elephant', x, y, 'y');
+  const list = s.chain(snow, 1, 11);
   assert.equal(list.length, 4);
   assert.equal(new Set(list.map((t) => `${t.x},${t.y}`)).size, 4);
+  assert.ok(s.chain(snow, 3, 3).length >= 2);
 });
 
-test('snow: each new day brings a present, and presents wait', () => {
+test('snow: each new day brings a present, and 5 presents can wait', () => {
   let snow = s.newDay(s.newSnow(), '2026-12-23');
   assert.equal(snow.waiting, 1, 'the first day has its own present');
   assert.equal(s.newDay(snow, '2026-12-23'), snow);
   snow = s.newDay(snow, '2026-12-24');
   assert.equal(snow.waiting, 2);
+  assert.deepEqual(s.allThings(snow).filter((t) => t.id === 'gift').map((t) => [t.x, t.y]), s.GIFT_CELLS.slice(0, 2));
   assert.equal(s.newDay(snow, '2027-03-02').waiting, s.MAX_WAITING);
   assert.equal(s.newDay(snow, '2026-12-01').waiting, 2, 'a clock that goes back takes nothing away');
   assert.equal(s.dayOf(new Date(2026, 0, 5)), '2026-01-05');
@@ -144,13 +163,27 @@ test('snow: presents come from rounds in other move games until the child has al
 });
 
 test('snow: bad saved data gives a good island', () => {
-  for (const bad of [null, 3, 'x', [], { cells: 5 }, { cells: { 'a,b': [{ id: 'fox' }], '4,4': [{ id: 'snow' }], '2,2': 'x' }, waiting: -3, opened: 'z', quest: 'go' }]) {
+  for (const bad of [null, 3, 'x', [], { cells: 5 }, { v: 2, cells: { 'a,b': [{ id: 'fox' }], '7,7': [{ id: 'snow' }], '2,2': 'x' }, waiting: -3, got: 'z', quest: 'go' }, { v: 2, got: ['fox', 'fox', 'cow'], waiting: 99 }]) {
     const snow = s.normalizeSnow(bad);
-    assert.ok(snow.waiting >= 0 && snow.opened >= 0 && snow.quest === null);
+    assert.ok(snow.waiting >= 0 && snow.waiting <= s.MAX_WAITING && snow.quest === null);
+    assert.equal(new Set(snow.got).size, snow.got.length);
+    for (const id of snow.got) assert.ok(s.GIFTS.includes(id));
     for (const t of s.listThings(snow)) assert.ok(s.onIsland(t.x, t.y) && !s.fixedAt(t.x, t.y));
   }
-  const snow = s.normalizeSnow({ cells: { '2,2': [{ id: 'fox' }, { id: 'snow' }] }, opened: 0 });
+  const snow = s.normalizeSnow({ v: 2, cells: { '2,2': [{ id: 'fox' }, { id: 'snow' }] }, got: [] });
   assert.deepEqual(s.listThings(snow).map((t) => t.id), ['snow'], 'the fox is still in its present');
+});
+
+test('snow: an island of the first version keeps all its things and its presents', () => {
+  const cells = { '6,3': [{ id: 'snowman' }], '3,3': [{ id: 'penguin', turn: 'y' }], '4,5': [{ id: 'snow' }, { id: 'snow' }, { id: 'lantern' }], '1,1': [{ id: 'fir' }], '5,1': [{ id: 'ice' }] };
+  const old = { cells, opened: 4, waiting: 1, day: '2026-12-22', quest: null, last: 'kite' }, snow = s.normalizeSnow(old);
+  assert.equal(snow.v, 2);
+  assert.deepEqual(snow.got, ['penguin', 'lantern', 'rabbit', 'campfire']);
+  assert.equal(snow.waiting, 1);
+  assert.equal(snow.last, 'kite');
+  assert.deepEqual(s.listThings(snow).map((t) => t.id).sort(), Object.values(cells).flat().map((t) => t.id).sort());
+  assert.equal(s.stackAt(snow, 9, 6)[0].id, 'snowman', 'the small island is in the middle of the large island');
+  assert.deepEqual(s.normalizeSnow(JSON.parse(JSON.stringify(snow))), snow, 'only one time');
 });
 
 test('snow: each cell and each thing is where the screen shows it', () => {
@@ -159,10 +192,41 @@ test('snow: each cell and each thing is where the screen shows it', () => {
     assert.deepEqual(s.toCell(p.x, p.y), { x, y });
     if (s.canPut(empty(), x, y)) assert.deepEqual(s.dropAt(empty(), p.x, p.y), { x, y, h: 0 });
   }
+  // Between the cells, a block has no place, and a friend goes to the nearest free cell.
+  const tree = s.toScreen(6, 8);
+  assert.equal(s.dropAt(empty(), tree.x, tree.y), null);
+  const near = s.dropAt(empty(), tree.x, tree.y, s.REACH.thing);
+  assert.ok(Math.abs(near.x - 6) + Math.abs(near.y - 8) <= 2);
   let snow = row('snow', 'fox');
-  snow = s.put(snow, 'cat', 1, 7);
-  for (const t of [s.topAt(snow, 1, 7), s.topAt(snow, 2, 7), s.topAt(snow, 4, 4)]) { const c = s.centerOf(t); assert.equal(s.thingAt(snow, c.x, c.y).id, t.id); }
-  assert.equal(s.thingAt(snow, 9, 9), null);
+  snow = s.put(snow, 'cat', 1, 12);
+  for (const t of [s.topAt(snow, 1, 12), s.topAt(snow, 2, 12), s.topAt(snow, 7, 7), s.topAt(snow, 6, 10)]) { const c = s.centerOf(t); assert.equal(s.thingAt(snow, c.x, c.y).id, t.id); }
+  const free = s.toScreen(12, 9);
+  assert.equal(s.thingAt(snow, free.x, free.y), null, 'only snow');
+  const pine = { ...s.AROUND.find((r) => r.id === 'pine'), h: 0, rim: true }, c = s.centerOf(pine);
+  assert.equal(s.thingAt(snow, c.x, c.y).rim, true, 'the forest wakes too');
+});
+
+test('snow: the forest does not stand on the cells or in the water, and no tall tree is in front', () => {
+  assert.ok(s.AROUND.length > 50);
+  for (const r of s.AROUND) {
+    assert.ok(s.RIM[r.id], r.id);
+    assert.ok(!s.onIsland(Math.round(r.x), Math.round(r.y)), `${r.id} ${r.x},${r.y}`);
+    if (r.x + r.y > s.SIZE + 4) assert.ok(s.RIM[r.id].tall < 1, `${r.id} is too tall for the front`);
+  }
+});
+
+test('snow: each dance starts and ends near the place of the thing, and it uses both pictures', () => {
+  for (const id of [...Object.keys(s.THINGS), ...Object.keys(s.FIXED), ...Object.keys(s.RIM)]) {
+    const seen = new Set();
+    for (let k = 0; k <= 60; k++) {
+      const m = s.danceOf(id, k / 60);
+      seen.add(m.state);
+      assert.ok([m.go, m.side, m.up, m.turn, m.wide, m.tall].every(Number.isFinite), id);
+      assert.ok(m.up > -0.1 && m.up < 1 && Math.abs(m.go) < 1.2 && Math.abs(m.turn) < 0.4, `${id} ${JSON.stringify(m)}`);
+      if (k === 0 || k === 60) assert.ok(Math.abs(m.go) + Math.abs(m.side) + Math.abs(m.up) < 0.02 && Math.abs(m.turn) < 0.02, `${id} at ${k}`);
+    }
+    assert.deepEqual([...seen].sort(), ['b', 'c'], id);
+  }
 });
 
 test('snow: the hand moves the pointer to each corner of the screen', () => {

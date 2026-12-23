@@ -34,6 +34,11 @@ let hoverEl = null;
 let ring = null;
 let glide = null;
 let lookedAt = 0;
+/** The last time that a person used the finger. After FINGER_REST milliseconds, a move game can take the button. */
+let usedAt = 0;
+const FINGER_REST = 3000;
+/** True while a move game has the button. */
+let taken = false;
 // A new control can come under a finger that rests. The finger looks again after this time, in milliseconds.
 const LOOK_EVERY = 200;
 let looping = false;
@@ -120,7 +125,19 @@ function input(now, buttons, [ax, ay], ms) {
   const back = anyDown(buttons, BACK_BUTTONS);
   const say = anyDown(buttons, SAY_BUTTONS);
   const move = stickMove(ax, ay, ms, Math.max(320, Math.min(innerWidth, innerHeight) * 1.1));
+  // In a move game a child can hold the controller in one hand, and the other hand is in the air. Then the game takes the
+  // button, but not when a person moves the finger of the controller now.
+  if (tap && !was.tap && !pressed && (!shown || now - usedAt > FINGER_REST) && !window.dispatchEvent(new CustomEvent('padtap', { cancelable: true }))) {
+    hide();
+    taken = true;
+  }
+  if (taken) {
+    was.tap = tap;
+    taken = tap;
+    return;
+  }
   const active = tap || back || say || move.dx || move.dy || Object.keys(DIRECTIONS).some((i) => buttons[i]);
+  if (active) usedAt = now;
   if (active && !shown) {
     show();
     // The first input only shows the finger, so that the child sees it before it does something.
