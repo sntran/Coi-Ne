@@ -915,7 +915,10 @@ async function touchRound(size, game, level, scene, play) {
 // ---- Đảo tuyết ----
 
 /** An island for the test: three rabbits in a row. The rabbit in the middle stands near Sỏi, so a chain has 4 friends. */
-const ISLAND = [['rabbit', 2, 6], ['rabbit', 3, 6], ['rabbit', 4, 6]].reduce((s, [id, x, y]) => put(s, id, x, y), { ...newSnow(), waiting: 0, opened: 3, cells: {} });
+const rabbits = (...cells) => cells.reduce((s, [x, y]) => put(s, 'rabbit', x, y), { ...newSnow(), waiting: 0, opened: 3, cells: {} });
+const ISLAND = rabbits([2, 6], [3, 6], [4, 6]);
+/** Two rabbits in the middle of the screen, away from the arrows, for two children. */
+const PAIR = rabbits([5, 6], [6, 5]);
 
 const snowState = (page) => page.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('coine.snow') || 'null'), scene = document.querySelector('.sn-scene');
@@ -1084,11 +1087,11 @@ const CHECKS = {
   ],
   // Đảo tuyết with two children: each child has a hand, and each child takes a thing.
   async snows(size) {
-    const { ctx, page, errors } = await snowPage(size, ISLAND);
+    const { ctx, page, errors } = await snowPage(size, PAIR);
     await setLook(page, POSES.two);
     const started = await pastSetup(page), hand = snowHands(page, POSES.two, [0, 1]);
-    await hand.goTo(0, () => middle(page, '.sn-thing[data-at="2,6,0"] .sn-touch'), 20);
-    await hand.goTo(1, () => middle(page, '.sn-thing[data-at="4,6,0"] .sn-touch'), 20);
+    await hand.goTo(0, () => middle(page, '.sn-thing[data-at="5,6,0"] .sn-touch'), 20);
+    await hand.goTo(1, () => middle(page, '.sn-thing[data-at="6,5,0"] .sn-touch'), 20);
     const both = await until(page, () => document.querySelector('.sn-scene').dataset.carry === 'rabbit rabbit', null, 6000);
     await shot(page, `snow-two-${size}`);
     // One child goes away. The rabbit in the hand goes back to the island.
@@ -1096,7 +1099,7 @@ const CHECKS = {
     const back = await until(page, () => !document.querySelector('.sn-scene').dataset.carry, null, 8000);
     const s = await snowState(page);
     await ctx.close();
-    return { ok: started && both && back && s.things === 'rabbit rabbit rabbit' && !errors.length, info: `both=${both} back=${back} (${s.things}) ${errors.join(' | ')}` };
+    return { ok: started && both && back && s.things === 'rabbit rabbit' && !errors.length, info: `both=${both} back=${back} (${s.things}) ${errors.join(' | ')}` };
   },
 
   // The guide asks the child to stand in front of the camera, then the game starts. Hands get rings.
