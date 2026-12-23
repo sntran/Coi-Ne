@@ -158,6 +158,9 @@ async function run(size) {
     await page.locator('.w-box-thing').nth(2).waitFor();
     await page.waitForTimeout(500);
     await reachable('.w-thing', 'room');
+    // The village around the room covers the whole screen.
+    const around = await page.locator('.w-room-out').boundingBox(), [wide, high] = size.split('x').map(Number);
+    if (around.x > 0 || around.y > 0 || around.x + around.width < wide || around.y + around.height < high) bad(`the village around the room does not cover the screen: ${JSON.stringify(around)}`);
     // On a small phone the box scrolls.
     const inBox = (id) => page.evaluate((x) => document.querySelector(`.w-box-thing[data-thing="${x}"]`).scrollIntoView({ inline: 'center', block: 'center' }), id);
     await inBox('lamp');

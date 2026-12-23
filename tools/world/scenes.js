@@ -7,7 +7,7 @@ import * as K from './people.js';
 import * as S from './soi.js';
 import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './village.js';
 import { HOLES } from './houses.js';
-import { things, FLOOR, WALL, ROOM, emptyRoom } from './room.js';
+import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, TURN } from './icons.js';
 
 /** For a fast test: fewer frames, and smaller pictures. */
@@ -116,6 +116,14 @@ const REPAIRS = {
 };
 const GOOD = ['home', 'garden', 'bridge', 'boats'];
 
+/** The camera and the light of the room. The sun comes over the open side, so that the walls make no shadow on the floor. */
+const roomLens = ([x, y, z] = [0, 0, 0]) => lens({ at: [x + 0.05, y + 0.92, z], high: 8.2, aspect: 1, up: 0.5, around: 0.72 });
+const ROOM_LIGHT = { sun: [0.82, 1.1, 0.72], sunColor: '#ffe9c4', sunPower: 2.7, ground: '#e8b98a', skyPower: 2.7, fill: 1.35, center: [0, 1, 0], reach: 6.5, soft: 0.13, size: 2048 };
+/** The size of the pictures around the room: [width, height], in sizes of the room. */
+const OUTSIDE = { tall: [1.5, 3], wide: [3.5, 1.7] };
+/** The place of the room in the village: a little behind the house, so that no bush and no sign stands in front of its floor. */
+const HOME = [7.3, -3.5];
+
 export const MOODS = ['happy', 'curious', 'thinking', 'sad', 'angry', 'scared', 'surprised', 'sleepy'];
 
 export const scenes = {
@@ -210,16 +218,35 @@ export const scenes = {
     return { pictures: [['kid-front', row(kid, 0.5)], ['kid-back', row(kid, Math.PI - 0.6)], ['soi-front', row(soi, 0.55)], ['soi-back', row(soi, Math.PI - 0.6)]] };
   },
 
+  /**
+   * The village around the room, for a tall or a wide screen. The room stands at the place of the house, with the same
+   * camera as its own picture. So the app can put the sharp picture of the room on this one.
+   */
+  async outside(layout) {
+    const size = Math.round(700 * quality.scale), [w, h] = OUTSIDE[layout].map((q) => Math.round(q * size));
+    const village = makeVillage(), get = groupsOf(village), [ox, oy, oz] = village.spot(...HOME, PLINTH + 0.02);
+    const cam = roomLens([ox, oy, oz]), far = cam.position.distanceTo(V(ox, oy, oz));
+    const light = { ...ROOM_LIGHT, ground: DAY.ground, center: [ox - 2, 0, oz - 4], reach: layout === 'wide' ? 24 : 20, size: 4096 };
+    const names = [...LAND, ...GOOD].filter((n) => n !== 'home');
+    const inside = mesh((b) => b.at(ox, oy, oz, 0, 1, () => emptyRoom(b)), 21);
+    const crop = { x: Math.round((size - w) / 2), y: Math.round((size - h) / 2), w, h };
+    const picture = draw({ cam, width: size, height: size, crop, frames: quality.frames, light, exposure: 0.95, fog: ['#dbeceb', far + 12, far + 56], back: '#dbeceb', show: [...get(names), inside] });
+    return { pictures: [[`room-out-${layout}`, picture, 0.78]] };
+  },
+
   /** The room: with no name, the empty room and its floor and walls. With names, the things (with commas between them). */
   async room(names = '') {
-    const size = Math.round(1200 * quality.scale), cam = lens({ at: [0.05, 0.92, 0], high: 7.7, aspect: 1, up: 0.5, around: 0.72 });
-    const light = { sun: [0.82, 1.1, 0.72], sunColor: '#ffe9c4', sunPower: 2.7, ground: '#e8b98a', skyPower: 2.7, fill: 1.35, center: [0, 1, 0], reach: 6.5, soft: 0.13, size: 2048 };
-    const o = { cam, width: size, height: size, frames: quality.frames + 8, light, exposure: 0.95 };
+    const size = Math.round(1200 * quality.scale), cam = roomLens();
+    const light = ROOM_LIGHT, o = { cam, width: size, height: size, frames: quality.frames + 8, light, exposure: 0.95 };
     const at = (x, y, z) => { const p = V(x, y, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; };
     if (!names) {
-      const { x: X, z: Z, high } = ROOM;
-      const data = { floor: [at(-X, 0, -Z), at(X, 0, -Z), at(X, 0, Z), at(-X, 0, Z)], back: [at(-X, high, -Z), at(X, high, -Z), at(X, 0.8, -Z), at(-X, 0.8, -Z)], left: [at(-X, high, Z), at(-X, high, -Z), at(-X, 0.8, -Z), at(-X, 0.8, Z)] };
-      return { pictures: [['room', draw({ ...o, show: [mesh((b) => emptyRoom(b), 21)] })]], data };
+      const { x: X, z: Z } = ROOM, near = 0.4, open = 0.25, { back: [a, c], left: [d, e], low, top } = FREE_WALL;
+      // The middle of a thing stays in these shapes. On the left wall, a larger number is nearer to the corner.
+      const data = { floor: [at(-X + near, 0, -Z + near), at(X - open, 0, -Z + near), at(X - open, 0, Z - open), at(-X + near, 0, Z - open)], back: [at(a, top, -Z), at(c, top, -Z), at(c, low, -Z), at(a, low, -Z)], left: [at(-X, top, -d), at(-X, top, -e), at(-X, low, -e), at(-X, low, -d)] };
+      // The ground, the grass, and the yard hide the lowest edge of the room, as in the picture of the village around it.
+      const village = makeVillage(), spot = village.spot(...HOME, PLINTH + 0.02), inside = mesh((b) => b.at(...spot, 0, 1, () => emptyRoom(b)), 21);
+      const lit = { ...light, center: [spot[0], spot[1] + 1, spot[2]] };
+      return { pictures: [['room', draw({ ...o, cam: roomLens(spot), light: lit, show: [inside], hide: groupsOf(village)(['ground', 'grass', 'yard']) })]], data };
     }
     const floor = mesh((b) => b.box(40, 0.1, 40, '#e9e2d4', [0, -0.05, 0], { round: 0.001, seg: 1, vary: 0 }));
     const bare = draw({ ...o, show: [floor], frames: 12 }), pictures = [], data = {};

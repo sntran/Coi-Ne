@@ -117,6 +117,19 @@ test('a thing of the floor stays on the floor, and a thing of the wall turns to 
   assert.ok(!W.takeThing(w, 'clock').room.some((t) => t.id === 'clock'));
 });
 
+test('a saved thing that is outside the room comes back to its edge', () => {
+  const room = [{ id: 'bed', x: 50, y: 60, turn: 'b' }, { id: 'lamp', x: 50, y: 99, turn: 'a' }, { id: 'clock', x: 1, y: 25, turn: 'left' }];
+  const [bed, lamp, clock] = W.keepInside(room, AREAS);
+  assert.deepEqual(bed, room[0], 'a thing in the room stays where it is');
+  assert.deepEqual(lamp, { id: 'lamp', x: 50, y: 80, turn: 'a' });
+  assert.deepEqual(clock, { id: 'clock', x: 20, y: 25, turn: 'left' });
+});
+
+test('the first things are in the room, also in the real picture', () => {
+  const data = readJson('data/world.json');
+  assert.deepEqual(W.keepInside(W.emptyWorld().room, data.room), W.emptyWorld().room);
+});
+
 test('the rug is always under the other things', () => {
   const order = W.backToFront([{ id: 'bed', y: 50 }, { id: 'rug', y: 90 }, { id: 'lamp', y: 40 }, { id: 'clock', y: 95 }]).map((t) => t.id);
   assert.deepEqual(order, ['clock', 'rug', 'lamp', 'bed']);
@@ -152,4 +165,5 @@ test('each picture of the village is in the repository, with its place in data/w
     for (const { first = [], pieces } of Object.values(W.REPAIRS)) for (const p of [...first, ...pieces]) need(`${p}-${layout}`);
   }
   for (const id of W.THINGS) for (const turn of W.WALL_THINGS.includes(id) ? ['back', 'left'] : ['a', 'b']) { need(`room-${id}-${turn}`); isBox(data.things[`${id}-${turn}`], `${id} ${turn}`); }
+  for (const name of ['room', 'room-out-tall', 'room-out-wide']) need(name);
 });

@@ -9,14 +9,14 @@ import { mascot } from './mascot.js';
 import { draggable } from './drag.js';
 import { svgText } from './images.js';
 import { getWorld, saveWorld, giftCount, getGallery } from './state.js';
-import { worldData, part, worldScreen } from './scene.js';
-import { WALL_THINGS, thingFile, placeThing, turnThing, takeThing, thingsInBox, backToFront } from '../logic/world.js';
+import { worldData, worldFile, part, worldScreen } from './scene.js';
+import { WALL_THINGS, thingFile, placeThing, turnThing, takeThing, thingsInBox, backToFront, keepInside } from '../logic/world.js';
 import { findPicture } from '../logic/coloring.js';
 import { makeOutline, fillOf } from '../games/outline.js';
 import { loadCatalog } from '../games/coloring.js';
 
 /** Where a thing goes when the child taps it in the box: the middle of the floor, or the middle of the wall. */
-const FREE_SPOT = { floor: [50, 66], wall: [70, 27] };
+const FREE_SPOT = { floor: [53, 66], wall: [57, 28] };
 
 /** The newest picture of the gallery, for the frame on the wall. */
 async function galleryPicture() {
@@ -35,7 +35,12 @@ async function galleryPicture() {
 export function renderRoom(container) {
   const data = worldData(), areas = data.room;
   const screen = worldScreen(container, { name: 'room', label: 'room.name', back: '#/place/home' });
-  const room = el('div', { class: 'w-room' }, [part('room')]);
+  // Around the room is the village. This picture is larger than the room and covers the screen (see css/world.css).
+  const outside = el('picture', { class: 'w-room-out' }, [
+    el('source', { attrs: { media: '(orientation: landscape)', srcset: worldFile('room-out-wide') } }),
+    el('img', { attrs: { src: worldFile('room-out-tall'), alt: '', draggable: 'false' } }),
+  ]);
+  const room = el('div', { class: 'w-room' }, [outside, part('room')]);
   const box = el('div', { class: 'w-box', attrs: { 'aria-label': t('room.box') } });
   const soi = mascot('happy', 'w-room-soi');
   onTap(soi, () => { soi.classList.remove('bounce'); void soi.offsetWidth; soi.classList.add('bounce'); speak('room.say'); });
@@ -64,7 +69,7 @@ export function renderRoom(container) {
 
   const nodes = new Map();
   const draw = () => {
-    const list = backToFront(getWorld().room);
+    const list = backToFront(keepInside(getWorld().room, areas));
     for (const [id, node] of nodes) if (!list.some((n) => n.id === id)) { node.remove(); nodes.delete(id); }
     list.forEach((thing, i) => {
       if (!nodes.has(thing.id)) { const node = roomThing(thing.id); nodes.set(thing.id, node); room.append(node); }
@@ -96,7 +101,7 @@ export function renderRoom(container) {
     node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tap(); } });
     draggable(node, {
       onTap: tap,
-      onStart: (x, y) => { sfx.pebble(); const now = getWorld().room.find((n) => n.id === id), p = pointIn(x, y); from = [now.x - p[0], now.y - p[1]]; },
+      onStart: (x, y) => { sfx.pebble(); const now = keepInside(getWorld().room, areas).find((n) => n.id === id), p = pointIn(x, y); from = [now.x - p[0], now.y - p[1]]; },
       onMove: (x, y) => {
         const p = pointIn(x, y), moved = placeThing(getWorld(), areas, id, p[0] + from[0], p[1] + from[1]).room.at(-1);
         fit(node, moved);

@@ -51,7 +51,7 @@ export const TURNS = { floor: ['a', 'b'], wall: ['back', 'left'] };
 const turnsOf = (id) => (WALL_THINGS.includes(id) ? TURNS.wall : TURNS.floor);
 
 /** The bed and the rug are in the room on the first day. */
-const FIRST_ROOM = [{ id: 'bed', x: 36, y: 54, turn: 'a' }, { id: 'rug', x: 52, y: 70, turn: 'a' }];
+const FIRST_ROOM = [{ id: 'bed', x: 43, y: 50, turn: 'a' }, { id: 'rug', x: 52, y: 65, turn: 'a' }];
 
 export function emptyWorld() {
   return { repairs: Object.fromEntries(REPAIR_IDS.map((id) => [id, []])), room: FIRST_ROOM.map((t) => ({ ...t })), at: 'start' };
@@ -227,6 +227,12 @@ export function placeThing(world, areas, id, x, y, turn = null) {
   const thing = { id, x: percent(at[0]), y: percent(at[1]), turn: side };
   return { ...world, room: [...world.room.filter((t) => t.id !== id), thing] };
 }
+
+/** The things at a correct place: a thing that is outside the shapes comes to their edge. */
+export const keepInside = (room, areas) => room.map((t) => {
+  const [x, y] = nearest(areas[WALL_THINGS.includes(t.id) ? t.turn : 'floor'], [t.x, t.y]).map(percent);
+  return { ...t, x, y };
+});
 
 /** Turn a thing of the floor. A thing of the wall does not turn. */
 export function turnThing(world, id) {
