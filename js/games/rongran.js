@@ -11,7 +11,7 @@ import { el, onTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { mascotMarkup } from '../core/mascot.js';
 import { gameLevel, gameStep } from '../core/state.js';
-import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught, chaseTime, doctorSpeed } from '../logic/rongran.js';
+import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught, afterCatch, chaseTime, doctorSpeed } from '../logic/rongran.js';
 
 const STORY = [
   { scene: 'rongran', key: 'story.rongran.1' },
@@ -231,7 +231,7 @@ export function mount(screen) {
   async function caughtTail() {
     phase = 'caught';
     caughts += 1;
-    slow = Math.max(0.4, slow * 0.75);
+    slow = afterCatch(slow);
     timeBar.classList.remove('is-on');
     sfx.down();
     await speak('rongran.caught');

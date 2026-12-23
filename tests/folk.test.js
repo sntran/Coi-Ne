@@ -6,7 +6,7 @@ import { LINES as CHICHI_LINES, closeTime, makeRound as chichiRound, lift } from
 import { songWords, makeGame, nextOut, tapLeg, foldingLeg, legsOut } from '../js/logic/nuna.js';
 import { makeRound as locoRound, hopPath, hop, ROWS, SQUARES } from '../js/logic/loco.js';
 import { makeRound as goatRound, nearness, bleatGap, bleatGain, bleatPan, nearestGoat, isOnGoat, catchGoat } from '../js/logic/bitmat.js';
-import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught, chaseTime, doctorSpeed } from '../js/logic/rongran.js';
+import { SONG_LINES, AGES, ageChoices, follow, stepToward, doctorMove, isCaught, afterCatch, chaseTime, doctorSpeed } from '../js/logic/rongran.js';
 
 const SEEDS = Array.from({ length: 40 }, (_, i) => i + 1);
 const vi = readJson('lang/vi.json');
@@ -143,6 +143,30 @@ test('rồng rắn lên mây: the song, the ages, and the chase', () => {
   assert.deepEqual(stepToward({ x: 5, y: 5 }, { x: 9, y: 5 }, 0), { x: 5, y: 5 });
   assert.ok(isCaught({ x: 0, y: 0 }, { x: 3, y: 4 }, 5));
   assert.ok(!isCaught({ x: 0, y: 0 }, { x: 3, y: 4 }, 4.9));
+});
+
+test('Rồng rắn: the doctor is slower after each catch, so a child who stands still wins soon', () => {
+  // The number of catches before the child is safe. The yard is as on the screen (see chase() in the game).
+  const catches = (w, h, level, step) => {
+    const gap = Math.min(64, w * 0.12);
+    let slow = 1;
+    for (let caught = 0; caught < 20; caught++) {
+      const chain = Array.from({ length: SONG_LINES + 1 }, (_, i) => ({ x: w * 0.62 - i * gap, y: h * 0.5 }));
+      let doc = { x: w * 0.88, y: h * 0.5 };
+      let safe = true;
+      for (let t = 0; t < chaseTime(level) && safe; t += 16) {
+        doc = doctorMove(doc, chain, Math.min(w, h) * doctorSpeed(level, step) * slow * 0.016, gap * 0.9);
+        safe = !isCaught(chain.at(-1), doc, gap * 0.55);
+      }
+      if (safe) return caught;
+      slow = afterCatch(slow);
+    }
+    return Infinity;
+  };
+  for (const [w, h] of [[636, 344], [390, 560], [780, 900], [1100, 600]]) {
+    for (const step of [1, 2]) assert.ok(catches(w, h, 1, step) <= 3, `level 1.${step}, ${w}x${h}: ${catches(w, h, 1, step)}`);
+    for (const step of [1, 2, 3]) assert.ok(catches(w, h, 2, step) <= 5, `level 2.${step}, ${w}x${h}: ${catches(w, h, 2, step)}`);
+  }
 });
 
 test('rồng rắn lên mây: the head blocks the doctor, and the doctor goes around it', () => {

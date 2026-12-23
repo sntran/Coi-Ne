@@ -25,6 +25,11 @@ export function doctorSpeed(level, step = 1) {
   return list[Math.min(list.length, Math.max(1, step)) - 1];
 }
 
+/** The doctor is slower after each catch, so a child who stands still also wins soon. */
+export function afterCatch(slow) {
+  return slow * 0.5;
+}
+
 /** The numbers to show for the next age. Level 1 shows all numbers. */
 export function ageChoices(level, age, rand = Math.random) {
   if (level < 2) return Array.from({ length: AGES }, (_, i) => i + 1);
