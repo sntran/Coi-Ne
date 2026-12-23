@@ -9,6 +9,7 @@ import {
 } from '../logic/progress.js';
 import { normalizeBook } from '../logic/stickers.js';
 import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
+import { normalizeSnow, gameDone } from '../logic/snow.js';
 
 function browserStorage() {
   try {
@@ -28,6 +29,7 @@ let progress = normalizeProgress(store.read('progress', null));
 let gallery = loadGallery(store);
 let stickerBook = normalizeBook(store.read('stickers', null));
 let world = normalizeWorld(store.read('world', null));
+let snow = normalizeSnow(store.read('snow', null));
 
 export function getSettings() {
   return settings;
@@ -89,7 +91,10 @@ export function record(game, correct) {
   const result = recordAnswer(progress, game, correct);
   progress = result.progress;
   store.write('progress', progress);
-  return result;
+  // A good round in the game that Sỏi asked for brings a present to the snow island.
+  const next = correct ? gameDone(snow, game) : snow, present = next !== snow;
+  if (present) saveSnow(next);
+  return { ...result, present };
 }
 
 export function getGallery() {
@@ -131,6 +136,17 @@ export function saveWorld(next) {
   world = next;
   store.write('world', world);
   return world;
+}
+
+/** The snow island of the child (see js/logic/snow.js). */
+export function getSnow() {
+  return snow;
+}
+
+export function saveSnow(next) {
+  snow = next;
+  store.write('snow', snow);
+  return snow;
 }
 
 /** The gifts for the room come from the stars and from the repairs. */

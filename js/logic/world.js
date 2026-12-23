@@ -3,7 +3,7 @@
 
 /** The games at each place. Each game of the app is at one place. */
 export const PLACE_GAMES = {
-  home: ['coloring', 'sorting', 'feelings', 'memory', 'where', 'seek', 'spot'],
+  home: ['coloring', 'sorting', 'snow', 'feelings', 'memory', 'where', 'seek', 'spot'],
   garden: ['farm', 'patterns', 'fruit', 'stork'],
   bridge: ['numbers', 'bubbles'],
   dinh: ['oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],

@@ -115,6 +115,7 @@ let backScreen = '#/';
 export function setBackScreen(hash) {
   backScreen = hash || '#/';
 }
+export const getBackScreen = () => backScreen;
 
 /**
  * Make the screen of a game: a Home button, a speaker button, and a stage.
@@ -246,7 +247,9 @@ export async function answer(game, correct, anchor, extra = [], good = correct) 
     if (change === 'levelDown') return easierLevel(game);
     return { levelUp: false, level: gameLevel(game) };
   }
-  await celebrate(anchor, extra);
+  // Sỏi asked for this round on the snow island (js/games/snow.js): a present waits there now.
+  if (result.present) document.querySelector('.home-btn')?.classList.toggle('has-present', backScreen === '#/play/snow');
+  await celebrate(anchor, result.present ? [...extra, 'snow.back'] : extra);
   if (change === 'levelDown') return easierLevel(game);
   if (!result.star) return { levelUp: false, level: gameLevel(game) };
   const ask = result.suggestNext && ASK_NEXT.has(game);

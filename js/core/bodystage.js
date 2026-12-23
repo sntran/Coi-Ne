@@ -318,6 +318,8 @@ export function bodyStage(screen) {
         color: PLAYER_COLORS[p.id],
         present: isPresent(p, performance.now()),
         pose: p.pose,
+        // The points where the body is now, a moment after the last look.
+        ahead,
         size,
         hands,
         top,

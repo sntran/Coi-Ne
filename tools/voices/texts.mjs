@@ -75,6 +75,7 @@ const VALUES = {
   cau: { n: count(1, 12), p: under('cau.part.') },
   'build.count': { n: count(1, 12), k: under('build.block.', '.n') },
   build: { n: count(2, 20), k: under('build.kind.'), f: pics(HELPED) },
+  snow: { n: count(3, 20) },
   farm: { n: count(1, 8), c: under('farm.crop.', '.n'), f: pics(HELPED) },
 };
 
