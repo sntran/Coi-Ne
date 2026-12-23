@@ -1556,7 +1556,7 @@ const CHECKS = {
 const names = checksArg ? checksArg.split(',') : Object.keys(CHECKS);
 // A check is one function, or a list of functions that run at the same time.
 const jobs = sizes.flatMap((size) => names.flatMap((name) => [CHECKS[name]].flat().map((check) => ({ size, name, check }))));
-const results = await pool(jobs, 3, async ({ size, name, check }) => {
+const run = async ({ size, name, check }) => {
   const t0 = Date.now();
   try {
     const r = await check.call(CHECKS, size);
@@ -1566,12 +1566,14 @@ const results = await pool(jobs, 3, async ({ size, name, check }) => {
     const line = (e.stack || '').split('\n').find((l) => l.includes('body.mjs'))?.match(/:(\d+):\d+\)?$/)?.[1];
     return { size, name, ok: false, info: `${e.message.split('\n')[0]}${line ? ` (line ${line})` : ''}`, s: ((Date.now() - t0) / 1000).toFixed(1) };
   }
-});
-let bad = 0;
-for (const r of results) {
-  if (!r.ok) bad++;
+};
+// Print each result at once, because all the checks together take a long time.
+const results = await pool(jobs, 3, async (job) => {
+  const r = await run(job);
   console.log(`${r.ok ? 'OK  ' : 'FAIL'} ${r.size} ${r.name} (${r.s} s) ${r.info}`);
-}
+  return r;
+});
+const bad = results.filter((r) => !r.ok).length;
 console.log(`${results.length - bad}/${results.length} checks OK`);
 await browser.close();
 server.close();
