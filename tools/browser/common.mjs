@@ -48,6 +48,12 @@ export function startServer() {
   });
 }
 
+/** Wait until the app does not speak and shows no caption. Many games do not take a tap during a sentence. */
+export async function quiet(page, timeout = 20000) {
+  await page.waitForTimeout(150);
+  await page.waitForFunction(() => !document.querySelector('.caption.is-open, [data-speaking]'), null, { timeout }).catch(() => {});
+}
+
 /**
  * A browser context like a phone or a tablet.
  * When the network cannot reach the CDN, set TAILWIND_FILE to a local copy of the Tailwind script.

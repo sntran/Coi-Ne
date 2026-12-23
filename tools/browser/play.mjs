@@ -8,7 +8,7 @@
 // The layout check also runs during play. The tool ends with exit code 1 when a run fails.
 
 import { layoutCheck } from './check.mjs';
-import { loadPlaywright, startServer, newContext, pool, shot, PLAY_SIZES } from './common.mjs';
+import { loadPlaywright, startServer, newContext, pool, quiet, shot, PLAY_SIZES } from './common.mjs';
 
 const [sizesArg, runsArg] = process.argv.slice(2);
 const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
@@ -336,14 +336,15 @@ async function playOne(size, run) {
       await check('start');
       // Oẳn tù tì is a game of chance, so it does not record answers. A round must show both hands.
       for (let k = 0; k < 3; k++) {
-        await pg.waitForFunction(() => !document.querySelector('.ott-arena.is-shaking'), null, { timeout: 30000 });
+        // The hands shake while the children say the words. Then the child can choose.
+        await pg.waitForSelector('.ott-arena.is-shaking', { timeout: 30000 });
+        await pg.waitForSelector('.ott-arena:not(.is-shaking)', { timeout: 30000 });
         await wait(400);
         const ch = await visible('.ott-choice');
         await tapAt(ch[k % ch.length]);
         await wait(600);
         ok = (await pg.locator('.ott-arena.is-shown').count()) > 0;
         if (!ok) break;
-        await wait(6000);
       }
       note = 'three rounds';
     } else if (game === 'choichuyen') {
@@ -413,7 +414,7 @@ async function playOne(size, run) {
     } else if (game === 'rongran') {
       await go('#/play/rongran');
       await check('start');
-      for (let i = 0; i < 4; i++) { await tapAt(pg.locator('.rr-friend:not(.is-joined)').first()); await wait(2500); }
+      for (let i = 0; i < 4; i++) { await tapAt(pg.locator('.rr-friend:not(.is-joined)').first()); await wait(300); await quiet(pg); await wait(300); }
       for (let n = 1; n <= 10; n++) {
         await pg.waitForSelector('.rr-number.is-next', { timeout: 40000 });
         if (n === 1) await check('numbers');
@@ -424,13 +425,20 @@ async function playOne(size, run) {
       const y = await pg.locator('.rr-yard').boundingBox();
       await pg.mouse.move(y.x + y.width * 0.5, y.y + y.height * 0.5);
       await pg.mouse.down();
-      for (let k = 0; k < 160 && (await score(g)) <= before; k++) {
+      // After a catch, the child plays the chase again, and the doctor is slower. Then the finger stays still: the
+      // doctor does not come to the tail in time. That round gives no star, and then the song starts again.
+      const joined = () => pg.locator('.rr-friend.is-joined').count();
+      const end = Date.now() + 140000;
+      let caught = false;
+      for (let k = 0; Date.now() < end && (await score(g)) <= before && (await joined()); k++) {
+        caught ||= !(await pg.locator('.rr-time.is-on').count());
         const a = k / 7;
-        await pg.mouse.move(y.x + y.width * (0.5 + 0.35 * Math.cos(a)), y.y + y.height * (0.5 + 0.35 * Math.sin(a)));
+        if (!caught) await pg.mouse.move(y.x + y.width * (0.5 + 0.35 * Math.cos(a)), y.y + y.height * (0.5 + 0.35 * Math.sin(a)));
         await wait(120);
       }
       await pg.mouse.up();
-      ok = await scored(g, before, 20000);
+      if (!(await joined())) { ok = true; note = caught ? 'safe after a catch' : 'safe'; }
+      ok = ok || await scored(g, before, 20000);
     } else if (game === 'market') {
       await go('#/play/market');
       await wait(level === 1 ? 7000 : 2000);
@@ -561,7 +569,7 @@ async function playOne(size, run) {
       await go('#/play/go');
       await check('start');
       for (let k = 0; k < 8 && !ok; k++) {
-        await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
+        await quiet(pg, 15000);
         const st = await pg.evaluate(() => {
           const b = document.querySelector('.go-board');
           return { goal: b.dataset.goal, left: Number(b.dataset.left), s: [...document.querySelectorAll('.go-spot')].map((x) => x.dataset.color || '') };
@@ -595,7 +603,7 @@ async function playOne(size, run) {
       let mode = '';
       const tapSq = (sq) => tapAt(pg.locator('.chess-sq').nth(sq));
       for (let k = 0; k < 16 && !ok; k++) {
-        await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
+        await quiet(pg, 15000);
         const st = await pg.evaluate(() => {
           const b = document.querySelector('.chess-board');
           return { round: JSON.parse(b.dataset.round), at: Number(b.dataset.at), picked: b.dataset.picked ? b.dataset.picked.split(',').map(Number) : [] };
@@ -651,7 +659,7 @@ async function playOne(size, run) {
       // Tap one place with no difference, then each difference on the right picture.
       await go('#/play/spot');
       await check('start');
-      await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 15000 }).catch(() => {});
+      await quiet(pg, 15000);
       const panel = pg.locator('.spot-right');
       const diffs = JSON.parse(await panel.getAttribute('data-diffs'));
       const bb = await panel.boundingBox();
@@ -725,7 +733,7 @@ async function playOne(size, run) {
       // Tap a corner, then each thing of the list in the pile.
       await go('#/play/seek');
       await check('start');
-      await pg.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 20000 }).catch(() => {});
+      await quiet(pg, 20000);
       const scene = pg.locator('.seek-scene');
       const targets = JSON.parse(await scene.getAttribute('data-targets'));
       const bb = await scene.boundingBox();
@@ -742,15 +750,19 @@ async function playOne(size, run) {
       // Play like a child who knows the rule: a card that matches, else a card from the pile.
       await go('#/play/cards');
       await check('start');
+      // Sỏi can win too. That game gives no star, and the next game starts. Then the check is also complete.
       let turns = 0;
+      let lost = false;
       const end = Date.now() + 300000;
       while (!ok && Date.now() < end) {
         await wait(500);
         if (await pg.locator('.cards-pick-btn').count()) { await tapAt(pg.locator('.cards-pick-btn').first()); continue; }
         const st = await pg.evaluate(() => {
           const p = document.querySelector('.cards-pile');
-          return { fruit: p?.dataset.fruit, n: p?.dataset.n, turn: p?.dataset.turn, hand: [...document.querySelectorAll('.cards-card')].map((b) => b.dataset.card), caption: Boolean(document.querySelector('.caption.is-open')) };
+          return { fruit: p?.dataset.fruit, n: p?.dataset.n, turn: p?.dataset.turn, hand: [...document.querySelectorAll('.cards-card')].map((b) => b.dataset.card), soi: document.querySelectorAll('.cards-back-small').length };
         });
+        if (!st.soi) lost = true;
+        else if (lost) { ok = true; break; }
         if (st.turn !== '0') continue;
         const i = st.hand.findIndex((c) => c === 'wild' || c.split(':')[0] === st.fruit || (level > 1 && st.n && c.split(':')[1] === st.n));
         if (i >= 0) await tapAt(pg.locator('.cards-card').nth(i));
@@ -760,7 +772,7 @@ async function playOne(size, run) {
         if (turns === 2) await check('play');
         if ((await score(g)) > before) { ok = true; await dismissStar(); }
       }
-      note = `${turns} turns`;
+      note = `${turns} taps${lost ? ', Sỏi wins' : ''}`;
     } else if (game === 'fish') {
       // Ask with the first card, fish when Sỏi says no, and answer Sỏi with the truth.
       await go('#/play/fish');

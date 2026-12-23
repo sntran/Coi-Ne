@@ -806,6 +806,7 @@ async function bandByTouch(page, kind, ended, size) {
   const end = Date.now() + 90000;
   let n = 0;
   while (Date.now() < end && !(await ended())) {
+    const start = Date.now();
     const { on, task } = await page.$eval('.bn-scene', (d) => ({ on: d.dataset.on, task: d.dataset.task }));
     if (on !== '1') { await page.waitForTimeout(150); continue; }
     const slow = /slow/.test(task);
@@ -817,7 +818,8 @@ async function bandByTouch(page, kind, ended, size) {
       await page.waitForTimeout(60);
       if (n === 3) await shot(page, `band-touch-${kind}-${size}`);
       await touch('touchEnd');
-      await page.waitForTimeout(slow ? 800 : 180);
+      // The time of one beat, also when the computer is slow.
+      await page.waitForTimeout(Math.max(20, (slow ? 880 : 260) - (Date.now() - start)));
       continue;
     }
     // Guitar: up and down at the left (low) or at the right (high). The bows: from side to side, high or low on the screen.

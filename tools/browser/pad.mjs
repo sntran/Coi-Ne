@@ -6,7 +6,7 @@
 // play: the controller starts the app, opens a game, plays some games, holds the settings button,
 //   drags, and uses B (back) and Y (say again). The tool ends with exit code 1 when a check fails.
 
-import { loadPlaywright, startServer, newContext, pool, PLAY_SIZES } from './common.mjs';
+import { loadPlaywright, startServer, newContext, pool, quiet, PLAY_SIZES } from './common.mjs';
 import { MAX_LEVELS } from '../../js/logic/progress.js';
 import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
@@ -48,7 +48,7 @@ async function padPage(size, progress = {}) {
       buttons: window.__pad.buttons.map((p) => ({ pressed: p, touched: p, value: p ? 1 : 0 })),
       axes: window.__pad.axes.slice(),
     });
-    Object.defineProperty(Navigator.prototype, 'getGamepads', { configurable: true, value: () => [make(), null, null, null] });
+    Object.defineProperty(Navigator.prototype, 'getGamepads', { configurable: true, value: () => { window.__reads = (window.__reads || 0) + 1; return [make(), null, null, null]; } });
   }, progress);
   const page = await ctx.newPage();
   const errors = [];
@@ -68,7 +68,12 @@ function controls(page) {
   const wait = (ms) => page.waitForTimeout(ms);
   const set = (i, v) => page.evaluate(([i, v]) => { window.__pad.buttons[i] = v; }, [i, v]);
   const axis = (i, v) => page.evaluate(([i, v]) => { window.__pad.axes[i] = v; }, [i, v]);
-  const press = async (i, ms = 90) => { await set(i, true); await wait(ms); await set(i, false); await wait(140); };
+  // On a slow computer, a short press can come and go between two frames. So wait until the app reads the controller.
+  const read = async () => {
+    const n = await page.evaluate(() => window.__reads || 0);
+    await page.waitForFunction((k) => (window.__reads || 0) >= k + 2, n, { timeout: 10000 }).catch(() => {});
+  };
+  const press = async (i, ms = 90) => { await set(i, true); await wait(ms); await read(); await set(i, false); await wait(140); await read(); };
   const finger = () => page.evaluate(() => {
     const f = document.querySelector('.pad-finger');
     const m = f && /translate\(([-\d.]+)px, ([-\d.]+)px\)/.exec(f.style.transform);
@@ -188,7 +193,6 @@ const score = (page, g) => page.evaluate((g) => {
   const x = (p.games || {})[g] || {};
   return (x.streak || 0) + (x.stars || 0) * 100;
 }, g);
-const noCaption = (page) => page.waitForFunction(() => !document.querySelector('.caption.is-open'), null, { timeout: 20000 }).catch(() => {});
 
 const PLAYS = {
   // A shows the finger, A again taps the play button. The D-pad goes to a game, and A opens it. B goes home.
@@ -200,12 +204,14 @@ const PLAYS = {
     if (!(await page.locator('.game-btn').count())) return 'the play button did not start the app';
     if (!(await c.goTo('.game-btn-chess'))) return 'the finger cannot go to the chess game';
     await c.press(A);
-    await c.wait(1500);
+    // The app says the name of the game first.
+    await page.waitForFunction(() => location.hash.includes('chess'), null, { timeout: 5000 }).catch(() => {});
     if (!(await page.evaluate(() => location.hash)).includes('chess')) return 'A did not open the game';
-    await noCaption(page);
+    await c.wait(1000);
+    await quiet(page);
     await c.press(Y);
     await c.wait(400);
-    if (!(await page.locator('.caption.is-open').count())) return 'Y did not say the instruction again';
+    if (!(await page.locator('.caption.is-open, [data-speaking]').count())) return 'Y did not say the instruction again';
     await c.press(B);
     await c.wait(800);
     if ((await page.evaluate(() => location.hash)) !== '#/') return 'B did not go home';
@@ -233,7 +239,7 @@ const PLAYS = {
     await start(page, c, '#/play/chess');
     const before = await score(page, 'chess');
     for (let k = 0; k < 6; k++) {
-      await noCaption(page);
+      await quiet(page);
       const st = await page.evaluate(() => {
         const b = document.querySelector('.chess-board');
         return { round: JSON.parse(b.dataset.round), at: Number(b.dataset.at), picked: b.dataset.picked ? b.dataset.picked.split(',').map(Number) : [] };
@@ -244,7 +250,9 @@ const PLAYS = {
       const next = rules.moves(r.piece, st.at).find((to) => rules.fewestMoves(r.piece, to, left.filter((s) => s !== to), {}) === need - 1);
       if (!(await c.goTo('.chess-sq', next))) return `the finger cannot go to square ${next}`;
       await c.press(A);
-      await c.wait(1500);
+      await c.wait(1000);
+      await quiet(page);
+      await c.wait(400);
       if ((await score(page, 'chess')) > before) return null;
     }
     return 'no star round was done';
@@ -269,7 +277,7 @@ const PLAYS = {
   // Phân loại: hold A on a thing, go to a box with the D-pad, and let go. The thing must move.
   async sorting(page, c) {
     await start(page, c, '#/play/sorting');
-    await noCaption(page);
+    await quiet(page);
     if (!(await c.goTo('.sort-item'))) return 'the finger cannot go to a thing';
     await c.set(A, true);
     await c.wait(150);
@@ -283,7 +291,7 @@ const PLAYS = {
   // Nối điểm: hold A on the first dot, and go to the next dots with the D-pad.
   async dots(page, c) {
     await start(page, c, '#/play/dots');
-    await noCaption(page);
+    await quiet(page);
     const done = () => page.locator('.dot.is-done').count();
     if (!(await c.goTo('.dot.is-next'))) return 'the finger cannot go to the first dot';
     await c.set(A, true);
@@ -337,7 +345,7 @@ const PLAYS = {
     if (!on || off) return `the key did not light while held (on ${on}, off ${off})`;
     // The violin: hold A on the violin, and go to the left and to the right. The bow goes with the finger.
     await start(page, c, '#/play/music/violin');
-    await noCaption(page);
+    await quiet(page);
     if (!(await c.goTo('.vio-board'))) return 'the finger cannot go to the violin';
     const place = () => page.$eval('.vio-slide', (n) => n.style.transform);
     await c.set(A, true);
@@ -355,7 +363,7 @@ const PLAYS = {
   // The finger rests, and a new control comes under it: the ring shows it, with no move of the finger.
   async rest(page, c) {
     await start(page, c, '#/play/dots');
-    await noCaption(page);
+    await quiet(page);
     const f = await c.finger();
     await page.evaluate(({ x, y }) => {
       const b = document.createElement('button');
@@ -374,7 +382,7 @@ const PLAYS = {
     if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
     await c.press(A);
     await page.waitForFunction(() => document.querySelector('.bn-scene')?.dataset.on === '1', null, { timeout: 40000 });
-    await noCaption(page);
+    await quiet(page);
     if (!(await c.goTo('.bn-body'))) return 'the finger cannot go to the violin';
     await c.set(A, true);
     let rings = 0;
@@ -404,7 +412,7 @@ const PLAYS = {
     const rules = await import('../../js/logic/go.js');
     await start(page, c, '#/play/go', { go: { level: 2 } });
     const before = await score(page, 'go');
-    await noCaption(page);
+    await quiet(page);
     const st = await page.evaluate(() => {
       const b = document.querySelector('.go-board');
       return { goal: b.dataset.goal, left: Number(b.dataset.left), s: [...document.querySelectorAll('.go-spot')].map((x) => x.dataset.color || '') };
@@ -414,13 +422,17 @@ const PLAYS = {
     const move = rules.goodMoves({ type, target: Number(target) }, { n, s: st.s, ko: -1 }, st.left)[0];
     if (!(await c.goTo('.go-spot', move))) return 'the finger cannot go to the good place';
     await c.press(A);
-    await c.wait(2000);
+    await c.wait(1500);
+    await quiet(page);
+    await c.wait(400);
     return (await score(page, 'go')) > before ? null : 'the puzzle was not solved';
   },
 };
 
 /** Start the app with the controller, and open a screen. */
 async function start(page, c, route) {
+  // The start screen shows only the first time.
+  await page.locator('.play-btn, .home-btn, .game-btn').first().waitFor({ state: 'attached' });
   await c.press(A);
   await c.press(A);
   await c.wait(800);
