@@ -7,7 +7,7 @@
     radial-gradient(60% 34% at 18% 8%, rgb(255 255 255 / 0.5), transparent 70%),
     radial-gradient(50% 30% at 84% 14%, rgb(255 226 236 / 0.55), transparent 72%),
     linear-gradient(#a9dcf0 0%, #6fc0e2 34%, #4aa5d2 68%, #3b8fc4 100%); }
-.body-stage:is(.is-setup, .is-error) .sn-scene { visibility: hidden; }
+.body-stage:is(.is-setup, .is-error) .sn-scene, .sn-scene:not(.is-on) { visibility: hidden; }
 .game-snow .stage { background: #4aa5d2; }
 
 .sn-world { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }

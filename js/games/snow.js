@@ -610,12 +610,15 @@ export function mount(screen) {
   }
 
   stage.onFrame((f) => {
-    if (!alive || mode === 'setup') return;
+    if (!alive) return;
     const now = performance.now();
     measure(f, now);
     const ease = 1 - Math.exp(-f.dt * 9);
     view = { x: view.x + (aim.x - view.x) * ease, y: view.y + (aim.y - view.y) * ease };
     world.style.transform = `translate(${(size.center.x - view.x * size.T).toFixed(1)}px, ${(size.center.y - view.y * size.T).toFixed(1)}px)`;
+    // The island is at its place when the setup ends. The hands play a moment later.
+    scene.classList.add('is-on');
+    if (mode === 'setup') return;
     if (byHand()) {
       const here = f.paused ? [] : f.players.filter((p) => p.present);
       for (const p of here) hands(kidOf(p.id), p, f, now);
@@ -627,14 +630,15 @@ export function mount(screen) {
     else if (now - lastAt > HELP_MS && helps < HELPS && !f.paused) { helps++; busy(); say([...howTo(), ...wish()]); }
   });
 
+  draw();
+  drawCards();
   stage.ready.then(async (m) => {
     if (!alive) return;
     mode = m;
     scene.dataset.tool = tool;
     scene.dataset.mode = mode;
     stage.root.classList.toggle('is-small-camera', byHand());
-    draw();
-    drawCards();
+    fitCards();
     instruct();
     busy();
     const intro = saidIntro ? [] : ['snow.intro', { pause: 200 }];
