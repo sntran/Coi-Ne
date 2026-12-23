@@ -189,7 +189,7 @@ On the first day, three things are broken. A bubble on the map shows each of the
 - A wrong piece goes back, and Sỏi says "Thử lại nha". After two mistakes, the right hole or plank shows itself. A repair
   that is not complete stays as it is for the next time.
 - A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
-  47 games at one time. The list always has all of them, and a parent can open all the places in the settings.
+  48 games at one time. The list always has all of them, and a parent can open all the places in the settings.
 - After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
 - **The room** (Phòng của con) is the inside of the house, with the same posts, bricks, and shutters. The village is
   around it. Each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16 things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows
@@ -256,6 +256,37 @@ two games do not:
 | Thả diều (Fly the kite) | Each child has a kite, and paper stars hang on strings. The child holds the arms out like an airplane and leans to a side, and the kite flies to that side. Both arms up: the kite goes up. Both arms down: it goes down. Each level has 2 steps. 1: get all the stars; the height comes automatically. 2: Sỏi says the way: left or right, then also up or down. 3: get the stars in the order of the numbers. 4: Sỏi says 2 or 3 colors, and the children get the stars in that order from memory. The kite must stay on a wrong star for a moment before Sỏi says "try again", so a kite can fly over a star. |
 | Đá cầu (Keep the shuttlecock up) | A shuttlecock with feathers comes down slowly, and the child hits it up again with the head, a hand, or a lifted leg. With two or three children, it goes from one child to the next. A shadow on the ground shows where it comes down. Each level has 2 steps. 1: hit it with any part of the body. 2: Sỏi says the number of hits and counts them. 3: Sỏi says the part: the head, a hand, or a leg, then also the left hand and the right hand. 4: in the evening, count down from 5 or 10, and the shuttlecock flies to the moon. When it falls on the ground, Sỏi throws it again, and the count stays. When the camera cannot see the legs, the game does not ask for a leg. |
 | Ban nhạc tí hon (The little band) | The child pretends to play, and the instrument makes real music. An instrument shows on the body of each child: a violin, a đàn cò, a t'rưng, a guitar, or two drums. For the violin and the đàn cò, one hand moves like a bow: a fast hand is loud, a slow hand is soft, and a hand that rests is silent. The other hand finds the note. On the violin and the guitar, a hand that goes up makes a high note. On the đàn cò, a hand that goes down makes a high note, as on a real one. The guitar sounds when a hand goes up or down in front of the tummy, and the t'rưng and the drums sound when a hand hits them. A child who moves the bow with the left hand gets a turned instrument. To change the instrument, hold a hand in the ring over the head. All the notes come from one five-note scale, so two or three children always sound good together. Each level has 2 steps. 1: play freely, and animals come to listen. 2: play fast like the rabbit or slowly like the turtle. 3: play high like the chick or low like the water buffalo. 4: two things at the same time, for example fast and low; in step 2 of this level, Sỏi only plays, and the children play the same by ear. |
+| Đảo tuyết (Snow island) | Each child has a snow island in a snow globe, and it stays from day to day. Below, "The snow island" tells how it works. |
+
+#### The snow island (Đảo tuyết)
+
+The snow island has no levels and no wrong answer. The child decorates it, and it stays in the browser of the device.
+
+| The child wants to | In front of the camera | With touch |
+| --- | --- | --- |
+| Make a friend dance | Put one hand up. An open hand in a bubble shows on the screen. Move it over a friend. | Tap the friend. |
+| Take a thing | Hold the hand on a thing at the top (1 second), or on a thing on the snow (1.5 seconds). A ring fills. | Drag the thing. |
+| Put it down | Hold the hand on the snow (1 second). A yellow place shows where it goes. | Let go. A tap on a thing at the top also puts it on the snow. |
+| Turn it | Put it back on the same place. | Tap it (for the things that have a front). |
+| Put it away | Hold it on the row at the top. | Drag it to the row at the top. |
+| Throw a snowball | Choose the snowball button. One hand aims with the cross. The other hand goes up quickly. | Choose the snowball button, then tap a place. |
+| See the other parts of the island | Hold the hand on an arrow. | Drag the snow. |
+
+- **The snowballs.** Each thing that a snowball hits moves and plays a note, and then gives the hit to its neighbors. A
+  friend gives it to all four sides. A friend that slides, such as the penguin, gives it only along its line. Most
+  decorations end the chain. So the child can build a long line of friends and see them dance one after the other.
+- **A child with one hand** can also throw: hold the cross on a thing for 2.2 seconds.
+- **The blocks** of snow and ice have no limit. A stack can have 5 things. All the other things can also be on the island
+  more than one time.
+- **The presents.** There are 20. One waits on the first day and one comes on each new day. Sỏi also wishes for another move
+  game, and its picture shows in a bubble over Sỏi. One good round of that game brings a present, so the child moves the
+  whole body between two visits. Up to 5 presents wait, and nothing gets lost.
+- Two or three children can play together. Each child has a hand in an own color.
+- The camera picture is small, in a corner. When the camera does not see the hand, a thing in the hand goes back to
+  its place.
+
+The rules are in `js/logic/snow.js`: the island, the chain, the presents, the place of the hand, and the throw. The snow in
+the air is in `js/core/snow-fx.js`, and the styles are in `css/snow.css`.
 
 How the camera works:
 
@@ -283,7 +314,7 @@ How the camera works:
   one leg up, how much the child moves, a jump, a squat, a step of a run, and the players),
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
-  `js/logic/cau.js`, and `js/logic/band.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
+  `js/logic/cau.js`, `js/logic/band.js`, and `js/logic/snow.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
   `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The child that shows a shape is in `js/core/puppet.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
@@ -293,7 +324,7 @@ How the camera works:
   The lion drums: tap the drums (and the gong). Catch the fruit: tap the arrows to move the basket.
   Fly the kite: tap a star, and the kite flies to it. Keep the shuttlecock up: tap the button of the
   part at the correct time. The little band: a paper child plays, and a finger moves its hands. A button
-  changes the instrument.
+  changes the instrument. The snow island: tap and drag (see the table above).
 - The tests use the points that the tracker found on two photos of real people (`tests/data/poses.json`).
 
 ### Before the times table
@@ -523,9 +554,9 @@ npx playwright install chromium
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
-| `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
+| `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
 | `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, and the room. |
-| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, and plays each instrument of Ban nhạc tí hon. |
+| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, and decorates the snow island. |
 
 You can give sizes and other limits, for example:
 
@@ -533,6 +564,7 @@ You can give sizes and other limits, for example:
 npm run audit -- 360x640,740x360 1,2 coloring   # sizes, levels, and only the Coloring screens
 npm run play -- 412x750 share:2,market:4        # sizes, and only these games and levels
 npm run pad -- 412x750 reach                    # sizes, and only the reach check (or play)
+npm run pad -- 412x750 reach,play snow          # only the screens and the plays with this name
 npm run offline -- https://sntran.github.io/Coi-Ne/
 ```
 
@@ -698,7 +730,9 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
 - **The room** has its own picture with a clear background. Behind it is a larger picture of the village from the same
   camera (the scene `outside`), so that the two pictures fit. When you change the camera of the room, draw all the `room`
   and `outside` scenes again.
-- `icons.js` has the 47 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
+- `snow.js` has the snow island: its friends, its decorations, and the snow globe of the game button. Each friend has two
+  pictures, at rest and awake. All the pictures of the island have about 0.8 MB.
+- `icons.js` has the 48 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
