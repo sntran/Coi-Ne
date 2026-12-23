@@ -4,8 +4,9 @@
 import { t, loadedTexts } from './i18n.js';
 import {
   speak, speakAll, findVoice, listVoices, testVoice, setSpeechOptions, stopSpeech, noteClip, hasClip,
-  voiceReport, onVoiceReport,
+  voiceReport, onVoiceReport, setSpeaker,
 } from './speech.js';
+import { downloadVoice, onVoiceDownload } from './voicepack.js';
 import { putClip, deleteClip } from './clips.js';
 import { canRecord, startRecording, releaseMicrophone } from './recorder.js';
 import { cameraPermission, testCamera, trackerSpeed } from './body.js';
@@ -16,6 +17,7 @@ import { el, onTap, iconButton, holdButton, dedication } from './ui.js';
 import { icons } from './icons.js';
 import { getSettings, updateSettings, gameLevel, changeLevel, gameStars } from './state.js';
 import { MAX_LEVELS } from '../logic/progress.js';
+import { SPEAKERS } from '../logic/voicepack.js';
 import { REST_OPTIONS } from '../logic/rest.js';
 import { ALL_GAMES } from './game-icons.js';
 import { onUpdate, applyUpdate } from './update.js';
@@ -58,10 +60,44 @@ function choice(options, value, onPick) {
   return wrap;
 }
 
+/** Who speaks Vietnamese: a voice of the app, or the device. A tap plays a sample and chooses the voice. */
+function speakerRow() {
+  const pick = async (speaker) => {
+    updateSettings({ speaker });
+    renderSettings();
+    await setSpeaker(speaker, 2500);
+    speakAll([{ key: 'settings.speakerSample', lang: 'vi' }]);
+  };
+  const list = SPEAKERS.map((id) => [id, `settings.speaker.${id}`]);
+  const name = row('settings.speaker', choice(list, getSettings().speaker, pick), 'settings.speakerHint');
+  return el('div', { class: 'set-speaker' }, [name, downloadLine()]);
+}
+
+/** How much of the voice is on the device, and a button to download it now. */
+function downloadLine() {
+  const line = el('span', { attrs: { role: 'status' } });
+  const now = el('button', { class: 'set-pill', text: t('settings.voiceGet'), attrs: { type: 'button' } });
+  const box = el('p', { class: 'voice-load' }, [line, now]);
+  onTap(now, () => downloadVoice(true));
+  let stop = () => {};
+  const show = (d) => {
+    // The settings closed or drew again: this line is gone.
+    if (!line.isConnected && line.dataset.drawn) return stop();
+    line.dataset.drawn = '1';
+    const mb = (bytes) => (bytes / 1e6).toFixed(1);
+    box.hidden = d.state === 'none' || d.speaker !== getSettings().speaker;
+    box.classList.toggle('voice-ok', d.state === 'ready');
+    now.hidden = d.state !== 'waiting' && d.state !== 'stopped';
+    if (d.state !== 'none') line.textContent = t(`settings.voiceLoad.${d.state}`, { done: mb(d.done), total: mb(d.total) });
+  };
+  stop = onVoiceDownload(show);
+  return box;
+}
+
 /** The voices of the device for each language. A tap on a voice plays a sample and chooses the voice. */
 function voiceStatus() {
   const box = el('div', { class: 'set-voices' });
-  for (const lang of ['vi', 'en']) {
+  for (const lang of getSettings().speaker === 'device' ? ['vi', 'en'] : ['en']) {
     const voice = findVoice(lang);
     const langName = { key: `settings.lang.${lang}` };
     const text = voice
@@ -397,6 +433,7 @@ function renderSettings() {
       setSpeechOptions({ voice: v });
       renderSettings();
     }), 'settings.voiceHint'),
+    speakerRow(),
     row('settings.rate', el('div', { class: 'set-rate' }, [rate, rateValue])),
     row('settings.rest', choice(REST_OPTIONS.map((m) => [m, m ? 'settings.restMinutes' : 'settings.off', m]), s.rest, (v) => {
       updateSettings({ rest: v });

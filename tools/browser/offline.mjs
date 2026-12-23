@@ -27,10 +27,20 @@ await page.goto(base);
 await page.evaluate(async () => { await navigator.serviceWorker.ready; });
 await page.waitForTimeout(4000);
 const cached = await page.evaluate(async () => {
-  const name = (await caches.keys()).find((n) => n.startsWith('coine-'));
+  const name = (await caches.keys()).find((n) => /^coine-[0-9a-f]{12}$/.test(n));
   return name ? (await (await caches.open(name)).keys()).length : 0;
 });
 console.log(`Files in the cache: ${cached}`);
+// The app downloads the voice after its files.
+const voice = await page.evaluate(async () => {
+  const { onVoiceDownload } = await import('./js/core/voicepack.js');
+  return new Promise((resolve) => {
+    onVoiceDownload((d) => { if (d.state === 'ready') resolve(`${d.speaker}, ${(d.total / 1e6).toFixed(1)} MB`); });
+    setTimeout(resolve, 60000, null);
+  });
+});
+if (!voice) errors.push('The voice did not download.');
+console.log(`Voice: ${voice}`);
 
 // Offline: open the site again.
 ctx.offline = true;

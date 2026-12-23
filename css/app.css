@@ -1088,6 +1088,12 @@ svg { display: block; }
 /* Voice chooser and recorder in the settings */
 
 .set-voice-row { border-bottom: 0; padding-top: 0; }
+.set-speaker { border-bottom: 2px solid var(--p-cream); }
+.set-speaker .set-row { border-bottom: 0; }
+.voice-load { margin: 0 0 12px; padding: 8px 12px; border-radius: 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; background: var(--p-cream); }
+.voice-load.voice-ok { background: var(--p-good); }
+.voice-load[hidden] { display: none; }
+.voice-load .set-pill { background: var(--p-green); color: var(--p-white); }
 .set-voice-list .set-pill { min-height: 48px; font-size: 15px; }
 .set-foot { gap: 12px; flex-wrap: wrap; }
 .rec-count { font-weight: 700; }

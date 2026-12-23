@@ -34,6 +34,10 @@ export const APPS = ['flock-ahead', 'smashterpiece'];
 // and each new version of Coi Nè do not download them.
 export const LAZY_ITEMS = ['vendor'];
 
+// The voices of the app: sound files that go to GitHub Pages. The app downloads the voice that the parent
+// chose, and keeps it in a cache of its own (js/core/voicepack.js). The service worker does not touch them.
+export const VOICE_ITEMS = ['voices'];
+
 // The Tailwind script is the only file from another site. The service worker keeps it in the cache.
 export const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 
@@ -74,6 +78,13 @@ export function appFiles(root = ROOT) {
 export function lazyFiles(root = ROOT) {
   const out = [];
   for (const item of LAZY_ITEMS) walk(join(root, item), out);
+  return out.map((f) => relative(root, f).split(sep).join('/'));
+}
+
+/** The files of VOICE_ITEMS, as paths relative to the root. */
+export function voiceFiles(root = ROOT) {
+  const out = [];
+  for (const item of VOICE_ITEMS) walk(join(root, item), out);
   return out.map((f) => relative(root, f).split(sep).join('/'));
 }
 

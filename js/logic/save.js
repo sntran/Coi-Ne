@@ -1,6 +1,7 @@
 // Save and load. These functions do not use the DOM.
 
 import { DEFAULT_REST, normalizeRest } from './rest.js';
+import { DEFAULT_SPEAKER, normalizeSpeaker } from './voicepack.js';
 // The storage object has the same API as localStorage: getItem and setItem.
 
 export const PREFIX = 'coine.';
@@ -10,6 +11,7 @@ export const DEFAULT_SETTINGS = Object.freeze({
   voice: true,
   rate: 0.9,
   voices: Object.freeze({ vi: null, en: null }),
+  speaker: DEFAULT_SPEAKER,
   rest: DEFAULT_REST,
 });
 
@@ -57,6 +59,7 @@ export function loadSettings(store) {
     vi: typeof v.vi === 'string' && v.vi ? v.vi : null,
     en: typeof v.en === 'string' && v.en ? v.en : null,
   };
+  s.speaker = normalizeSpeaker(s.speaker);
   s.rest = normalizeRest(s.rest);
   return s;
 }

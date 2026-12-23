@@ -1,7 +1,7 @@
 // Start the app: load the texts, show the Play button, and open the screens.
 
 import { loadLanguages, setLang, t } from './core/i18n.js';
-import { initSpeech, setSpeechOptions, unlockSpeech, speak, stopSpeech, onCaption, waitForVoices } from './core/speech.js';
+import { initSpeech, setSpeaker, setSpeechOptions, unlockSpeech, speak, stopSpeech, onCaption, waitForVoices } from './core/speech.js';
 import { unlockSound, sfx } from './core/sound.js';
 import { el, onTap, gameScreen, showCaption, dedication } from './core/ui.js';
 import { icons } from './core/icons.js';
@@ -110,7 +110,8 @@ async function boot() {
   const settings = getSettings();
   await Promise.all([loadLanguages(), loadImages()]);
   setLang(settings.lang);
-  await initSpeech();
+  // The start screen shows first. Then the voice downloads for offline use.
+  await Promise.all([initSpeech(), setSpeaker(settings.speaker, 5000)]);
   setSpeechOptions({ voice: settings.voice, rate: settings.rate, voices: settings.voices });
   onCaption(showCaption);
   onSettingsChange(({ lang }) => {

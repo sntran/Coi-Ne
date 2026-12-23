@@ -1,10 +1,13 @@
-// Voice. speak(key) plays a recorded file when one exists.
-// If not, it uses the voice of the device (speechSynthesis).
-// If the device has no voice for the language, it shows the text.
+// Voice. speak(key) plays the recording of the parent, or a recorded file, when one exists.
+// If not, a Vietnamese text comes from the voice of the app that the parent chose (js/core/voicepack.js).
+// If that voice does not have the text, the voice of the device (speechSynthesis) speaks.
+// If the device has no voice for the language, the text shows.
 
 import { t, getLang, otherLang } from './i18n.js';
 import { listClips, getClip } from './clips.js';
 import { clipId } from '../logic/recordings.js';
+import { clipRate } from '../logic/voicepack.js';
+import { downloadVoice, loadSpeaker, soundFor } from './voicepack.js';
 
 const recorded = { vi: new Map(), en: new Map() };
 // The recordings of the parent, in IndexedDB. They come before the files and the device voice.
@@ -70,6 +73,12 @@ export function waitForVoices(ms = 1500) {
 
 export function setSpeechOptions(next) {
   Object.assign(options, next);
+}
+
+/** Choose who speaks Vietnamese: a voice of the app, or "device". Then the app downloads the voice. */
+export async function setSpeaker(speaker, wait = 0) {
+  await loadSpeaker(speaker);
+  setTimeout(downloadVoice, wait);
 }
 
 /** Speak a text in one language with one voice, to test the voice. */
@@ -202,26 +211,48 @@ function silentWav() {
 let lastCancel = -Infinity;
 const AFTER_CANCEL_MS = 150;
 
+// The page shows that the app speaks: data-speaking on <html>. The browser checks wait for its end.
+const mark = (on) => document.documentElement.toggleAttribute('data-speaking', on);
+
 export function stopSpeech() {
   token += 1;
+  mark(false);
   if (synth) {
     synth.cancel();
     lastCancel = performance.now();
   }
   if (player && !player.paused) player.pause();
+  endFile();
 }
 
 function wait(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
-function playFile(url, my) {
+// Ends the wait for the file that plays. A file that the app stops sends no end event.
+let endFile = () => {};
+
+function playFile(url, my, rate = 1) {
   return new Promise((resolve) => {
     if (my !== token) return resolve(false);
-    const done = (ok) => { player.onended = player.onerror = null; resolve(ok); };
+    // A stopped sound can also send an error later. Then the player already has the next sound.
+    let finished = false;
+    const done = (ok) => {
+      if (finished) return;
+      finished = true;
+      player.onended = player.onerror = player.onpause = null;
+      endFile = () => {};
+      resolve(ok);
+    };
+    endFile = () => done(false);
     player.onended = () => done(true);
+    // The device stopped the sound, for example for a phone call. The game must go on.
+    player.onpause = () => { if (player.paused && !player.ended) done(true); };
     player.onerror = () => done(false);
+    // The player sets its speed to the default speed when it gets a new file.
+    player.defaultPlaybackRate = rate;
     player.src = url;
+    player.playbackRate = rate;
     player.play().catch(() => done(false));
   });
 }
@@ -329,6 +360,18 @@ async function speakOne(item, my) {
     if (ok) return;
   }
   if (my !== token) return;
+  if (options.voice && lang === 'vi') {
+    const sound = await soundFor(text);
+    if (my !== token) return;
+    if (sound) {
+      const url = URL.createObjectURL(sound);
+      const ok = await playFile(url, my, clipRate(options.rate));
+      // The player can still load a sound that the app stopped early.
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      if (ok) return;
+    }
+  }
+  if (my !== token) return;
   if (options.voice && synth && hasVoice(lang)) {
     await speakText(text, lang, my);
     return;
@@ -344,6 +387,7 @@ async function speakOne(item, my) {
 export async function speakAll(items) {
   stopSpeech();
   const my = token;
+  mark(true);
   for (const raw of items) {
     if (my !== token) return false;
     const item = typeof raw === 'string' ? { key: raw } : raw;
@@ -353,7 +397,9 @@ export async function speakAll(items) {
     }
     await speakOne(item, my);
   }
-  return my === token;
+  if (my !== token) return false;
+  mark(false);
+  return true;
 }
 
 /** Speak the text of one key. */

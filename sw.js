@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '2c72cc48bf21';
+const VERSION = '13e399dfe382';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-23';
 const CACHE = `coine-${VERSION}`;
@@ -14,6 +14,9 @@ const APPS = ['flock-ahead', 'smashterpiece'];
 const LAZY = ['vendor'];
 const LAZY_VERSION = 'f30fe6b04a1c';
 const LAZY_CACHE = `coine-lazy-${LAZY_VERSION}`;
+// The voices of the app. js/core/voicepack.js downloads them and keeps them in this cache.
+const VOICES = ['voices'];
+const VOICE_CACHE = 'coine-voices';
 
 const FILES = [
   './',
@@ -60,6 +63,7 @@ const FILES = [
   './js/core/update.js',
   './js/core/village-art.js',
   './js/core/village.js',
+  './js/core/voicepack.js',
   './js/core/where-scenes.js',
   './js/games/band.js',
   './js/games/bitmat.js',
@@ -169,6 +173,7 @@ const FILES = [
   './js/logic/train.js',
   './js/logic/update.js',
   './js/logic/village.js',
+  './js/logic/voicepack.js',
   './js/logic/where.js',
   './lang/en.json',
   './lang/vi.json',
@@ -177,6 +182,8 @@ const FILES = [
   './data/images.json',
   './data/letters.json',
   './data/strokes.json',
+  './data/voices/my-duyen.json',
+  './data/voices/thuc-doan.json',
   './pictures/cut/airplane.svg',
   './pictures/cut/aodai.svg',
   './pictures/cut/apple.svg',
@@ -445,7 +452,7 @@ self.addEventListener('install', (event) => {
 self.addEventListener('activate', (event) => {
   event.waitUntil((async () => {
     const names = await caches.keys();
-    await Promise.all(names.filter((n) => n.startsWith('coine-') && n !== CACHE && n !== LAZY_CACHE).map((n) => caches.delete(n)));
+    await Promise.all(names.filter((n) => n.startsWith('coine-') && ![CACHE, LAZY_CACHE, VOICE_CACHE].includes(n)).map((n) => caches.delete(n)));
     await self.clients.claim();
   })());
 });
@@ -480,6 +487,7 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   const base = new URL('./', self.location.href).pathname;
   if (APPS.some((app) => url.origin === self.location.origin && url.pathname.startsWith(`${base}${app}/`))) return;
+  if (url.origin === self.location.origin && VOICES.some((item) => url.pathname.startsWith(`${base}${item}/`))) return;
   if (url.origin === self.location.origin && LAZY.some((item) => url.pathname.startsWith(`${base}${item}/`))) {
     event.respondWith(fromLazyCache(event));
     return;

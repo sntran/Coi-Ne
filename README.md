@@ -146,13 +146,20 @@ Hold the gear button on the home screen for 3 seconds. The settings let you chan
 - The language: Vietnamese (the default) or English.
 - The voice: on or off. When the voice is off, the games show the text with a speaker icon.
 - The speech rate.
-- The voice for Vietnamese and for English, if the device has more than one voice. Tap a voice to hear it.
+- **Who speaks Vietnamese**: Mỹ Duyên, Thục Đoan, or the voice of the device. Tap a voice to hear it.
+- The voice of the device for each language, if the device has more than one voice.
 - **Record your own voice** (see below).
 - The level of each game.
 - The **rest time**: off, 15, 20, or 30 minutes.
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
-The settings also show if the device has a voice for Vietnamese and for English.
+Mỹ Duyên and Thục Đoan are Southern Vietnamese voices that are in the app (see "Voices of the app"). They work
+the same on each device, also with no internet connection. The app downloads only the voice that you choose (about 20 MB).
+On mobile data, it downloads only the parts that the games need, until there is Wi-Fi. The settings show the state of the
+download.
+
+English always uses the voice of the device. The settings also show if the device has a voice for English, and for
+Vietnamese when you choose the voice of the device.
 If a voice is missing, the games show the text with a speaker icon.
 On an iPad, you can add a Vietnamese voice in **Settings → Accessibility → Spoken Content → Voices**.
 On an Android phone, the list can show a Vietnamese voice before its data is on the phone. Then the voice
@@ -486,6 +493,7 @@ npx playwright install chromium
 | `npm run audit` | Opens every screen at every level, at 11 screen sizes from 360x640 to 1180x820, in portrait and in landscape. It finds controls that are too small, outside the screen, or under other controls, and pictures under controls. |
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
+| `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
 | `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, and plays each instrument of Ban nhạc tí hon. |
 
@@ -567,13 +575,14 @@ The games show the paper pictures in `pictures/cut/`. A tool makes them, so do n
 
 ## Add your recorded voice
 
-The voice of the device can have an accent that is not yours. For example, most Vietnamese voices
-on devices have a Northern accent. Your own recordings replace the voice of the device.
+The voice of the app or of the device can have an accent that is not yours. Your own recordings come first.
 `speak(key)` looks for a sound in this order:
 
 1. A recording that you made in the app.
 2. A recorded file in `audio/vi/` or `audio/en/`.
-3. The voice of the device.
+3. For Vietnamese: the voice of the app that you chose, Mỹ Duyên or Thục Đoan.
+4. The voice of the device.
+5. If there is no voice, the text shows.
 
 ### Record in the app (easy)
 
@@ -597,8 +606,38 @@ If you do not, Safari can delete the data of a website that you do not open for 
 3. Run `node tools/audio-index.js`. This writes the list of files into `audio/vi/index.json` and `audio/en/index.json`.
 4. Run `node tools/build-sw.js`, so that the recorded files also work offline.
 
-Texts with a number or a name in them (for example `numbers.match`, "Tìm nhóm có {n} {t}.") always use
-the voice of the device, because the sentence changes. The recorder does not show these texts.
+Texts with a number or a name in them (for example `numbers.match`, "Tìm nhóm có {n} {t}.") always use the voice of
+the app or of the device, because the sentence changes. The recorder does not show these texts.
+
+## Voices of the app
+
+`voices/my-duyen/` and `voices/thuc-doan/` have the sounds of the two voices. Nobody recorded them: the open voice model
+[VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) made them.
+
+- Each voice has about 2,670 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
+  `data/voices/my-duyen.json` tells where each clip is.
+- The name of a clip is its text, not its key. So texts with the same words use the same clip. When you change a text,
+  the old clip does not speak the new text. The voice of the device speaks it until you make the new clip.
+- A text with a number or a name has no clip of its own. The app joins it from the longest clips that there are:
+  "Má dặn con mua" + "ba trái dừa" + "nha". The rules are in `js/logic/voicepack.js`.
+- `js/core/voicepack.js` downloads the files of the chosen voice and keeps them in a cache of its own. A new version of
+  the app downloads only the files that changed.
+
+To make the clips of new texts, you need Python 3.13, Node.js, and ffmpeg. The models are about 1 GB.
+
+1. Install the programs: `pip install vieneu==3.8.7 tokenizers==0.23.3 sherpa-onnx==2.0.3 soundfile soxr`.
+2. Download a Vietnamese speech recognition model for [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), for example
+   [zipformer-vi](https://huggingface.co/csukuangfj/sherpa-onnx-zipformer-vi-2025-04-20). The tool listens to each clip
+   with it, and tries again when the words are not clear. This model does not go into the app.
+3. Write the list of the texts that have no clip: `node tools/voices/texts.mjs my-duyen > texts.json`.
+4. Make the clips: `python tools/voices/make.py my-duyen texts.json out <model folder>`. The tool cuts silences and ticks
+   at the ends. Then make the clips again that are not clear or have a long pause between two words, with more tries:
+   `python tools/voices/make.py my-duyen texts.json out <model folder> 0/1 again`.
+5. Put them into the app: `node tools/voices/pack.mjs my-duyen out`.
+6. Do steps 3 to 5 again for `thuc-doan`. Then run `node tools/build-sw.js`, `npm test`, and `npm run voice`.
+
+If you add a text with a new number or name, add its values to `VALUES` in `tools/voices/texts.mjs`. A test tells you.
+If a voice does not say a word from another language as a Vietnamese person does, add the word to `SOUNDS_LIKE`.
 
 ## Southern Vietnamese
 
@@ -621,6 +660,9 @@ The About page in the app shows the source and the license of each picture. The 
 - The body tracker in `vendor/mediapipe/`: [MediaPipe](https://github.com/google-ai-edge/mediapipe)
   (the Tasks Vision files and the Pose Landmarker lite model), © Google LLC,
   [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). The license and the notice are in that folder.
+- The voices Mỹ Duyên and Thục Đoan in `voices/`: made with
+  [VieNeu-TTS v3 Turbo](https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo), © 2025-2026 Pham Nguyen Ngoc Bao,
+  [Apache License 2.0](https://www.apache.org/licenses/LICENSE-2.0). They are preset voices of the model.
 
 ## Privacy
 
@@ -636,7 +678,7 @@ All saved data (settings, levels and steps, the village, the solved Go puzzles, 
 - HTML, CSS, SVG, and JavaScript with native ES modules. No build tool, no framework.
 - Tailwind CSS 4 from the Play CDN (`@tailwindcss/browser`, fixed version 4.3.3).
 - Pointer Events for tap and drag.
-- The Web Speech API for the voice, and the Web Audio API for the sounds. All sounds are made in the browser,
+- MP3 clips and the Web Speech API for the voice, and the Web Audio API for the sounds. All sounds are made in the browser,
   also the plucked strings of the đàn tranh and the guitar (the Karplus-Strong method), so they work offline.
   The violin and the đàn cò are computed too (see "The sound of the violin and the đàn cò").
 - The game rules are in `js/logic/`. These modules do not use the DOM, so the tests can use them.
@@ -757,6 +799,7 @@ To add a pose, add it to `POSES`. To add a movement, add its poses and their tim
 | `fonts/` | The font Baloo 2, and its license. |
 | `vendor/mediapipe/` | The body tracker of the move games. The service worker keeps it after the first use. |
 | `audio/` | Recorded voice files. |
+| `voices/`, `data/voices/` | The two voices of the app, and the lists of their clips. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |
 | `tests/` | The unit tests. |
-| `tools/` | Tools for the parent. They are not part of the site. `tools/browser/` has the browser checks. |
+| `tools/` | Tools for the parent. They are not part of the site. `tools/browser/` has the browser checks, and `tools/voices/` makes the voices. |
