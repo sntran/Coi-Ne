@@ -952,6 +952,16 @@ function snowHands(page, look, who) {
     const r = h.getBoundingClientRect();
     return { x: r.left + r.width / 2, y: r.top + r.height / 2, W: innerWidth, H: innerHeight };
   }, k);
+  /** Wait until the pointer stops. On a slow computer it needs more time to follow the hand. */
+  const still = async (k) => {
+    await page.waitForTimeout(300);
+    for (let i = 0, was = await pointer(k); was && i < 10; i++) {
+      await page.waitForTimeout(110);
+      const now = await pointer(k);
+      if (!now || Math.hypot(now.x - was.x, now.y - was.y) < 3) return;
+      was = now;
+    }
+  };
   return {
     at, show, pointer,
     async goTo(k, target, near = 14) {
@@ -964,7 +974,7 @@ function snowHands(page, look, who) {
         at[k].right.x -= ((to.x - p.x) / p.W) * 2 * at[k].size * 0.8;
         at[k].right.y += ((to.y - p.y) / p.H) * at[k].size * 1.3;
         await show();
-        await page.waitForTimeout(480);
+        await still(k);
       }
       return false;
     },
@@ -1024,11 +1034,11 @@ const CHECKS = {
       // A block stays in the hand after it is on the snow. A button of a remote in the other hand puts it down at once.
       const blocks = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().filter((t) => t.id === 'snow').length);
       const b0 = await blocks();
-      // On a small screen the library has pages. The arrow brings the next page.
+      // On a small screen the library has pages. The arrow brings the next page, again and again while the hand stays on it.
       const free = () => { const c = document.querySelector('.sn-card[data-thing="snow"]').getBoundingClientRect(), n = document.querySelector('.sn-next').getBoundingClientRect(); return c.left > 0 && (!n.width || c.right < n.left + 4); };
       if (!(await page.evaluate(free))) {
         await hand.goTo(0, () => middle(page, '.sn-next'), 20);
-        await until(page, free, null, 5000);
+        await until(page, free, null, 12000);
       }
       await hand.goTo(0, () => middle(page, '.sn-card[data-thing="snow"]'), 20);
       const brush = await until(page, () => document.querySelector('.sn-scene').dataset.carry === 'snow', null, 6000);
