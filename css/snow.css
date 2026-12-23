@@ -104,6 +104,13 @@
 .sn-arrow.is-up { left: 50%; margin-left: -40px; top: calc(118px + var(--bar-y, 0px)); }
 .sn-scene.is-wide .sn-arrow.is-up { top: 118px; }
 .sn-arrow.is-down { left: 50%; margin-left: -40px; bottom: calc(8px + var(--safe-bottom)); }
+/* On a narrow screen, three arrows are in a row at the bottom, next to the camera picture. The middle of the island stays free. */
+@media (orientation: portrait) and (max-width: 560px) {
+  .sn-arrow:is(.is-left, .is-right, .is-down) { left: auto; top: auto; margin: 0; bottom: calc(8px + var(--safe-bottom)); }
+  .sn-arrow.is-right { right: calc(6px + var(--safe-right)); }
+  .sn-arrow.is-down { right: calc(90px + var(--safe-right)); }
+  .sn-arrow.is-left { right: calc(174px + var(--safe-right)); }
+}
 
 /* The hand of each child: a mitten with a warm light. With the snowballs, it is a cross to aim. */
 .sn-hands { position: absolute; inset: 0; z-index: 13; pointer-events: none; }
@@ -118,7 +125,7 @@
 .sn-scene[data-tool="throw"] .sn-hand-in { background: none; }
 .sn-scene[data-tool="throw"] .sn-hand-in > img { display: none; }
 .sn-scene[data-tool="throw"] .sn-hand-in > svg:nth-of-type(2) { display: block; width: 100%; height: 100%; }
-.sn-scene[data-tool="throw"] .sn-hand.is-on { scale: 1.18; }
+.sn-scene[data-tool="throw"] .sn-hand.is-on .sn-hand-in { scale: 1.18; }
 .sn-ring { position: absolute; inset: -11px; transform: rotate(-90deg); }
 .sn-ring circle { fill: none; stroke: #ffb52e; stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: var(--p, 0) 100; opacity: calc(var(--p, 0) * 10); }
 

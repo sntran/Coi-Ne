@@ -56,6 +56,9 @@ let saidBuild = false;
 /** The screen before the island. The Home button goes there, also after a wish of Sỏi. */
 let before = '#/';
 
+/** On a high screen, the arrow at the bottom starts this far from the lower edge (pixels), with some space. */
+const ARROW_TOP = 130;
+
 const isBlock = (id) => THINGS[id]?.kind === 'block';
 const middle = (SIZE - 1) / 2;
 const thing = (id) => `snow.thing.${id === 'spruce' ? 'pine' : id}`;
@@ -489,13 +492,18 @@ export function mount(screen) {
     // A cell is large enough for a small finger, and a large screen shows most of the island.
     const T = Math.min(200, Math.max(94, Math.min((f.W - x0) / 13, (f.H - y0) / 5.6)));
     const was = size;
-    size = { W: f.W, H: f.H, T, x0, y0: f.safe.y0, center: { x: (x0 + f.W) / 2, y: (y0 + f.H) / 2 + T * 0.15 } };
+    // On a wide screen the library is at the very top, and a hand must get there.
+    size = { W: f.W, H: f.H, T, x0, y0: f.safe.y0, handTop: scene.classList.contains('is-wide') ? 0 : f.safe.y0, center: { x: (x0 + f.W) / 2, y: (y0 + f.H) / 2 + T * 0.15 } };
     size.far = { x: Math.max(0, 8.4 - (f.W - x0) / 2 / T), up: Math.max(0, 5.9 - (size.center.y - y0) / T), down: Math.max(0, 5.2 - (f.H - size.center.y) / T) };
     if (!was || was.W !== f.W || was.H !== f.H) fitCards();
     if (!was || was.T !== T) { scene.style.setProperty('--t', `${T}px`); rects = null; }
     if (!was || was.W !== f.W || was.H !== f.H) {
-      // The first view: the tree and the presents, and on a high screen also the house.
-      if (!was) { const high = (f.H - y0) / T; aim = { x: f.W < f.H * 0.7 ? -0.2 : 0, y: high > 5.6 ? -0.95 : -0.3 }; view = { ...aim }; }
+      // The first view: the tree and the presents, and on a high screen also the house. The arrow at the bottom does not cover the presents.
+      if (!was) {
+        const high = (f.H - y0) / T, gift = toScreen(FIXED.gift.x, FIXED.gift.y).y - (f.H - ARROW_TOP - size.center.y) / T;
+        aim = { x: f.W < f.H * 0.7 ? -0.2 : 0, y: Math.max(high > 5.6 ? -0.95 : -0.3, f.W < f.H ? gift : -1) };
+        view = { ...aim };
+      }
       look(0, 0);
       view = was ? view : { ...aim };
       fx.size(f.W, f.H); island.size(f.W, f.H);
@@ -611,7 +619,7 @@ export function mount(screen) {
       const node = el('div', { class: 'sn-hand is-hidden' }, [el('div', { class: 'sn-hand-in', html: mitten(id + 1) + ERASER + AIM }), el('div', { html: RING })]);
       node.style.setProperty('--color', PLAYER_COLORS[id]);
       over.append(node);
-      kids.set(id, { id, node, side: null, at: null, seenAt: 0, pose: null, carry: null, throwing: null, hold: null, trail: 0, on: null, last: '' });
+      kids.set(id, { id, node, side: null, at: null, seenAt: 0, pose: null, carry: null, throwing: null, hold: null, trail: 0, on: null, last: '', free: false });
     }
     return kids.get(id);
   }
@@ -633,7 +641,7 @@ export function mount(screen) {
     for (const b of arrows) if (!b.classList.contains('is-hidden')) rects.push({ key: `view-${b.dataset.view}`, box: box(b), view: VIEWS[b.dataset.view] });
     if (wishNode && tool === 'hand') rects.push({ key: 'wish', box: box(wishNode), choose: goPlay, need: HOLD.leave });
     if (tool !== 'hand') return rects;
-    rects.push({ key: 'next', box: box(next), choose: turnPage });
+    rects.push({ key: 'next', box: box(next), choose: turnPage, again: true });
     for (const node of cards.children) {
       const r = node.getBoundingClientRect(), mid = (r.left + r.right) / 2;
       if (mid > lib.left && mid < next.getBoundingClientRect().left) rects.push({ key: `card-${node.dataset.thing}`, box: box(node), id: node.dataset.thing });
@@ -653,9 +661,11 @@ export function mount(screen) {
       if (box) return k.carry.out ? { key: 'away', need: HOLD.button, choose: () => { k.carry.away(); k.carry = null; } } : null;
     }
     const b = hit.find((q) => !q.library);
-    if (b?.view) return { key: b.key, view: b.view };
+    // A hand comes up from below, where an arrow is. It moves the view only when it was at another place first.
+    if (b?.view) return k.free ? { key: b.key, view: b.view } : null;
+    k.free = true;
     if (b?.id) return { key: b.key, need: HOLD.button, choose: () => { sfx.pebble(); busy(); k.carry = carry(b.id); if (!talking) say(firstBlock(b.id) || (snow.got.length < 3 ? ['snow.putHand'] : [thing(b.id)])); } };
-    if (b) return { key: b.key, need: b.need || HOLD.button, choose: b.choose };
+    if (b) return { key: b.key, need: b.need || HOLD.button, choose: b.choose, again: b.again };
     if (hit.length) return null;
     // A hand that stays where it took the thing does not put it down again.
     if (k.carry && !k.carry.moved && Math.hypot(x - k.carry.start.x, y - k.carry.start.y) < size.T * 0.6) return null;
@@ -684,8 +694,9 @@ export function mount(screen) {
     // The camera can lose a hand for a moment, for example when the other hand throws. The pointer waits.
     if (side && (same || now - k.seenAt > LOST_MS)) {
       const h = list.find((q) => q.side === side), m = 14;
-      const to = { x: (size.x0 + m + h.u * (size.W - size.x0 - 2 * m)) / size.W, y: (size.y0 + m + h.v * (size.H - size.y0 - 2 * m)) / size.W };
+      const to = { x: (size.x0 + m + h.u * (size.W - size.x0 - 2 * m)) / size.W, y: (size.handTop + m + h.v * (size.H - size.handTop - 2 * m)) / size.W };
       if (!same) k.at = null;
+      if (!k.at) k.free = false;
       k.side = side;
       k.seenAt = now;
       const q = followHand(k.at && { x: k.at.x / size.W, y: k.at.y / size.W }, to, f.dt);
@@ -717,8 +728,9 @@ export function mount(screen) {
     if (on?.view && k.hold.held > HOLD.view) { look(on.view[0] * f.dt * 3.2, on.view[1] * f.dt * 3.2); busy(); }
     // A friend wakes when the hand comes over it.
     if (on?.wake && !k.hold.woke && k.hold.held > 0.12) { k.hold.woke = true; busy(); rouse(on.it); name(on.it.id); }
-    if (k.hold.chosen) on.choose();
-    const full = on?.view ? HOLD.view : need, ring = (on?.choose && !on.quiet && !k.hold?.done) || (on?.view && k.hold.held < full);
+    // The button for more cards works again and again while the hand stays on it.
+    if (k.hold.chosen) { on.choose(); if (on.again) k.hold = null; }
+    const full = on?.view ? HOLD.view : need, ring = (on?.choose && !on.quiet && !k.hold?.done) || (on?.view && k.hold?.held < full);
     const part = ring && k.hold ? Math.max(0, (k.hold.held / full - 0.15) / 0.85) : 0;
     k.node.style.setProperty('--p', String(Math.round(part * 100)));
     k.node.style.transform = `translate(${k.at.x}px, ${k.at.y}px)`;

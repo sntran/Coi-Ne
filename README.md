@@ -273,7 +273,7 @@ it and a large tree in the middle. The child builds and decorates it, and it sta
 | Put it away | Hold it on the row at the top. | Drag it to the row at the top. |
 | Take things away quickly | Choose the eraser, and hold it on a thing (0.8 seconds). | Choose the eraser, and tap the thing. |
 | Throw a snowball | Choose the snowball button. One hand aims with the cross. The other hand goes up quickly. | Choose the snowball button, then tap a place. |
-| See the other parts of the island | Hold the hand on an arrow. | Drag the snow. |
+| See the other parts of the island, or more things at the top | Hold the hand on an arrow. | Drag the snow. |
 
 - **A button in the other hand.** One hand points, and the other hand can hold a game controller or a small remote (for
   example a remote for slides). Its button (A, Enter, Space, or Page Down) chooses at once, so the child does not wait for
