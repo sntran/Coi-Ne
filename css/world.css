@@ -148,13 +148,19 @@ body:has(.world-screen) .scenery { display: none; }
 .w-room-out img { width: 100%; height: 100%; display: block; max-width: none; user-select: none; -webkit-user-drag: none; }
 @media (orientation: landscape) { .w-room-out { left: -125%; top: -35%; width: 350%; height: 170%; } }
 .w-thing { position: absolute; touch-action: none; cursor: grab; pointer-events: none; }
-.w-thing-touch { position: absolute; inset: 12% 14%; pointer-events: auto; }
-.w-thing-rug .w-thing-touch { inset: -4% 12%; }
-.w-thing img { width: 100%; height: 100%; display: block; pointer-events: none; }
+/* Two parts of a thing take the touch. The picture part always gets its own tap. The near part is 80 px or more, and it
+   gets a tap only where there is no picture part of another thing. So .w-thing has no z-index: --z orders the parts. */
+.w-thing-near { position: absolute; inset: min(12%, calc(50% - 40px)) min(14%, calc(50% - 40px)); pointer-events: auto; }
+.w-thing-touch { position: absolute; inset: min(12%, max(0%, calc(50% - 28px))) min(14%, max(0%, calc(50% - 28px))); z-index: var(--z); pointer-events: auto; }
+.w-thing-rug .w-thing-near { inset: min(-4%, calc(50% - 40px)) 12%; z-index: -1; }
+.w-thing-rug .w-thing-touch { display: none; }
+.w-thing img { position: relative; z-index: var(--z); width: 100%; height: 100%; display: block; pointer-events: none; }
+.w-thing.is-dragging, .w-thing.is-out { z-index: var(--z); }
 .w-thing.is-dragging { cursor: grabbing; filter: drop-shadow(0 8px 6px rgb(var(--w-shade) / 0.35)); }
 .w-thing.is-out { opacity: 0.5; }
-.w-thing.is-new { animation: w-put 0.45s cubic-bezier(0.3, 1.6, 0.6, 1); }
-.w-paper { position: absolute; left: 0; top: 0; width: 100px; height: 77.5px; transform-origin: 0 0; overflow: hidden; background: #fffdf6; pointer-events: none; }
+.w-thing.is-new { animation: w-put 0.45s cubic-bezier(0.3, 1.6, 0.6, 1), w-order 0.45s; }
+@keyframes w-order { from, to { z-index: var(--z); } }
+.w-paper { position: absolute; z-index: var(--z); left: 0; top: 0; width: 100px; height: 77.5px; transform-origin: 0 0; overflow: hidden; background: #fffdf6; pointer-events: none; }
 .w-paper svg { width: 100%; height: 100%; }
 .w-shelf { flex: none; display: flex; align-items: flex-end; gap: 10px; padding: 0 calc(12px + var(--safe-right)) calc(12px + var(--safe-bottom)) calc(12px + var(--safe-left)); min-height: 112px; box-sizing: border-box; z-index: 40; }
 .w-room-soi { width: clamp(88px, 17vmin, 150px); flex: none; cursor: pointer; }

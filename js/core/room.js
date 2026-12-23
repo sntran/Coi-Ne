@@ -74,7 +74,7 @@ export function renderRoom(container) {
     list.forEach((thing, i) => {
       if (!nodes.has(thing.id)) { const node = roomThing(thing.id); nodes.set(thing.id, node); room.append(node); }
       const node = nodes.get(thing.id);
-      node.style.zIndex = String(i + 1);
+      node.style.setProperty('--z', String(i + 1));
       fit(node, thing);
     });
     const things = thingsInBox(getWorld(), giftCount());
@@ -86,8 +86,9 @@ export function renderRoom(container) {
   function roomThing(id) {
     const node = el('div', { class: `w-thing w-thing-${id}`, attrs: { role: 'button', tabindex: '0', 'aria-label': t(`room.thing.${id}`) } }, [
       el('img', { attrs: { alt: '', draggable: 'false' } }),
-      // The part that takes the touch. It is smaller than the picture, and the D-pad of a controller can go to it.
-      el('span', { class: 'w-thing-touch', dataset: { pad: '' } }),
+      // The parts that take the touch (see css/world.css). The D-pad of a controller can go to the near part.
+      el('span', { class: 'w-thing-near', dataset: { pad: '' } }),
+      el('span', { class: 'w-thing-touch' }),
     ]);
     const tap = () => {
       sfx.flip();

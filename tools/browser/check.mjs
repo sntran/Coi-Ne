@@ -29,6 +29,16 @@ export const layoutCheck = ({ route, mayScroll }) => {
           else if (!c.contains(hit)) res.push(`covered ${name(c)} ${c.dataset.place} by ${name(hit)}`);
           continue;
         }
+        // The child can put the things of the room near to each other or on the rug. The part that takes the touch must
+        // be 80 px or more, and the child must be able to tap it at one of 25 points.
+        if (c.matches('.w-thing')) {
+          const n = c.querySelector('.w-thing-near').getBoundingClientRect();
+          if (n.width < 79 || n.height < 79) res.push(`small ${name(c)} ${Math.round(n.width)}x${Math.round(n.height)}`);
+          const free = Array.from({ length: 25 }, (_, k) => [0.1 + 0.2 * (k % 5), 0.1 + 0.2 * Math.floor(k / 5)])
+            .filter(([fx, fy]) => c.contains(document.elementFromPoint(n.left + n.width * fx, n.top + n.height * fy)));
+          if (free.length < 5) res.push(`covered ${name(c)} ${25 - free.length}/25`);
+          continue;
+        }
         const badge = c.classList.contains('lang-badge');
         // The pebble in a lò cò square is only a picture in the square.
         // A tap near a weed or a hole of the roof goes to the nearest one (see js/core/repair.js).
@@ -65,7 +75,7 @@ export const layoutCheck = ({ route, mayScroll }) => {
       // Geometric overlap, whatever is on top.
       const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing')).map((c) => ({ c, r: c.getBoundingClientRect() }));
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]; const bb = boxes[j];
         if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;

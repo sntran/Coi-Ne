@@ -23,6 +23,9 @@ const EXTRA = [
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
   ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
 ];
+// Some small things in the room, for level 2.
+const ROOM = [['bed', 43, 50, 'a'], ['rug', 52, 66, 'a'], ['plant', 24, 61, 'a'], ['cat', 50, 76, 'a'], ['fishbowl', 76, 60, 'a'], ['clock', 58, 28, 'back'], ['frame', 32, 30, 'left']]
+  .map(([id, x, y, turn]) => ({ id, x, y, turn }));
 // The village on the first day (level 1), and with all its places and games open (level 2).
 const VILLAGE = {
   1: ['#/', '#/room', ...PLACES.filter((p) => !FAR.includes(p)).map((p) => `#/place/${p}`)],
@@ -40,14 +43,15 @@ const jobs = sizes.flatMap((size) => levels.map((level) => ({ size, level })));
 const results = await pool(jobs, 4, async ({ size, level }) => {
   const found = [];
   const ctx = await newContext(browser, size);
-  await ctx.addInitScript(([L, max]) => {
+  await ctx.addInitScript(([L, max, room]) => {
     if (sessionStorage.getItem('audit')) return;
     sessionStorage.setItem('audit', '1');
     const games = {};
     for (const [g, m] of Object.entries(max)) games[g] = { level: Math.min(L, m) };
     localStorage.setItem('coine.progress', JSON.stringify({ games }));
     localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allOpen: L > 1 }));
-  }, [level, MAX_LEVELS]);
+    if (L === 2) localStorage.setItem('coine.world', JSON.stringify({ room }));
+  }, [level, MAX_LEVELS, ROOM]);
   const page = await ctx.newPage();
   let errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
