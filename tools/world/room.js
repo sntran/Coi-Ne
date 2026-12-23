@@ -1,7 +1,7 @@
 // The room of the child: an empty room, and the things that the child puts into it.
 
 import * as T from 'three';
-import { C, rr, pickOf, clamp, tiles } from './lib.js';
+import { C, rr, pickOf, clamp, smooth, tiles } from './lib.js';
 import * as K from './people.js';
 import * as H from './houses.js';
 import { puppy } from './soi.js';
@@ -61,7 +61,22 @@ export const things = {
     b.at(0.52, 0.75, 0.05, 0, 0.36, () => H.statue(b, 0, 0, 0, 0.85)); b.at(-0.5, 1.37, 0.04, 0.3, 0.27, () => puppy(b, 0, 0, 0, 0, 1)); b.at(0.1, 1.38, 0.05, 0, 0.34, () => H.drum(b, 0, -0.1, 0, 1)); b.at(0.62, 1.37, 0.05, 0, 0.2, () => K.duck(b, 0, 0.1, 0, 0.5, 2)); b.box(0.52, 0.4, 0.36, '#6aa9c4', [-0.55, 0.33, 0.04], { round: 0.05 }); b.box(0.52, 0.4, 0.36, '#f0a56a', [0.12, 0.33, 0.04], { round: 0.05 }); b.ball(0.18, '#e2503c', [0.62, 0.31, 0.06], { seg: 22, rows: 16 }); b.ring(0.18, 0.012, '#fff', [0.62, 0.31, 0.06], { r: [0.5, 0.4, 0] });
     b.at(-0.55, 2.0, 0, 0, 1, () => things.plant(b, 0.5)); for (let k = 0; k < 12; k++) { const a = (k / 12) * PI * 2; b.box(0.09, 0.03, 0.04, '#fffdf2', [0.42 + Math.cos(a) * 0.25, 2.03, Math.sin(a) * 0.21], { r: [0, -a + PI / 2, 0], round: 0.01, vary: 0 }); } },
   plant(b, s = 1) { b.at(0, 0, 0, 0, s, () => { b.lathe([[0.02, 0], [0.24, 0], [0.33, 0.42], [0.36, 0.44], [0.36, 0.5], [0.3, 0.5], [0.28, 0.44]], '#e9efe9', [0, 0, 0], { seg: 26 }); b.ring(0.31, 0.02, '#3f7fb5', [0, 0.3, 0], { r: [PI / 2, 0, 0] }); b.ring(0.28, 0.012, '#3f7fb5', [0, 0.16, 0], { r: [PI / 2, 0, 0] }); b.cyl(0.29, 0.29, 0.02, '#6f4a31', [0, 0.45, 0], { seg: 20 }); for (let k = 0; k < 11; k++) { const a = k * 2.399, L = rr(0.75, 1.15), up = k < 4 ? 1.5 : rr(0.8, 1.25); const g = C(pickOf(['#6fa552', '#85b862', '#5b924a'])); b.sheet(12, 6, (t, u) => { const w = (u - 0.5) * 2, W = 0.17 * Math.sin(PI * clamp(t * 0.95 + 0.03)) ** 0.8; return [Math.cos(a) * L * t * 0.72 - Math.sin(a) * w * W, 0.45 + up * L * t - 0.75 * L * t * t - Math.abs(w) * 0.03, Math.sin(a) * L * t * 0.72 + Math.cos(a) * w * W]; }, (t, u) => g.clone().multiplyScalar(Math.abs(u - 0.5) < 0.12 ? 1.25 : 1), { up: true }); } }); },
-  fishbowl(b) { b.ball(0.27, '#a9d8e0', [0, 0.26, 0], { s: [1, 0.86, 1], seg: 28, rows: 18 }); b.ring(0.17, 0.025, '#d3eef0', [0, 0.49, 0], { r: [PI / 2, 0, 0] }); b.ball(0.085, '#f07a3c', [0.02, 0.27, 0.225], { s: [1.4, 0.85, 0.5] }); b.slab(shape([[0, 0], [0.13, 0.08], [0.13, -0.08]]), 0.02, '#f07a3c', { p: [0.11, 0.27, 0.215], bevel: 0.004 }); b.ball(0.016, '#222', [-0.05, 0.29, 0.275], { seg: 6, rows: 5 }); },
+  // The model has no clear glass. So the water, the sand, the plants, and the fish are colors on the ball, as you see them
+  // through the glass. There is a fish on each of four sides, so that each turn shows one.
+  fishbowl(b) {
+    const mix = (c, to, k) => c.lerp(C(to), clamp(k)), inside = (d, soft = 0.03) => smooth(soft, -soft, d);
+    const paint = (x, y, z) => {
+      const c = mix(C('#cfeaf0'), '#86cbdc', smooth(0.6, 0.54, y)), wide = Math.sqrt(Math.max(0, 1 - y * y)), turn = Math.atan2(x, z) - 0.72 + PI * 4;
+      const side = Math.round(turn / (PI / 2)), u = (turn - (side * PI) / 2) * wide, v = y - 0.02 - (side % 2) * 0.06;
+      mix(c, '#e8cf9a', smooth(-0.56, -0.62, y + 0.03 * Math.sin(u * 9)));
+      for (const k of [-1, 1]) for (const [d, h] of [[0.56, 0.15], [0.66, -0.1]]) mix(c, '#5da35a', inside(Math.abs(u - k * (d + 0.03 * Math.sin(y * 12))) - 0.035 * clamp((h - y) * 5), 0.012) * smooth(-0.72, -0.62, y));
+      const tail = Math.max(Math.abs(v) - (u - 0.16) * 0.72, u - 0.46), body = Math.hypot(u / 0.3, v / 0.19) - 1;
+      mix(c, '#e2503c', inside(tail, 0.018)); mix(c, '#f58a3c', inside(body, 0.08)); mix(c, '#ffe0b0', inside(Math.hypot((u + 0.02) / 0.2, (v + 0.1) / 0.06) - 1, 0.3) * 0.7);
+      return mix(mix(c, '#ffffff', inside(Math.hypot(u + 0.17, v - 0.035) - 0.052, 0.012)), '#1d1a1a', inside(Math.hypot(u + 0.18, v - 0.035) - 0.032, 0.012));
+    };
+    b.ball(1, paint, [0, 0.26, 0], { s: [0.27, 0.232, 0.27], seg: 320, rows: 220, vary: 0 }); b.ring(0.17, 0.022, '#e6f5f6', [0, 0.485, 0], { r: [PI / 2, 0, 0], seg: 40 });
+    b.ball(0.155, '#a9dbe6', [0, 0.468, 0], { s: [1, 0.12, 1], seg: 30, rows: 12 }); b.ball(0.035, '#ffffff', [0.035, 0.4, 0.2], { s: [1.6, 0.8, 0.4], r: [-0.6, 0.2, 0.3], seg: 14, rows: 9 });
+  },
   star(b) { b.slab(shape(starPts(0.62, 0.26)), 0.09, '#e2503c', { p: [0, 0, 0] }); b.slab(shape(starPts(0.4, 0.17)), 0.13, '#f9cf4e', { p: [0, 0, -0.02] }); b.ring(0.64, 0.02, '#5aa7a0', [0, 0, 0.04], { seg: 40 }); for (const s of [-1, 1]) for (let k = 0; k < 3; k++) b.box(0.03, 0.34, 0.012, ['#f9cf4e', '#5aa7a0', '#e98a6d'][k], [s * 0.4 + (k - 1) * 0.05, -0.72, 0.03], { r: [0, 0, (k - 1) * 0.1] }); },
   frame(b, kind) { b.box(1.0, 0.8, 0.07, '#7a4d31', [0, 0, 0], { round: 0.03 }); b.box(0.9, 0.7, 0.03, '#e3b14f', [0, 0, 0.028], { round: 0.01 }); b.box(0.86, 0.66, 0.03, kind ? '#cfe6ee' : '#fff6e0', [0, 0, 0.035], { round: 0.01 }); if (kind) { b.box(0.86, 0.22, 0.01, '#8dbb66', [0, -0.22, 0.054], { round: 0.004 }); b.box(0.3, 0.2, 0.012, '#f0c56a', [0.02, -0.08, 0.058], { round: 0.004 }); b.slab(shape([[-0.22, 0], [0.22, 0], [0, 0.18]]), 0.006, '#d0694a', { p: [0.02, 0.02, 0.058], bevel: 0 }); b.ball(0.07, '#f9cf4e', [-0.29, 0.2, 0.054], { s: [1, 1, 0.1] }); } else { b.ball(0.17, '#f08a4c', [-0.04, 0, 0.054], { s: [1.25, 0.8, 0.08], seg: 24 }); b.slab(shape([[0.14, 0], [0.32, 0.13], [0.32, -0.13]]), 0.006, '#e2503c', { p: [0, 0, 0.054], bevel: 0 }); b.ball(0.022, '#222', [-0.15, 0.03, 0.068], { s: [1, 1, 0.3], seg: 8, rows: 6 }); for (let k = 0; k < 3; k++) b.ball(0.025, '#8fc7da', [-0.32, 0.08 + k * 0.08, 0.055], { s: [1, 1, 0.2], seg: 10, rows: 8 }); } },
   drum(b) { H.drum(b, 0, 0, 0, 1.0); },
