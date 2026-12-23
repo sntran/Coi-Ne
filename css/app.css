@@ -271,9 +271,9 @@ svg { display: block; }
   min-height: 110px;
   transition: transform 0.12s ease;
 }
-.game-btn svg { width: 100%; height: 100%; overflow: visible; }
+.game-btn img { width: 84%; height: 84%; object-fit: contain; }
 .game-btn.is-pressed { transform: scale(0.94) rotate(-1.5deg); }
-@media (hover: hover) { .game-btn:hover svg { transform: rotate(-2deg); } }
+@media (hover: hover) { .game-btn:hover img { transform: rotate(-2deg); } }
 .game-btn.is-chosen { animation: pop 0.5s ease; }
 
 @media (min-width: 700px) and (min-height: 700px) {
@@ -505,8 +505,7 @@ svg { display: block; }
 /* Motion */
 
 /* Sỏi and the children blink. In the camera games they do not, so that the tracker gets all the speed. */
-.soi-eye, .kid-eye { transform-box: fill-box; transform-origin: 50% 60%; }
-:is(.start-screen, .home-screen, .overlay, .stage:not(:has(> .body-stage))) .soi-eye { animation: blink 4.6s ease-in-out infinite; }
+.kid-eye { transform-box: fill-box; transform-origin: 50% 60%; }
 @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(0.1); } }
 
 @keyframes card-in { from { transform: scale(0.7) translateY(40px); } }
@@ -1052,7 +1051,7 @@ svg { display: block; }
 .letter-choice { width: 130px; height: 130px; }
 .letter-choice .glyph { font-size: 80px; }
 @media (orientation: portrait) and (max-width: 600px) {
-  .letter-grid { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .letter-grid { grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 8px; }
   .letter-big .glyph { font-size: 90px; }
   .letter-pic { width: 100px; height: 100px; }
   .letter-pic.is-big { width: 170px; height: 170px; }
@@ -1436,7 +1435,7 @@ svg { display: block; }
 
 /* Sticker book */
 
-.sticker-btn { position: absolute; left: 0; top: 0; }
+.home-header .home-btn { position: absolute; left: 0; top: 0; }
 @media (max-width: 600px) {
   /* Keep Sỏi and the gear button to the right of the sticker book button. */
   .home-header { padding-left: calc(var(--tap) + 8px); }
@@ -1714,7 +1713,7 @@ svg { display: block; }
 .bitmat-demo { z-index: 1; transition: opacity 0.7s ease, transform 0.7s ease; }
 .bitmat-demo.is-hiding { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
 .bitmat-soi { position: absolute; right: 12px; bottom: 10px; width: 90px; z-index: 6; pointer-events: none; }
-.bitmat-soi::after { content: ''; position: absolute; left: 3%; right: 3%; top: 52%; height: 19%; border-radius: 8px 10px 9px 7px; background: var(--p-red); box-shadow: 0 2px 0 rgb(43 47 72 / 0.22); }
+.bitmat-soi::after { content: ''; position: absolute; left: 21%; right: 21%; top: 31%; height: 13%; border-radius: 8px 10px 9px 7px; background: var(--p-red); box-shadow: 0 2px 0 rgb(43 47 72 / 0.22); }
 @media (orientation: landscape) and (max-height: 560px) {
   .bitmat-soi { width: 70px; }
 }

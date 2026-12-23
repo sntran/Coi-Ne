@@ -6,6 +6,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, siteFiles } from '../tools/site.js';
 import { sceneOf, sceneMarkup, homeLand, SCENES, NIGHTS, SKY } from '../js/core/scenery.js';
+import { ALL_GAMES } from '../js/core/game-icons.js';
 import { icons } from '../js/core/icons.js';
 import { PAPER } from '../js/core/paper.js';
 import * as art from '../js/core/paper-art.js';
@@ -21,7 +22,6 @@ import { PALETTE, WHITE } from '../js/logic/colors.js';
 import { DESIGNS } from '../js/logic/dots-data.js';
 import { drawPicture, pictureFile } from '../tools/paper-pictures.mjs';
 import { mascotMarkup, EXPRESSIONS } from '../js/core/mascot.js';
-import { gameIcon, ALL_GAMES, EXPLORE_APPS } from '../js/core/game-icons.js';
 import { scenes, backdrops } from '../js/core/story.js';
 import { readText } from './helpers.js';
 
@@ -53,9 +53,6 @@ test('the drawings of the heads, the faces, and the stories are good SVG', () =>
   checkSvg(kidHand(true) + kidHand(false), 'hand');
   for (const e of EXPRESSIONS) checkSvg(mascotMarkup(e), e);
   for (const [name, draw] of Object.entries({ ...scenes, ...backdrops })) checkSvg(draw(), name);
-  for (const id of [...ALL_GAMES, ...EXPLORE_APPS]) {
-    checkSvg(gameIcon(id), id);
-  }
 });
 
 test('the clothes of a person go together: a scarf and a long dress are only for a person with long trousers', () => {
@@ -84,7 +81,7 @@ test('each game story uses scenes that exist, and each scene is in a story or in
   for (const name of Object.keys(scenes)) assert.ok(used.has(name), `no story uses ${name}`);
 });
 
-test('Sỏi is a pebble: no text gives Sỏi a hand', () => {
+test('Sỏi is a puppy: no text gives Sỏi a hand', () => {
   assert.doesNotMatch(readText('lang/vi.json'), /tay (của )?Sỏi|Sỏi (nắm|cầm|giấu)/);
   assert.doesNotMatch(readText('lang/en.json'), /Sỏi's hand|hands? of Sỏi|Sỏi hides (a|the) |Sỏi (and .{1,20} )?holds? /);
 });
@@ -101,7 +98,6 @@ function checkPaper(markup, name) {
 }
 
 test('the cut paper pictures use only the colors of the paper and the crayons', () => {
-  for (const id of [...ALL_GAMES, ...EXPLORE_APPS]) checkPaper(gameIcon(id), `picture of ${id}`);
   for (const e of EXPRESSIONS) checkPaper(mascotMarkup(e), `Sỏi ${e}`);
   for (const [name, icon] of Object.entries(icons)) checkPaper(icon, `icon ${name}`);
   checkPaper(homeLand(), 'land of the home screen');

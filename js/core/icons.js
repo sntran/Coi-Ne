@@ -29,6 +29,7 @@ export const icons = {
   stop: s(cut('M14 14 H50 V50 H14 Z', 'red')),
   mic: s(`${sign('M14 30 Q14 47 32 47 Q50 47 50 30 M32 47 V57 M21 57 H43', 4.6)}${cut('M23 16 C23 4 41 4 41 16 V30 C41 42 23 42 23 30 Z', 'red')}${crayon('M27 18 h10 M27 25 h10', 'pink', 3)}`),
   stickers: s(`${cut('M12 6 H54 V58 H12 Z', 'red')}${cut('M12 6 H20 V58 H12 Z', 'brown', FLAT)}${cut(starPath(37, 29, 14, 0.5), 'yellow')}${crayon('M27 50 H48', 'pink', 3.4)}`),
+  list: s([[15, 15, 'red'], [35, 15, 'yellow'], [15, 35, 'sea'], [35, 35, 'leaf']].map(([x, y, fill]) => cut(`M${x} ${y} h14 v14 h-14 Z`, fill, { step: 6 })).join('')),
   gallery: s(`${cut('M6 12 H42 V44 H6 Z', 'blue')}${cut('M20 21 H58 V54 H20 Z', 'white')}${disc(31, 31, 4.4, 'yellow', FLAT)}${cut('M23 50 L34 38 L41 45 L46 40 L55 50 Z', 'green', FLAT)}`),
   pictures: s(`${cut('M8 9 H56 V55 H8 Z', 'white')}${disc(23, 24, 6.4, 'yellow', FLAT)}${cut('M12 51 L27 33 L38 45 L44 38 L52 51 Z', 'green', FLAT)}`),
   left: s(sign('M40 11 L19 32 L40 53', 8)),

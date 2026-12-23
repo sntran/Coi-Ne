@@ -13,6 +13,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   voices: Object.freeze({ vi: null, en: null }),
   speaker: DEFAULT_SPEAKER,
   rest: DEFAULT_REST,
+  // A parent can open all the places of the village and all their games.
+  allOpen: false,
 });
 
 export function createStore(storage, prefix = PREFIX) {
@@ -61,6 +63,7 @@ export function loadSettings(store) {
   };
   s.speaker = normalizeSpeaker(s.speaker);
   s.rest = normalizeRest(s.rest);
+  s.allOpen = s.allOpen === true;
   return s;
 }
 

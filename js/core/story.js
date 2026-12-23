@@ -7,7 +7,6 @@ import { mascotMarkup } from './mascot.js';
 import { PAPER, cut, disc, strip, crayon, scribble } from './paper.js';
 import { put, sun, cloudPaper, hut, palm, bambooTree, bush, grass, flower, starPath } from './paper-art.js';
 import { childFigure } from './puppet.js';
-import { ART } from './game-icons.js';
 import { solve, joints } from '../logic/puppet.js';
 
 const seen = new Set();
@@ -23,8 +22,14 @@ function handOf(pose, side, x, y, { k = 0.6, flip = false } = {}) {
   return [x + (p.x - 60) * k * (flip ? -1 : 1), y + (p.y + 5 - 197) * k];
 }
 const soi = (x, y, w) => `<g transform="translate(${x - w / 2} ${y - w * 0.9}) scale(${w / 122})">${mascotMarkup('happy').replace(/^\s*<svg[^>]*>|<\/svg>\s*$/g, '')}</g>`;
+const sheet = (x, y, w, h, fill, turn = 0) => put(cut(`M${-w / 2} ${-h / 2} H${w / 2} V${h / 2} H${-w / 2} Z`, fill), x, y, 1, turn);
+/** The hands of two games, in a box of 72 x 72. */
+const HANDS = {
+  oantuti: `${disc(18, 52, 17, 'stone', { ry: 14 })}${crayon('M9 50 q6 -7 13 -4', 'pale', 3.4)}${sheet(53, 50, 32, 34, 'white', 8)}${crayon('M42 44 L62 47 M41 52 L61 55 M40 60 L55 62', 'pale', 3)}${strip('M26 2 L46 24 M46 2 L26 24', 'purple', 5.4)}${strip('M18.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 M43.5 30 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0', 'red', 4)}`,
+  chichi: `${put(cut('M-20 42 V-4 C-20 -14 -9 -14 -9 -4 V8 V-14 C-9 -25 3 -25 3 -14 V8 V-12 C3 -22 14 -22 14 -12 V10 V-2 C14 -11 25 -11 25 -2 V24 C25 40 14 44 8 44 Z M-20 14 C-30 10 -36 20 -28 28 L-14 40 Z', 'skin'), 28, 24, 0.94)}${crayon('M20 52 q10 -10 20 -4', 'tan', 3)}${put(`${cut('M-13 -34 H13 V-14 H-13 Z', 'red')}${cut('M-9 -18 H9 V-6 C9 -1 5 1 4 1 V16 C4 22 -4 22 -4 16 V1 C-7 1 -9 -2 -9 -6 Z', 'tan')}`, 50, 34, 1, 38)}`,
+};
 /** A round paper above the people. It shows a thing larger. */
-const inset = (id, x, y, r) => `${disc(x, y, r, 'white', { step: 10 })}${put(ART[id][1], x - r * 0.72, y - r * 0.72, (r * 1.44) / 72)}`;
+const inset = (id, x, y, r) => `${disc(x, y, r, 'white', { step: 10 })}${put(HANDS[id], x - r * 0.72, y - r * 0.72, (r * 1.44) / 72)}`;
 
 /** The big banyan tree (cây đa) of the village, with roots that hang down. */
 const banyan = (x, y, k) => put(`${cut('M-26 2 C-18 -8 -16 -30 -18 -52 L18 -52 C16 -30 18 -8 28 2 L12 0 L4 -8 L-4 0 L-12 -6 Z', 'brown')}${strip('M-34 -58 Q-36 -30 -33 -8 M36 -58 Q38 -34 35 -14 M-46 -62 Q-48 -46 -46 -34 M48 -62 Q50 -50 48 -40', 'wood', 2.6, FLAT)}

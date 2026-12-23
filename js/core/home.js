@@ -1,35 +1,39 @@
-// The home screen: Sỏi and one large picture button for each game.
+// The list of all the games (Tất cả trò chơi): one large picture button for each game. The home screen is the
+// map of the village (js/core/map.js). Its signpost opens this list.
 
 import { t, getLang } from './i18n.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
-import { el, onTap, wait } from './ui.js';
+import { el, onTap, wait, iconButton } from './ui.js';
 import { mascot, setExpression } from './mascot.js';
-import { gameIcon, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, VILLAGE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
+import { gamePicture, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, VILLAGE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
 import { settingsButton } from './settings.js';
-import { icons } from './icons.js';
 import { homeLand } from './scenery.js';
 import { crayon } from './paper.js';
 
 let opening = false;
 
+/** Speak the name of the game, then open it. */
+export async function openGame(id, button) {
+  if (opening) return;
+  opening = true;
+  sfx.tap();
+  button.classList.add('is-chosen');
+  // Do not wait too long.
+  await Promise.race([speak(`game.${id}.name`), wait(2500)]);
+  opening = false;
+  // The child went to another screen while Sỏi spoke.
+  if (!button.isConnected) return;
+  if (APP_LINKS[id]) location.href = `${APP_LINKS[id]}?home=..%2F&lang=${getLang()}`;
+  else location.hash = `#/play/${id}`;
+}
+
 function gameButton(id) {
   const b = el('button', {
     class: `game-btn game-btn-${id}`,
-    html: gameIcon(id),
     attrs: { type: 'button', 'aria-label': t(`game.${id}.name`) },
-  });
-  onTap(b, async () => {
-    if (opening) return;
-    opening = true;
-    sfx.tap();
-    b.classList.add('is-chosen');
-    // Speak the name of the game, then open it. Do not wait too long.
-    await Promise.race([speak(`game.${id}.name`), wait(2500)]);
-    opening = false;
-    if (APP_LINKS[id]) location.href = `${APP_LINKS[id]}?home=..%2F&lang=${getLang()}`;
-    else location.hash = `#/play/${id}`;
-  });
+  }, [el('img', { attrs: { src: gamePicture(id), alt: '', width: '256', height: '256', decoding: 'async' } })]);
+  onTap(b, () => openGame(id, b));
   return b;
 }
 
@@ -46,7 +50,7 @@ function group(titleKey, ids, className, color) {
   ]);
 }
 
-export function renderHome(container) {
+export function renderList(container) {
   opening = false;
   const soi = mascot('happy', 'home-soi');
   soi.setAttribute('role', 'button');
@@ -61,14 +65,12 @@ export function renderHome(container) {
     await speak('soi.look');
     setExpression(soi, 'happy');
   });
-  const book = el('button', { class: 'icon-btn sticker-btn', html: icons.stickers, attrs: { type: 'button', 'aria-label': t('game.stickers.name') } });
-  onTap(book, async () => {
-    sfx.tap();
-    await Promise.race([speak('game.stickers.name'), wait(2500)]);
-    location.hash = '#/play/stickers';
-  });
+  const village = iconButton('home', 'world.back', () => {
+    stopSpeech();
+    location.hash = '#/';
+  }, 'home-btn');
   const header = el('header', { class: 'home-header' }, [
-    el('div', { class: 'home-land', html: homeLand(), attrs: { 'aria-hidden': 'true' } }), book, soi, settingsButton(),
+    el('div', { class: 'home-land', html: homeLand(), attrs: { 'aria-hidden': 'true' } }), village, soi, settingsButton(),
   ]);
   const root = el('div', { class: 'screen home-screen' }, [
     header,

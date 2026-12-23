@@ -8,6 +8,7 @@ import {
   normalizeProgress, getLevel, setLevel, recordAnswer, getStep, moveStep, stepsIn,
 } from '../logic/progress.js';
 import { normalizeBook } from '../logic/stickers.js';
+import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
 
 function browserStorage() {
   try {
@@ -26,6 +27,7 @@ let settings = loadSettings(store);
 let progress = normalizeProgress(store.read('progress', null));
 let gallery = loadGallery(store);
 let stickerBook = normalizeBook(store.read('stickers', null));
+let world = normalizeWorld(store.read('world', null));
 
 export function getSettings() {
   return settings;
@@ -118,6 +120,22 @@ export function getStickerBook() {
 export function saveStickerBook(book) {
   stickerBook = book;
   store.write('stickers', book);
+}
+
+/** The village of the child: the repairs, the room, and where the child stands (see js/logic/world.js). */
+export function getWorld() {
+  return world;
+}
+
+export function saveWorld(next) {
+  world = next;
+  store.write('world', world);
+  return world;
+}
+
+/** The gifts for the room come from the stars and from the repairs. */
+export function giftCount() {
+  return totalStars() + REPAIR_IDS.filter((id) => isRepaired(world, id)).length;
 }
 
 /** Read saved data of a game, for example the songs of the studio. */

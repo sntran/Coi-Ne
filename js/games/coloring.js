@@ -15,7 +15,7 @@ import {
 } from '../logic/coloring.js';
 
 let catalogPromise = null;
-function loadCatalog() {
+export function loadCatalog() {
   catalogPromise ||= fetch('data/coloring.json').then((r) => r.json());
   return catalogPromise;
 }

@@ -1,14 +1,19 @@
 // Start the app: load the texts, show the Play button, and open the screens.
 
 import { loadLanguages, setLang, t } from './core/i18n.js';
-import { initSpeech, setSpeaker, setSpeechOptions, unlockSpeech, speak, stopSpeech, onCaption, waitForVoices } from './core/speech.js';
+import { initSpeech, setSpeaker, setSpeechOptions, unlockSpeech, stopSpeech, onCaption, waitForVoices } from './core/speech.js';
 import { unlockSound, sfx } from './core/sound.js';
-import { el, onTap, gameScreen, showCaption, dedication } from './core/ui.js';
+import { el, onTap, gameScreen, showCaption, dedication, setBackScreen } from './core/ui.js';
 import { icons } from './core/icons.js';
-import { mascot } from './core/mascot.js';
-import { renderHome } from './core/home.js';
+import { mascot, loadFaces } from './core/mascot.js';
+import { renderList } from './core/home.js';
+import { renderMap } from './core/map.js';
+import { renderPlace } from './core/places.js';
+import { renderRoom } from './core/room.js';
+import { loadWorldData, worldData, layoutNow, onLayout, part, sceneBox } from './core/scene.js';
+import { PLACES, isOpen } from './logic/world.js';
 import { onSettingsChange, closeSettings } from './core/settings.js';
-import { getSettings } from './core/state.js';
+import { getSettings, getWorld } from './core/state.js';
 import { ALL_GAMES } from './core/game-icons.js';
 import { loadImages } from './core/images.js';
 import { startRestClock } from './core/rest.js';
@@ -24,6 +29,18 @@ let cleanup = () => {};
 let started = false;
 let routeId = 0;
 
+/** The screens of the village: the map (the home screen), a place, the room, and the list of the games. */
+function showVillage() {
+  const [, name, id] = location.hash.match(/^#\/(\w+)(?:\/(\w+))?$/) || [];
+  // The Home button of a game comes back to this screen.
+  const back = () => setBackScreen(location.hash);
+  if (name === 'list') { back(); return renderList(app); }
+  if (name === 'room') { back(); return renderRoom(app); }
+  if (name === 'place' && PLACES.includes(id) && isOpen(getWorld(), id, getSettings().allOpen)) { back(); return renderPlace(app, id); }
+  setBackScreen('#/');
+  return renderMap(app);
+}
+
 async function route(keepSettings = false) {
   const my = ++routeId;
   stopSpeech();
@@ -35,7 +52,7 @@ async function route(keepSettings = false) {
   const id = match && GAMES.has(match[1]) ? match[1] : null;
   setScenery(id || '');
   if (!id) {
-    cleanup = renderHome(app) || (() => {});
+    cleanup = showVillage();
     return;
   }
   const screen = gameScreen(app, id);
@@ -63,7 +80,10 @@ function showStart() {
     attrs: { type: 'button', hidden: '' },
   }, [el('span', { text: t('settings.installButton') })]);
   onTap(install, () => promptInstall());
-  const start = el('div', { class: 'screen start-screen' }, [
+  // Behind the button: the house of the child.
+  const house = () => { const layout = layoutNow(), { size } = worldData().views.home[layout]; return sceneBox(size, [part(`home-${layout}`)]).scene; };
+  const start = el('div', { class: 'screen start-screen world-screen' }, [
+    house(),
     ring,
     install,
     soi,
@@ -72,6 +92,7 @@ function showStart() {
   ]);
   setScenery();
   app.replaceChildren(start);
+  const stopLayout = onLayout(() => { if (start.isConnected) start.querySelector('.w-scene').replaceWith(house()); else stopLayout(); });
   const stopUpdate = onUpdate((u) => {
     if (!start.isConnected && started) return stopUpdate();
     const on = u.total > 0;
@@ -97,10 +118,8 @@ function showStart() {
     unlockSound();
     sfx.happy();
     startRestClock();
-    const atHome = !location.hash.startsWith('#/play/');
-    route().then(() => {
-      if (atHome) speak('soi.look');
-    });
+    stopLayout();
+    route();
   };
   onTap(play, begin);
   play.addEventListener('click', begin);
@@ -108,17 +127,15 @@ function showStart() {
 
 async function boot() {
   const settings = getSettings();
-  await Promise.all([loadLanguages(), loadImages()]);
+  await Promise.all([loadLanguages(), loadImages(), loadWorldData()]);
   setLang(settings.lang);
   // The start screen shows first. Then the voice downloads for offline use.
   await Promise.all([initSpeech(), setSpeaker(settings.speaker, 5000)]);
   setSpeechOptions({ voice: settings.voice, rate: settings.rate, voices: settings.voices });
   onCaption(showCaption);
-  onSettingsChange(({ lang }) => {
-    if (lang) {
-      setLang(lang);
-      route(true);
-    }
+  onSettingsChange(({ lang, village }) => {
+    if (lang) setLang(lang);
+    if (lang || village) route(true);
   });
   window.addEventListener('hashchange', () => {
     if (started) route();
@@ -128,6 +145,7 @@ async function boot() {
   });
   setupCrayons();
   showStart();
+  loadFaces();
   // A game controller moves a finger on the screen (see js/core/gamepad.js).
   initGamepad();
   waitForVoices();

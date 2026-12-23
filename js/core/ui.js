@@ -7,10 +7,11 @@ import { icons } from './icons.js';
 import { mascot } from './mascot.js';
 import { cut, crayon, scribble } from './paper.js';
 import { starPath } from './paper-art.js';
-import { record, changeLevel, gameLevel, totalStars, rampStep, levelBack } from './state.js';
+import { record, changeLevel, gameLevel, totalStars, giftCount, rampStep, levelBack } from './state.js';
 import { picture } from './images.js';
 import { newSticker } from '../logic/stickers.js';
 import { ASK_NEXT } from '../logic/progress.js';
+import { newThing, thingFile } from '../logic/world.js';
 
 /**
  * Make an element.
@@ -109,6 +110,12 @@ export function wait(ms) {
   return new Promise((r) => setTimeout(r, ms));
 }
 
+/** The screen that the Home button of a game opens: the map, a place, or the list of the games. */
+let backScreen = '#/';
+export function setBackScreen(hash) {
+  backScreen = hash || '#/';
+}
+
 /**
  * Make the screen of a game: a Home button, a speaker button, and a stage.
  * @returns {{root: HTMLElement, stage: HTMLElement, bar: HTMLElement, setInstruction: Function, say: Function}}
@@ -117,7 +124,7 @@ export function gameScreen(container, game) {
   let instruction = [];
   const home = iconButton('home', 'ui.home', () => {
     stopSpeech();
-    location.hash = '#/';
+    location.hash = backScreen;
   }, 'home-btn');
   const speaker = iconButton('speaker', 'ui.repeat', () => {
     if (instruction.length) speakAll(instruction);
@@ -231,7 +238,7 @@ export function tryAgain(target) {
  *   levelUp is true when the level changed (up or back). Then the game opens again.
  */
 export async function answer(game, correct, anchor, extra = [], good = correct) {
-  const starsBefore = totalStars();
+  const starsBefore = totalStars(), giftsBefore = giftCount();
   const change = rampStep(game, good);
   const result = record(game, correct);
   if (!correct) {
@@ -243,7 +250,7 @@ export async function answer(game, correct, anchor, extra = [], good = correct) 
   if (change === 'levelDown') return easierLevel(game);
   if (!result.star) return { levelUp: false, level: gameLevel(game) };
   const ask = result.suggestNext && ASK_NEXT.has(game);
-  const go = await starPrompt(result.suggestNext, newSticker(starsBefore, totalStars()), ask);
+  const go = await starPrompt(result.suggestNext, newSticker(starsBefore, totalStars()), ask, newThing(giftsBefore, giftCount()));
   if (result.suggestNext && go) {
     const level = changeLevel(game, gameLevel(game) + 1, true);
     return { levelUp: true, level };
@@ -269,18 +276,19 @@ async function easierLevel(game) {
 }
 
 /**
- * Show a star, and the new sticker if there is one. If there is a next level, Sỏi says that it comes now.
+ * Show a star, and the new sticker and the new thing for the room if there are some. With a new thing, the
+ * child can go back to the village. A child who does nothing plays on. If there is a next level, Sỏi says that it comes now.
  * With ask, Sỏi asks if the child wants the new game, and the child taps yes or no.
  * @returns {Promise<boolean>} true when the game goes to the next level.
  */
-export function starPrompt(nextLevel, sticker = null, ask = false) {
+export function starPrompt(nextLevel, sticker = null, ask = false, thing = null) {
   return new Promise((resolve) => {
     const layer = overlay('star-layer');
     const star = el('div', { class: 'big-star', html: BIG_STAR });
     const soi = mascot('happy', 'star-soi');
     const prize = sticker ? el('div', { class: 'star-sticker' }, [picture(sticker)]) : null;
-    const card = el('div', { class: 'dialog-card' }, [el('div', { class: 'star-row' }, [star, prize]), soi]);
-    const praise = sticker ? ['praise.star', 'stickers.new'] : ['praise.star'];
+    const card = el('div', { class: 'dialog-card' }, [el('div', { class: 'star-row' }, [star, prize, thing ? giftPicture(thing) : null]), soi]);
+    const praise = thing ? ['praise.star', 'room.gift', `room.thing.${thing}`] : sticker ? ['praise.star', 'stickers.new'] : ['praise.star'];
     layer.append(card);
     sfx.star();
     let done = false;
@@ -298,8 +306,34 @@ export function starPrompt(nextLevel, sticker = null, ask = false) {
       return;
     }
     if (nextLevel) praise.push('praise.nextLevel');
-    speakAll(praise).then(() => wait(400)).then(() => finish(nextLevel));
+    if (thing) {
+      const village = iconButton('home', 'world.back', () => { stopSpeech(); done = true; closeOverlay(layer); location.hash = '#/room'; }, 'star-village');
+      const more = iconButton('play', 'world.more', () => { stopSpeech(); finish(nextLevel); }, 'star-more');
+      card.append(el('div', { class: 'dialog-actions' }, [village, more]));
+      praise.push('world.stay');
+    }
+    speakAll(praise).then(() => wait(thing ? 2600 : 400)).then(() => finish(nextLevel));
     onTap(layer, () => finish(nextLevel));
+  });
+}
+
+const giftPicture = (thing) => el('div', { class: 'star-gift' }, [el('img', { attrs: { src: thingFile(thing), alt: '' } })]);
+
+/** Show a new thing for the room. A tap closes it. */
+export function giftPrompt(thing) {
+  return new Promise((resolve) => {
+    const layer = overlay('star-layer');
+    layer.append(el('div', { class: 'dialog-card' }, [giftPicture(thing), mascot('happy', 'star-soi')]));
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      closeOverlay(layer);
+      resolve();
+    };
+    sfx.happy();
+    speakAll(['room.gift', `room.thing.${thing}`]).then(() => wait(700)).then(finish);
+    onTap(layer, finish);
   });
 }
 

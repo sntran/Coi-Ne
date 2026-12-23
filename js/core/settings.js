@@ -435,6 +435,11 @@ function renderSettings() {
     }), 'settings.voiceHint'),
     speakerRow(),
     row('settings.rate', el('div', { class: 'set-rate' }, [rate, rateValue])),
+    row('settings.allOpen', choice([[true, 'settings.on'], [false, 'settings.off']], s.allOpen, (v) => {
+      updateSettings({ allOpen: v });
+      changeHandler({ village: true });
+      renderSettings();
+    }), 'settings.allOpenHint'),
     row('settings.rest', choice(REST_OPTIONS.map((m) => [m, m ? 'settings.restMinutes' : 'settings.off', m]), s.rest, (v) => {
       updateSettings({ rest: v });
       renderSettings();

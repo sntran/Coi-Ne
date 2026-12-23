@@ -13,7 +13,7 @@ import { SCALE, instruments, KEY_SOUNDS } from '../core/sound.js';
 import { openFiddle, playFiddle } from '../core/fiddle.js';
 import { el, onTap, langBadge, iconButton, holdButton } from '../core/ui.js';
 import { icons } from '../core/icons.js';
-import { gameIcon } from '../core/game-icons.js';
+import { gamePicture } from '../core/game-icons.js';
 import { readData, writeData } from '../core/state.js';
 import {
   INSTRUMENTS, MUSIC_SCREENS, NOTES, BAU_BASE, bendRatio, midiToFreq, TRANH, PIANO, CHORDS, CHORD_ORDER, PADS, stepMs,
@@ -170,7 +170,7 @@ export function mount(screen, { path }) {
       return b;
     }));
     // The move game with the same instruments: the child plays them in the air, in front of the camera.
-    const air = el('button', { class: 'choice music-choice music-air', html: gameIcon('band'), attrs: { type: 'button', 'aria-label': t('game.band.name') } });
+    const air = el('button', { class: 'choice music-choice music-air', attrs: { type: 'button', 'aria-label': t('game.band.name') } }, [el('img', { attrs: { src: gamePicture('band'), alt: '' } })]);
     air.append(langBadge('game.band.name'));
     onTap(air, async () => {
       await speak('game.band.name');
