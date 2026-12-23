@@ -9,6 +9,8 @@ import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './villa
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, TURN } from './icons.js';
+import { SNOW_VIEW, SNOW_THINGS, snowThing, snowGround, snowBall } from './snow.js';
+import { PICTURES, THINGS, TURNS, isLine } from '../../js/logic/snow.js';
 
 /** For a fast test: fewer frames, and smaller pictures. */
 const quality = { frames: 24, scale: 1, ...window.quality };
@@ -74,6 +76,21 @@ function soften({ width, height, data }, size) {
   to.filter = `blur(${size}px) brightness(1.05)`;
   to.drawImage(from.canvas, 0, 0);
   return { width, height, data: to.getImageData(0, 0, width, height).data };
+}
+
+/** Light foam in the water around a cutout. */
+function foam(picture, size, [r, g, b], power) {
+  const { width, height, data } = picture, canvas = Object.assign(document.createElement('canvas'), { width, height }).getContext('2d', { willReadFrequently: true });
+  const shape = Object.assign(document.createElement('canvas'), { width, height });
+  shape.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(data), width, height), 0, 0);
+  canvas.filter = `blur(${size}px)`;
+  canvas.drawImage(shape, 0, size * 0.5);
+  const soft = canvas.getImageData(0, 0, width, height).data;
+  for (let i = 0; i < data.length; i += 4) {
+    const a = data[i + 3] / 255, s = Math.min(1, (soft[i + 3] / 255) * 1.7) * power * (1 - a), all = a + s;
+    if (all) { [r, g, b].forEach((q, k) => { data[i + k] = (data[i + k] * a + q * s) / all; }); data[i + 3] = all * 255; }
+  }
+  return picture;
 }
 
 const DAY = { sun: [-0.55, 0.9, 0.5], sunColor: '#fff0d2', sunPower: 3.3, ground: '#cdd6a0', skyPower: 2.1, fill: 0.85 };
@@ -267,5 +284,30 @@ export const scenes = {
     }
     return { pictures, data };
   },
+
+  /** The snow island: with no name, the ground. With names, the friends, the things, and the blocks (with commas between them). */
+  async snow(names = '') {
+    const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [66, 92, 132];
+    if (!names) {
+      const [w, h] = PICTURES.ground, width = Math.round(1800 * quality.scale), height = Math.round((width * h) / w), cam = view(PICTURES.ground);
+      const light = { ...SNOW_LIGHT, center: [0, 0, 0], reach: 10, size: 4096 };
+      return { pictures: [['snow-ground', foam(draw({ cam, width, height, frames: quality.frames, light, exposure: 0.92, show: [mesh(snowGround, 9)] }), 22 * quality.scale, [222, 244, 251], 0.75), 0.86],
+        ['snow-ball', draw({ cam: view([2.06, 2.06, 0]), width: 160, height: 160, frames: quality.frames, light: SNOW_LIGHT, exposure: 0.95, show: [mesh(snowBall)] })]] };
+    }
+    const pictures = [];
+    for (const id of names === 'all' ? SNOW_THINGS : names.split(',')) {
+      const big = PICTURES[id], cam = view(big || PICTURES.thing), size = Math.round((big ? 560 : 340) * quality.scale), block = THINGS[id]?.kind === 'block';
+      const o = { cam, width: size, height: size, frames: quality.frames + 4, light: big ? { ...SNOW_LIGHT, reach: 5 } : SNOW_LIGHT, exposure: 0.95 };
+      const floor = mesh((b) => b.box(30, 0.1, 30, '#e9eef4', [0, -0.05, 0], { round: 0.001, seg: 1, vary: 0 })), bare = draw({ ...o, show: [floor], frames: 12 });
+      for (const turn of isLine(id) ? TURNS : ['']) for (const state of block ? [''] : ['a', 'b']) {
+        const solid = mesh((b) => snowThing(b, id, turn, state === 'b'));
+        const cut = withShadow(draw({ ...o, show: [solid] }), draw({ ...o, show: [floor], cast: [solid] }), bare, COLD, 0.5);
+        pictures.push([['snow', id, turn, state].filter(Boolean).join('-'), cut]);
+      }
+    }
+    return { pictures };
+  },
 };
+/** The cool light of a clear winter day. The sun is at the left, and the shadows are blue. */
+const SNOW_LIGHT = { sun: [-0.2, 1.25, 1.05], sunColor: '#fff1d8', sunPower: 2.7, ground: '#cfdcea', skyPower: 2.3, fill: 1.4, center: [0, 0.6, 0], reach: 2.6, soft: 0.16, size: 1024 };
 export { webp, smallPng, boxOf, cutBox, sheetOf, model, mesh, K, S, C };

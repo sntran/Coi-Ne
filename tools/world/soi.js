@@ -11,11 +11,11 @@ function sprout(b, y, z = 0, s = 1) {
   });
 }
 /** The eyes, the brows, and the tears of a mood. at(x, y) gives a point on the front of the head. */
-function look(b, mood, at, { gap = 0.2, y = 0.06, size = 0.066, brow = '#4b5563', thick = 1, spots = false, cheeks = '#ef9a8c', cheekX = 1.65, cheekY = -0.17, shut = false } = {}) {
+export function look(b, mood, at, { gap = 0.2, y = 0.06, size = 0.066, brow = '#4b5563', thick = 1, spots = false, cheeks = '#ef9a8c', cheekX = 1.65, cheekY = -0.17, shut = false } = {}) {
   const big = { surprised: 1.22, scared: 1.12, curious: 1.12 }[mood] || 1;
   for (const q of [-1, 1]) {
     const [ex, ey, ez] = at(q * gap, y);
-    if (shut || mood === 'sleepy') b.tube([-1, -0.5, 0, 0.5, 1].map((k) => at(q * gap + k * 0.085, y - 0.035 * (1 - k * k))), 0.016, INK, { n: 8, seg: 7 });
+    if (shut || mood === 'sleepy') b.tube([-1, -0.5, 0, 0.5, 1].map((k) => at(q * gap + k * 0.085, y - (shut === 'joy' ? -0.045 : 0.035) * (1 - k * k))), 0.016, INK, { n: 8, seg: 7 });
     else {
       b.ball(size * big, INK, [ex, ey, ez], { s: [0.88, 1.18, 0.5], seg: 18, rows: 14, r: [0, q * 0.3, 0] });
       const up = mood === 'thinking' ? 0.034 : 0.022; const side = mood === 'thinking' ? 0.03 : 0.02;
@@ -29,7 +29,7 @@ function look(b, mood, at, { gap = 0.2, y = 0.06, size = 0.066, brow = '#4b5563'
     if (mood === 'sad' && q < 0) { const [tx, ty, tz] = at(q * gap * 1.2, y - 0.13, 0.02); b.ball(0.034, '#8fd0ee', [tx, ty, tz], { s: [0.85, 1.25, 0.6], seg: 12, rows: 10 }); }
   }
 }
-function mouth(b, mood, [x, y, z], s = 1) {
+export function mouth(b, mood, [x, y, z], s = 1) {
   b.at(x, y, z, 0, s, () => {
     const line = (pts, r = 0.014) => b.tube(pts, r, '#7c3b38', { n: 10, seg: 6 });
     if (mood === 'happy') {
@@ -45,16 +45,16 @@ function mouth(b, mood, [x, y, z], s = 1) {
   });
 }
 /** A point on an egg: radii (a, b, c), with the center at Y. */
-const egg = (a, h, c, Y, Z = 0) => (x, y, out = 0) => { const k = Math.max(0.02, 1 - (x / a) ** 2 - (y / h) ** 2); return [x, Y + y, Z + c * Math.sqrt(k) + out]; };
+export const egg = (a, h, c, Y, Z = 0) => (x, y, out = 0) => { const k = Math.max(0.02, 1 - (x / a) ** 2 - (y / h) ** 2); return [x, Y + y, Z + c * Math.sqrt(k) + out]; };
 
 /** A pointed ear that stands up. The inner side is light. */
-const earShape = (w, h) => { const q = new T.Shape(); q.moveTo(-w, 0); q.bezierCurveTo(-w * 0.95, h * 0.5, -w * 0.5, h * 0.98, 0, h); q.bezierCurveTo(w * 0.5, h * 0.98, w * 0.95, h * 0.5, w, 0); q.quadraticCurveTo(0, -h * 0.2, -w, 0); return q; };
+export const earShape = (w, h) => { const q = new T.Shape(); q.moveTo(-w, 0); q.bezierCurveTo(-w * 0.95, h * 0.5, -w * 0.5, h * 0.98, 0, h); q.bezierCurveTo(w * 0.5, h * 0.98, w * 0.95, h * 0.5, w, 0); q.quadraticCurveTo(0, -h * 0.2, -w, 0); return q; };
 
 /**
  * Sỏi, a puppy: a Shiba Inu, which looks like the yellow village dog of Vietnam (chó cỏ). The fur is tan, and the
  * cheeks, the chest, and the feet are cream. The ears stand up, and the tail curls. Two leaves grow on the head.
  * pose: sit, or stand. step: -1 to 1, the legs of a walk. turn: the head looks to a side.
- * shut: the eyes close for a moment.
+ * shut: the eyes close for a moment. With 'joy', they are happy arcs.
  */
 export function puppy(b, x, y, z, ry, s = 1, { mood = 'happy', pose = 'sit', step = 0, turn = 0, shut = false } = {}) {
   const fur = '#d8ae7c', dark = '#c2935f', pale = '#fdf5e8', INKY = '#2e2723';

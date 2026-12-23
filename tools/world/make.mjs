@@ -16,6 +16,7 @@ const ALL = [
   'map:tall', 'map:wide', ...PLACES.flatMap((id) => [`view:${id}:tall`, `view:${id}:wide`]),
   'icon', 'games', 'soi:happy,curious,thinking,sad', 'soi:angry,scared,surprised,sleepy', 'walk',
   'outside:tall', 'outside:wide', 'room', 'room:bed,rug,lamp,plant', 'room:table,chair,shelf,toys', 'room:hammock,drum,fishbowl,cat', 'room:star,frame,clock,kite',
+  'snow', 'snow:tree,soi,gift,snow,ice', 'snow:snowman,rabbit,bear,fox,squirrel,cat,owl', 'snow:penguin,reindeer,seal,fir,lantern,campfire', 'snow:igloo,bell,candy,lamp,globe,sled,cake,present,fence',
 ];
 const wanted = process.argv.slice(2);
 const jobs = (wanted.length ? wanted : ALL).map((x) => x.split(':'));

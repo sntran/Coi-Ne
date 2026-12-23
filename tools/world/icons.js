@@ -5,6 +5,7 @@ import * as K from './people.js';
 import * as H from './houses.js';
 import * as S from './soi.js';
 import { things } from './room.js';
+import { snowGlobe } from './snow.js';
 
 const PI = Math.PI;
 const RED = '#e2503c', YELLOW = '#f9cf4e', BLUE = '#4f93c9', GREEN = '#7db356', TEAL = '#5aa7a0', CREAM = '#fff6e0', WOOD = '#c98f5c', DARK = '#4a2f28', PINK = '#ea8fa8', PURPLE = '#a57fc0', SKIN = '#f0bf95', ORANGE = '#f29a3c';
@@ -98,6 +99,7 @@ export const ICONS = {
   festival(b) { b.at(0, 1.12, 0, 0, 1.32, () => things.star(b)); },
   band(b) { b.at(-0.02, 0.56, 0, 0, 0.94, () => { b.ball(0.42, '#d98a3f', [0, 0, 0], { s: [1, 0.92, 0.34], seg: 34, rows: 22 }); b.ball(0.32, '#d98a3f', [0, 0.46, 0], { s: [1, 0.92, 0.42], seg: 34, rows: 22 }); b.cyl(0.14, 0.14, 0.04, DARK, [0, 0.12, 0.135], { r: [PI / 2, 0, 0], seg: 26 }); b.box(0.32, 0.05, 0.05, '#6b3f26', [0, -0.2, 0.14], { round: 0.02 }); b.box(0.15, 0.85, 0.08, '#8a5a3a', [0, 1.0, 0.1], { round: 0.02 }); b.box(0.24, 0.28, 0.09, '#6b3f26', [0, 1.5, 0.08], { round: 0.03 }); for (const q of [-1, 0, 1]) b.cyl(0.009, 0.009, 1.6, '#fffdf2', [q * 0.04, 0.6, 0.165], { seg: 5 }); for (const q of [-1, 1]) for (const y of [1.43, 1.57]) b.ball(0.045, CREAM, [q * 0.16, y, 0.08]); }, 0, -0.35); note(b, -0.85, 1.35, 0, 0.75, TEAL); },
 
+  snow: snowGlobe,
   kite(b) { b.at(0.05, 1.15, 0, 0, 1, () => K.kite(b, 0, 0, 0, 0, 1.12, RED, YELLOW), 0, -0.2); },
   body(b) { K.kid(b, 0, 0, 0, 0, { top: ORANGE, low: '#3b6a8a', s: 1.14, arms: [2.55, 2.55], mood: 'open' }); },
   rope(b) { K.kid(b, 0, 0.26, 0, 0, { top: PINK, low: '#4a6a9a', style: 'tails', s: 1.0, arms: [1.0, 1.0], mood: 'open' }); b.tube([[-0.55, 0.9, 0], [-0.98, 1.35, 0], [-0.62, 1.95, 0], [0, 2.12, 0], [0.62, 1.95, 0], [0.98, 1.35, 0], [0.55, 0.9, 0]], 0.04, YELLOW, { n: 50, seg: 10 }); for (const q of [-1, 1]) b.cyl(0.06, 0.06, 0.26, RED, [q * 0.55, 0.88, 0.02], { seg: 12, r: [0, 0, q * 0.5] }); },
