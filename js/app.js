@@ -3,7 +3,7 @@
 import { loadLanguages, setLang, t } from './core/i18n.js';
 import { initSpeech, setSpeaker, setSpeechOptions, unlockSpeech, stopSpeech, onCaption, waitForVoices } from './core/speech.js';
 import { unlockSound, sfx } from './core/sound.js';
-import { el, onTap, gameScreen, showCaption, dedication, setBackScreen } from './core/ui.js';
+import { el, onTap, gameScreen, showCaption, hideCaption, dedication, setBackScreen } from './core/ui.js';
 import { icons } from './core/icons.js';
 import { mascot, loadFaces } from './core/mascot.js';
 import { renderList } from './core/home.js';
@@ -44,6 +44,7 @@ function showVillage() {
 async function route(keepSettings = false) {
   const my = ++routeId;
   stopSpeech();
+  hideCaption();
   if (!keepSettings) closeSettings();
   cleanup();
   cleanup = () => {};

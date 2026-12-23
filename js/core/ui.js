@@ -368,6 +368,12 @@ export function showCaption(text, lang) {
   captionTimer = setTimeout(() => box.classList.remove('is-open'), Math.min(6000, 1500 + text.length * 60));
 }
 
+/** A new screen starts with no caption of the screen before. */
+export function hideCaption() {
+  clearTimeout(captionTimer);
+  document.getElementById('caption')?.classList.remove('is-open');
+}
+
 /** The name of the language, for example to show in the settings. */
 export function langName(lang) {
   return t(`settings.lang.${lang}`, undefined, getLang());
