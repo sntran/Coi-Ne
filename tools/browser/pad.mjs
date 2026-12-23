@@ -1,7 +1,8 @@
 // Game controller test: a test controller takes the place of a real one (the browser of the test has none).
-// Usage: node tools/browser/pad.mjs [sizes] [parts]
+// Usage: node tools/browser/pad.mjs [sizes] [parts] [name]
 //   sizes a list such as 412x750,740x360 (default: PLAY_SIZES in common.mjs)
 //   parts reach, play, or both (default: both)
+//   name  only the screens and the plays with this text in the name (default: all)
 // reach: on each screen, the D-pad can go from the first control to each control.
 // play: the controller starts the app, opens a game, plays some games, holds the settings button,
 //   drags, and uses B (back) and Y (say again). The tool ends with exit code 1 when a check fails.
@@ -11,7 +12,7 @@ import { MAX_LEVELS } from '../../js/logic/progress.js';
 import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
 
-const [sizesArg, partsArg = 'reach,play'] = process.argv.slice(2);
+const [sizesArg, partsArg = 'reach,play', only = ''] = process.argv.slice(2);
 const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
 const parts = partsArg.split(',');
 
@@ -20,7 +21,7 @@ const ROUTES = [
   '#/play/coloring/gallery', '#/play/coloring/pic/fish',
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
   ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
-];
+].filter((r) => r.includes(only));
 
 const { chromium } = await loadPlaywright();
 const server = await startServer();
@@ -436,6 +437,41 @@ const PLAYS = {
     }
     return null;
   },
+  // Đảo tuyết with no camera: open the present, put a thing on the snow, drag it with A and the stick, look to the side,
+  // and throw a snowball.
+  async snow(page, c) {
+    await start(page, c, '#/play/snow');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    await page.waitForFunction(() => document.querySelectorAll('.sn-thing').length > 2, null, { timeout: 20000 });
+    await quiet(page);
+    if (!(await c.goTo('.sn-thing[data-id="gift"] .sn-touch'))) return 'the finger cannot go to the present';
+    await c.press(A);
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('coine.snow')).opened === 1, null, { timeout: 5000 });
+    await page.waitForFunction(() => !document.querySelector('.sn-got'), null, { timeout: 15000 });
+    if (!(await c.goTo('.sn-card[data-thing="penguin"]'))) return 'the finger cannot go to the penguin card';
+    await c.press(A);
+    const cell = () => page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('coine.snow')).cells).find(([, l]) => l.some((x) => x.id === 'penguin'))?.[0]);
+    const was = await cell();
+    if (!was) return 'the penguin is not on the island';
+    await c.wait(600);
+    if (!(await c.goTo('.sn-thing[data-id="penguin"] .sn-touch'))) return 'the finger cannot go to the penguin';
+    await c.set(A, true);
+    await c.axis(0, 0.9);
+    await c.wait(450);
+    await c.axis(0, 0);
+    await c.set(A, false);
+    await c.wait(500);
+    const now = await cell();
+    if (!now || now === was) return `the penguin did not move (${was}, ${now})`;
+    if (!(await c.goTo('.sn-mode'))) return 'the finger cannot go to the snowball button';
+    await c.press(A);
+    await c.wait(500);
+    if (!(await c.goTo('.sn-thing[data-id="snowman"] .sn-touch'))) return 'the finger cannot go to the snowman';
+    await c.press(A);
+    return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
+  },
   // Cờ vây, level 2: go to the good move with the D-pad, and press A.
   async go(page, c) {
     const rules = await import('../../js/logic/go.js');
@@ -491,7 +527,7 @@ if (parts.includes('reach')) {
   console.log(`reach: ${results.flat().length ? 'problems above' : 'each control can get the finger'} (${ROUTES.length} screens x ${sizes.length} sizes)`);
 }
 if (parts.includes('play')) {
-  const jobs = sizes.flatMap((size) => Object.keys(PLAYS).map((name) => ({ size, name })));
+  const jobs = sizes.flatMap((size) => Object.keys(PLAYS).filter((name) => name.includes(only)).map((name) => ({ size, name })));
   const results = await pool(jobs, 4, async ({ size, name }) => {
     const why = await play(size, name);
     console.log(`${why ? 'FAIL' : 'PASS'} ${size} ${name}${why ? `: ${why}` : ''}`);

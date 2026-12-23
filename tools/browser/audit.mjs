@@ -81,6 +81,17 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
       found.push(`${size} L${level} ${route}: ${problems.join('; ')}`);
       await shot(page, `audit-${size}-L${level}-${route}`);
     }
+    // A move game shows its start card, because this browser has no camera. Then look at the game with touch.
+    const touch = page.locator('.body-touch').first();
+    if (level > 1 || !(await touch.isVisible())) continue;
+    await touch.click({ force: true });
+    await page.waitForTimeout(2200);
+    const inGame = await page.evaluate(layoutCheck, { route, mayScroll: false });
+    if (errors.length) inGame.push(`ERRORS ${[...new Set(errors)].slice(0, 3).join(' | ')}`);
+    if (inGame.length) {
+      found.push(`${size} L${level} ${route} with touch: ${inGame.join('; ')}`);
+      await shot(page, `audit-${size}-L${level}-${route}-touch`);
+    }
   }
   await ctx.close();
   console.log(`${size} L${level}: ${found.length ? `${found.length} screens with problems` : 'no problems'}`);

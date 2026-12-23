@@ -12,6 +12,7 @@ import { loadPlaywright, startServer, newContext, pool, shot, ROOT, PLAY_SIZES }
 import { toPoints, partSpots, bodySize, neckOf, coverBox, P } from '../../js/logic/body.js';
 import { isPart } from '../../js/logic/cau.js';
 import { noteHeight, TRUNG, SWAP, KINDS } from '../../js/logic/band.js';
+import { newSnow, put, toScreen } from '../../js/logic/snow.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
 const asLook = (d) => ({ w: d.w, h: d.h, poses: d.poses.map((p) => p.map(([x, y, v]) => ({ x, y, visibility: v }))) });
@@ -54,15 +55,16 @@ function onPart(look, i, part) {
  * A page of a move game. camera: 'fake' (test poses), 'none' (no camera), 'blocked' (the browser
  * blocks the camera, with no question), or 'denied' (a person closes the question after a moment).
  */
-async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false }) {
+async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false, data = {} }) {
   const ctx = await newContext(browser, size);
   if (android) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); });
   if (oldBrowser) await ctx.addInitScript(() => { delete window.HTMLCameraElement; });
-  await ctx.addInitScript(([g, L, S, cam]) => {
+  await ctx.addInitScript(([g, L, S, cam, more]) => {
     if (!sessionStorage.getItem('set')) {
       sessionStorage.setItem('set', '1');
       localStorage.setItem('coine.progress', JSON.stringify({ games: { [g]: { level: L, step: S, up: 0 } } }));
       localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
+      for (const [k, v] of Object.entries(more)) localStorage.setItem(`coine.${k}`, JSON.stringify(v));
     }
     if (cam === 'fake') {
       window.__look = { w: 640, h: 480, poses: [] };
@@ -89,7 +91,7 @@ async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', andr
         },
       });
     }
-  }, [game, level, step, camera]);
+  }, [game, level, step, camera, data]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -910,7 +912,193 @@ async function touchRound(size, game, level, scene, play) {
   return { ok: on && up && !errors.length, info: `touch: ${info} up=${up} ${errors.join(' | ')}` };
 }
 
+// ---- Đảo tuyết ----
+
+/** An island for the test: three rabbits in a row. The rabbit in the middle stands near Sỏi, so a chain has 4 friends. */
+const ISLAND = [['rabbit', 2, 6], ['rabbit', 3, 6], ['rabbit', 4, 6]].reduce((s, [id, x, y]) => put(s, id, x, y), { ...newSnow(), waiting: 0, opened: 3, cells: {} });
+
+const snowState = (page) => page.evaluate(() => {
+  const s = JSON.parse(localStorage.getItem('coine.snow') || 'null'), scene = document.querySelector('.sn-scene');
+  return { ...s, things: Object.values(s?.cells || {}).flat().map((t) => t.id).sort().join(' '), tool: scene?.dataset.tool, carry: scene?.dataset.carry, thrown: Number(scene?.dataset.thrown || 0), chain: Number(scene?.dataset.chain || 0) };
+});
+
+/** The place on the screen of a point of the island (see toScreen in js/logic/snow.js). */
+const islandAt = (page, q) => page.evaluate((p) => {
+  const w = document.querySelector('.sn-world').getBoundingClientRect(), t = parseFloat(document.querySelector('.sn-scene').style.getPropertyValue('--t'));
+  return { x: w.left + p.x * t, y: w.top + p.y * t };
+}, q);
+const middle = async (page, selector) => {
+  const r = await page.locator(selector).first().boundingBox();
+  return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+};
+
+/** The hands of the players in `who`. goTo() moves the pointer of a player to a place on the screen, as a child does: look at the pointer, then move the hand. */
+function snowHands(page, look, who) {
+  const at = who.map((i) => {
+    const pose = toPoints(look.poses[i], look.w, look.h), size = bodySize(pose), neck = neckOf(pose);
+    // The right hand is up. The left hand is down.
+    return { size, neck, right: { x: neck.x - size * 0.9, y: neck.y }, left: { x: neck.x + size * 0.7, y: neck.y + size * 1.9 } };
+  });
+  const show = () => setLook(page, at.reduce((l, h, k) => moveHands(l, who[k], { left: h.left, right: h.right }), look));
+  const pointer = (k) => page.evaluate((n) => {
+    const h = document.querySelectorAll('.sn-hand')[n];
+    if (!h || h.classList.contains('is-hidden')) return null;
+    const r = h.getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2, W: innerWidth, H: innerHeight };
+  }, k);
+  return {
+    at, show, pointer,
+    async goTo(k, target, near = 14) {
+      await show();
+      await until(page, (n) => document.querySelectorAll('.sn-hand')[n]?.classList.contains('is-hidden') === false, k, 6000);
+      for (let i = 0; i < 9; i++) {
+        const p = await pointer(k), to = typeof target === 'function' ? await target() : target;
+        if (!p || !to) return false;
+        if (Math.hypot(to.x - p.x, to.y - p.y) < near) return true;
+        at[k].right.x -= ((to.x - p.x) / p.W) * 2 * at[k].size * 0.8;
+        at[k].right.y += ((to.y - p.y) / p.H) * at[k].size * 1.3;
+        await show();
+        await page.waitForTimeout(480);
+      }
+      return false;
+    },
+    /** The left hand goes up quickly, then down again. */
+    async toss(k) {
+      const down = { ...at[k].left };
+      at[k].left = { x: down.x, y: at[k].neck.y + at[k].size * 1.1 };
+      await show();
+      await page.waitForTimeout(300);
+      at[k].left = { x: down.x, y: at[k].neck.y - at[k].size * 0.2 };
+      await show();
+      await page.waitForTimeout(350);
+      at[k].left = down;
+      await show();
+    },
+  };
+}
+const snowPage = async (size, data, camera = 'fake') => {
+  const p = await bodyPage(size, { game: 'snow', camera, data: { snow: data } });
+  if (camera === 'fake') await setLook(p.page, POSES.one);
+  return p;
+};
+const dropped = (page, was) => until(page, (n) => !document.querySelector('.sn-scene').dataset.carry && Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().length !== n, was, 6000);
+
 const CHECKS = {
+  // Đảo tuyết with one hand: open the present, put the new thing on the snow, wake a friend, take it, and put it into the box.
+  snow: [
+    async (size) => {
+      const { ctx, page, errors } = await snowPage(size, null);
+      const started = await pastSetup(page), hand = snowHands(page, POSES.one, [0]);
+      const onGift = await hand.goTo(0, () => middle(page, '.sn-thing[data-id="gift"] .sn-touch'));
+      const opened = await until(page, () => JSON.parse(localStorage.getItem('coine.snow')).opened === 1, null, 6000);
+      const got = await until(page, () => document.querySelector('.sn-scene').dataset.carry, null, 12000);
+      const s1 = await snowState(page), count = s1.things.split(' ').length;
+      await shot(page, `snow-carry-${size}`);
+      await hand.goTo(0, () => islandAt(page, toScreen(6, 5)));
+      const placed = await dropped(page, count);
+      const s2 = await snowState(page);
+      // A friend wakes under the hand.
+      await hand.goTo(0, () => middle(page, '.sn-thing[data-id="soi"] .sn-touch'), 20);
+      const woke = await until(page, () => document.querySelector('.sn-thing.is-awake[data-id="soi"]'), null, 3000);
+      // Take the snowman, and put it into the box.
+      await hand.goTo(0, () => middle(page, '.sn-thing[data-id="snowman"] .sn-touch'), 20);
+      const taken = await until(page, () => document.querySelector('.sn-scene').dataset.carry === 'snowman', null, 6000);
+      await hand.goTo(0, () => middle(page, '.sn-cards'), 40);
+      const away = await dropped(page, -1);
+      const s3 = await snowState(page);
+      await shot(page, `snow-hand-${size}`);
+      await ctx.close();
+      const ok = started && onGift && opened && got && placed && woke && taken && away && s2.things.split(' ').length === count + 1 && !s3.things.includes('snowman') && Boolean(s3.quest) && !errors.length;
+      return { ok, info: `gift=${onGift}/${opened} got=${s1.carry} placed=${placed} (${s2.things}) taken=${taken} away=${away} (${s3.things}) quest=${s3.quest} ${errors.join(' | ')}` };
+    },
+    // The snowballs: one hand aims, the other hand throws. Then a child with one hand: hold the aim.
+    async (size) => {
+      const { ctx, page, errors } = await snowPage(size, ISLAND);
+      const started = await pastSetup(page), hand = snowHands(page, POSES.one, [0]);
+      await hand.goTo(0, () => middle(page, '.sn-mode'), 30);
+      const mode = await until(page, () => document.querySelector('.sn-scene').dataset.tool === 'throw', null, 6000);
+      const aimed = await hand.goTo(0, () => middle(page, '.sn-thing[data-at="3,6,0"] .sn-touch'), 20);
+      await hand.toss(0);
+      const hit = await until(page, () => document.querySelector('.sn-scene').dataset.chain, null, 4000);
+      await page.waitForTimeout(350);
+      await shot(page, `snow-throw-${size}`);
+      const s1 = await snowState(page);
+      // The hand goes away from the thing and comes back.
+      await hand.goTo(0, () => islandAt(page, toScreen(6, 7)), 30);
+      const n = (await snowState(page)).thrown;
+      await hand.goTo(0, () => middle(page, '.sn-thing[data-at="3,6,0"] .sn-touch'), 20);
+      const held = await until(page, (k) => Number(document.querySelector('.sn-scene').dataset.thrown) > k, n, 6000);
+      await ctx.close();
+      return { ok: started && mode && aimed && hit && s1.thrown >= 1 && s1.chain === 4 && held && !errors.length, info: `throw: mode=${mode} aimed=${aimed} thrown=${s1.thrown} chain=${s1.chain} held=${held} ${errors.join(' | ')}` };
+    },
+    // With touch: open the present, add a thing, move it, put it away, throw, then the wish of Sỏi and back.
+    async (size) => {
+      const { ctx, page, errors } = await snowPage(size, null, 'none');
+      await playByTouch(page);
+      await until(page, () => document.querySelectorAll('.sn-thing').length > 2);
+      await page.waitForTimeout(700);
+      const tap = async (p) => page.touchscreen.tap(p.x, p.y);
+      await tap(await middle(page, '.sn-thing[data-id="gift"] .sn-touch'));
+      const opened = await until(page, () => JSON.parse(localStorage.getItem('coine.snow')).opened === 1, null, 4000);
+      await until(page, () => !document.querySelector('.sn-got'), null, 12000);
+      const s1 = await snowState(page), count = s1.things.split(' ').length;
+      await tap(await middle(page, '.sn-card[data-thing="penguin"]'));
+      const added = await until(page, () => JSON.stringify(localStorage.getItem('coine.snow')).includes('penguin'), null, 3000);
+      await page.waitForTimeout(700);
+      const drag = async (from, to) => {
+        await page.mouse.move(from.x, from.y);
+        await page.mouse.down();
+        for (let k = 1; k <= 8; k++) await page.mouse.move(from.x + ((to.x - from.x) * k) / 8, from.y + ((to.y - from.y) * k) / 8);
+        await page.mouse.up();
+        await page.waitForTimeout(400);
+      };
+      const cell = () => page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('coine.snow')).cells).find(([, l]) => l.some((t) => t.id === 'penguin'))?.[0]);
+      const was = await cell();
+      await drag(await middle(page, '.sn-thing[data-id="penguin"] .sn-touch'), await islandAt(page, toScreen(6, 5)));
+      const now = await cell();
+      await shot(page, `snow-touch-${size}`);
+      await drag(await middle(page, '.sn-thing[data-id="penguin"] .sn-touch'), await middle(page, '.sn-cards'));
+      const gone = !(await cell());
+      await tap(await middle(page, '.sn-mode'));
+      await page.waitForTimeout(400);
+      await tap(await middle(page, '.sn-thing[data-id="snowman"] .sn-touch'));
+      await until(page, () => document.querySelector('.sn-scene').dataset.chain, null, 3000);
+      const s2 = await snowState(page);
+      await tap(await middle(page, '.sn-mode'));
+      await page.waitForTimeout(400);
+      await tap(await middle(page, '.sn-wish'));
+      const went = await until(page, (g) => location.hash === `#/play/${g}`, s2.quest, 4000);
+      await page.waitForTimeout(600);
+      // One good round of the game that Sỏi asked for: a present waits, and the Home button shows it.
+      await page.evaluate(async (g) => { (await import('/js/core/ui.js')).answer(g, true); }, s2.quest);
+      const shown = await until(page, () => document.querySelector('.home-btn.has-present') && JSON.parse(localStorage.getItem('coine.snow')).waiting === 1, null, 3000);
+      await page.waitForTimeout(500);
+      await shot(page, `snow-wish-${size}`);
+      await page.locator('.home-btn').first().dispatchEvent('pointerdown').catch(() => {});
+      await page.locator('.home-btn').first().click({ force: true }).catch(() => {});
+      const home = await until(page, () => location.hash === '#/play/snow' && document.querySelector('.sn-scene'), null, 4000);
+      await ctx.close();
+      const ok = opened && added && was && now && now !== was && gone && s2.thrown === 1 && s2.chain >= 1 && went && shown && home && !errors.length;
+      return { ok, info: `touch: opened=${opened} added=${added} ${was}->${now} (${count}) away=${gone} thrown=${s2.thrown} chain=${s2.chain} quest=${s2.quest} went=${went} present=${shown} home=${home} ${errors.join(' | ')}` };
+    },
+  ],
+  // Đảo tuyết with two children: each child has a hand, and each child takes a thing.
+  async snows(size) {
+    const { ctx, page, errors } = await snowPage(size, ISLAND);
+    await setLook(page, POSES.two);
+    const started = await pastSetup(page), hand = snowHands(page, POSES.two, [0, 1]);
+    await hand.goTo(0, () => middle(page, '.sn-thing[data-at="2,6,0"] .sn-touch'), 20);
+    await hand.goTo(1, () => middle(page, '.sn-thing[data-at="4,6,0"] .sn-touch'), 20);
+    const both = await until(page, () => document.querySelector('.sn-scene').dataset.carry === 'rabbit rabbit', null, 6000);
+    await shot(page, `snow-two-${size}`);
+    // One child goes away. The rabbit in the hand goes back to the island.
+    await setLook(page, { ...POSES.two, poses: [] });
+    const back = await until(page, () => !document.querySelector('.sn-scene').dataset.carry, null, 8000);
+    const s = await snowState(page);
+    await ctx.close();
+    return { ok: started && both && back && s.things === 'rabbit rabbit rabbit' && !errors.length, info: `both=${both} back=${back} (${s.things}) ${errors.join(' | ')}` };
+  },
+
   // The guide asks the child to stand in front of the camera, then the game starts. Hands get rings.
   async setup(size) {
     const { ctx, page, errors } = await bodyPage(size, { game: 'body' });

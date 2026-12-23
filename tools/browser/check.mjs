@@ -16,7 +16,12 @@ export const layoutCheck = ({ route, mayScroll }) => {
         return true;
       };
       const name = (n) => (n.className && typeof n.className === 'string' ? n.className.split(' ').filter(Boolean).slice(0, 2).join('.') : n.tagName.toLowerCase()) || n.tagName.toLowerCase();
-      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled);
+      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled)
+        // A row of cards that scrolls: the check looks at the cards that the row shows completely.
+        .filter((n) => {
+          const row = n.closest('.sn-cards')?.getBoundingClientRect(), r = n.getBoundingClientRect();
+          return !row || (r.left > row.left - 2 && r.right < row.right + 2);
+        });
       const isControl = (n) => n && n.closest && n.closest('button, [role=button], a[href]');
       for (const c of controls) {
         const r = c.getBoundingClientRect();
@@ -37,6 +42,13 @@ export const layoutCheck = ({ route, mayScroll }) => {
           const free = Array.from({ length: 25 }, (_, k) => [0.1 + 0.2 * (k % 5), 0.1 + 0.2 * Math.floor(k / 5)])
             .filter(([fx, fy]) => c.contains(document.elementFromPoint(n.left + n.width * fx, n.top + n.height * fy)));
           if (free.length < 5) res.push(`covered ${name(c)} ${25 - free.length}/25`);
+          continue;
+        }
+        // The things of the snow island stand near to each other, and the view of the island moves. A tap goes to the thing
+        // at that place (see thingAt in js/logic/snow.js). The part that takes the touch must be 80 px or more.
+        if (c.matches('.sn-thing')) {
+          const n = c.querySelector('.sn-touch').getBoundingClientRect();
+          if (n.width && (n.width < 79 || n.height < 79)) res.push(`small ${name(c)} ${Math.round(n.width)}x${Math.round(n.height)}`);
           continue;
         }
         const badge = c.classList.contains('lang-badge');
@@ -75,7 +87,7 @@ export const layoutCheck = ({ route, mayScroll }) => {
       // Geometric overlap, whatever is on top.
       const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing')).map((c) => ({ c, r: c.getBoundingClientRect() }));
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]; const bb = boxes[j];
         if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;
@@ -90,6 +102,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
       if (stage) {
         for (const pic of stage.querySelectorAll('svg, img, canvas')) {
           if (pic.ownerSVGElement || !shown(pic) || isControl(pic)) continue;
+          // The snow island is larger than the screen, and the snow falls over all of it. The buttons are over both.
+          if (pic.closest('.sn-world, .sn-fx')) continue;
           let r = pic.getBoundingClientRect();
           if (area(r) < 8000) continue;
           // The landscape of the sticker book goes on behind its frame, and the board cuts it. So its box is the frame.
