@@ -228,6 +228,24 @@ const PLAYS = {
     if (!(await opens('#/'))) return 'B did not go back to the map';
     return null;
   },
+  // Phòng của con: A turns a thing of the room. Holding A and the D-pad moves it.
+  async room(page, c) {
+    await start(page, c, '#/room');
+    const bed = () => page.evaluate(() => JSON.parse(localStorage.getItem('coine.world') || '{}').room?.find((n) => n.id === 'bed') || null);
+    if (!(await c.goTo('.w-thing-bed .w-thing-touch'))) return 'the finger cannot go to the bed';
+    const first = await page.locator('.w-thing-bed img').getAttribute('data-turn');
+    await c.press(A);
+    await c.wait(500);
+    const turned = await bed();
+    if (!turned || turned.turn === first) return 'A did not turn the bed';
+    await c.set(A, true);
+    await c.wait(150);
+    for (let k = 0; k < 3; k++) await c.press(DIR.right);
+    await c.set(A, false);
+    await c.wait(500);
+    const moved = await bed();
+    return moved.x !== turned.x || moved.y !== turned.y ? null : 'holding A and the D-pad did not move the bed';
+  },
   // Hold A on the gear for 3 seconds: the settings open. B closes them.
   async settings(page, c) {
     await c.press(A);

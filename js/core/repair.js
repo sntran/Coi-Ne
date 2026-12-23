@@ -91,7 +91,7 @@ export function startRepair({ id, screen, scene, first, view, layout, ready, onD
   };
 
   // After a tap on a piece, a tap near a hole is also good. So a small finger does not have to hit it exactly.
-  scene.addEventListener('click', (e) => {
+  if (!rule.order) scene.addEventListener('click', (e) => {
     const hole = picked && !e.target.closest('.w-hole') && holeAt(e.clientX, e.clientY);
     if (hole) place(picked, hole);
   });

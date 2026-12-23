@@ -81,6 +81,8 @@ export function renderRoom(container) {
   function roomThing(id) {
     const node = el('div', { class: `w-thing w-thing-${id}`, attrs: { role: 'button', tabindex: '0', 'aria-label': t(`room.thing.${id}`) } }, [
       el('img', { attrs: { alt: '', draggable: 'false' } }),
+      // The part that takes the touch. It is smaller than the picture, and the D-pad of a controller can go to it.
+      el('span', { class: 'w-thing-touch', dataset: { pad: '' } }),
     ]);
     const tap = () => {
       sfx.flip();

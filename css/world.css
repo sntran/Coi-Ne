@@ -145,8 +145,8 @@ body:has(.world-screen) .scenery { display: none; }
 .w-room-row { flex: 1; min-height: 0; display: grid; place-items: center; container-type: size; }
 .w-room { position: relative; width: min(100cqw, 100cqh); aspect-ratio: 1; }
 .w-thing { position: absolute; touch-action: none; cursor: grab; pointer-events: none; }
-.w-thing::before { content: ""; position: absolute; inset: 12% 14%; pointer-events: auto; }
-.w-thing-rug::before { inset: -4% 12%; }
+.w-thing-touch { position: absolute; inset: 12% 14%; pointer-events: auto; }
+.w-thing-rug .w-thing-touch { inset: -4% 12%; }
 .w-thing img { width: 100%; height: 100%; display: block; pointer-events: none; }
 .w-thing.is-dragging { cursor: grabbing; filter: drop-shadow(0 8px 6px rgb(var(--w-shade) / 0.35)); }
 .w-thing.is-out { opacity: 0.5; }
