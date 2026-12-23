@@ -16,7 +16,7 @@ const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
 const parts = partsArg.split(',');
 
 const ROUTES = [
-  '#/', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
+  '#/', '#/list', '#/room', '#/place/home', '#/place/garden', '#/place/bridge', '#/place/dinh', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
   '#/play/coloring/gallery', '#/play/coloring/pic/fish',
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
   ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
@@ -137,7 +137,7 @@ async function reach(size) {
   await page.locator('.play-btn').click({ force: true });
   await page.waitForTimeout(500);
   for (const route of ROUTES) {
-    await page.evaluate((r) => { location.hash = '#/'; location.hash = r; }, route);
+    await page.evaluate((r) => { location.hash = '#/list'; location.hash = r; }, route);
     await page.waitForTimeout(900);
     for (let k = 0; k < 2; k++) {
       const skip = page.locator('.story-skip');
@@ -195,18 +195,26 @@ const score = (page, g) => page.evaluate((g) => {
 }, g);
 
 const PLAYS = {
-  // A shows the finger, A again taps the play button. The D-pad goes to a game, and A opens it. B goes home.
+  // A shows the finger, A again taps the play button. The D-pad goes to the banyan tree on the map and then to a game,
+  // and A opens it. B goes back to the tree, and B again goes back to the map.
   async home(page, c) {
     await c.press(A);
     if (!(await page.locator('.pad-finger').count())) return 'no finger after the first press';
     await c.press(A);
     await c.wait(1200);
-    if (!(await page.locator('.game-btn').count())) return 'the play button did not start the app';
-    if (!(await c.goTo('.game-btn-chess'))) return 'the finger cannot go to the chess game';
+    const opens = async (text) => {
+      // The child on the map walks to the place, and the app says the name first.
+      await page.waitForFunction((x) => location.hash.endsWith(x), text, { timeout: 12000 }).catch(() => {});
+      return (await page.evaluate(() => location.hash)).endsWith(text);
+    };
+    if (!(await page.locator('.w-spot').count())) return 'the play button did not start the app';
+    if (!(await c.goTo('.w-spot[data-place="banyan"]'))) return 'the finger cannot go to the banyan tree';
     await c.press(A);
-    // The app says the name of the game first.
-    await page.waitForFunction(() => location.hash.includes('chess'), null, { timeout: 5000 }).catch(() => {});
-    if (!(await page.evaluate(() => location.hash)).includes('chess')) return 'A did not open the game';
+    if (!(await opens('/place/banyan'))) return 'A did not open the place';
+    await c.wait(900);
+    if (!(await c.goTo('.w-game-go'))) return 'the finger cannot go to the Go game';
+    await c.press(A);
+    if (!(await opens('/play/go'))) return 'A did not open the game';
     await c.wait(1000);
     await quiet(page);
     await c.press(Y);
@@ -214,7 +222,10 @@ const PLAYS = {
     if (!(await page.locator('.caption.is-open, [data-speaking]').count())) return 'Y did not say the instruction again';
     await c.press(B);
     await c.wait(800);
-    if ((await page.evaluate(() => location.hash)) !== '#/') return 'B did not go home';
+    if (!(await opens('/place/banyan'))) return 'B did not go back to the place';
+    await c.wait(600);
+    await c.press(B);
+    if (!(await opens('#/'))) return 'B did not go back to the map';
     return null;
   },
   // Hold A on the gear for 3 seconds: the settings open. B closes them.

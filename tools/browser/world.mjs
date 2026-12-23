@@ -1,0 +1,201 @@
+// Plays the village like a child: the walk on the map, the three repairs of the first day, the clouds that go
+// away, the games at the places, and the room. Usage: npm run world [-- 390x844,844x390]
+
+import { loadPlaywright, startServer, newContext, pool, shot } from './common.mjs';
+
+const SIZES = process.argv[2] ? process.argv[2].split(',') : ['390x844', '360x640', '844x390', '820x1180', '1180x820'];
+const { chromium } = await loadPlaywright();
+const server = await startServer();
+
+async function run(size) {
+  const problems = [], notes = [];
+  const bad = (text) => problems.push(`${size}: ${text}`);
+  const browser = await chromium.launch();
+  const ctx = await newContext(browser, size, { serviceWorkers: 'block' });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', (e) => bad(`error: ${e.message}`));
+  page.on('response', (r) => { if (r.status() >= 400) bad(`${r.status()} ${r.url()}`); });
+  const world = () => page.evaluate(() => JSON.parse(localStorage.getItem('coine.world') || 'null'));
+  const hash = (h, timeout = 6000) => page.waitForFunction((x) => location.hash === x, h, { timeout }).then(() => true, () => { bad(`did not open ${h}`); return false; });
+  const middle = async (target) => { const r = await (typeof target === 'string' ? page.locator(target).first() : target).boundingBox(); return [r.x + r.width / 2, r.y + r.height / 2]; };
+  // A tap at the middle of the element, as a finger does: the thing on top gets it.
+  const tap = async (target) => { const [x, y] = await middle(target); await page.touchscreen.tap(x, y); };
+  const drag = async (from, to) => {
+    const [x, y] = await middle(from), [X, Y] = Array.isArray(to) ? to : await middle(to);
+    await page.mouse.move(x, y); await page.mouse.down();
+    for (let k = 1; k <= 8; k++) await page.mouse.move(x + ((X - x) * k) / 8, y + ((Y - y) * k) / 8);
+    await page.mouse.up();
+  };
+  /** Each control must be on the screen and must get the tap at its middle. */
+  const reachable = async (selector, where) => {
+    const out = await page.evaluate((s) => [...document.querySelectorAll(s)].flatMap((n) => {
+      const r = n.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, name = `${n.className} ${n.dataset.place || n.dataset.piece || n.getAttribute('aria-label') || ''}`;
+      if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) return [`${name} is outside`];
+      const hit = document.elementFromPoint(x, y);
+      if (!n.contains(hit)) return [`${name} is under ${hit?.className?.baseVal ?? hit?.className}`];
+      // A finger that is 30 px away from the middle must also get the control.
+      const near = [[30, 0], [-30, 0], [0, 30], [0, -30]].filter(([a, b]) => n.contains(document.elementFromPoint(x + a, y + b))).length;
+      return near < 3 ? [`${name} is small: ${Math.round(r.width)}x${Math.round(r.height)}, ${near} of 4 points`] : [];
+    }), selector);
+    for (const o of out) bad(`${where}: ${o}`);
+  };
+  try {
+    await page.goto(server.url);
+    await page.locator('.play-btn').tap({ force: true });
+    await page.locator('.world-map .w-scene.is-ready').waitFor();
+    await page.addStyleTag({ content: '.caption { display: none !important; }' });
+    await page.waitForTimeout(500);
+    await shot(page, `world-${size}-map-first`);
+    if (await page.locator('.w-need.is-repair').count() !== 3) bad('the first map must have 3 repairs');
+    if (await page.locator('.w-spot[data-place="school"]').count()) bad('the school is open before the bridge is good');
+    await reachable('.w-spot:not(.is-cloud), .w-bar button', 'first map');
+    const figures = await page.evaluate(() => [...document.querySelectorAll('.w-figure')].filter((n) => { const r = n.getBoundingClientRect(); return r.left > -r.width / 2 && r.right < innerWidth + r.width / 2 && r.bottom > 0 && r.top < innerHeight; }).length);
+    if (figures !== 2) bad(`${figures} of 2 figures are on the screen`);
+
+    // The roof: a wrong piece goes back, and the right pieces stay.
+    await tap('.w-spot[data-place="home"]');
+    const start = Date.now();
+    await hash('#/place/home');
+    notes.push(`walk ${Date.now() - start} ms`);
+    await page.locator('.w-tray .w-piece').first().waitFor();
+    await page.waitForTimeout(400);
+    await shot(page, `world-${size}-roof`);
+    await reachable('.w-piece', 'roof');
+    const labels = await page.evaluate(() => [...document.querySelectorAll('.w-hole')].map((n) => n.getAttribute('aria-label')));
+    const hole = (label) => page.locator(`.w-hole[aria-label="${label}"]`);
+    await drag('.w-roof-circle', hole(labels[1]));
+    await page.waitForTimeout(500);
+    if ((await world())?.repairs.roof.length) bad('a circle went in the hole of a square');
+    for (const [i, piece] of ['roof-circle', 'roof-square', 'roof-triangle', 'roof-rectangle'].entries()) {
+      // Two pieces with a drag, and two pieces with a tap on the piece and a tap on the hole.
+      const label = await page.locator(`.w-${piece}`).getAttribute('aria-label');
+      if (i < 2) await drag(`.w-${piece}`, hole(label)); else {
+        // The tap is not exactly on the hole.
+        await tap(`.w-${piece}`);
+        const [hx, hy] = await middle(hole(label));
+        await page.touchscreen.tap(hx + 32, hy);
+      }
+      await page.waitForTimeout(250);
+      if (!(await world()).repairs.roof.includes(piece)) bad(`${piece} is not in the roof`);
+    }
+    await page.locator('.star-gift').waitFor({ timeout: 15000 });
+    await shot(page, `world-${size}-gift`);
+    await page.locator('.w-games .w-game').first().waitFor({ timeout: 15000 });
+    await page.waitForTimeout(900);
+    await shot(page, `world-${size}-home`);
+    if (await page.locator('.w-games .w-game').count() !== 4) bad('the home must show the room and 3 games');
+    await reachable('.w-games .w-game', 'home');
+
+    // The garden.
+    await tap('.home-btn');
+    await hash('#/');
+    await page.locator('.world-map .w-scene.is-ready').waitFor();
+    await tap('.w-spot[data-place="garden"]');
+    await hash('#/place/garden');
+    await page.locator('.w-weed').first().waitFor();
+    await page.waitForTimeout(400);
+    await shot(page, `world-${size}-weeds`);
+    for (let n = 5; n > 0; n--) { await tap('.w-weed:not(.is-out)'); await page.waitForTimeout(150); }
+    await page.locator('.w-tray .w-piece').first().waitFor();
+    await page.waitForTimeout(200);
+    await shot(page, `world-${size}-plants`);
+    await reachable('.w-piece, .w-hole', 'garden');
+    for (const [i, piece] of ['plant-carrot', 'plant-tomato', 'plant-melon'].entries()) {
+      const label = await page.locator(`.w-${piece}`).getAttribute('aria-label');
+      if (i) await drag(`.w-${piece}`, hole(label)); else { await tap(`.w-${piece}`); await tap(hole(label)); }
+      await page.waitForTimeout(250);
+    }
+    if ((await world()).repairs.garden.length !== 8) bad(`the garden has ${(await world()).repairs.garden.length} of 8 parts`);
+    await page.locator('.w-games .w-game').first().waitFor({ timeout: 20000 });
+
+    // The bridge: the numbers in order. Then the clouds go away.
+    await page.evaluate(() => { location.hash = '#/place/bridge'; });
+    await page.locator('.w-tray .w-piece').nth(4).waitFor();
+    await page.waitForTimeout(400);
+    await shot(page, `world-${size}-planks`);
+    await reachable('.w-piece', 'bridge');
+    await tap('.w-plank-3');
+    await page.waitForTimeout(300);
+    if ((await world()).repairs.bridge.length) bad('plank 3 went first');
+    const [mx, my] = await page.evaluate(() => { const r = document.querySelector('.w-scene').getBoundingClientRect(); return [r.left + r.width * 0.49, r.top + r.height * 0.42]; });
+    for (let n = 1; n <= 5; n++) {
+      if (n % 2) await tap(`.w-plank-${n}`); else await drag(`.w-plank-${n}`, [mx, my]);
+      await page.waitForTimeout(250);
+      if (n === 3) await shot(page, `world-${size}-planks-3`);
+    }
+    if ((await world()).repairs.bridge.length !== 5) bad(`the bridge has ${(await world()).repairs.bridge.length} of 5 planks`);
+    await hash('#/', 25000);
+    await page.locator('.w-clouds.is-going').waitFor();
+    await page.waitForTimeout(1300);
+    await shot(page, `world-${size}-clouds-go`);
+    await page.waitForTimeout(4200);
+    if (await page.locator('.w-clouds').count()) bad('the clouds are still there');
+    await shot(page, `world-${size}-map`);
+    if (await page.locator('.w-spot:not(.is-small)').count() !== 11) bad('the map must have 11 places');
+    if (await page.locator('.w-need').count() !== 3) bad('the map must have 3 bubbles');
+    await reachable('.w-spot, .w-bar button', 'map');
+
+    // A place on the other side, a game, and back to the place.
+    await tap('.w-spot[data-place="school"]');
+    await hash('#/place/school');
+    await page.waitForTimeout(900);
+    await shot(page, `world-${size}-school`);
+    await tap('.w-game-letters');
+    await hash('#/play/letters');
+    await page.locator('.home-btn').tap({ force: true });
+    await hash('#/place/school');
+    for (const id of ['dinh', 'banyan', 'market', 'workshop', 'car', 'rong', 'field', 'garden', 'bridge']) {
+      await page.evaluate((x) => { location.hash = `#/place/${x}`; }, id);
+      await page.locator(`.world-place[data-place="${id}"] .w-scene.is-ready`).waitFor();
+      await page.waitForTimeout(700);
+      await shot(page, `world-${size}-${id}`);
+      await reachable('.w-games .w-game', id);
+    }
+
+    // The room: the gifts of the three repairs are in the box.
+    await page.evaluate(() => { location.hash = '#/room'; });
+    await page.locator('.w-box-thing').nth(2).waitFor();
+    await page.waitForTimeout(500);
+    await reachable('.w-thing', 'room');
+    // On a small phone the box scrolls.
+    const inBox = (id) => page.evaluate((x) => document.querySelector(`.w-box-thing[data-thing="${x}"]`).scrollIntoView({ inline: 'center', block: 'center' }), id);
+    await inBox('lamp');
+    await tap('.w-box-thing[data-thing="lamp"]');
+    await inBox('frame');
+    await drag('.w-box-thing[data-thing="frame"]', await page.evaluate(() => { const r = document.querySelector('.w-room').getBoundingClientRect(); return [r.left + r.width * 0.25, r.top + r.height * 0.3]; }));
+    await inBox('plant');
+    await drag('.w-box-thing[data-thing="plant"]', await page.evaluate(() => { const r = document.querySelector('.w-room').getBoundingClientRect(); return [r.left + r.width * 0.7, r.top + r.height * 0.62]; }));
+    let room = (await world()).room;
+    if (room.length !== 5) bad(`the room has ${room.map((t) => t.id)}`);
+    if (room.find((t) => t.id === 'frame')?.turn !== 'left') bad('the frame is not on the left wall');
+    const lamp = () => page.locator('.w-thing-lamp');
+    await page.waitForTimeout(500);
+    await tap(lamp());
+    room = (await world()).room;
+    if (room.find((t) => t.id === 'lamp').turn !== 'b') bad('the lamp did not turn');
+    await page.waitForTimeout(500);
+    await shot(page, `world-${size}-room`);
+    await drag(lamp(), '.w-shelf .w-box');
+    if ((await world()).room.some((t) => t.id === 'lamp') && await page.locator('.w-box:not(.is-empty)').count()) bad('the lamp did not go back in the box');
+
+    // The card of a star with a gift.
+    await page.evaluate(() => import('/js/core/ui.js').then((m) => { m.starPrompt(false, 'nonla', false, 'drum'); }));
+    await page.waitForTimeout(700);
+    await shot(page, `world-${size}-star`);
+    await reachable('.star-village, .star-more', 'star card');
+    await page.evaluate(() => { location.hash = '#/list'; });
+    await page.waitForTimeout(400);
+  } catch (e) {
+    bad(e.message.split('\n').slice(0, 3).join(' '));
+    await shot(page, `world-${size}-stop`);
+  }
+  await browser.close();
+  console.log(`${size}: ${problems.length ? `${problems.length} problems` : 'good'} (${notes.join(', ')})`);
+  return problems;
+}
+
+const problems = (await pool(SIZES, 3, run)).flat();
+server.close();
+if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
+console.log('The village works at all the sizes.');

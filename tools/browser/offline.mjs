@@ -8,6 +8,7 @@ process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
 const { loadPlaywright, startServer, newContext } = await import('./common.mjs');
 const { MAX_LEVELS } = await import('../../js/logic/progress.js');
 const { INSTRUMENTS } = await import('../../js/logic/music.js');
+const { PLACES } = await import('../../js/logic/world.js');
 
 const { chromium } = await loadPlaywright();
 const server = process.argv[2] ? null : await startServer();
@@ -21,6 +22,9 @@ page.on('requestfailed', (r) => failed.push(`${r.url()} ${r.failure()?.errorText
 page.on('response', (r) => { if (r.status() >= 400) failed.push(`${r.url()} ${r.status()}`); });
 page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+// All the places of the village are open.
+await page.addInitScript(() => { if (!localStorage.getItem('coine.settings')) localStorage.setItem('coine.settings', JSON.stringify({ allOpen: true })); });
 
 // The first visit, online. The service worker keeps the files.
 await page.goto(base);
@@ -65,15 +69,17 @@ const missing = await page.evaluate(async () => {
   return out;
 });
 
-const routes = ['#/', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers', '#/play/coloring/gallery', '#/play/coloring/pic/xichlo',
+const routes = ['#/', '#/list', '#/room', ...PLACES.map((p) => `#/place/${p}`), ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers', '#/play/coloring/gallery', '#/play/coloring/pic/xichlo',
   ...INSTRUMENTS.map((i) => `#/play/music/${i}`), '#/play/festival/tet/mam', '#/play/festival/trungthu/lanterns'];
 for (const r of routes) {
   await page.evaluate((h) => { location.hash = h; }, r);
   await page.waitForTimeout(900);
   const skip = page.locator('.story-skip');
   if (await skip.count()) { await skip.first().dispatchEvent('pointerdown'); await skip.first().dispatchEvent('pointerup'); await page.waitForTimeout(500); }
-  const empty = await page.evaluate(() => { const s = document.querySelector('.stage, .home-screen'); return !s || s.getBoundingClientRect().height < 50 || !s.children.length; });
+  const empty = await page.evaluate(() => { const s = document.querySelector('.stage, .home-screen, .world-screen'); return !s || s.getBoundingClientRect().height < 50 || !s.children.length; });
   if (empty) errors.push(`empty screen: ${r}`);
+  const broken = await page.evaluate(() => [...document.images].filter((i) => i.complete && !i.naturalWidth && i.getAttribute('src')).map((i) => i.getAttribute('src')));
+  if (broken.length) errors.push(`pictures that do not show on ${r}: ${[...new Set(broken)].slice(0, 5).join(', ')}`);
 }
 
 await browser.close();

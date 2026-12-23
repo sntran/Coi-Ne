@@ -10,6 +10,7 @@ import { loadPlaywright, startServer, newContext, pool, shot, ALL_SIZES } from '
 import { MAX_LEVELS } from '../../js/logic/progress.js';
 import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
+import { PLACES, FAR } from '../../js/logic/world.js';
 
 const [sizesArg, levelsArg = '1,2,3,4,5', only = ''] = process.argv.slice(2);
 const sizes = sizesArg ? sizesArg.split(',') : ALL_SIZES;
@@ -17,13 +18,18 @@ const levels = levelsArg.split(',').map(Number);
 
 const PICTURES = ['fish', 'sunflower', 'pineapple', 'bus', 'house', 'xichlo', 'aodai', 'mamnguqua', 'caydachucuoi'];
 const EXTRA = [
-  '#/', '#/play/coloring/gallery', ...['animals', 'tet', 'vietnam'].map((g) => `#/play/coloring/group/${g}`),
+  '#/list', '#/play/coloring/gallery', ...['animals', 'tet', 'vietnam'].map((g) => `#/play/coloring/group/${g}`),
   ...PICTURES.map((p) => `#/play/coloring/pic/${p}`),
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
   ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
 ];
+// The village on the first day (level 1), and with all its places and games open (level 2).
+const VILLAGE = {
+  1: ['#/', '#/room', ...PLACES.filter((p) => !FAR.includes(p)).map((p) => `#/place/${p}`)],
+  2: ['#/', '#/room', ...PLACES.map((p) => `#/place/${p}`)],
+};
 // Lists may scroll on purpose.
-const MAY_SCROLL = ['#/', '#/play/coloring', '#/play/coloring/gallery', '#/play/coloring/group/'];
+const MAY_SCROLL = ['#/list', '#/play/letters', '#/play/music', '#/play/stickers', '#/play/coloring', '#/play/coloring/gallery', '#/play/coloring/group/'];
 const mayScroll = (route) => MAY_SCROLL.some((m) => route === m || (m.endsWith('/') && route.startsWith(m)));
 
 const { chromium } = await loadPlaywright();
@@ -40,7 +46,7 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
     const games = {};
     for (const [g, m] of Object.entries(max)) games[g] = { level: Math.min(L, m) };
     localStorage.setItem('coine.progress', JSON.stringify({ games }));
-    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
+    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allOpen: L > 1 }));
   }, [level, MAX_LEVELS]);
   const page = await ctx.newPage();
   let errors = [];
@@ -53,10 +59,11 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
   let routes = [...Object.keys(MAX_LEVELS).filter((g) => MAX_LEVELS[g] >= level), 'stickers'].map((g) => `#/play/${g}`);
   if (level === 1) routes = [...routes, ...EXTRA];
   else routes = routes.filter((r) => r !== '#/play/stickers');
-  if (only) routes = routes.filter((r) => r.includes(only));
+  routes = [...(VILLAGE[level] || []), ...routes];
+  if (only) routes = routes.filter((r) => (only === '#/' ? r === only : r.includes(only)));
   for (const route of routes) {
     errors = [];
-    await page.evaluate((r) => { location.hash = '#/'; location.hash = r; }, route);
+    await page.evaluate((r) => { location.hash = '#/list'; location.hash = r; }, route);
     await page.waitForTimeout(700);
     // Skip the picture story.
     for (let k = 0; k < 2; k++) {

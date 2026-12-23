@@ -20,12 +20,22 @@ export const layoutCheck = ({ route, mayScroll }) => {
       const isControl = (n) => n && n.closest && n.closest('button, [role=button], a[href]');
       for (const c of controls) {
         const r = c.getBoundingClientRect();
+        // The places of the map can be near to each other and near to the edge. A tap goes to the nearest place (see
+        // js/core/map.js). So the middle must be free, and 56 px of the place must be on the screen.
+        if (c.matches('.w-spot')) {
+          const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
+          const wide = Math.min(r.right, innerWidth) - Math.max(r.left, 0), high = Math.min(r.bottom, innerHeight) - Math.max(r.top, 0);
+          if (wide < 56 || high < 56) res.push(`outside ${name(c)} ${c.dataset.place}`);
+          else if (!c.contains(hit)) res.push(`covered ${name(c)} ${c.dataset.place} by ${name(hit)}`);
+          continue;
+        }
         const badge = c.classList.contains('lang-badge');
         // The pebble in a lò cò square is only a picture in the square.
+        // A tap near a weed or a hole of the roof goes to the nearest one (see js/core/repair.js).
         // The 7 x 7 Go board is for older children (levels 5 and 6). Its places can be 44 px, the usual
         // smallest touch size, so that the board fits on a phone.
         const min = c.matches('.go-board.is-large .go-spot') ? 44 : 56;
-        if (!badge && !c.matches('.loco-square .loco-pebble') && (r.width < min || r.height < min)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        if (!badge && !c.matches('.loco-square .loco-pebble, .w-weed, .w-hole') && (r.width < min || r.height < min)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
         // A placed piece is done: only its shape shows, and its box can reach past the edge.
         if (c.matches('.is-placed')) continue;
         if (r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2) {
@@ -55,7 +65,7 @@ export const layoutCheck = ({ route, mayScroll }) => {
       // Geometric overlap, whatever is on top.
       const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-      const boxes = controls.filter((c) => !c.classList.contains('lang-badge')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot')).map((c) => ({ c, r: c.getBoundingClientRect() }));
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]; const bb = boxes[j];
         if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;
