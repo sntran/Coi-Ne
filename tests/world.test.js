@@ -61,10 +61,10 @@ test('the bridge opens the far places, and a parent can open all of them', () =>
 test('a place shows some games, and each star shows one more', () => {
   assert.deepEqual(W.gamesAt('dinh', none), W.PLACE_GAMES.dinh.slice(0, 3));
   assert.equal(W.gamesAt('dinh', (g) => (g === 'oanquan' ? 2 : 0)).length, 5);
-  assert.equal(W.gamesAt('dinh', none, true).length, 10);
+  assert.equal(W.gamesAt('dinh', none, true).length, 11);
   assert.ok(W.gamesAt('home', (g) => (g === 'spot' ? 1 : 0)).includes('spot'), 'a game with a star stays');
-  // Three season games are open on one day at most, and the last evening of the year is the day with the most games.
-  for (const [day, most] of [['2026-07-01', 14], ['2026-12-24', 14], ['2027-02-05', 16]]) {
+  // Four season games are open on one day at most.
+  for (const [day, most] of [['2026-07-01', 14], ['2026-12-24', 14], ['2027-02-05', 16], ['2027-02-06', 16]]) {
     const open = W.PLACES.filter((p) => W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none, false, asleep(day)));
     assert.ok(open.length <= most, `${open.length} games on the first day, ${day}`);
   }

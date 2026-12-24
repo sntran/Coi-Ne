@@ -22,11 +22,11 @@ test('season: the snow island is open from December until the mai tree comes', (
 });
 
 test('season: one of the two games sleeps, or both', () => {
-  assert.deepEqual(S.asleep('2026-12-24'), ['tet', 'hoa', 'tao', 'giaothua']);
-  assert.deepEqual(S.asleep('2027-01-22'), ['snow', 'hoa', 'tao', 'giaothua']);
-  assert.deepEqual(S.asleep('2027-01-23'), ['snow', 'tao', 'giaothua']);
-  assert.deepEqual(S.asleep('2027-01-30'), ['snow', 'giaothua']);
-  assert.deepEqual(S.asleep('2027-02-05'), ['snow']);
+  assert.deepEqual(S.asleep('2026-12-24'), ['tet', 'hoa', 'tao', 'giaothua', 'lan']);
+  assert.deepEqual(S.asleep('2027-01-22'), ['snow', 'hoa', 'tao', 'giaothua', 'lan']);
+  assert.deepEqual(S.asleep('2027-01-23'), ['snow', 'tao', 'giaothua', 'lan']);
+  assert.deepEqual(S.asleep('2027-01-30'), ['snow', 'giaothua', 'lan']);
+  assert.deepEqual(S.asleep('2027-02-05'), ['snow', 'lan']);
   for (const day of ['2027-02-06', '2027-02-08']) assert.deepEqual(S.asleep(day), ['snow', 'tao']);
   assert.deepEqual(S.asleep('2027-02-09'), ['snow', 'tao', 'giaothua']);
   assert.deepEqual(S.asleep('2027-07-01'), [...S.SEASON_GAMES]);

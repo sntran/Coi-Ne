@@ -6,7 +6,7 @@ import { sfx } from './sound.js';
 import { el, onTap, wait, iconButton } from './ui.js';
 import { gamePicture } from './game-icons.js';
 import { settingsButton } from './settings.js';
-import { getWorld, saveWorld, getSettings, gameStars, treeWaits, taoWaits, boatWaits, nightWaits, sleepingGames } from './state.js';
+import { getWorld, saveWorld, getSettings, gameStars, treeWaits, taoWaits, boatWaits, nightWaits, lionWaits, sleepingGames } from './state.js';
 import { presentWaits } from './globe.js';
 import { calendarButton } from './calendar.js';
 import { travels } from './clock.js';
@@ -128,7 +128,7 @@ export function renderMap(container) {
     location.hash = hash;
   };
 
-  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: [nightWaits() && 'giaothua', taoWaits() && 'tao', treeWaits() && 'tet', boatWaits() && 'hoa', presentWaits() && 'snow'].filter(Boolean), asleep: sleepingGames() });
+  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: [lionWaits() && 'lan', nightWaits() && 'giaothua', taoWaits() && 'tao', treeWaits() && 'tet', boatWaits() && 'hoa', presentWaits() && 'snow'].filter(Boolean), asleep: sleepingGames() });
   // On a small screen the places are near to each other. A tap goes to the nearest one, and a tap on a bubble goes to
   // the place of the bubble.
   const spots = [];

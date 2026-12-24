@@ -27,10 +27,10 @@
 /* On a wide screen the button is below the speaker button, so that it does not cover the street. */
 .ho-scene.is-wide .ho-light { left: auto; translate: none; right: calc(14px + var(--safe-right)); top: calc(104px + var(--safe-top)); }
 
-/* On a wide screen the boat is at the bottom, so the caption comes from the top. */
+/* On a wide screen the boat is at the bottom, so the caption comes from the top. The lion dance (css/lan.css) has no boat. */
 @media (orientation: landscape) {
-  body:has(.ho-scene.is-on) .caption { bottom: auto; top: calc(12px + var(--safe-top)); transform: translate(-50%, -150%); left: 50%; max-width: min(calc(100vw - 260px), 640px); }
-  body:has(.ho-scene.is-on) .caption.is-open { transform: translate(-50%, 0); }
+  body:has(.ho-scene.is-on:not(.la-scene)) .caption { bottom: auto; top: calc(12px + var(--safe-top)); transform: translate(-50%, -150%); left: 50%; max-width: min(calc(100vw - 260px), 640px); }
+  body:has(.ho-scene.is-on:not(.la-scene)) .caption.is-open { transform: translate(-50%, 0); }
 }
 
 /* The small camera picture has a frame with a flower on it (the place and the size are in css/snow.css). */

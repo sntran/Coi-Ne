@@ -14,6 +14,7 @@ import { normalizeTet, treeCalls } from '../logic/tet.js';
 import { normalizeTao, taoCalls } from '../logic/tao.js';
 import { normalizeHoa, streetCalls } from '../logic/hoa.js';
 import { normalizeNights, nightCalls } from '../logic/giaothua.js';
+import { normalizeLan, lionCalls } from '../logic/lan.js';
 import { asleep, daysToTet, inSeason } from '../logic/season.js';
 import { today, travels } from './clock.js';
 
@@ -39,6 +40,7 @@ let snow = normalizeSnow(store.read('snow', null));
 let tet = normalizeTet(store.read('tet', null));
 let tao = normalizeTao(store.read('tao', null));
 let hoa = normalizeHoa(store.read('hoa', null));
+let lan = normalizeLan(store.read('lan', null));
 let nights = normalizeNights(store.read('nights', null));
 
 export function getSettings() {
@@ -210,6 +212,19 @@ export function saveNights(next) {
 }
 /** The family waits for the child at the pot of bánh tét. */
 export const nightWaits = () => inSeason('giaothua', today()) && nightCalls(nights, today(), travels());
+
+/** The envelopes and the lion dances of each year (see js/logic/lan.js). */
+export function getLan() {
+  return lan;
+}
+
+export function saveLan(next) {
+  lan = next;
+  store.write('lan', lan);
+  return lan;
+}
+/** The grandparents and the lion wait for the child in the flower street. */
+export const lionWaits = () => lionCalls(lan, today(), travels());
 
 /** The games of another season. They sleep today. */
 export const sleepingGames = () => asleep(today());

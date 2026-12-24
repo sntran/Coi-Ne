@@ -1,0 +1,50 @@
+/* Múa lân (js/games/lan.js): the street of css/hoa.css, with the red envelope and the scroll over it. */
+
+.game-lan .stage { background: #a9d8a0; }
+/* The street fills the screen, also behind the Home button and the speaker button. */
+.game-lan:has(.body-stage:not(.is-setup, .is-error)) .stage { position: absolute; inset: 0; }
+.game-lan .game-bar { position: relative; z-index: 5; pointer-events: none; }
+.game-lan .game-bar .icon-btn { pointer-events: auto; }
+
+/* The envelope comes from the grandparents to the middle of the screen, and then it opens. */
+.la-card { position: absolute; z-index: 3; left: 50%; top: 44%; translate: -50% -50%; width: min(84%, 620px); display: grid; justify-items: center; gap: 2px; pointer-events: none; animation: la-come 0.7s cubic-bezier(0.2, 1.3, 0.4, 1) both; }
+.la-envelope { height: min(38vh, 300px); width: auto; filter: drop-shadow(0 10px 14px rgb(70 20 10 / 0.4)); }
+.la-card.is-open .la-envelope { animation: la-open 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.la-words { margin: 0; padding: 0.35em 0.9em 0.4em; border-radius: 22px; background: #fff3cf; color: #a81d18; font: 800 clamp(24px, 5.6vmin, 40px)/1.25 var(--font, 'Baloo 2', sans-serif); text-align: center; text-wrap: balance; box-shadow: 0 0 0 4px #f0b42c, 0 8px 18px rgb(70 20 10 / 0.35); }
+.la-words:empty { visibility: hidden; }
+@keyframes la-come { from { opacity: 0; scale: 0.25; translate: -50% 40%; } }
+@keyframes la-open { 0% { scale: 0.86 1.1; } 60% { scale: 1.08 0.96; } 100% { scale: 1; } }
+
+/* The scroll opens from its top. */
+.la-scroll { position: absolute; z-index: 3; left: 50%; top: calc(10px + var(--safe-top)); translate: -50% 0; pointer-events: none; }
+.la-paper { display: grid; justify-items: center; gap: 0.02em; padding: 0.3em 0.55em 0.34em; background: linear-gradient(90deg, #b81d18, #dc302a 18% 82%, #b81d18); color: #ffd84e; font: 800 clamp(28px, min(6.6vh, 10.6vw), 62px)/1.14 var(--font, 'Baloo 2', sans-serif); text-shadow: 0 2px 0 rgb(110 10 5 / 0.55); box-shadow: inset 0 0 0 5px #f0b42c, inset 0 0 0 9px #c4231d, 0 12px 22px rgb(70 20 10 / 0.4); clip-path: inset(0 -30px -40px); animation: la-unroll 0.9s cubic-bezier(0.3, 0.9, 0.4, 1) both; }
+.la-scroll::before { content: ''; position: relative; z-index: 1; display: block; height: 18px; margin: 0 -16px -4px; border-radius: 9px; background: linear-gradient(#ffe08a, #e09a1c); box-shadow: 0 3px 6px rgb(70 20 10 / 0.4); }
+.la-paper span { animation: la-word 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; animation-delay: calc(0.5s + var(--n, 0) * 0.25s); }
+.la-paper span:nth-child(2) { --n: 1; }
+.la-paper span:nth-child(3) { --n: 2; }
+.la-paper span:nth-child(4) { --n: 3; }
+@keyframes la-unroll { from { clip-path: inset(0 -30px 100%); } }
+@keyframes la-word { from { opacity: 0; scale: 0.3; } }
+
+.la-card.is-hidden, .la-scroll.is-hidden { display: none; }
+
+/* On a wide screen the words of the scroll are in one row, and the wish is beside the envelope. */
+@media (orientation: landscape) {
+  .la-paper { grid-auto-flow: column; gap: 0.32em; }
+  .la-scroll { top: calc(16px + var(--safe-top)); }
+  .la-paper { font-size: clamp(28px, 8.4vh, 68px); }
+  .la-card { top: 46%; }
+}
+@media (orientation: landscape) and (max-height: 560px) { .la-card { grid-auto-flow: column; align-items: center; width: min(76%, 560px); } .la-envelope { height: 48vh; } }
+
+/* The small camera picture has a frame with a flower on it (the place and the size are in css/snow.css). */
+@media (orientation: portrait) { .game-lan .body-stage.is-small-camera { --small: 0.17; } }
+.game-lan .body-stage.is-small-camera .body-video { box-shadow: 0 0 0 26px #ffe3a0, 0 24px 40px 20px rgb(90 50 10 / 0.4); }
+.game-lan .body-stage.is-small-camera::after { background-image: url('../pictures/world/tet-flower.webp'); width: 74px; height: 74px; right: calc(var(--gap) - 14px + var(--safe-right)); bottom: calc(var(--gap) + 100% * var(--small) + var(--safe-bottom) - 40px); }
+
+/* The map: red and gold paper comes out of the place of the street when the lion waits there. */
+.w-need.is-lan { box-shadow: inset 0 -5px 8px rgb(var(--w-shade) / 0.14), 0 0 0 5px #e0332b, 0 0 22px 8px rgb(255 220 130 / 0.9); }
+.w-need.is-lan .w-snow i { border-radius: 2px; background: #e0332b; box-shadow: 0 0 5px rgb(160 40 20 / 0.5); }
+.w-need.is-lan .w-snow i:nth-child(3n) { background: #ffcf3a; }
+
+@media (prefers-reduced-motion: reduce) { .la-card, .la-card.is-open .la-envelope, .la-paper, .la-paper span { animation: none; } }

@@ -31,7 +31,10 @@ const HOA_FROM = 14;
 const NIGHT_FROM = 1;
 const NIGHT_TO = -2;
 
-export const SEASON_GAMES = Object.freeze(['snow', 'tet', 'hoa', 'tao', 'giaothua']);
+/** The lion dances from the first day of Tết until the season ends. */
+const LAN_FROM = 0;
+
+export const SEASON_GAMES = Object.freeze(['snow', 'tet', 'hoa', 'tao', 'giaothua', 'lan']);
 
 const number = (day) => { const [y, m, d] = day.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 /** The days from one day to another day. */
@@ -52,6 +55,7 @@ export function inSeason(game, day) {
   if (game === 'tet') return left !== null && left <= BEFORE_TET;
   if (game === 'hoa') return left !== null && left <= HOA_FROM;
   if (game === 'giaothua') return left !== null && left <= NIGHT_FROM && left >= NIGHT_TO;
+  if (game === 'lan') return left !== null && left <= LAN_FROM;
   // The last lunar month has 29 or 30 days.
   if (game === 'tao') return left > 0 && left < 9 && lunarOf(day).day >= TAO_DAY;
   if (game === 'snow') return day.slice(5) >= SNOW_FROM || (left !== null && left > BEFORE_TET && tetFor(day).slice(0, 4) === day.slice(0, 4));

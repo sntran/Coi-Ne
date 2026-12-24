@@ -9,8 +9,9 @@ import { seeded } from '../logic/random.js';
 import { PLACES, LIGHTS, kindOf, placeKind, pictureOf } from '../logic/hoa.js';
 
 /** The view of each picture in the models: its width and height, and the height of its middle over the ground (tools/world/tet-street.js). */
-const VIEWS = { small: [2.0, 2.1, 0.8], large: [3.2, 3.5, 1.42], over: [5.7, 4.6, 1.95], boat: [6.2, 3.5, 1.0], child: [1.5, 1.6, 0.68], elder: [1.75, 2.05, 0.94], goat: [1.5, 1.5, 0.6], little: [1.0, 0.95, 0.36] };
-const GUEST_VIEW = { soi: 'little', be: 'child', chi: 'child', ba: 'elder', ong: 'elder', de: 'goat', decon: 'little' };
+const VIEWS = { small: [2.0, 2.1, 0.8], large: [3.2, 3.5, 1.42], over: [5.7, 4.6, 1.95], boat: [6.2, 3.5, 1.0], child: [1.5, 1.6, 0.68], elder: [1.75, 2.05, 0.94], goat: [1.5, 1.5, 0.6], little: [1.0, 0.95, 0.36],
+  lion: [4.2, 4.7, 1.85], dia: [2.4, 2.9, 1.2], drum: [2.3, 2.5, 0.95], luck: [1.5, 1.5, -0.3] };
+export const GUEST_VIEW = { soi: 'little', be: 'child', chi: 'child', ba: 'elder', ong: 'elder', de: 'goat', decon: 'little' };
 /** The camera of the pictures looks down by this angle. */
 const LOOK = Math.cos(0.36);
 /** The middle of a thing over its place. The hand takes a thing there. */
@@ -40,7 +41,7 @@ const soft = (t) => t * t * (3 - 2 * t);
 const images = new Map();
 function image(name) {
   let img = images.get(name);
-  if (!img) { img = Object.assign(new Image(), { src: worldFile(name.startsWith('tet-') ? name : `hoa-${name}`) }); images.set(name, img); }
+  if (!img) { img = Object.assign(new Image(), { src: worldFile(/^(tet|lan)-/.test(name) ? name : `hoa-${name}`) }); images.set(name, img); }
   return img;
 }
 const isReady = (img) => img.complete && img.naturalWidth > 0;
@@ -51,7 +52,7 @@ export function streetView(canvas, year) {
   const g = canvas.getContext('2d'), slow = calm(), rand = seeded(year), css = (name) => getComputedStyle(canvas).getPropertyValue(`--ho-${name}`).trim();
   let W = 0, H = 0, ratio = 1, layout = 'tall', land = null, box = null, points = {}, dock = null, way = [], colors = {}, glow = null, lamp = null, night = 0, cutAt = 0;
   let sprites = new Map(), bits = [], guests = [], guestAt = 0, turn = 0;
-  const moves = new Map(), landed = new Map();
+  const moves = new Map(), landed = new Map(), clear = new Map();
   /** Small lights in the trees, for the evening: parts of the picture. */
   const bulbs = Array.from({ length: 26 }, () => { const a = rand() * 6.28, r = Math.sqrt(rand()); return [Math.cos(a) * r, Math.sin(a) * r, rand() * 6.28, Math.floor(rand() * 4)]; });
 
@@ -230,13 +231,29 @@ export function streetView(canvas, year) {
     g.restore();
   }
 
+  // ---- The figures of a different game (js/games/lan.js) ----
+
+  /** A figure in the street: { name, view, x, y, unit } and how it moves. glow: a light at this place, with no figure. string: it hangs on a red string of this length. */
+  function drawActor(a, now) {
+    if (a.string) { g.save(); g.strokeStyle = colors.red; g.lineWidth = Math.max(1.5, a.unit * 0.035); g.beginPath(); g.moveTo(a.x, a.y - (a.up + a.string) * a.unit); g.lineTo(a.x, a.y - (a.up || 0) * a.unit); g.stroke(); g.restore(); }
+    if (a.glow) { const r = a.unit * (slow ? 1.3 : 1.3 + 0.12 * Math.sin(now / 240)), y = a.y - ((a.up || 0) + (a.middle || 0)) * a.unit; g.save(); g.globalAlpha = 0.85; g.globalCompositeOperation = 'lighter'; g.drawImage(glow, a.x - r, y - r, r * 2, r * 2); g.restore(); return; }
+    draw(a.name, a.view, a.x, a.y, a.unit, a);
+  }
+  /** The gates in front of the main figure are almost clear, so that we always see its face. */
+  function clearOf(place, y, dt) {
+    const p = points[place], covers = y !== null && p.y > y + 2 && p.y - 3.4 * p.unit < y, was = clear.get(place) ?? 1, next = clamp(was + (covers ? -1 : 1) * dt * 4, 0.24, 1);
+    clear.set(place, next);
+    return next;
+  }
+
   // ---- One frame ----
 
   /**
    * street: the saved street (js/logic/hoa.js). boat: { x, ids, wait } or null. carried: the things in the hands: { id, x, y, place }.
    * free: the kinds with glowing places. guests: the visitors. isNight: the evening. ribbon: the ribbon hangs in the first gate.
+   * actors: more figures (drawActor). main: the height on the screen of the figure that no gate covers.
    */
-  function frame({ now, dt, street, boat, carried = [], free = [], visitors = [], most = 3, isNight = false, ribbon = false, hands = [] }) {
+  function frame({ now, dt, street, boat, carried = [], free = [], visitors = [], most = 3, isNight = false, ribbon = false, hands = [], actors = [], main = null }) {
     if (!box) return;
     g.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (!land) { const img = image(`street-${layout}`); if (isReady(img)) { land = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height }); const q = land.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(img, box.x * ratio, box.y * ratio, box.w * ratio, box.h * ratio); } }
@@ -247,9 +264,10 @@ export function streetView(canvas, year) {
     for (const place of PLACES) if (free.includes(placeKind(place)) && !Object.entries(street.placed).some(([id, p]) => p === place && !held.includes(id))) drawFree(place, now, near.includes(place));
     const list = Object.entries(street.placed).filter(([id]) => !held.includes(id)).map(([id, place], n) => {
       const p = points[place], m = moved(place, now), f = fallen(place, now), over = placeKind(place) === 'over';
-      return { y: p.y, draw: () => draw(pictureOf(id, year), kindOf(id), p.x, p.y, p.unit, { turn: (over ? 0 : windOf(n, now)) + (m.turn || 0) * (over ? 0.12 : 1), up: (f.up || 0) + (m.up || 0) * (over ? 0 : 0.5), sx: f.sx || 1, sy: (f.sy || 1) * (over ? 1 + ((m.sy || 1) - 1) * 0.6 : m.sy || 1) }) };
+      return { y: p.y, draw: () => draw(pictureOf(id, year), kindOf(id), p.x, p.y, p.unit, { alpha: over ? clearOf(place, main, dt) : 1, turn: (over ? 0 : windOf(n, now)) + (m.turn || 0) * (over ? 0.12 : 1), up: (f.up || 0) + (m.up || 0) * (over ? 0 : 0.5), sx: f.sx || 1, sy: (f.sy || 1) * (over ? 1 + ((m.sy || 1) - 1) * 0.6 : m.sy || 1) }) };
     });
     for (const v of guests) list.push({ y: v.y, draw: () => drawGuest(v, now) });
+    for (const a of actors) list.push({ y: a.y + (a.front || 0), draw: () => drawActor(a, now) });
     if (ribbon || cutAt) list.push({ y: points['over-0'].y + 1, draw: () => drawRibbon(now) });
     // In a hand near a free place, the thing also shows at that place.
     for (const c of carried) if (c.place) list.push({ y: points[c.place].y, draw: () => draw(pictureOf(c.id, year), kindOf(c.id), points[c.place].x, points[c.place].y, points[c.place].unit, { alpha: 0.5 }) });
@@ -275,6 +293,9 @@ export function streetView(canvas, year) {
     size, frame, burst, deck, ribbonAt,
     get points() { return points; },
     get dock() { return dock; },
+    /** The middle of the street, from the far end to the landing. */
+    get way() { return way; },
+    wayAt: (t, side = 0) => { const p = along(t); return { x: p.x + side * p.unit, y: p.y, unit: p.unit }; },
     get layout() { return layout; },
     get isNight() { return night > 0.5; },
     dance, land: (place, at) => landed.set(place, at),

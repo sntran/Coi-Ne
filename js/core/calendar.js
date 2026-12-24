@@ -21,11 +21,11 @@ import { addDays, inSeason, nextSpecial, onPages, runTo, specialOn, weekday } fr
 import { lunarOf, animalOf } from '../logic/lunar.js';
 
 /** The season games that show as a picture on their days. The newest game is the last one here, and its picture is the highest one. */
-const IN_BUBBLES = ['hoa', 'tao', 'giaothua'];
+const IN_BUBBLES = ['hoa', 'tao', 'giaothua', 'lan'];
 /** The number of pictures that have room beside the tree. */
 const BUBBLES = 2;
 /** The picture of a special day. */
-const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), hoa: gamePicture('hoa'), tao: gamePicture('tao'), giaothua: gamePicture('giaothua'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
+const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), hoa: gamePicture('hoa'), tao: gamePicture('tao'), giaothua: gamePicture('giaothua'), lan: gamePicture('lan'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
 /** A page turns when the finger goes this far (pixels). */
 const TURN = 42;
 /** Sỏi says the day when no page turns for this time. */
