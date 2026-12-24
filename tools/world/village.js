@@ -63,7 +63,11 @@ function weed(b, n) {
   for (let k = 0; k < 34; k++) { const a = rr(0, 6.28), r = 0.34 * Math.sqrt(rnd()); b.cone(0.045, rr(0.5, 0.95), pickOf(['#a9b45a', '#93a94c', '#b9b765', '#8a9f47']), [x + Math.cos(a) * r, 0.62, z + Math.sin(a) * r * 0.7], { seg: 5, r: [Math.sin(a) * r * 1.9, 0, -Math.cos(a) * r * 1.9] }); }
 }
 
-export function makeVillage({ wide = false } = {}) {
+/**
+ * people: the functions that draw the people and the animals. The pictures of Tết give other ones.
+ * sign: false takes away the sign and the bush in front of the house, to make a place for the family.
+ */
+export function makeVillage({ wide = false, people = K, sign = true } = {}) {
   const W = (u, v) => (wide ? [u - 28, v * 1.02] : [v, 24 - u]);
   const g = height;
   let B;
@@ -109,12 +113,12 @@ export function makeVillage({ wide = false } = {}) {
   group('weeds', () => atGarden(() => WEEDS.forEach((_, n) => weed(B, n))));
   group('yard', () => {
     put(3.4, -6.6, () => { H.jar(B, 0, 0, 0, 0.95); H.jar(B, 0.95, 0, 0.35, 0.72, '#8a4f36'); });
-    put(3.5, 1.4, () => H.sign(B, 0, 0, 0, 0.1, 0.9));
+    if (sign) put(3.5, 1.4, () => H.sign(B, 0, 0, 0, 0.1, 0.9));
     for (const [u, v, s, f] of [[9.6, 8.9, 1.35, true], [8.6, 10.2, 1.1], [11.0, 10.1, 1.2]]) N.banana(B, ...spot(wide ? u + 2.4 : u, wide ? v + 1.4 : v), s, f);
     N.palm(B, ...spot(10.6, -8.2), 6.4, 0.7, wide ? 2.6 : 2.4); N.palm(B, ...spot(2.6, -9.6), 5.6, 0.8, 0.3); N.tree(B, ...spot(12.0, -7.6), 1.25, { fruit: '#f2a93b', high: '#93bd4e' });
-    for (const [u, v, s, f] of [[3.6, -4.4, 0.8, '#f0557a'], [3.9, -1.0, 0.7, '#ffcf4a'], [1.4, 4.2, 0.9, '#fff1d6'], [1.0, -3.4, 1.0, '#f0557a']]) N.bush(B, ...spot(u, v), s, f);
-    put(2.4, 3.1, () => { K.hen(B, 0, 0, 0, -0.9, 1.1); K.hen(B, 0.75, 0, 0.45, 0.6, 0.5, '#f3cf5a'); K.hen(B, 1.1, 0, 0.1, 1.4, 0.5, '#f3cf5a'); });
-    put(3.1, -2.6, () => K.cat(B, 0, 0, 0, 0.4, 1.1));
+    for (const [u, v, s, f] of [[3.6, -4.4, 0.8, '#f0557a'], [3.9, -1.0, 0.7, '#ffcf4a'], ...(sign ? [[1.4, 4.2, 0.9, '#fff1d6']] : []), [1.0, -3.4, 1.0, '#f0557a']]) N.bush(B, ...spot(u, v), s, f);
+    put(2.4, 3.1, () => { people.hen(B, 0, 0, 0, -0.9, 1.1); people.hen(B, 0.75, 0, 0.45, 0.6, 0.5, '#f3cf5a'); people.hen(B, 1.1, 0, 0.1, 1.4, 0.5, '#f3cf5a'); });
+    put(3.1, -2.6, () => people.cat(B, 0, 0, 0, 0.4, 1.1));
   }, 21);
 
   // The communal house, and its yard of bricks with the children of the village.
@@ -124,7 +128,7 @@ export function makeVillage({ wide = false } = {}) {
     N.tree(B, ...spot(14.6, -10.6), 1.3, { fruit: '#f2a93b' });
   }, 31);
   group('children', () => put(14.9, -3.0, () => {
-    [['#4f9d86', 'tails'], ['#e2574a', 'tuft'], ['#8a68b8', 'bob'], ['#3f8fc0', 'short'], ['#f0a53c', 'bun']].forEach(([top, style], k) => { const a = -0.55 + k * 0.42; K.kid(B, Math.sin(a) * 2.5 - 0.2, 0.08, Math.cos(a) * 1.9 - 1.35, a + RIGHT, { top, style, arms: [0.4, 0.4], front: [1.1, 1.1], walk: k % 2 ? 0.16 : -0.16, dress: k === 0 || k === 4, low: k % 2 ? '#6b4a3a' : '#3b4a5a', mood: k % 2 ? 'smile' : 'open' }); });
+    [['#4f9d86', 'tails'], ['#e2574a', 'tuft'], ['#8a68b8', 'bob'], ['#3f8fc0', 'short'], ['#f0a53c', 'bun']].forEach(([top, style], k) => { const a = -0.55 + k * 0.42; people.kid(B, Math.sin(a) * 2.5 - 0.2, 0.08, Math.cos(a) * 1.9 - 1.35, a + RIGHT, { top, style, arms: [0.4, 0.4], front: [1.1, 1.1], walk: k % 2 ? 0.16 : -0.16, dress: k === 0 || k === 4, low: k % 2 ? '#6b4a3a' : '#3b4a5a', mood: k % 2 ? 'smile' : 'open' }); });
   }, 0.1), 32);
   group('banyan', () => {
     N.banyan(B, ...spot(19.4, wide ? 6.7 : 7.4), 0.98);
@@ -132,8 +136,8 @@ export function makeVillage({ wide = false } = {}) {
       B.cyl(0.5, 0.42, 0.42, '#b8b0a0', [0, 0.21, 0], { seg: 20 }); B.box(0.86, 0.07, 0.86, '#d9b479', [0, 0.46, 0], { round: 0.02 });
       for (let i = 0; i < 5; i++) { B.box(0.8, 0.012, 0.012, '#6b4a33', [0, 0.5, -0.34 + i * 0.17]); B.box(0.012, 0.012, 0.8, '#6b4a33', [-0.34 + i * 0.17, 0.5, 0]); }
       for (const [i, j, c] of [[1, 1, '#222'], [2, 1, '#fff'], [2, 2, '#222'], [3, 2, '#fff'], [1, 3, '#222']]) B.ball(0.065, c, [-0.34 + i * 0.17, 0.52, -0.34 + j * 0.17], { s: [1, 0.5, 1], seg: 12, rows: 8 });
-      K.grandpa(B, 1.0, 0, -0.25, -1.1, 1.1); B.cyl(0.24, 0.2, 0.36, '#a87f4e', [-0.95, 0.18, 0.2], { seg: 12 });
-      K.kid(B, -0.95, 0.02, 0.1, 1.2, { top: '#e88aa5', low: '#5a6a4a', hair: '#3a2a22', style: 'long', front: [0.9, 0.5] });
+      people.grandpa(B, 1.0, 0, -0.25, -1.1, 1.1); B.cyl(0.24, 0.2, 0.36, '#a87f4e', [-0.95, 0.18, 0.2], { seg: 12 });
+      people.kid(B, -0.95, 0.02, 0.1, 1.2, { top: '#e88aa5', low: '#5a6a4a', hair: '#3a2a22', style: 'long', front: [0.9, 0.5] });
     });
   }, 33);
 
@@ -146,15 +150,15 @@ export function makeVillage({ wide = false } = {}) {
     const wy = -0.36, boat = (u, v, ry, load, o) => { const [x, z] = W(u, v); H.boat(B, x, wy, z, ry + across, load, o); };
     boat(30.4, -6.6, 0.1, [['#f2b53a', '#e9a02f'], 0.13, true], { s: 1.05 }); boat(29.3, -2.7, -0.18, [['#e2452f', '#d63a2a', '#f07a3c'], 0.115, false], { s: 0.92, hull: '#76503a' }); boat(28.9, -9.7, 0.2, [['#4f9a4f', '#3f8a45'], 0.17, false], { s: 1.0 }); boat(30.6, 7.0, -0.12, null, { s: 1.0, pole: false, roof: true });
     const p = W(30.4, -7.75), q = W(29.3, -1.75), d = W(27.4, 5.2), e = W(27.0, 6.1);
-    K.kid(B, p[0], wy + 0.05, p[1], wide ? 1.2 : 0.7, { hat: 'non', top: '#8a68b8', low: '#2f3640', s: 1.1, arms: [0.8, 0.4], front: [0.5, 0.7] }); K.kid(B, q[0], wy + 0.05, q[1], wide ? 0.9 : -0.5, { hat: 'non', top: '#d65a78', low: '#2f3640', arms: [0.4, 1.0], front: [0.6, 0.5] });
-    K.duck(B, d[0], wy, d[1], 0.9); K.duck(B, e[0], wy, e[1], 1.2, 0.8);
+    people.kid(B, p[0], wy + 0.05, p[1], wide ? 1.2 : 0.7, { hat: 'non', top: '#8a68b8', low: '#2f3640', s: 1.1, arms: [0.8, 0.4], front: [0.5, 0.7] }); people.kid(B, q[0], wy + 0.05, q[1], wide ? 0.9 : -0.5, { hat: 'non', top: '#d65a78', low: '#2f3640', arms: [0.4, 1.0], front: [0.6, 0.5] });
+    people.duck(B, d[0], wy, d[1], 0.9); people.duck(B, e[0], wy, e[1], 1.2, 0.8);
   }, 41);
   group('pier', () => put(24.9, 8.4, () => { for (let k = 0; k < 7; k++) B.box(wide ? 0.34 : 1.3, 0.09, wide ? 1.3 : 0.34, pickOf(['#b5835a', '#a8744a']), [wide ? k * 0.38 : 0, 0.12, wide ? 0 : -k * 0.38], { round: 0.02 }); for (const s of [-1, 1]) B.cyl(0.08, 0.09, 1.4, '#7a4d31', [wide ? 2.2 : s * 0.55, -0.3, wide ? s * 0.55 : -2.2], { seg: 8 }); }), 42);
 
   // Beyond the canal: the school, the workshop, the road, the house on stilts, and the fields.
   group('school', () => {
     put(38.6, -5.0, () => H.school(B), 0.15, 0.86); put(35.2, -0.7, () => H.flag(B, 0, 0, 0, 4.6)); put(35.0, -7.9, () => H.drum(B, 0, 0, 0, 1.0));
-    put(35.0, -4.6, () => { K.kid(B, -0.6, 0, 0, 0.2, { top: '#ffffff', low: '#3f6fae', style: 'short', arms: [0.4, 2.4], walk: 0.12 }); K.kid(B, 0.7, 0, 0.3, -0.4, { top: '#ffffff', low: '#3f6fae', style: 'tails', arms: [0.5, 0.5], walk: -0.12, mood: 'open' }); });
+    put(35.0, -4.6, () => { people.kid(B, -0.6, 0, 0, 0.2, { top: '#ffffff', low: '#3f6fae', style: 'short', arms: [0.4, 2.4], walk: 0.12 }); people.kid(B, 0.7, 0, 0.3, -0.4, { top: '#ffffff', low: '#3f6fae', style: 'tails', arms: [0.5, 0.5], walk: -0.12, mood: 'open' }); });
   }, 51);
   group('workshop', () => {
     put(37.6, 6.4, () => H.workshop(B), -0.18, 0.95); put(34.9, 7.8, () => H.statue(B, 0, 0, 0, 1.15), -0.2);
@@ -173,12 +177,12 @@ export function makeVillage({ wide = false } = {}) {
       for (let a = 0; a < 9; a++) for (let b = 0; b < 17; b++) { const [x, z] = W(u0 + 0.18 + a * 0.31 + rr(-0.03, 0.03), v0 + 0.15 + b * 0.245 + rr(-0.03, 0.03)); for (let k = 0; k < 3; k++) B.cone(0.055, rr(0.36, 0.52), pickOf(col), [x + rr(-0.05, 0.05), y + 0.22, z + rr(-0.05, 0.05)], { seg: 4, r: [rr(-0.3, 0.3), 0, rr(-0.3, 0.3)], open: true }); }
       for (const [du, dv, l, wideOne] of [[-0.12, 2.1, 4.6, 1], [1.4, -0.12, 3.1, 0]]) { const [x, z] = W(u0 + du, v0 + dv); const alongX = wide ? !wideOne : wideOne; B.box(alongX ? l : 0.3, 0.3, alongX ? 0.3 : l, '#a9bd62', [x, height(u0, v0) + 0.06, z], { round: 0.12 }); }
     }
-    const [x, z] = W(46.2, -2.2); K.kid(B, x, g(46.2, -2.2), z, 2.6, { top: '#4f9d86', low: '#6b4a3a', arms: [0.3, 2.6], style: 'short' });
-    put(45.9, -8.4, () => { K.buffalo(B, 0, 0, 0, 1.15, 1.1); K.kid(B, 0.05, 0.9, 0, 1.15, { hat: 'non', top: '#7a5a3a', low: '#3b2f28', s: 0.95 }); });
+    const [x, z] = W(46.2, -2.2); people.kid(B, x, g(46.2, -2.2), z, 2.6, { top: '#4f9d86', low: '#6b4a3a', arms: [0.3, 2.6], style: 'short' });
+    put(45.9, -8.4, () => { people.buffalo(B, 0, 0, 0, 1.15, 1.1); if (!people.rider) people.kid(B, 0.05, 0.9, 0, 1.15, { hat: 'non', top: '#7a5a3a', low: '#3b2f28', s: 0.95 }); });
   }, 55);
   group('kites', () => {
     const y = 8.4, [x, z] = W(51, -5.2), h = W(46.2, -2.2), [x3, z3] = W(56, -9.6);
-    K.kite(B, x, y, z, 0.2, 1.7, '#e2503c', '#ffd24a'); B.tube([[h[0] + 0.3, 1.9, h[1]], [(x + h[0]) / 2 + 0.3, 4.4, (z + h[1]) / 2], [x, y - 0.4, z]], 0.018, '#fff7e0', { n: 14, seg: 4 }); K.kite(B, x3, y + 1.6, z3, -0.2, 1.3, '#3f8fc0', '#fff3d6');
+    people.kite(B, x, y, z, 0.2, 1.7, '#e2503c', '#ffd24a'); B.tube([[h[0] + 0.3, 1.9, h[1]], [(x + h[0]) / 2 + 0.3, 4.4, (z + h[1]) / 2], [x, y - 0.4, z]], 0.018, '#fff7e0', { n: 14, seg: 4 }); people.kite(B, x3, y + 1.6, z3, -0.2, 1.3, '#3f8fc0', '#fff3d6');
   }, 56);
 
   // The plants around the village.
@@ -214,4 +218,4 @@ export function makeVillage({ wide = false } = {}) {
 
   return { make, W, spot };
 }
-export { V };
+export { V, path, shore };

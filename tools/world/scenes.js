@@ -1,15 +1,16 @@
 // The scenes of the village pictures: which models, which camera, and which light.
 
 import * as T from 'three';
-import { Build, V, C, reseed } from './lib.js';
-import { draw, paint, shine, withShadow, boxOf, cutBox, sheetOf, webp, smallPng } from './draw.js';
+import { Build, V, C, reseed, mix, clamp } from './lib.js';
+import { draw, paint, rich, shine, withShadow, boxOf, cutBox, sheetOf, webp, smallPng } from './draw.js';
 import * as K from './people.js';
 import * as S from './soi.js';
 import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './village.js';
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, TURN } from './icons.js';
-import { TET_THINGS, tetGroups, TET_SHOTS } from './tet-village.js';
+import { TET_THINGS, tetGroups, TET_SHOTS, SIZES } from './tet-village.js';
+import { villagers, setFine, scaleOf } from './figures.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -289,21 +290,28 @@ export const scenes = {
   },
 
   /**
-   * The village at Tết. 'map' (tall or wide), 'street' (the flower street, with the lion), or 'night' (the last evening of the year).
+   * The village at Tết. 'map' (tall or wide), 'street' (the flower street, with the lion), 'night' (the last evening of the year), or
+   * 'sizes' (all the figures side by side).
    * Or the names of things (with commas between them).
    */
   async tet(what, layout = 'tall') {
+    if (what === 'sizes') {
+      const [width, height] = sized([1600, 700]), floor = mesh((b) => b.sheet(2, 60, (t, q) => { const a = clamp((q - 0.55) / 0.25), r = 3; return [(t - 0.5) * 70, q < 0.55 ? 0 : q > 0.8 ? r + (q - 0.8) * 60 : r - Math.cos(a * 1.5708) * r, q < 0.55 ? mix(8, -5, q / 0.55) : -5 - Math.sin(a * 1.5708) * r]; }, () => C('#dcd8c4'))); setFine(0.75);
+      const row = SIZES.map(([id, x, ry, fn]) => model((b) => b.at(x, 0, 0, ry, scaleOf(id), () => fn(b))).mesh(rich()));
+      return { pictures: [['tet-sizes', draw({ cam: lens({ at: [0.75, 1.32, 0], high: 5.2, aspect: width / height, up: 0.1 }), width, height, frames: quality.frames * 2, light: { ...SMALL, reach: 9, size: 4096, center: [0.75, 0.6, 0] }, exposure: 0.92, show: [floor, ...row], back: '#dcd8c4' }), 0.9]] };
+    }
     const shot = TET_SHOTS[what];
     if (!shot) {
-      const size = Math.round(420 * quality.scale);
-      return { pictures: what.split(',').map((id) => { const [fn, high, y, around = 0.3] = TET_THINGS[id]; return [`tet-${id}`, thing(mesh(fn), { width: size, height: size, cam: lens({ at: [0, y, 0], high, aspect: 1, up: 0.32, around }), light: { ...SMALL, reach: high * 1.4, center: [0, y, 0] }, shadow: 0.55 })]; }) };
+      const size = Number(layout) || Math.round(420 * quality.scale);
+      return { pictures: what.split(',').map((id) => { const [fn, high, y, around = 0.3] = TET_THINGS[id]; return [`tet-${id}`, thing(model(fn).mesh(rich()), { width: size, height: size, frames: quality.frames + 8, cam: lens({ at: [0, y, 0], high, aspect: 1, up: 0.32, around }), light: { ...SMALL, reach: high * 1.4, center: [0, y, 0] }, shadow: 0.55 })]; }) };
     }
     const wide = layout === 'wide', map = what === 'map', [width, height] = sized((map ? LAYOUTS : VIEWS)[layout]);
-    const village = makeVillage({ wide: map && wide });
+    const people = villagers(K); if (!map) people.grandpa = () => {}; // Here the grandfather is with the family, and not under the banyan.
+    const village = makeVillage({ wide: map && wide, people, sign: what !== 'night' }); village.night = what === 'night';
     Object.assign(village.make, tetGroups(village));
-    const lamps = village.lamps[what] || [], ready = groupsOf(village), night = what === 'night';
+    const lamps = village.lamps[what] || [], night = what === 'night';
     // A group with the name of a light gives light. In a day picture it only has its color.
-    const get = (names) => names.map((n) => { if (!n.startsWith('light')) return ready([n])[0]; const m = village.make[n]().mesh(night ? shine({ lightSky: 1.5, lightFire: 0.82 }[n] || 1.05) : paint()); m.castShadow = !night; return m; });
+    const get = (names) => names.map((n) => { setFine(n.startsWith('figure') ? shot.fine : shot.fine * 0.7); if (!n.startsWith('light')) { const g = village.make[n](); return g.mesh(g.g ? rich() : paint()); } const m = village.make[n]().mesh(night ? shine({ lightSky: 1.6, lightFire: 0.95 }[n] || 1.05) : rich()); m.castShadow = !night; return m; });
     let cam, light = { ...DAY };
     if (map) {
       cam = wide ? lens({ at: [-0.9, 1.2, 0.6], high: 42, aspect: width / height, up: 0.56, fov: 20 }) : lens({ at: [0, 1.6, -4.0], high: 43, aspect: width / height, up: 0.6, fov: 20 });
@@ -314,7 +322,7 @@ export const scenes = {
       Object.assign(light, night ? EVENING : {}, { center: [cx, 0, cz - 4], reach: shot.reach || 20 });
     }
     const far = cam.position.distanceTo(V(...light.center)), color = night ? '#27306b' : '#dbeceb';
-    const picture = draw({ cam, width, height, frames: quality.frames, light, exposure: night ? 1.12 : 0.98, glow: night ? 1.1 : 0, glowPoints: 480, fog: [color, far + (night ? 14 : 15), far + (night ? 95 : 62)], back: color, lamps, show: get(shot.show([...LAND, ...GOOD])) });
+    const picture = draw({ cam, width, height, frames: quality.frames * (window.quality ? 1 : 2), light, night, focus: shot.open ? { at: village.spot(...shot.sharp), open: shot.open } : null, exposure: night ? 1.12 : 0.98, glow: night ? 1.1 : 0, glowPoints: 480, fog: [color, far + (night ? 14 : 15), far + (night ? 95 : 62)], back: color, lamps, show: get([...shot.show([...LAND, ...GOOD]), ...village.casts[what]]) });
     return { pictures: [[`tet-${what}-${layout}`, picture, 0.88]] };
   },
 
