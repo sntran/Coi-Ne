@@ -157,7 +157,7 @@ export function makeVillage({ wide = false, people = K, sign = true } = {}) {
 
   // Beyond the canal: the school, the workshop, the road, the house on stilts, and the fields.
   group('school', () => {
-    put(38.6, -5.0, () => H.school(B), 0.15, 0.86); put(35.2, -0.7, () => H.flag(B, 0, 0, 0, 4.6)); put(35.0, -7.9, () => H.drum(B, 0, 0, 0, 1.0));
+    put(38.6, -5.0, () => H.school(B), 0.15, 0.86); put(35.0, -7.9, () => H.drum(B, 0, 0, 0, 1.0));
     put(35.0, -4.6, () => { people.kid(B, -0.6, 0, 0, 0.2, { top: '#ffffff', low: '#3f6fae', style: 'short', arms: [0.4, 2.4], walk: 0.12 }); people.kid(B, 0.7, 0, 0.3, -0.4, { top: '#ffffff', low: '#3f6fae', style: 'tails', arms: [0.5, 0.5], walk: -0.12, mood: 'open' }); });
   }, 51);
   group('workshop', () => {
