@@ -525,6 +525,29 @@ const PLAYS = {
     return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
   },
   // Cây mai Tết with no camera: pull the last two leaves, water the tree, and hang the gift, each with A.
+  async tao(page, c) {
+    await start(page, c, '#/play/tao');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    await page.waitForFunction(() => document.querySelector('.ta-scene.is-on')?.dataset.phase === 'river', null, { timeout: 20000 });
+    await quiet(page);
+    const phase = () => page.evaluate(() => document.querySelector('.ta-scene').dataset.phase);
+    if (!(await c.goTo('.ta-target'))) return 'the finger cannot go to the carp';
+    // The finger goes to the carp, to each lantern, and to the gate, and A is the tap.
+    for (const end = Date.now() + 60000; Date.now() < end && (await phase()) !== 'stars';) {
+      if (await page.locator('.ta-target:not(.is-hidden)').count()) { await c.goTo('.ta-target'); await c.press(A); }
+      await c.wait(300);
+    }
+    if ((await phase()) !== 'stars') return `the flight stays at: ${await phase()}`;
+    const end = await page.waitForFunction(() => document.querySelector('.ta-again:not(.is-hidden)'), null, { timeout: 60000 }).then(() => true, () => false);
+    if (!end) return 'the flight does not end in the hall';
+    await quiet(page);
+    if (!(await c.goTo('.ta-again'))) return 'the finger cannot go to the button for a new flight';
+    await c.press(A);
+    await c.wait(500);
+    return (await phase()) === 'river' ? undefined : 'no new flight starts';
+  },
   async tet(page, c) {
     await start(page, c, '#/play/tet');
     await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });

@@ -706,6 +706,49 @@ async function kiteRound(page, look, who, { wrongFirst = false } = {}) {
 }
 
 /**
+ * One flight of Ông Táo về trời: the arms go up, the arms steer the carps to the lanterns, the arms go up again at the gate, and
+ * then the arms steer the dragons to the stars. The players in `who` fly. The end is the laugh of Ngọc Hoàng.
+ */
+async function flight(page, look, who, size) {
+  const phase = () => page.evaluate(() => document.querySelector('.ta-scene').dataset.phase), is = (name, timeout) => until(page, (n) => document.querySelector('.ta-scene').dataset.phase === n, name, timeout);
+  const up = () => setLook(page, who.reduce((l, i) => arms(l, i, [0.35, 1.7], [0.35, 1.7]), look)), one = (v) => Math.min(1, Math.max(-1, v)), seen = [];
+  if (!(await until(page, () => document.querySelector('.ta-scene.is-on')?.dataset.mode === 'camera', null, 12000))) return { ok: false, info: 'the flight does not start' };
+  await page.waitForTimeout(500);
+  await shot(page, `tao-river-${size}`);
+  await up();
+  if (!(await is('sky', 6000))) return { ok: false, info: 'the carps do not jump' };
+  const steer = async (from) => {
+    const st = await page.evaluate(() => { const n = document.querySelector('.ta-target'); return { W: innerWidth, H: innerHeight, carps: n.carps, fly: n.fly, to: n.classList.contains('is-hidden') ? null : n.at }; });
+    seen.push(st.carps.length);
+    await setLook(page, who.reduce((l, i, k) => {
+      const carp = st.carps[k];
+      // Each child goes to an own lantern.
+      const to = st.fly[k % Math.max(1, st.fly.length)] || st.to;
+      if (!carp || !to) return arms(l, i, [1.7, 0], [1.7, 0]);
+      const x = one((to.x - carp.x) / (st.W * 0.14)), y = one((carp.y - to.y) / (st.H * 0.16));
+      return arms(l, i, [1.7, y * 1.1 + x * 0.75], [1.7, y * 1.1 - x * 0.75]);
+    }, look));
+    await page.waitForTimeout(100);
+    return (await phase()) === from;
+  };
+  const fly = async (from, ms, name) => { let on = true; for (const end = Date.now() + ms, half = Date.now() + 4500; on && Date.now() < end;) { on = await steer(from); if (name && Date.now() > half) { await shot(page, name); name = null; } } return !on; };
+  if (!(await fly('sky', 60000, `tao-sky-${size}`))) return { ok: false, info: `the lanterns stay in the sky: ${await page.evaluate(() => document.querySelector('.ta-scene').dataset.done)}` };
+  await page.waitForTimeout(2500);
+  await up();
+  if (!(await is('stars', 9000))) return { ok: false, info: 'the carps do not go through the gate' };
+  if (!(await fly('stars', 60000, `tao-stars-${size}`))) return { ok: false, info: 'the way of stars does not end' };
+  const end = await until(page, () => document.querySelector('.ta-again:not(.is-hidden)'), null, 40000);
+  await shot(page, `tao-end-${size}`);
+  const data = await page.evaluate(() => JSON.parse(localStorage.getItem('coine.tao') || '{}')[2027]);
+  return { ok: end && data?.flights === 1 && data.told.length === 5 && Math.max(...seen) === who.length, info: `end=${end} told=${data?.told} carps=${Math.max(...seen)}` };
+}
+const taoPage = async (size, look, camera = 'fake') => {
+  const p = await bodyPage(size, { game: 'tao', camera, day: '2027-01-31' });
+  if (camera === 'fake') await setLook(p.page, look);
+  return p;
+};
+
+/**
  * One round of Đá cầu: the player nearest to the place where the shuttlecock comes down steps there
  * and hits it with the part that Sỏi says. With wrongFirst, first with a wrong part. With missFirst,
  * the players first let it fall on the ground.
@@ -1050,6 +1093,35 @@ function tetHands(page, look) {
 const leafAt = (page, nth = 0) => middle(page, `.tt-place[data-key^="spot-"] >> nth=${nth}`);
 
 const CHECKS = {
+  // Ông Táo về trời: a flight from the river to the hall.
+  tao: [
+    async (size) => {
+      const { ctx, page, errors } = await taoPage(size, POSES.one), started = await pastSetup(page), r = await flight(page, POSES.one, [0], size), stars = await score(page, 'tao');
+      await ctx.close();
+      return { ok: started && r.ok && !errors.length, info: `${r.info} score=${stars} ${errors.join(' | ')}` };
+    },
+    // No camera: a tap on the carp, on each lantern, and on the gate.
+    async (size) => {
+      const { ctx, page, errors } = await taoPage(size, null, 'none');
+      await page.locator('.body-touch').first().click({ force: true });
+      await until(page, () => document.querySelector('.ta-scene.is-on')?.dataset.phase === 'river');
+      const at = () => page.evaluate(() => { const n = document.querySelector('.ta-target:not(.is-hidden)'); return n && { ...n.at, phase: document.querySelector('.ta-scene').dataset.phase }; });
+      for (const end = Date.now() + 70000; Date.now() < end;) { const p = await at(); if (p?.phase === 'stars') break; if (p) await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(400); }
+      const dragon = await until(page, () => document.querySelector('.ta-scene').dataset.phase === 'stars', null, 6000), hall = await until(page, () => document.querySelector('.ta-scene').dataset.phase === 'palace', null, 45000);
+      const again = await until(page, () => document.querySelector('.ta-again:not(.is-hidden)'), null, 40000);
+      await page.waitForTimeout(500);
+      await page.locator('.ta-again').click({ force: true });
+      const river = await until(page, () => document.querySelector('.ta-scene').dataset.phase === 'river', null, 4000);
+      await ctx.close();
+      return { ok: dragon && hall && again && river && !errors.length, info: `touch: dragon=${dragon} hall=${hall} again=${again} river=${river} ${errors.join(' | ')}` };
+    },
+  ],
+  // Two children: two carps, and then two dragons.
+  async taos(size) {
+    const { ctx, page, errors } = await taoPage(size, POSES.two), started = await pastSetup(page), r = await flight(page, POSES.two, [0, 1], `two-${size}`);
+    await ctx.close();
+    return { ok: started && r.ok && !errors.length, info: `${r.info} ${errors.join(' | ')}` };
+  },
   // Cây mai Tết: pull the last leaves with a hand, water the tree, and hang the gift. A child who starts one day late gets two gifts.
   tet: [
     async (size) => {
