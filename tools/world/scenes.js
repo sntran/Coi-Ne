@@ -9,7 +9,7 @@ import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './villa
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, TURN } from './icons.js';
-import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall } from './snow.js';
+import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
 import { PLAYER_COLORS } from '../../js/logic/body.js';
@@ -287,7 +287,7 @@ export const scenes = {
     return { pictures, data };
   },
 
-  /** The snow island. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */
+  /** The snow island. 'globe-frame': the magic globe with an empty glass, and the snowflakes in it. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */
   async snow(names = 'land') {
     const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [84, 74, 140];
     if (names === 'land') {
@@ -308,6 +308,11 @@ export const scenes = {
         ['snow-glow-light', glowLight(Math.round(160 * quality.scale)), 0.7],
       ] };
     }
+    if (names === 'globe-frame') {
+      // The app needs the place of the glass in this picture: GLASS in js/core/globe.js.
+      const size = Math.round(900 * quality.scale), cam = lens({ at: [0, 1, 0], high: 2.28, aspect: 1, up: 0.1, around: 0 });
+      return { pictures: [['snow-globe-frame', draw({ cam, width: size, height: size, frames: quality.frames, light: { ...SMALL, reach: 2 }, show: [mesh(openGlobe)] }), 0.82], ['snow-flakes', snowFlakes(512), 0.7]] };
+    }
     const pictures = [];
     for (const id of names === 'all' ? SNOW_THINGS : names.split(',')) {
       const big = PICTURES[id], cam = view(big || PICTURES.thing), size = Math.round((big ? Math.min(id === 'cabin' ? 900 : 700, big[0] * 146) : 340) * quality.scale), still = THINGS[id]?.kind === 'block' || Boolean(RIM[id]);
@@ -326,6 +331,20 @@ export const scenes = {
 const SNOW_LIGHT = { sun: [-0.3, 1.25, 1.1], sunColor: '#ffc9c4', sunPower: 2.75, sky: '#d3c3ff', ground: '#cfa6e6', skyPower: 1.95, fill: 1.5, center: [0, 0.6, 0], reach: 2.8, soft: 0.16, size: 1024 };
 /** The blue light of the place of the presents. */
 const BLUE_LIGHT = { ...SNOW_LIGHT, sunColor: '#dff0ff', sky: '#b9d4ff', ground: '#7f95e6' };
+/** Snowflakes on a square with no background. Two squares, one over the other, make snow without an end. */
+function snowFlakes(size) {
+  const data = new Uint8ClampedArray(size * size * 4).fill(255);
+  for (let i = 3; i < data.length; i += 4) data[i] = 0;
+  // Each flake has its own part of the tile, and it does not touch the edge.
+  for (let row = 0; row < 6; row++) for (let col = 0; col < 6; col++) {
+    const at = (q) => 0.5 + 0.34 * Math.sin((row * 6 + col) * q), cx = ((col + at(12.9)) * size) / 6, cy = ((row + at(7.7)) * size) / 6, r = (0.011 + 0.006 * at(4.3)) * size;
+    for (let y = Math.floor(cy - r); y <= cy + r; y++) for (let x = Math.floor(cx - r); x <= cx + r; x++) {
+      const k = Math.min(1, Math.max(0, 1 - Math.hypot(x - cx, y - cy) / r) * 2.2);
+      data[(y * size + x) * 4 + 3] = Math.max(data[(y * size + x) * 4 + 3], 255 * k);
+    }
+  }
+  return { width: size, height: size, data };
+}
 /** Warm light around a lamp: strong in the middle, and nothing at the edge. */
 function glowLight(size) {
   const data = new Uint8ClampedArray(size * size * 4);

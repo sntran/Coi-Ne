@@ -415,16 +415,36 @@ export function snowThing(b, id, turn, state) {
 /** A snowball, for the button and for the throw. */
 export const snowBall = (b) => b.ball(1, (x, y, z) => C('#fafdff').lerp(C(SHADE), smooth(0.45, 0.75, fbm(x * 4 + 8, y * 4 + z * 3 + 8)) * 0.7), [0, 0, 0], { seg: 60, rows: 44, vary: 0 });
 
+/** The foot of a snow globe: dark wood with a gold ring. */
+function globeFoot(b) {
+  b.lathe([[0.02, 0], [0.74, 0], [0.78, 0.12], [0.62, 0.36], [0.02, 0.36]], '#a8683f', [0, 0, 0], { seg: 60, vary: 0 }); b.ring(0.7, 0.05, GOLD, [0, 0.24, 0], { r: [FLAT, 0, 0], seg: 60, vary: 0 });
+}
+/** The edge of the glass, with two lines of light. */
+function globeGlass(b, thick = 0.028) {
+  b.ring(0.87, thick, '#e6f5fc', [0, 0, 0], { seg: 90, vary: 0 });
+  const arc = (r, a, c, w) => b.tube(Array.from({ length: 9 }, (_, i) => { const t = a + ((c - a) * i) / 8; return [Math.cos(t) * r, Math.sin(t) * r, 0.36]; }), w, '#ffffff', { n: 20, seg: 9, vary: 0 });
+  arc(0.78, 2.45, 2.95, 0.026); arc(0.78, 2.28, 2.33, 0.026);
+}
+
 /** The picture of the game: the island in a snow globe. */
 export function snowGlobe(b) {
-  b.lathe([[0.02, 0], [0.74, 0], [0.78, 0.12], [0.62, 0.36], [0.02, 0.36]], '#a8683f', [0, 0, 0], { seg: 60, vary: 0 }); b.ring(0.7, 0.05, GOLD, [0, 0.24, 0], { r: [FLAT, 0, 0], seg: 60, vary: 0 });
+  globeFoot(b);
   b.at(0, 1.14, 0, 0, 1, () => {
     b.ball(0.86, (x, y) => C('#7fbfe6').lerp(C('#dcf0fa'), smooth(0.4, -0.5, y)), [0, 0, -0.5], { s: [0.98, 0.98, 0.1], seg: 70, rows: 50, vary: 0 });
     b.ball(1, (x, y) => (y > -0.1 ? '#f6fafd' : '#cfe6f3'), [0, -0.52, 0], { s: [0.72, 0.24, 0.6], seg: 50, rows: 30, vary: 0 });
     b.at(0.26, -0.36, -0.12, 0, 0.78, () => DECOS.fir(b, true)); b.at(-0.24, -0.34, 0.16, 0.15, 0.72, () => FRIENDS.snowman(b, true));
-    b.ring(0.87, 0.028, '#e6f5fc', [0, 0, 0], { seg: 90, vary: 0 });
-    const arc = (r, a, c, w) => b.tube(Array.from({ length: 9 }, (_, i) => { const t = a + ((c - a) * i) / 8; return [Math.cos(t) * r, Math.sin(t) * r, 0.36]; }), w, '#ffffff', { n: 20, seg: 9, vary: 0 });
-    arc(0.78, 2.45, 2.95, 0.026); arc(0.78, 2.28, 2.33, 0.026);
+    globeGlass(b);
     for (let k = 0; k < 17; k++) { const a = k * 2.4, r = 0.72 * Math.sqrt((k + 0.5) / 17); b.ball(0.026, '#ffffff', [Math.cos(a) * r, Math.sin(a) * r * 0.9 + 0.08, 0.3 - r * 0.25], { seg: 9, rows: 7, vary: 0 }); }
   });
+}
+
+/** The magic globe in the house (js/core/globe.js): a foot and an empty glass. The app shows the island of the child in it. */
+export function openGlobe(b) {
+  b.lathe([[0.02, 0], [0.7, 0], [0.74, 0.05], [0.72, 0.13], [0.64, 0.17], [0.6, 0.34], [0.5, 0.42], [0.02, 0.42]], '#9c5a34', [0, 0, 0], { seg: 90, vary: 0 });
+  b.ring(0.675, 0.034, GOLD, [0, 0.15, 0], { r: [FLAT, 0, 0], seg: 90, vary: 0 });
+  star(b, 0, 0.262, 0.655, 0.098, '#ffd34d', { r: [-0.12, 0, 0] });
+  // Snow lies on the foot, around the lower edge of the glass.
+  b.ball(1, '#f4f4ff', [0, 0.4, 0], { s: [0.56, 0.05, 0.56], seg: 60, rows: 16, vary: 0 });
+  for (let k = 0; k < 15; k++) { const t = -1.45 + (k * 2.9) / 14, w = 0.12 + 0.05 * Math.abs(Math.sin(k * 2.3)); b.ball(1, (x, y) => C('#fbfcff').lerp(C(SHADE), smooth(0.1, -0.9, y) * 0.8), [Math.sin(t) * 0.53, 0.41 + 0.012 * Math.cos(k * 1.7), Math.cos(t) * 0.53], { s: [w, w * 0.62, w], seg: 30, rows: 20, vary: 0 }); }
+  b.at(0, 1.2, 0, 0, 1, () => globeGlass(b, 0.034));
 }

@@ -16,7 +16,7 @@ const ALL = [
   'map:tall', 'map:wide', ...PLACES.flatMap((id) => [`view:${id}:tall`, `view:${id}:wide`]),
   'icon', 'games', 'soi:happy,curious,thinking,sad', 'soi:angry,scared,surprised,sleepy', 'walk',
   'outside:tall', 'outside:wide', 'room', 'room:bed,rug,lamp,plant', 'room:table,chair,shelf,toys', 'room:hammock,drum,fishbowl,cat', 'room:star,frame,clock,kite',
-  'snow:land', 'snow:more', 'snow:tree,soi,gift', 'snow:cabin', 'snow:snow,ice,stone,wood,log', 'snow:brick,bamboo,sweet,glow', 'snow:pine,spruce,rock,bush', 'snow:post,logs,sign', 'snow:snowman,rabbit,bear,fox,squirrel', 'snow:cat,owl,dragon,cup', 'snow:penguin,reindeer', 'snow:seal,train,elephant',
+  'snow:land', 'snow:more', 'snow:globe-frame', 'snow:tree,soi,gift', 'snow:cabin', 'snow:snow,ice,stone,wood,log', 'snow:brick,bamboo,sweet,glow', 'snow:pine,spruce,rock,bush', 'snow:post,logs,sign', 'snow:snowman,rabbit,bear,fox,squirrel', 'snow:cat,owl,dragon,cup', 'snow:penguin,reindeer', 'snow:seal,train,elephant',
   'snow:fir,lantern,campfire,firework,fence', 'snow:igloo,bell,candy,lamp', 'snow:globe,sled,cake,present',
 ];
 const wanted = process.argv.slice(2);
