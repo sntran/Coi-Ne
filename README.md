@@ -158,7 +158,7 @@ Hold the gear button on the map for 3 seconds. The settings let you change:
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
 Mỹ Duyên and Thục Đoan are Southern Vietnamese voices that are in the app (see "Voices of the app"). They work
-the same on each device, also with no internet connection. The app downloads only the voice that you choose (about 20 MB).
+the same on each device, also with no internet connection. The app downloads only the voice that you choose (20 to 24 MB).
 On mobile data, it downloads only the parts that the games need, until there is Wi-Fi. The settings show the state of the
 download.
 
@@ -757,7 +757,7 @@ the app or of the device, because the sentence changes. The recorder does not sh
 `voices/my-duyen/` and `voices/thuc-doan/` have the sounds of the two voices. Nobody recorded them: the open voice model
 [VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) made them.
 
-- Each voice has about 2,840 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
+- Each voice has about 2,900 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
   `data/voices/my-duyen.json` tells where each clip is.
 - The name of a clip is its text, not its key. So texts with the same words use the same clip. When you change a text,
   the old clip does not speak the new text. The voice of the device speaks it until you make the new clip.
@@ -833,8 +833,9 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
 much for many phones, and it uses the battery. A picture of the map has about 0.4 MB, and it looks the same on each
-device. All the pictures of the village have about 7 MB, without the two season games. In a test with a processor that is four times slower than a
-usual computer, the map moves with 59 frames each second, and the pictures of a screen use about 9 MB of memory.
+device. All the pictures of the village have about 7 MB, without the two season games. In a test with a processor that
+is four times slower than a usual computer, the map moves with 59 frames each second, and the pictures of a screen use
+about 9 MB of memory.
 
 ## Pictures and licenses
 
