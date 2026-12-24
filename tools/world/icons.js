@@ -6,6 +6,7 @@ import * as H from './houses.js';
 import * as S from './soi.js';
 import { things } from './room.js';
 import { snowGlobe } from './snow.js';
+import { mai } from './tet.js';
 
 const PI = Math.PI;
 const RED = '#e2503c', YELLOW = '#f9cf4e', BLUE = '#4f93c9', GREEN = '#7db356', TEAL = '#5aa7a0', CREAM = '#fff6e0', WOOD = '#c98f5c', DARK = '#4a2f28', PINK = '#ea8fa8', PURPLE = '#a57fc0', SKIN = '#f0bf95', ORANGE = '#f29a3c';
@@ -96,6 +97,7 @@ export const ICONS = {
   music(b) { b.at(0, 0.6, 0, 0, 1, () => { [RED, ORANGE, YELLOW, GREEN, TEAL, BLUE].forEach((c, i) => b.box(0.29, 0.12, 1.3 - i * 0.13, c, [-0.82 + i * 0.33, 0.1, 0], { round: 0.05, seg: 3 })); for (const z of [-0.4, 0.4]) b.box(2.05, 0.12, 0.1, WOOD, [0, 0, z * 0.95], { round: 0.03, r: [0, z > 0 ? 0.09 : -0.09, 0] }); for (const [x, z, a] of [[0.1, 0.1, 0.5], [0.55, 0.15, -0.35]]) b.at(x, 0.32, z, a, 1, () => { b.cyl(0.03, 0.03, 0.9, '#e9c07e', [0, 0.32, 0.32], { r: [0.8, 0, 0], seg: 8 }); b.ball(0.12, CREAM, [0, 0, 0]); }); }, 0.45); },
   drum(b) { b.at(0, 0, 0, PI / 2 - 0.35, 1, () => H.drum(b, 0, 0, 0, 1.45)); for (const q of [-1, 1]) b.at(q * 0.36, 1.62, 0.75, 0, 1, () => { b.cyl(0.05, 0.04, 0.95, '#e9c07e', [0, 0, 0], { seg: 12 }); b.ball(0.1, RED, [0, -0.48, 0]); }, 0.2, q * -0.75); },
   lessons(b) { b.box(1.75, 0.75, 0.5, '#c2553f', [0, 0.95, -0.28], { round: 0.07, seg: 3 }); b.box(1.75, 0.2, 0.75, '#d9694e', [0, 0.56, 0.12], { round: 0.06, seg: 3 }); for (let i = 0; i < 7; i++) b.box(0.215, 0.07, 0.46, '#fffdf6', [-0.67 + i * 0.223, 0.69, 0.22], { round: 0.02, vary: 0 }); for (const i of [0, 1, 3, 4, 5]) b.box(0.12, 0.09, 0.27, '#2d2622', [-0.56 + i * 0.223, 0.76, 0.12], { round: 0.02 }); for (const q of [-1, 1]) b.box(0.16, 0.5, 0.6, '#c2553f', [q * 0.78, 0.25, 0.08], { round: 0.04 }); note(b, -0.35, 1.52, -0.1, 0.85, BLUE); note(b, 0.45, 1.6, -0.1, 0.6, '#e8b02c'); },
+  tet(b) { mai(b, -0.04, 0, 0, 0.76); },
   festival(b) { b.at(0, 1.12, 0, 0, 1.32, () => things.star(b)); },
   band(b) { b.at(-0.02, 0.56, 0, 0, 0.94, () => { b.ball(0.42, '#d98a3f', [0, 0, 0], { s: [1, 0.92, 0.34], seg: 34, rows: 22 }); b.ball(0.32, '#d98a3f', [0, 0.46, 0], { s: [1, 0.92, 0.42], seg: 34, rows: 22 }); b.cyl(0.14, 0.14, 0.04, DARK, [0, 0.12, 0.135], { r: [PI / 2, 0, 0], seg: 26 }); b.box(0.32, 0.05, 0.05, '#6b3f26', [0, -0.2, 0.14], { round: 0.02 }); b.box(0.15, 0.85, 0.08, '#8a5a3a', [0, 1.0, 0.1], { round: 0.02 }); b.box(0.24, 0.28, 0.09, '#6b3f26', [0, 1.5, 0.08], { round: 0.03 }); for (const q of [-1, 0, 1]) b.cyl(0.009, 0.009, 1.6, '#fffdf2', [q * 0.04, 0.6, 0.165], { seg: 5 }); for (const q of [-1, 1]) for (const y of [1.43, 1.57]) b.ball(0.045, CREAM, [q * 0.16, y, 0.08]); }, 0, -0.35); note(b, -0.85, 1.35, 0, 0.75, TEAL); },
 

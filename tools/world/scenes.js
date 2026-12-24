@@ -11,6 +11,7 @@ import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.
 import { ICONS, TURN } from './icons.js';
 import { TET_THINGS, tetGroups, TET_SHOTS, SIZES } from './tet-village.js';
 import { villagers, setFine, scaleOf } from './figures.js';
+import { TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -37,12 +38,12 @@ export function lens({ at, high, aspect, up = 0.3, around = 0, fov = 14 }) {
 }
 
 /** One thing with its soft shadow and no background. */
-export function thing(solid, { width, height, cam, frames = 32, light = SMALL, shadow = 0.8, exposure = 1 }) {
+export function thing(solid, { width, height, cam, frames = 32, light = SMALL, shadow = 0.8, exposure = 1, fade = 0 }) {
   const o = { cam, width, height, frames, light, exposure };
   const cut = draw({ ...o, show: [solid] });
   if (!shadow) return cut;
   const floor = mesh((b) => b.box(30, 0.1, 30, '#e9e2d4', [0, -0.05, 0], { round: 0.001, seg: 1, vary: 0 }));
-  return withShadow(cut, draw({ ...o, show: [floor], cast: [solid] }), draw({ ...o, show: [floor] }), undefined, shadow);
+  return withShadow(cut, draw({ ...o, show: [floor], cast: [solid] }), draw({ ...o, show: [floor] }), undefined, shadow, fade);
 }
 
 /** The part of the picture where some meshes are, with a border: { x, y, w, h } in pixels. */
@@ -163,7 +164,7 @@ export const scenes = {
   /** The pictures of the game buttons. */
   async games(ids = '') {
     const size = 256, cam = lens({ at: [0, 0.98, 0], high: 2.5, aspect: 1, up: 0.26, around: 0 });
-    return { pictures: (ids ? ids.split(',') : Object.keys(ICONS)).map((id) => [`game-${id}`, thing(mesh((b) => b.at(0, 0, 0, TURN[id] || 0, 1, () => ICONS[id](b))), { width: size, height: size, cam, shadow: 0.55 })]) };
+    return { pictures: (ids ? ids.split(',') : Object.keys(ICONS)).map((id) => [`game-${id}`, thing(id === 'tet' ? model((b) => ICONS.tet(b)).mesh(rich()) : mesh((b) => b.at(0, 0, 0, TURN[id] || 0, 1, () => ICONS[id](b))), { width: size, height: size, cam, shadow: 0.55 })]) };
   },
 
   /** The icon of the app: the face of Sỏi in front of the hills. Drawn large, and then made smaller for each file. */
@@ -326,6 +327,41 @@ export const scenes = {
     return { pictures: [[`tet-${what}-${layout}`, picture, 0.88]] };
   },
 
+  /**
+   * The pictures of the game "Cây mai Tết". 'yard:tall' and 'yard:wide': the yard with no tree. 'tree:tall' and 'tree:wide': the bare
+   * tree, with the places of its twigs as data. 'parts': the leaves, the buds, the flowers, and the hands. Or the names of things.
+   */
+  async mai(what, layout = 'tall') {
+    if (what === 'tree') {
+      const [w, h, y] = TREES[layout].view, height = Math.round((layout === 'wide' ? 960 : 1240) * quality.scale), width = Math.round((height * w) / h), cam = lens({ at: [0, y, 0], high: h, aspect: w / h, up: 0.09, around: 0 });
+      let places; const solid = model((b) => { places = gameTree(b, layout); }, layout === 'wide' ? 12 : 7).mesh(rich());
+      const at = (x, q, z) => { const p = V(x, q, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; };
+      // A place: x and y in percent of the picture, the turn of its twig in degrees, and how near it is (0 to 9).
+      const spots = places.map(({ x, y: q, z, way: [a, c, d] }) => { const [x0, y0] = at(x, q, z), [x1, y1] = at(x + a * 0.1, q + c * 0.1, z + d * 0.1); return [x0, y0, Math.round((Math.atan2((x1 - x0) * w, (y0 - y1) * h) * 180) / Math.PI), Math.round(clamp((z + 0.42) / 0.92) * 9)]; });
+      const light = { ...MORNING, center: [0, 1.4, 0], reach: 4.5, size: 4096 };
+      // foot: the middle of the pot on the ground. unit: the length of 1 in the model, in percent of the height.
+      return { pictures: [[`tet-tree-${layout}`, thing(solid, { width, height, cam, frames: quality.frames * 2, light, shadow: 0.7, fade: 0.14 }), 0.88]], data: { size: [w, h], foot: at(0, 0, 0), pot: at(0, TREES[layout].pot[1], 0), unit: Math.round(10000 / h) / 100, spots } };
+    }
+    if (what === 'yard') {
+      const [width, height] = sized(layout === 'wide' ? [1600, 1000] : [1080, 1620]), [u, v, y, high, up, around] = YARD[layout];
+      const people = villagers(K); people.grandpa = () => {};
+      const village = makeVillage({ people, sign: false }); Object.assign(village.make, tetGroups(village));
+      const get = (names) => names.map((n) => { setFine(0.5); return village.make[n]().mesh(paint()); }), [cx, cy, cz] = village.spot(u, v);
+      const cam = lens({ at: [cx, Math.max(0, cy) + y, cz], high, aspect: width / height, up, around, fov: 20 }), far = cam.position.distanceTo(V(cx, cy, cz));
+      const p = V(cx, Math.max(0, cy), cz).project(cam);
+      const picture = draw({ cam, width, height, frames: quality.frames * (window.quality ? 1 : 4), light: { ...MORNING, center: [cx, 0, cz - 4], reach: 18, size: 4096 }, fog: ['#e3ebe6', far + 14, far + 60], focus: { at: [cx, cy + 1, cz], open: 0.26 }, show: get([...LAND.filter((n) => !['yard'].includes(n)), 'home', 'garden', 'bridge', 'tetLawn']) });
+      // The sky: blue above, and warm at the ground.
+      const { data } = picture, high0 = C('#a9d8ee'), low0 = C('#fbeed2'), sky = [0, 1, 2].map((k) => (row) => { const t = clamp(row / (height * 0.5)) ** 1.2, c = high0.clone().lerp(low0, t).convertLinearToSRGB(); return [c.r, c.g, c.b][k] * 255; });
+      for (let i = 0; i < data.length; i += 4) { const a = data[i + 3] / 255; if (a < 1) { const row = Math.floor(i / 4 / width); for (let k = 0; k < 3; k++) data[i + k] = data[i + k] * a + sky[k](row) * (1 - a); data[i + 3] = 255; } }
+      return { pictures: [[`tet-yard-${layout}`, picture, 0.8]], data: { size: [width, height], unit: Math.round(10000 / high) / 100, foot: [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)] } };
+    }
+    const flat = ([fn, n, high, y], id, size) => Array.from({ length: n }, (_, k) => [`tet-${id}${n > 1 ? `-${k + 1}` : ''}`, draw({ cam: lens({ at: [0, y, 0], high, aspect: 1, up: 0.09, around: 0 }), width: size, height: size, frames: quality.frames * 2, light: { ...MORNING, center: [0, y, 0], reach: high, size: 2048, soft: 0.2, fill: 1.5 }, show: [model((b) => fn(b, k), 5 + k * 7).mesh(rich())] })]);
+    const px = (n) => Math.round(n * quality.scale);
+    if (what === 'parts' || what === 'things') return { pictures: Object.entries(TET_PARTS).filter(([id]) => HANG_IDS.includes(id) === (what === 'things')).flatMap(([id, part]) => flat(part, id, px(id === 'dipper' ? 360 : part[2] < 0.4 ? 110 : 260))) };
+    if (what === 'hands') return { pictures: PLAYER_COLORS.flatMap((c, i) => [0, 1].map((closed) => flat([(b) => b.at(0.02, 0, 0, 0, 1, () => hand(b, i === 0 ? '#d9453a' : c, closed)), 1, 0.86, 0.0], `hand-${i + 1}-${closed ? 'b' : 'a'}`, px(220))[0])) };
+    return { pictures: (what === 'all' ? Object.keys(TET_GAME) : what.split(',')).flatMap((id) => { const [fn, states, high, y, around] = TET_GAME[id], size = px(id === 'calendar' ? 260 : 300); return states.map((s) => [`tet-${id}${states.length > 1 ? `-${'abc'[s]}` : ''}`, thing(model((b) => fn(b, s)).mesh(rich()), { width: size, height: size, frames: quality.frames * 2, cam: lens({ at: [0, y, 0], high, aspect: 1, up: id === 'jar' ? 0.34 : 0.14, around }), light: { ...MORNING, center: [0, 0.5, 0], reach: 3 }, shadow: ['calendar', 'butterfly', 'dragonfly', 'sparrow', 'ladybug', 'mantis'].includes(id) ? 0 : 0.6, fade: 0.08 })]); }) };
+  },
+
   /** The snow island. 'globe-frame': the magic globe with an empty glass, and the snowflakes in it. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */
   async snow(names = 'land') {
     const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [84, 74, 140];
@@ -366,6 +402,10 @@ export const scenes = {
     return { pictures };
   },
 };
+/** The soft light of a morning in January. */
+const MORNING = { sun: [-0.7, 0.95, 0.75], sunColor: '#ffe6b8', sunPower: 3.2, ground: '#dcd9a0', skyPower: 2.2, fill: 1.0, soft: 0.13 };
+/** The place of the tree in the yard and the camera: [u, v, y, the height of the view, up, around]. */
+const YARD = { tall: [1.7, 1.5, 1.95, 5.0, 0.1, -0.12], wide: [1.7, 1.5, 1.24, 3.15, 0.1, -0.12] };
 /** The light of the last evening of the year: a blue sky, and a moon at the left. The lanterns and the fire give the warm light. */
 const EVENING = { sun: [-0.7, 0.9, 0.35], sunColor: '#8fa2ff', sunPower: 0.95, sky: '#5a68c8', ground: '#3a3f7a', skyPower: 0.78, fill: 0.7, skyTop: '#5f70d8', skyEdge: '#b58ad0' };
 /** The light of a winter evening. The sun is low at the left, with a pink light, and the shadows are violet. */
