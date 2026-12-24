@@ -2254,6 +2254,8 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
 .camera-btn { position: relative; z-index: 1; display: inline-flex; align-items: center; justify-content: center; box-sizing: content-box; font-family: inherit; font-size: 27px; font-weight: 700;
   height: 81px; padding: 0 20px; border: 2px solid var(--p-ink); border-radius: 30px 42px 32px 40px; background: var(--p-yellow); color: var(--p-ink); cursor: pointer; }
 .camera-again:not(:empty) { margin: 0 0 12px; }
+/* On a phone, the camera button needs the full width of the card. */
+@media (max-width: 480px) { .body-card:has(.camera-btn) .body-soi { display: none; } }
 @media (orientation: landscape) and (max-height: 560px) {
   .body-card { left: auto; right: calc(10px + var(--safe-right)); top: 10px; transform: none; width: min(480px, 72%); padding: 10px 14px; gap: 10px; }
   .body-soi { width: 52px; }

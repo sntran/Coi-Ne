@@ -79,6 +79,22 @@ test('the bubbles: the repairs first, never more than 3, and each at another pla
   }
 });
 
+test('a game that calls gets a bubble at its place, after the repairs', () => {
+  assert.ok(!W.needs(W.emptyWorld(), none, { call: 'snow' }).some((n) => n.calls), 'the roof is broken');
+  for (const w of [repaired('roof'), repaired('roof', 'garden'), repaired('roof', 'garden', 'bridge')]) for (let day = 0; day < 20; day++) {
+    const list = W.needs(w, none, { day, call: 'snow' });
+    assert.equal(list.length, 3);
+    assert.equal(new Set(list.map((n) => n.place)).size, 3);
+    assert.deepEqual(list.filter((n) => n.calls), [{ place: 'home', game: 'snow', calls: true }]);
+  }
+});
+
+test('the village remembers that the child knows the way into the snow globe', () => {
+  assert.equal(W.normalizeWorld({ globe: true }).globe, true);
+  assert.ok(!('globe' in W.normalizeWorld({ globe: 'yes' })));
+  assert.ok(!('globe' in W.emptyWorld()));
+});
+
 test('the way on the map is the shortest way', () => {
   const stops = { a: [0, 0], b: [10, 0], c: [10, 10], d: [0, 30], e: [50, 50] };
   const ways = [['a', 'b'], ['b', 'c'], ['a', 'd'], ['d', 'c']];

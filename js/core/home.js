@@ -10,6 +10,7 @@ import { gamePicture, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EX
 import { settingsButton } from './settings.js';
 import { homeLand } from './scenery.js';
 import { crayon } from './paper.js';
+import { goIn } from './globe.js';
 
 let opening = false;
 
@@ -18,6 +19,12 @@ export async function openGame(id, button) {
   if (opening) return;
   opening = true;
   sfx.tap();
+  // The way to the snow island goes through the snow globe.
+  if (id === 'snow') {
+    await goIn(button, () => { location.hash = `#/play/${id}`; });
+    opening = false;
+    return;
+  }
   button.classList.add('is-chosen');
   // Do not wait too long.
   await Promise.race([speak(`game.${id}.name`), wait(2500)]);

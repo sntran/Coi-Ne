@@ -22,6 +22,7 @@ import { gamePicture } from '../core/game-icons.js';
 import { getSnow, saveSnow } from '../core/state.js';
 import { snowFx } from '../core/snow-fx.js';
 import { snowView } from '../core/snow-view.js';
+import { snowGlobe, whiteOut, goOut } from '../core/globe.js';
 import { PLAYER_COLORS } from '../logic/body.js';
 import {
   THINGS, FIXED, RIM, AROUND, GIFTS, SIZE, CELL_H, UP, HOLD, DANCE_S, REACH, snowFile, pictureBox, toScreen, centerOf, thingAt, dropAt,
@@ -90,7 +91,8 @@ const picture = (file, box) => {
 
 export function mount(screen) {
   if (getBackScreen() === HERE) setBackScreen(before);
-  const stage = bodyStage(screen);
+  // The way here goes through the snow globe: first the child sees the own picture in the glass.
+  const stage = bodyStage(screen, { glass: snowGlobe(), enter: whiteOut });
   let snow = askQuest(newDay(getSnow(), dayOf(new Date())));
   saveSnow(snow);
 
@@ -995,6 +997,8 @@ export function mount(screen) {
     scene.dataset.tool = tool;
     scene.dataset.mode = mode;
     stage.root.classList.toggle('is-small-camera', byHand());
+    // Sỏi waits at the tree, and jumps.
+    island.wake(topAt(snow, FIXED.soi.x, FIXED.soi.y));
     fitCards();
     instruct();
     busy();
@@ -1008,6 +1012,7 @@ export function mount(screen) {
     alive = false;
     removeEventListener('keydown', remote);
     removeEventListener('padtap', remote);
+    if (mode !== 'setup') goOut(plate);
     stage.stop();
   };
 }

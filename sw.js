@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '69a1da32ab28';
+const VERSION = '77b0535461e5';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-24';
 const CACHE = `coine-${VERSION}`;
@@ -24,6 +24,7 @@ const FILES = [
   './manifest.webmanifest',
   './credits.json',
   './css/app.css',
+  './css/globe.css',
   './css/paper.css',
   './css/snow.css',
   './css/world.css',
@@ -40,6 +41,7 @@ const FILES = [
   './js/core/fiddle.js',
   './js/core/game-icons.js',
   './js/core/gamepad.js',
+  './js/core/globe.js',
   './js/core/home.js',
   './js/core/i18n.js',
   './js/core/icons.js',
@@ -593,6 +595,7 @@ const FILES = [
   './pictures/world/snow-firework-a.webp',
   './pictures/world/snow-firework-b.webp',
   './pictures/world/snow-firework-c.webp',
+  './pictures/world/snow-flakes.webp',
   './pictures/world/snow-fox-a.webp',
   './pictures/world/snow-fox-b.webp',
   './pictures/world/snow-fox-c.webp',
@@ -602,6 +605,7 @@ const FILES = [
   './pictures/world/snow-globe-a.webp',
   './pictures/world/snow-globe-b.webp',
   './pictures/world/snow-globe-c.webp',
+  './pictures/world/snow-globe-frame.webp',
   './pictures/world/snow-glow-light.webp',
   './pictures/world/snow-glow.webp',
   './pictures/world/snow-ground.webp',

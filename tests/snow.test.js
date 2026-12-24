@@ -30,7 +30,7 @@ test('snow: each thing has its pictures and its name in both languages', () => {
     for (const words of names) assert.ok(words[`snow.thing.${id}`], id);
   }
   for (const words of names) for (const id of s.GIFTS) assert.ok(words[`snow.fun.${id}`], id);
-  for (const id of [...Object.keys(s.RIM), 'ground', 'ball', 'glow-light', 'podium', 'cap', 'cliffs', 'lock', 'mitten-1', 'mitten-2', 'mitten-3']) for (const turn of s.TURNS) has(id.startsWith('mitten') ? `pictures/world/snow-${id}.webp` : s.snowFile(id, turn));
+  for (const id of [...Object.keys(s.RIM), 'ground', 'ball', 'glow-light', 'podium', 'cap', 'cliffs', 'lock', 'globe-frame', 'flakes', 'mitten-1', 'mitten-2', 'mitten-3']) for (const turn of s.TURNS) has(id.startsWith('mitten') ? `pictures/world/snow-${id}.webp` : s.snowFile(id, turn));
   assert.equal(s.GIFTS.length, 25);
   assert.equal(s.GIFTS.length + s.FIRST.length, Object.keys(s.THINGS).length);
 });
@@ -141,6 +141,15 @@ test('snow: each new day brings a present, and 5 presents can wait', () => {
   assert.equal(s.newDay(snow, '2027-03-02').waiting, s.MAX_WAITING);
   assert.equal(s.newDay(snow, '2026-12-01').waiting, 2, 'a clock that goes back takes nothing away');
   assert.equal(s.dayOf(new Date(2026, 0, 5)), '2026-01-05');
+});
+
+test('snow: the globe in the house calls the child when a present waits', () => {
+  let snow = s.newSnow();
+  assert.equal(s.calls(snow, '2026-12-23'), true, 'the first present');
+  snow = s.openGift(s.newDay(snow, '2026-12-23')).snow;
+  assert.equal(s.calls(snow, '2026-12-23'), false, 'no present waits');
+  assert.equal(s.calls(snow, '2026-12-24'), true, 'a new day, before the child opens the island');
+  assert.equal(snow.waiting, 0, 'the question changes nothing');
 });
 
 test('snow: presents come from rounds in other move games until the child has all the things', () => {

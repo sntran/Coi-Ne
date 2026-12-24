@@ -22,8 +22,9 @@ const FALL_MS = 260;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const keyOf = (t) => `${t.x},${t.y},${t.h}`;
 
-export function snowView(canvas) {
-  const g = canvas.getContext('2d'), still = calm();
+/** @param {boolean} [options.small] only one small picture of the island, where nothing dances (js/core/globe.js) */
+export function snowView(canvas, { small = false } = {}) {
+  const g = canvas.getContext('2d'), still = small || calm();
   const style = getComputedStyle(canvas), white = style.getPropertyValue('--sn-white') || 'white', line = style.getPropertyValue('--sn-grid') || 'white', yes = style.getPropertyValue('--sn-yes') || 'green', no = style.getPropertyValue('--sn-no') || 'red';
   const pictures = new Map(), dances = new Map(), landed = new Map(), hits = new Map(), open = new Set();
   let list = [], W = 0, H = 0, k = 1, flameAt = 0, seen = '', dirty = true, marked = [];
@@ -182,9 +183,9 @@ export function snowView(canvas) {
   }
 
   return {
-    size(w, h) {
+    size(w, h, sharp = Math.min(2, devicePixelRatio || 1)) {
       if (w === W && h === H) return;
-      W = w; H = h; k = Math.min(2, devicePixelRatio || 1); spriteT = 0;
+      W = w; H = h; k = sharp; spriteT = 0;
       canvas.width = Math.round(w * k); canvas.height = Math.round(h * k);
       dirty = true;
     },
@@ -197,7 +198,7 @@ export function snowView(canvas) {
       for (const t of list) {
         picture(snowFile(t.id, t.turn));
         // The pictures of the dance come a moment later.
-        if (!RIM[t.id] && THINGS[t.id]?.kind !== 'block') setTimeout(() => ['b', 'c'].forEach((s) => picture(snowFile(t.id, t.turn, s))), 400);
+        if (!small && !RIM[t.id] && THINGS[t.id]?.kind !== 'block') setTimeout(() => ['b', 'c'].forEach((s) => picture(snowFile(t.id, t.turn, s))), 400);
       }
       dirty = true;
     },
@@ -217,8 +218,19 @@ export function snowView(canvas) {
       const friends = list.filter((t) => (THINGS[t.id]?.kind === 'friend' || t.id === 'soi') && t.inside);
       return friends[Math.floor(rand() * friends.length)] || null;
     },
-    /** True when the ground, the tree, and the things have their pictures. */
-    ready: () => Boolean(picture(ground)) && list.every((t) => picture(snowFile(t.id, t.turn))),
+    /** True when the ground, the tree, the lights, and the things have their pictures. */
+    ready: () => Boolean(picture(ground)) && Boolean(picture(light)) && list.every((t) => picture(snowFile(t.id, t.turn))),
+    /** Make the pictures of the things one at a time, with a short stop after each, so that the page does not stand still. */
+    async prepare(T) {
+      const stop = () => new Promise((done) => { setTimeout(done, 0); });
+      sprite(ground, 'ground', T);
+      await stop();
+      for (const t of list) {
+        const n = sprites.size;
+        sprite(snowFile(t.id, t.turn), t.id, T, t.size);
+        if (sprites.size !== n) await stop();
+      }
+    },
     /**
      * Draw the island. T: the width of a cell in pixels. to(q): the point on the screen of a point of the island.
      * drops: { id, look, x, y, h, no, since } where the things in the hands go down. no: it cannot stand here. since: when

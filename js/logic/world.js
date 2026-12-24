@@ -73,6 +73,8 @@ export function normalizeWorld(raw) {
       .map((t) => ({ id: t.id, x: percent(t.x), y: percent(t.y), turn: turnsOf(t.id).includes(t.turn) ? t.turn : turnsOf(t.id)[0] }));
   }
   if (typeof raw.at === 'string') world.at = raw.at;
+  // The child knows the way into the snow globe (js/core/globe.js).
+  if (raw.globe === true) world.globe = true;
   return world;
 }
 
@@ -129,12 +131,16 @@ export function gamesAt(place, starsIn, all = false) {
 export const NEEDS = 3;
 /**
  * The bubbles on the map: where somebody needs the child, or wants to play. Never more than 3.
- * The repairs come first. Then each place asks for the game with the fewest stars. The day changes the places.
- * @returns {Array<{place: string, repair?: string, game?: string}>}
+ * The repairs come first, then the game that calls. Then each place asks for the game with the fewest stars. The day
+ * changes the places.
+ * @param {string} [options.call] a game where something waits for the child, for example a present on the snow island
+ * @returns {Array<{place: string, repair?: string, game?: string, calls?: boolean}>}
  */
-export function needs(world, starsIn, { all = false, day = 0 } = {}) {
+export function needs(world, starsIn, { all = false, day = 0, call = null } = {}) {
   const list = REPAIR_IDS.filter((id) => repairNow(world, REPAIRS[id].place, all)).map((id) => ({ place: REPAIRS[id].place, repair: id }));
   const free = PLACES.filter((p) => isOpen(world, p, all) && !repairNow(world, p, all));
+  const from = call && placeOf(call);
+  if (free.includes(from) && list.length < NEEDS) list.push({ place: from, game: call, calls: true });
   // On the first day only the repairs ask, so the child sees one clear thing after the other.
   for (let i = 0; i < free.length && list.length < NEEDS; i++) {
     const place = free[(i * 3 + day) % free.length];

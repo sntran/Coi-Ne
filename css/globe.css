@@ -1,0 +1,96 @@
+/* The magic snow globe (js/core/globe.js): in the house, on the way to the island, and on the camera screen. All its sizes
+   are parts of the width of the picture snow-globe-frame.webp, so the globe can have each size. The numbers of the glass
+   are the same as GLASS in js/core/globe.js. */
+
+:root {
+  --sg-night: radial-gradient(60% 34% at 18% 6%, rgb(255 176 208 / 0.65), transparent 70%), radial-gradient(50% 30% at 84% 10%, rgb(255 206 176 / 0.55), transparent 72%), linear-gradient(#b594e0 0%, #8d83d8 34%, #6b76cf 68%, #5365bd 100%);
+  /* Snowflakes in a tile. Two tiles, one over the other, move down without an end. */
+  --sg-flakes: url('../pictures/world/snow-flakes.webp') 0 0 / 100% 50%;
+}
+
+.sg { position: relative; display: block; aspect-ratio: 1; pointer-events: none; user-select: none; -webkit-user-select: none; }
+.sg-frame { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; -webkit-user-drag: none; }
+.sg-glass { position: absolute; left: 11.5%; top: 2.7%; width: 77%; height: 77%; border-radius: 50%; overflow: hidden; background: var(--sg-night); }
+.sg-land, .sg-first { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sg-land { opacity: 0; transition: opacity 0.35s ease; }
+.sg-land.is-ready { opacity: 1; }
+/* The light and the shade on the round glass. */
+.sg-shine { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(38% 26% at 30% 20%, rgb(255 255 255 / 0.42), transparent 72%), radial-gradient(circle, transparent 58%, rgb(60 50 130 / 0.38) 100%); }
+.sg-snow { position: absolute; left: 0; top: -100%; width: 100%; height: 200%; background: var(--sg-flakes); opacity: 0.75; animation: sg-fall 9s linear infinite; }
+.sg-snow.is-near { left: -35%; width: 170%; top: -170%; height: 340%; opacity: 1; animation-duration: 6s; }
+@keyframes sg-fall { to { transform: translateY(50%); } }
+.is-wild .sg-snow { animation-duration: 1.6s; }
+.is-wild .sg-snow.is-near { animation-duration: 0.9s; }
+
+/* In the house: the globe stands in the row of the games. */
+
+.w-games.has-globe { align-items: flex-end; }
+.w-globe { position: relative; width: clamp(168px, 47vw, 330px); padding: 0; border: 0; background: none; order: -1; margin: 0 25vw -4px; }
+.w-globe .sg { width: 100%; z-index: 1; filter: drop-shadow(0 0 14px rgb(255 240 190 / 0.75)); }
+/* The shadow on the grass, and the light around the globe. */
+.w-globe::before { content: ''; position: absolute; left: 6%; right: 2%; bottom: -3%; height: 15%; border-radius: 50%; background: radial-gradient(closest-side, rgb(var(--w-shade) / 0.5), transparent); }
+.w-globe::after { content: ''; position: absolute; left: -14%; top: -20%; width: 128%; height: 122%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 244 200 / 0.85) 40%, rgb(255 236 170 / 0.4) 68%, transparent); animation: sg-glow 2.6s ease-in-out infinite; }
+@keyframes sg-glow { 0%, 100% { opacity: 0.55; transform: scale(0.96); } 50% { opacity: 1; transform: scale(1.03); } }
+.w-globe.is-pressed .sg { transform: scale(0.95); }
+.w-globe.is-back { animation: none; }
+.w-globe .sg.is-here { animation: sg-here 0.5s ease-out; }
+@keyframes sg-here { 30% { transform: scale(1.07, 0.92); } 60% { transform: scale(0.97, 1.04); } }
+.w-game > .w-globe-gift { position: absolute; z-index: 2; right: -9%; bottom: -3%; width: 52%; height: 52%; max-width: none; animation: sn-wait 1.7s ease-in-out infinite; }
+@media (orientation: landscape) {
+  .w-globe { --g: clamp(84px, min(21vh, calc((100vw - 60px) / var(--count) - 14px)), 168px); order: 0; width: min(calc(var(--g) * 1.8), 46vh); margin: 0 4px -4px; }
+}
+
+/* On the map: snow comes out of the house, and the bubble shines. */
+
+.w-need.is-call { box-shadow: inset 0 -5px 8px rgb(var(--w-shade) / 0.14), 0 0 0 5px #bfe6fb, 0 0 22px 8px rgb(255 255 255 / 0.85); }
+.w-need.is-call img { width: 92%; height: 92%; }
+.w-snow { --r: clamp(33px, 4.75vmin, 52px); position: absolute; z-index: -1; left: 50%; top: 50%; width: 0; height: 0; pointer-events: none; }
+.w-snow i { position: absolute; width: calc(var(--s) * var(--r) * 0.3); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 5px rgb(120 140 220 / 0.7); opacity: 0; animation: w-puff 3.2s ease-out calc(var(--n) * -0.32s) infinite; }
+@keyframes w-puff {
+  0% { transform: translate(-50%, -50%) scale(0.3); opacity: 0; }
+  12% { opacity: 1; }
+  50% { transform: translate(calc(var(--x) * var(--r) * 1.7), calc(var(--y) * var(--r) * -1.5)) scale(1); opacity: 1; }
+  85% { opacity: 1; }
+  100% { transform: translate(calc(var(--x) * var(--r) * 2.3), calc(var(--y) * var(--r) * -1.5 + var(--r) * 2.6)) scale(0.85); opacity: 0; }
+}
+
+/* The journey: over all the screens, but under the finger of the controller. */
+
+.sg-way, .sg-white { position: fixed; inset: 0; z-index: 85; overflow: hidden; touch-action: none; }
+.sg-way .sg { position: absolute; left: 0; top: 0; transform-origin: 0 0; will-change: transform; }
+.sg-way .sg-land { transition-duration: 0.3s; }
+.sg-sky { position: absolute; inset: 0; background: var(--sg-night); opacity: 0; }
+.sg-flash { position: absolute; inset: 0; background: #fff; pointer-events: none; }
+.sg-white { opacity: 0; pointer-events: none; background: radial-gradient(circle, #f6f4ff 0, #dfe0fb 100%); }
+.sg-white .sg-snow { width: 100vmax; top: -100vmax; height: 200vmax; animation-duration: 1.2s; }
+.sg-white .sg-snow.is-near { left: -30vmax; width: 160vmax; top: -160vmax; height: 320vmax; animation-duration: 0.9s; }
+
+/* The camera screen: the child sees the own picture in the glass. --gw is the width of the globe. */
+
+.game-screen.game-snow:has(.body-stage:is(.is-setup, .is-error)) { background: var(--sg-night); }
+.game-snow:has(.body-stage:is(.is-setup, .is-error)) .stage { background: none; }
+.body-stage.has-glass:is(.is-setup, .is-error) { --card: 0px; --high: 246px; --gw: min(117cqw, calc(100cqh - var(--high) - 6px)); --gx: 50cqw; --gy: calc(var(--high) + (100cqh - var(--high) - var(--gw)) / 2 + var(--gw) * 0.412); }
+.body-stage.has-glass > .sg, .body-stage.has-glass > .body-outline { display: none; }
+.body-stage.has-glass:is(.is-setup, .is-error) > .sg { display: block; position: absolute; z-index: 1; width: var(--gw); left: calc(var(--gx) - var(--gw) / 2); top: calc(var(--gy) - var(--gw) * 0.412); transform-origin: 50% 41.2%; }
+.body-stage.has-glass:is(.is-setup, .is-error) :is(.body-video, .body-marks) { inset: auto; width: calc(var(--gw) * 0.77); height: calc(var(--gw) * 0.77); left: calc(var(--gx) - var(--gw) * 0.385); top: calc(var(--gy) - var(--gw) * 0.385); border-radius: 50%; overflow: hidden; }
+.body-stage.has-glass.is-setup[data-status="on"] > .body-outline { display: flex; z-index: 2; inset: auto; pointer-events: none; width: calc(var(--gw) * 0.5); height: calc(var(--gw) * 0.62); left: calc(var(--gx) - var(--gw) * 0.25); top: calc(var(--gy) - var(--gw) * 0.3); }
+/* The camera picture is there: the evening and the island in the glass go away. */
+.body-stage.has-glass > .sg .sg-glass { transition: background-color 0.5s; }
+.body-stage.has-glass.is-live:not(.is-error) > .sg .sg-land { opacity: 0; }
+.body-stage.has-glass.is-live:not(.is-error) > .sg .sg-glass { background: none; }
+/* The child flies into the glass. */
+.body-stage.is-entering > :is(.sg, .body-video, .body-marks) { scale: 3.2; transition: scale 0.34s ease-in; }
+.game-snow .stage:has(.is-entering), .body-stage.is-entering { overflow: visible; }
+/* The marks on the hands come back with the small camera picture. */
+.body-stage.has-glass:not(.is-setup, .is-error, .is-small-camera) > .body-marks { opacity: 0; }
+.body-stage.is-entering :is(.body-guide, .body-outline) { opacity: 0; transition: opacity 0.15s; }
+@media (orientation: landscape) {
+  .body-stage.has-glass:is(.is-setup, .is-error) { --card: min(440px, 46cqw); --high: 0px; --gw: min(100cqh - 10px, 66cqw); --gx: calc((100cqw - var(--card)) / 2); }
+  .body-stage.has-glass:is(.is-setup, .is-error) .body-card { left: auto; right: calc(10px + var(--safe-right)); top: 12px; transform: none; width: var(--card); }
+  .body-stage.has-glass .body-card:has(.camera-btn) .body-soi { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-snow, .w-globe, .w-globe *, .w-globe::after, .w-snow i { animation: none; }
+  .w-snow i { opacity: 0.9; transform: translate(calc(var(--x) * 40px), calc(var(--y) * -50px)); }
+}

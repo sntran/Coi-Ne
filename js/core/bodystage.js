@@ -39,12 +39,14 @@ let saidTip = false;
 /**
  * Make the stage of a body game.
  * @param {object} screen the game screen (see gameScreen in ui.js)
+ * @param {HTMLElement} [options.glass] a globe: while the guide is open, the camera picture is in its round glass (css/globe.css)
+ * @param {() => Promise<void>} [options.enter] what the child sees between the guide and the game
  * @returns {{layer: HTMLElement, ready: Promise<'camera'|'touch'>, onFrame: Function, mode: Function, stop: Function}}
  *   layer is the place for the game: it has the size of the stage. onFrame(fn) calls fn at each
  *   animation frame with {now, dt, W, H, paused, players, safe}; each player has its color, its
  *   pose (camera pixels), and its hands, head, and neck on the stage.
  */
-export function bodyStage(screen) {
+export function bodyStage(screen, { glass = null, enter = null } = {}) {
   screen.root.classList.add('is-body');
   const video = el('video', { class: 'body-video', attrs: { muted: '', playsinline: '', autoplay: '', 'aria-hidden': 'true' } });
   const layer = el('div', { class: 'body-layer' });
@@ -62,7 +64,10 @@ export function bodyStage(screen) {
   const tip = el('p', { class: 'body-tip', text: t('body.tip') });
   const card = el('div', { class: 'body-card' }, [soi, el('div', { class: 'body-card-text' }, [message, steps, ring, buttons, tip])]);
   const guide = el('div', { class: 'body-guide' }, [outline, card]);
-  const root = el('div', { class: 'body-stage is-setup' }, [video, layer, marks, guide]);
+  const root = el('div', { class: `body-stage is-setup ${glass ? 'has-glass' : ''}` }, [video, layer, glass, marks, guide]);
+  // The outline of the child is in the glass, under the guide card.
+  if (glass) glass.after(outline);
+  video.addEventListener('playing', () => root.classList.add('is-live'));
   screen.stage.replaceChildren(root);
 
   let alive = true;
@@ -100,14 +105,26 @@ export function bodyStage(screen) {
     buttons.replaceChildren(...list);
   }
 
+  /** The guide goes away. First the stage can show something, for example a flight into the glass. */
+  async function leaveGuide(...names) {
+    if (enter) {
+      root.classList.add('is-entering');
+      await enter();
+    }
+    root.classList.remove('is-entering', 'is-setup', ...names);
+  }
+
   function playByTouch() {
+    if (mode === 'touch') return;
     stopCamera();
     stopSpeech();
     mode = 'touch';
     players = [];
-    root.classList.add('is-touch');
-    root.classList.remove('is-setup', 'is-waiting', 'is-error', 'is-loading');
-    resolveReady('touch');
+    leaveGuide('is-waiting', 'is-error', 'is-loading').then(() => {
+      if (!alive) return;
+      root.classList.add('is-touch');
+      resolveReady('touch');
+    });
   }
 
   function touchButton() {
@@ -229,18 +246,18 @@ export function bodyStage(screen) {
 
   function begin(count) {
     mode = 'camera';
-    root.classList.remove('is-setup');
+    const open = leaveGuide();
     sfx.happy();
     stopSpeech();
     const go = count > 1 ? speak('body.setup.okMany', { n: { key: `num.${count}` } }) : speak('body.setup.ok');
-    go.then(() => wait(200)).then(() => { if (alive) resolveReady('camera'); });
+    Promise.all([go, open]).then(() => wait(200)).then(() => { if (alive) resolveReady('camera'); });
   }
 
   function start(opened) {
     stopCamera();
     mode = 'setup';
     root.classList.add('is-setup');
-    root.classList.remove('is-touch', 'is-error');
+    root.classList.remove('is-touch', 'is-error', 'is-live');
     stopCamera = startBody({ video, opened, onStatus, onLook });
   }
 
@@ -301,7 +318,9 @@ export function bodyStage(screen) {
     const W = root.clientWidth;
     const H = root.clientHeight;
     if (!W || !H) return;
-    const box = coverBox(lookSize.w, lookSize.h, W, H);
+    // In the glass, the camera picture is small, and the marks are in a box with the same size.
+    const inGlass = glass && mode === 'setup' ? video.offsetWidth : 0;
+    const box = inGlass ? coverBox(lookSize.w, lookSize.h, inGlass, inGlass) : coverBox(lookSize.w, lookSize.h, W, H);
     const list = mode === 'touch' ? [] : players.map((p) => {
       const scale = box.s;
       const size = p.size * scale;

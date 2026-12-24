@@ -69,7 +69,7 @@ export const TURNS = Object.freeze(['x', 'y']);
 
 /** The things around the island. They stay, but a hand or a snowball wakes them too. */
 export const RIM = Object.freeze({ pine: { tall: 2.5 }, spruce: { tall: 1.9 }, rock: { tall: 0.6 }, bush: { tall: 0.5 }, post: { tall: 1.25, turns: true }, logs: { tall: 0.7 }, sign: { tall: 1.1 }, cabin: { tall: 3.1 } });
-const PLAIN = ['ground', 'ball', 'glow-light', 'podium', 'cap', 'cliffs', 'lock'];
+const PLAIN = ['ground', 'ball', 'glow-light', 'podium', 'cap', 'cliffs', 'lock', 'globe-frame', 'flakes'];
 /** The picture of a thing. state: 'a' is still, 'b' and 'c' are the two pictures of its dance. */
 export const snowFile = (id, turn = 'x', state = 'a') => `pictures/world/snow-${id}${isLine(id) || RIM[id]?.turns ? `-${turn}` : ''}${isBlock(id) || PLAIN.includes(id) || RIM[id] ? '' : `-${state}`}.webp`;
 
@@ -261,6 +261,9 @@ export function newDay(snow, today) {
   const days = snow.day ? Math.max(0, dayNumber(today) - dayNumber(snow.day)) : 0;
   return { ...more(snow, days), day: today };
 }
+
+/** A present waits on the island today. Then the snow globe in the house calls the child (see js/core/globe.js). */
+export const calls = (snow, today) => newDay(snow, today).waiting > 0;
 
 /** Open a present. Returns { snow, id }. */
 export function openGift(snow) {
