@@ -192,6 +192,8 @@ export async function goOut(shown) {
   // From one game to another game there is no journey.
   if (location.hash.startsWith('#/play/') || !shown.width) return;
   const around = Math.hypot(innerWidth, innerHeight) * 1.04, scale = PICTURE / around, first = el('canvas', { class: 'sg-first', attrs: { width: PICTURE, height: PICTURE } });
+  // The screen does not fill the round glass. The small picture of the island is at its sides.
+  if (last.canvas) first.getContext('2d').drawImage(last.canvas, 0, 0);
   first.getContext('2d').drawImage(shown, PICTURE / 2 - (innerWidth * scale) / 2, PICTURE / 2 - (innerHeight * scale) / 2, innerWidth * scale, innerHeight * scale);
   const me = traveler(first), w = around / GLASS.wide, big = me.place({ left: innerWidth / 2 - w * GLASS.x, top: innerHeight / 2 - w * GLASS.y, width: w });
   me.back = true;
