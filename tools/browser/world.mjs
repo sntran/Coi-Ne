@@ -372,7 +372,10 @@ async function calendar(size) {
     await page.waitForTimeout(500);
     await page.evaluate(() => { location.hash = '#/calendar'; });
     await day('2027-01-22', 'after the game');
-    await tap('.cal-jump.is-after'); await day('2027-02-06', 'the first day of Tết');
+    // The button goes from one special day to the next one. Between the leaves and Tết there are more of them.
+    const shown = () => page.locator('.world-calendar').getAttribute('data-day'), still = () => page.waitForFunction(() => !document.querySelector('.cal-block.is-running'));
+    for (let n = 0; n < 8 && (await shown()) < '2027-02-06'; n++) { const from = await shown(); await tap('.cal-jump.is-after'); await page.waitForFunction((d) => document.querySelector('.world-calendar')?.dataset.day !== d, from); await still(); }
+    await day('2027-02-06', 'the first day of Tết');
     await shot(page, `world-${size}-calendar-tet`);
     // The map shows the day, and the calendar comes back from there.
     await page.evaluate(() => { location.hash = '#/'; });
