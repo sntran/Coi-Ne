@@ -153,7 +153,7 @@ Hold the gear button on the map for 3 seconds. The settings let you change:
 - **Record your own voice** (see below).
 - The level of each game.
 - **Open all the places of the village**: the child can go to all the places and all the games, with no repair and no star.
-- **Open the season games all year**: the snow island and the Tết mai tree are open on each day of the year.
+- **Season games**: when they are open, and a button that opens the calendar (see "The calendar").
 - The **rest time**: off, 15, 20, or 30 minutes.
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
@@ -346,6 +346,9 @@ flowers on the first day of the year. In this game, the child does the same with
 - **Nothing gets lost.** The tree waits when the child does not come for some days, and a child who starts late gets two
   gifts each day. Sỏi never says that the time is short. Each year has a new tree.
 - Two or three children can work at one tree.
+- **On a trip with the calendar of the house** (see below), the calendar in the game turns its pages too. After the water, the child taps
+  it, and it is the next day: the buds are larger, an animal is there, and a thing hangs on the tree. This tree is a second tree. The
+  tree of the year does not change.
 
 The rules are in `js/logic/tet.js`. `js/core/tet-view.js` draws the tree, the animals, and the hands on a canvas. It draws
 again only the parts where something moves. The styles are in `css/tet.css`. The pictures come from the models in `tools/world/tet-game.js`. `data/world.json` has the place of
@@ -365,8 +368,27 @@ the Tết days until 2050.
   tap shakes it and plays its music. The island waits in it with all the things that the child built.
 - In its season, the mai tree of the child stands at the house in the village, as it is on that day. When it waits for
   the child, golden petals come out of the house on the map.
-- A parent can open the season games all year in the settings. Then the mai tree has a short story: after each water, one
-  night goes by, and it is some days later. So the family can see the full game on one day.
+- With the calendar of the house, the child can play the games of a season on each day of the year.
+
+#### The calendar (Tờ lịch)
+
+A Vietnamese tear-off calendar (lịch bloc) hangs on a post in the room of the child. No text and no bubble tells what it does. A child
+who touches it finds out that it is a time machine.
+
+- **One page is one day.** The child pulls the page away, or taps it. A tap on the left side brings the last page back. The page has the
+  day, the month, the weekday, the lunar day, and the name of the lunar year.
+- **The mai tree beside the calendar lives with the days.** It has green leaves in the year, then small buds, gold buds, and at Tết its
+  flowers. In the winter, the snow globe is there too.
+- **The two round pictures** are the nearest special days: the snow island opens (1 December), the leaves go off the mai tree (the full
+  moon before Tết), the first day of Tết, and Trung Thu. A touch turns all the pages until that day.
+- **On each day, its games are open.** The child taps the tree or the globe to play, or goes to the village. There, a small calendar
+  shows the day, and a tap on it opens the calendar again.
+- **Nothing of the real year changes.** The trip has its own mai tree. The presents of the snow island come with the real days. The trip
+  ends with the button for today, on the next real day, or when the app closes.
+
+`js/logic/lunar.js` finds the lunar day (for the time of Vietnam), and `js/logic/season.js` has the special days and the pages.
+`js/core/clock.js` has the day of the app: each part of the app that uses a season asks it for the day. The screen is in
+`js/core/calendar.js` and `css/calendar.css`.
 
 How the camera works:
 
@@ -635,7 +657,7 @@ npx playwright install chromium
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
 | `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
-| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), and the room. |
+| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), the room, and the calendar (its pages, the special days, and the way back to today). |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, and chooses on the island with A while one hand is in the air. |
 
 You can give sizes and other limits, for example:
@@ -649,7 +671,8 @@ npm run offline -- https://sntran.github.io/Coi-Ne/
 ```
 
 Set `SHOTS=folder` to save a picture of each screen with a problem. The checks always start on 10 December 2026, so that
-the season of the year does not change the result (`WINTER_DAY` in `tools/browser/common.mjs`). When the network cannot reach the
+the season of the year does not change the result (`WINTER_DAY` in `tools/browser/common.mjs`). For a game of a different season, they
+use the calendar of the app (`GAME_DAYS`). When the network cannot reach the
 Tailwind CDN, set `TAILWIND_FILE` to a local copy of the Tailwind script. Each check ends with exit code 1
 when it finds a problem. Run `npm run audit` and `npm run play` after you change the layout of a game.
 
@@ -826,8 +849,8 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   not have them yet, so a run without names does not draw them. Use `OUT` with the scenes `tet:map:tall`, `tet:street:wide`,
   and `tet:night:tall` (each of them can be `tall` or `wide`), or `tet:sizes` (all the figures side by side).
 - `tet-game.js` has the pictures of the Tết mai tree game: the bare tree with a list of its twigs (`mai:tree`), the leaves, buds, and
-  flowers (`mai:parts`), the decorations (`mai:things`), the hands, the animals, the jar, the calendar, and the yard. Its
-  pictures have about 0.7 MB.
+  flowers (`mai:parts`), the decorations (`mai:things`), the hands, the animals, the jar, the calendar, and the yard.
+  `mai:wall` draws the large calendar with an empty page, and `data/world.json` has the place of that page. The pictures have about 0.8 MB.
 - `icons.js` has the 49 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
