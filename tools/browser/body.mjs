@@ -916,12 +916,12 @@ async function touchRound(size, game, level, scene, play) {
 
 /** An island for the test: three rabbits in a row between the tree and Sỏi. A chain has the tree and 4 friends. */
 const rabbits = (...cells) => cells.reduce((s, [x, y]) => put(s, 'rabbit', x, y), { ...newSnow(), waiting: 0, got: ['penguin', 'lantern', 'rabbit'], cells: {} });
-const ISLAND = rabbits([5, 8], [5, 9], [6, 9]);
-/** Two rabbits in the middle of the screen, away from the arrows, for two children. */
-const PAIR = { wide: [[6, 9], [9, 6]], high: [[8, 10], [10, 8]] };
-/** Two free cells that are in the view of each screen, away from the arrows. */
-const FREE = [6, 9];
-const OTHER = [9, 6];
+const ISLAND = rabbits([8, 11], [8, 12], [9, 12]);
+/** Two rabbits in the middle of the screen, for two children. */
+const PAIR = { wide: [[9, 12], [12, 9]], high: [[11, 13], [13, 11]] };
+/** Two free cells that are in the view of each screen. */
+const FREE = [9, 12];
+const OTHER = [12, 9];
 
 const snowState = (page) => page.evaluate(() => {
   const s = JSON.parse(localStorage.getItem('coine.snow') || 'null'), scene = document.querySelector('.sn-scene');
@@ -934,7 +934,8 @@ const islandAt = (page, q) => page.evaluate((p) => {
   return { x: w.left + p.x * t, y: w.top + p.y * t };
 }, q);
 const middle = async (page, selector) => {
-  const r = await page.locator(selector).first().boundingBox();
+  // The thing can go away while the hand comes, for example when the eraser is quick.
+  const r = await page.locator(selector).first().boundingBox({ timeout: 1500 }).catch(() => null);
   return r && { x: r.x + r.width / 2, y: r.y + r.height / 2 };
 };
 
@@ -997,22 +998,30 @@ const snowPage = async (size, data, camera = 'fake') => {
   if (camera === 'fake') await setLook(p.page, POSES.one);
   return p;
 };
-const dropped = (page, was) => until(page, (n) => !document.querySelector('.sn-scene').dataset.carry && Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().length !== n, was, 6000);
+/** Wait until the number of the things on the island is not `was`. */
+const dropped = (page, was) => until(page, (n) => Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().length !== n, was, 6000);
+const emptyHand = (page) => until(page, () => !document.querySelector('.sn-scene').dataset.carry, null, 6000);
+/** Where the view of the island is, in pixels. */
+const viewAt = (page) => page.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('.sn-world')).transform); return { x: m.e, y: m.f }; });
 
 const CHECKS = {
-  // Đảo tuyết with one hand: open the present, put the new thing on the snow, wake a friend, take it, and put it into the box.
+  // Đảo tuyết with one hand: open the present, put the new thing on the snow, make the hand free, wake a friend, take it,
+  // and put it into the box.
   snow: [
     async (size) => {
       const { ctx, page, errors } = await snowPage(size, null);
       const started = await pastSetup(page), hand = snowHands(page, POSES.one, [0]);
       const onGift = await hand.goTo(0, () => middle(page, '.sn-thing[data-id="gift"] .sn-touch'));
       const opened = await until(page, () => JSON.parse(localStorage.getItem('coine.snow')).got.length === 1, null, 6000);
-      const got = await until(page, () => document.querySelector('.sn-scene').dataset.carry, null, 12000);
+      const got = await until(page, () => !document.querySelector('.sn-days') && document.querySelector('.sn-scene').dataset.carry, null, 15000);
       const s1 = await snowState(page), count = s1.things.split(' ').length;
       await shot(page, `snow-carry-${size}`);
       await hand.goTo(0, () => islandAt(page, toScreen(...FREE)));
       const placed = await dropped(page, count);
       const s2 = await snowState(page);
+      // The next one is in the hand. The mitten button makes the hand free.
+      await hand.goTo(0, () => middle(page, '.sn-erase'), 24);
+      const free = (await emptyHand(page)) && (await snowState(page)).tool === 'hand';
       // A friend wakes under the hand.
       await hand.goTo(0, () => middle(page, '.sn-thing[data-id="soi"] .sn-touch'), 20);
       const woke = await until(page, () => document.querySelector('.sn-thing.is-awake[data-id="soi"]'), null, 3000);
@@ -1020,12 +1029,12 @@ const CHECKS = {
       await hand.goTo(0, () => middle(page, '.sn-thing[data-id="snowman"] .sn-touch'), 20);
       const taken = await until(page, () => document.querySelector('.sn-scene').dataset.carry === 'snowman', null, 6000);
       await hand.goTo(0, () => middle(page, '.sn-cards'), 40);
-      const away = await dropped(page, -1);
+      const away = await emptyHand(page);
       const s3 = await snowState(page);
       await shot(page, `snow-hand-${size}`);
       await ctx.close();
-      const ok = started && onGift && opened && got && placed && woke && taken && away && s2.things.split(' ').length === count + 1 && !s3.things.includes('snowman') && Boolean(s3.quest) && !errors.length;
-      return { ok, info: `gift=${onGift}/${opened} got=${s1.carry} placed=${placed} (${s2.things}) taken=${taken} away=${away} (${s3.things}) quest=${s3.quest} ${errors.join(' | ')}` };
+      const ok = started && onGift && opened && got && placed && s2.carry === s1.carry && free && woke && taken && away && s2.things.split(' ').length === count + 1 && !s3.things.includes('snowman') && Boolean(s3.quest) && !errors.length;
+      return { ok, info: `gift=${onGift}/${opened} got=${s1.carry} placed=${placed} (${s2.things}) stays=${s2.carry} free=${free} taken=${taken} away=${away} (${s3.things}) quest=${s3.quest} ${errors.join(' | ')}` };
     },
     // The blocks and the eraser.
     async (size) => {
@@ -1034,12 +1043,9 @@ const CHECKS = {
       // A block stays in the hand after it is on the snow. A button of a remote in the other hand puts it down at once.
       const blocks = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().filter((t) => t.id === 'snow').length);
       const b0 = await blocks();
-      // On a small screen the library has pages. The arrow brings the next page, again and again while the hand stays on it.
-      const free = () => { const c = document.querySelector('.sn-card[data-thing="snow"]').getBoundingClientRect(), n = document.querySelector('.sn-next').getBoundingClientRect(); return c.left > 0 && (!n.width || c.right < n.left + 4); };
-      if (!(await page.evaluate(free))) {
-        await hand.goTo(0, () => middle(page, '.sn-next'), 20);
-        await until(page, free, null, 12000);
-      }
+      // The blocks are on the other page of the library.
+      await hand.goTo(0, () => middle(page, '.sn-page'), 20);
+      const other = await until(page, () => document.querySelector('.sn-card[data-thing="snow"]'), null, 6000);
       await hand.goTo(0, () => middle(page, '.sn-card[data-thing="snow"]'), 20);
       const brush = await until(page, () => document.querySelector('.sn-scene').dataset.carry === 'snow', null, 6000);
       await hand.goTo(0, () => islandAt(page, toScreen(...FREE)));
@@ -1050,12 +1056,40 @@ const CHECKS = {
       const b2 = await blocks(), stays = (await snowState(page)).carry === 'snow';
       await shot(page, `snow-build-${size}`);
       // The eraser takes a block away.
+      // The first time, the button makes the hand free. The hand goes away and comes back for the eraser.
+      await hand.goTo(0, () => middle(page, '.sn-erase'), 24);
+      const free = await emptyHand(page);
+      await hand.goTo(0, () => islandAt(page, toScreen(...OTHER)), 30);
       await hand.goTo(0, () => middle(page, '.sn-erase'), 24);
       const eraser = await until(page, () => document.querySelector('.sn-scene').dataset.tool === 'erase', null, 6000);
       await hand.goTo(0, () => middle(page, `.sn-thing[data-id="snow"][data-at^="${FREE}"] .sn-touch`), 20);
       const less = await until(page, (n) => Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().filter((t) => t.id === 'snow').length < n, b2, 5000);
       await ctx.close();
-      return { ok: started && brush && b1 > b0 && b2 > b1 && stays && eraser && less && !errors.length, info: `build: brush=${brush} ${b0}>${b1}>${b2} stays=${stays} eraser=${eraser}/${less} ${errors.join(' | ')}` };
+      return { ok: started && other && brush && b1 > b0 && b2 > b1 && stays && free && eraser && less && !errors.length, info: `build: page=${other} brush=${brush} ${b0}>${b1}>${b2} stays=${stays} free=${free} eraser=${eraser}/${less} ${errors.join(' | ')}` };
+    },
+    // The hand moves the view at the edges. Then the place of the presents: its button, an arrow, a present that waits, and back.
+    async (size) => {
+      const { ctx, page, errors } = await snowPage(size, { ...newSnow(), waiting: 0, got: ['penguin', 'lantern', 'rabbit'] });
+      const started = await pastSetup(page), hand = snowHands(page, POSES.one, [0]), [w, h] = size.split('x').map(Number);
+      await hand.goTo(0, () => islandAt(page, toScreen(...FREE)), 30);
+      const v0 = await viewAt(page);
+      await hand.goTo(0, { x: w - 14, y: h * 0.52 }, 12);
+      const right = await until(page, (x) => new DOMMatrix(getComputedStyle(document.querySelector('.sn-world')).transform).e < x - 60, v0.x, 6000);
+      await shot(page, `snow-edge-${size}`);
+      await hand.goTo(0, { x: w / 2, y: h * 0.55 }, 40);
+      await page.waitForTimeout(500);
+      const v1 = await viewAt(page);
+      await page.waitForTimeout(700);
+      const v2 = await viewAt(page), stops = Math.abs(v2.x - v1.x) < 30;
+      await hand.goTo(0, () => middle(page, '.sn-days-btn'), 20);
+      const days = await until(page, () => document.querySelector('.sn-day.is-locked[data-n="4"]'), null, 6000);
+      await shot(page, `snow-days-${size}`);
+      await hand.goTo(0, () => middle(page, '.sn-day-arrow.is-left'), 20);
+      const turned = await until(page, () => document.querySelector('.sn-day.is-got[data-n="2"]'), null, 6000);
+      await hand.goTo(0, () => middle(page, '.sn-day-close'), 20);
+      const back = await until(page, () => !document.querySelector('.sn-days'), null, 6000), s = await snowState(page);
+      await ctx.close();
+      return { ok: started && right && stops && days && turned && back && s.got.length === 3 && !errors.length, info: `view: right=${right} (${Math.round(v0.x)}>${Math.round(v1.x)}) stops=${stops} days=${days}/${turned} back=${back} ${errors.join(' | ')}` };
     },
     // The snowballs: one hand aims, the other hand throws. Then a child with one hand: hold the aim.
     async (size) => {
@@ -1063,7 +1097,7 @@ const CHECKS = {
       const started = await pastSetup(page), hand = snowHands(page, POSES.one, [0]);
       await hand.goTo(0, () => middle(page, '.sn-mode'), 30);
       const mode = await until(page, () => document.querySelector('.sn-scene').dataset.tool === 'throw', null, 6000);
-      const aimed = await hand.goTo(0, () => middle(page, '.sn-thing[data-at="6,9,0"] .sn-touch'), 20);
+      const aimed = await hand.goTo(0, () => middle(page, '.sn-thing[data-at="9,12,0"] .sn-touch'), 20);
       await hand.toss(0);
       const hit = await until(page, () => document.querySelector('.sn-scene').dataset.chain, null, 4000);
       await page.waitForTimeout(350);
@@ -1072,7 +1106,7 @@ const CHECKS = {
       // The hand goes away from the thing and comes back.
       await hand.goTo(0, () => islandAt(page, toScreen(...OTHER)), 30);
       const n = (await snowState(page)).thrown;
-      await hand.goTo(0, () => middle(page, '.sn-thing[data-at="6,9,0"] .sn-touch'), 20);
+      await hand.goTo(0, () => middle(page, '.sn-thing[data-at="9,12,0"] .sn-touch'), 20);
       const held = await until(page, (k) => Number(document.querySelector('.sn-scene').dataset.thrown) > k, n, 6000);
       await ctx.close();
       return { ok: started && mode && aimed && hit && s1.thrown >= 1 && s1.chain === 5 && held && !errors.length, info: `throw: mode=${mode} aimed=${aimed} thrown=${s1.thrown} chain=${s1.chain} held=${held} ${errors.join(' | ')}` };
@@ -1086,7 +1120,7 @@ const CHECKS = {
       const tap = async (p) => page.touchscreen.tap(p.x, p.y);
       await tap(await middle(page, '.sn-thing[data-id="gift"] .sn-touch'));
       const opened = await until(page, () => JSON.parse(localStorage.getItem('coine.snow')).got.length === 1, null, 4000);
-      await until(page, () => document.querySelector('.sn-card[data-thing="penguin"]') && !document.querySelector('.sn-got'), null, 12000);
+      await until(page, () => document.querySelector('.sn-card[data-thing="penguin"]') && !document.querySelector('.sn-days'), null, 15000);
       const s1 = await snowState(page), count = s1.things.split(' ').length;
       await tap(await middle(page, '.sn-card[data-thing="penguin"]'));
       const added = await until(page, () => JSON.stringify(localStorage.getItem('coine.snow')).includes('penguin'), null, 3000);

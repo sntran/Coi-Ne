@@ -441,7 +441,7 @@ const PLAYS = {
     return null;
   },
   // Đảo tuyết with no camera: open the present, put a thing on the snow, drag it with A and the stick, build with a block,
-  // take the block away with the eraser, and throw a snowball.
+  // take the block away with the eraser, look at the presents, and throw a snowball.
   async snow(page, c) {
     await start(page, c, '#/play/snow');
     await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
@@ -452,7 +452,7 @@ const PLAYS = {
     if (!(await c.goTo('.sn-thing[data-id="gift"] .sn-touch'))) return 'the finger cannot go to the present';
     await c.press(A);
     await page.waitForFunction(() => JSON.parse(localStorage.getItem('coine.snow')).got.length === 1, null, { timeout: 5000 });
-    await page.waitForFunction(() => document.querySelector('.sn-card[data-thing="penguin"]') && !document.querySelector('.sn-got'), null, { timeout: 15000 });
+    await page.waitForFunction(() => document.querySelector('.sn-card[data-thing="penguin"]') && !document.querySelector('.sn-days'), null, { timeout: 15000 });
     if (!(await c.goTo('.sn-card[data-thing="penguin"]'))) return 'the finger cannot go to the penguin card';
     await c.press(A);
     const cell = () => page.evaluate(() => Object.entries(JSON.parse(localStorage.getItem('coine.snow')).cells).find(([, l]) => l.some((x) => x.id === 'penguin'))?.[0]);
@@ -470,26 +470,35 @@ const PLAYS = {
     if (!now || now === was) return `the penguin did not move (${was}, ${now})`;
     const blocks = () => page.evaluate(() => Object.values(JSON.parse(localStorage.getItem('coine.snow')).cells).flat().filter((x) => x.id === 'snow').length);
     const before = await blocks();
-    if (!(await c.goTo('.sn-card[data-thing="snow"]'))) {
-      // On a small screen the block is on the next page of the library.
-      if (!(await c.goTo('.sn-next'))) return 'the finger cannot go to the next page';
-      await c.press(A);
-      await c.wait(600);
-      if (!(await c.goTo('.sn-card[data-thing="snow"]'))) return 'the finger cannot go to the snow block';
-    }
+    // The blocks are on the other page of the library.
+    if (!(await c.goTo('.sn-page'))) return 'the finger cannot go to the button for the blocks';
     await c.press(A);
     await c.wait(300);
-    if (!(await c.goTo('.sn-thing[data-id="snow"][data-at^="6,9,"] .sn-touch'))) return 'the finger cannot go to a block';
+    if (!(await c.goTo('.sn-card[data-thing="snow"]'))) return 'the finger cannot go to the snow block';
+    await c.press(A);
+    await c.wait(300);
+    if (!(await c.goTo('.sn-thing[data-id="snow"][data-at^="9,12,"] .sn-touch'))) return 'the finger cannot go to a block';
     await c.press(A);
     await c.wait(300);
     if ((await blocks()) !== before + 1) return 'the block is not on the island';
     if (!(await c.goTo('.sn-erase'))) return 'the finger cannot go to the eraser';
     await c.press(A);
     await c.wait(300);
-    if (!(await c.goTo('.sn-thing[data-id="snow"][data-at^="6,9,"] .sn-touch'))) return 'the finger cannot go to the new block';
+    if (!(await c.goTo('.sn-thing[data-id="snow"][data-at^="9,12,"] .sn-touch'))) return 'the finger cannot go to the new block';
     await c.press(A);
     await c.wait(300);
     if ((await blocks()) !== before) return 'the eraser does not take the block away';
+    if (!(await c.goTo('.sn-days-btn'))) return 'the finger cannot go to the button for the presents';
+    await c.press(A);
+    await c.wait(500);
+    if (!(await c.goTo('.sn-day-arrow.is-left'))) return 'the finger cannot go to the arrow of the presents';
+    await c.press(A);
+    await c.wait(300);
+    if (!(await page.locator('.sn-day.is-got[data-n="1"]').count())) return 'the open present does not show';
+    if (!(await c.goTo('.sn-day-close'))) return 'the finger cannot go back to the island';
+    await c.press(A);
+    await c.wait(400);
+    if (await page.locator('.sn-days').count()) return 'the place of the presents stays';
     if (!(await c.goTo('.sn-mode'))) return 'the finger cannot go to the snowball button';
     await c.press(A);
     await c.wait(500);
@@ -550,7 +559,7 @@ async function start(page, c, route) {
 async function play(size, name) {
   const progress = name === 'go' ? { go: { level: 2 } } : {};
   // On the snow island, one block stands where each screen shows it.
-  const { ctx, page, errors } = await padPage(size, progress, name === 'snow' ? put(newSnow(), 'snow', 6, 9) : null);
+  const { ctx, page, errors } = await padPage(size, progress, name === 'snow' ? put(newSnow(), 'snow', 9, 12) : null);
   const c = controls(page);
   let why;
   try {

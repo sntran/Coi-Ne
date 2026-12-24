@@ -1,9 +1,13 @@
 // Move game: Đảo tuyết (Snow island). The island of the child: a world of cubes in the snow. It stays from day to day.
 //
-// In front of the camera, a hand moves a mitten. A friend under the mitten wakes and dances. The child holds the hand on
-// a thing at the top to take it, and holds the hand on the snow to put it down. A block stays in the hand, so that the
-// child builds a wall in one go. The eraser takes things away. With the snowballs, one hand aims, and the other hand goes
-// up quickly to throw. The thing that the ball hits moves, and it gives the hit to its neighbors.
+// In front of the camera, a hand moves a mitten. The thing under the mitten gets a white line, and a friend dances. The
+// child holds the hand on a thing at the top to take it, and holds the hand on the snow to put it down. The thing stays in
+// the hand, so that the child puts down many of them in one go. Near an edge of the screen, the hand moves the view. The
+// eraser takes things away. With the snowballs, one hand aims, and the other hand goes up quickly to throw. The thing that
+// the ball hits moves, and it gives the hit to its neighbors.
+//
+// The presents stand on round stages of ice, with their numbers. An open present shows its friend. The next presents wait
+// with a lock.
 //
 // The other hand can also hold a small remote or a controller: its button chooses at once. With no camera, the child taps
 // and drags. The rules are in js/logic/snow.js, and the picture is in js/core/snow-view.js.
@@ -21,7 +25,7 @@ import { snowView } from '../core/snow-view.js';
 import { PLAYER_COLORS } from '../logic/body.js';
 import {
   THINGS, FIXED, RIM, AROUND, GIFTS, SIZE, CELL_H, UP, HOLD, DANCE_S, REACH, snowFile, pictureBox, toScreen, centerOf, thingAt, dropAt,
-  topAt, allThings, owned, canPut, heightFor, put, take, turn, turnFor, freeNear, chain, friendsIn, openGift, askQuest, newDay, dayOf, isLine,
+  topAt, allThings, owned, PAGES, blockedAt, edgePush, VIEW_SPEED, canPut, heightFor, put, take, turn, turnFor, freeNear, chain, friendsIn, openGift, askQuest, newDay, dayOf, isLine,
   pointers, pointHand, followHand, throwStep, holdOn,
 } from '../logic/snow.js';
 
@@ -29,6 +33,8 @@ const HERE = '#/play/snow';
 // A thing that wakes moves for this time. The next thing in a chain starts after STEP_MS.
 const AWAKE_MS = DANCE_S * 1000;
 const STEP_MS = 190;
+// A snowball first presses the thing down. Then the thing dances.
+const HIT_MS = 260;
 // The snowball of an elephant leaves its trunk after this time.
 const TRUNK_MS = 260;
 // From time to time a friend makes a small move alone.
@@ -41,29 +47,43 @@ const LOST_MS = 350;
 const HELP_MS = 16000;
 const HELPS = 2;
 const NAME_MS = 1600;
+/** The steps of a present that opens: it shakes, then the dark shape of the new friend shows, and then its colors. */
+const SHAKE_MS = 950;
+const SHAPE_MS = 900;
+/** The pieces that jump out of a thing when a snowball hits it (colors of css/snow.css). */
+const WOODEN = ['brown', 'crumb'], PAPER = ['gold', 'red', 'fire3', 'fire2'];
+const CRUMBS = { cake: ['crumb', 'brown', 'ice'], snowman: ['white', 'shade'], snow: ['white', 'ice'], ice: ['ice', 'white'], cup: ['brown', 'white'], present: PAPER, gift: PAPER, candy: ['red', 'white'], sweet: ['red', 'white', 'gold'], brick: ['red'], bamboo: ['fire4', 'crumb'], wood: WOODEN, log: WOODEN, logs: WOODEN, sled: WOODEN, fence: WOODEN, post: WOODEN, sign: WOODEN };
 
-const mitten = (n) => `<img src="pictures/world/snow-mitten-${n}.webp" alt="" draggable="false">`;
+const mitten = (n) => `<img src="pictures/world/snow-mitten-${n}.webp" alt="" draggable="false" decoding="sync">`;
 const ERASER = '<svg viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(-38 32 32)"><rect x="8" y="20" width="48" height="25" rx="7" class="sn-eraser"/><path d="M27 20h22a7 7 0 0 1 7 7v11a7 7 0 0 1-7 7H27z" class="sn-eraser-top"/><rect x="8" y="20" width="48" height="25" rx="7" class="sn-line" stroke-width="3.5"/></g></svg>';
-const AIM = '<svg viewBox="0 0 64 64" aria-hidden="true"><g fill="none" stroke-linecap="round"><g class="sn-aim-back" stroke-width="9"><circle cx="32" cy="32" r="19"/><path d="M32 5v13M32 46v13M5 32h13M46 32h13"/></g><g class="sn-aim" stroke-width="5"><circle cx="32" cy="32" r="19"/><path d="M32 5v13M32 46v13M5 32h13M46 32h13"/></g></g><circle cx="32" cy="32" r="4" class="sn-aim-dot"/></svg>';
+/** The cross to aim: a snowflake in a circle, and four small arrows. */
+const FLAKE = [0, 60, 120].map((a) => `<path transform="rotate(${a} 32 32)" d="M32 20v24M28.5 23l3.5 3.5 3.5-3.5M28.5 41l3.5-3.5 3.5 3.5"/>`).join('');
+const AIM = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="19" class="sn-aim-glass"/><g class="sn-aim-back" fill="none" stroke-width="8"><circle cx="32" cy="32" r="19"/></g><g class="sn-aim" fill="none" stroke-width="4"><circle cx="32" cy="32" r="19"/></g><g class="sn-aim-flake" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${FLAKE}</g>${[0, 90, 180, 270].map((a) => `<path class="sn-aim-tip" transform="rotate(${a} 32 32)" d="M32 1l6.5 9h-13z"/>`).join('')}</svg>`;
+const CHECK = '<svg class="sn-day-check" viewBox="0 0 64 64" aria-hidden="true"><path d="M10 34l15 16 29-36" class="sn-check-back"/><path d="M10 34l15 16 29-36" class="sn-check"/></svg>';
 const RING = '<svg class="sn-ring" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="17.5" pathLength="100"/></svg>';
-const BALL = `<img src="${snowFile('ball')}" alt="" draggable="false">`;
+const small = (file, name = '') => `<img src="${file}" alt="" draggable="false" decoding="sync" class="${name}">`;
+const BALL = small(snowFile('ball'));
+/** The button for the other page of the library shows what is there: blocks or friends. */
+const PAGE = { blocks: small(snowFile('stone')), friends: small(snowFile('snowman')) };
+const SWAP = '<svg class="sn-swap" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="30" class="sn-swap-back"/><path d="M18 27a15 15 0 0 1 26-5M46 37a15 15 0 0 1-26 5M45 12v11H34M19 52V41h11" class="sn-line" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const arrow = (turnBy) => `<svg viewBox="0 0 64 64" aria-hidden="true" style="transform:rotate(${turnBy}deg)"><path d="M24 14l18 18-18 18" class="sn-line" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const VIEWS = { left: [-1, 0, 180], right: [1, 0, 0], up: [0, -1, -90], down: [0, 1, 90] };
 
 let saidIntro = false;
 let saidMore = false;
 let saidBuild = false;
+let saidMany = false;
 /** The screen before the island. The Home button goes there, also after a wish of Sỏi. */
 let before = '#/';
 
-/** On a high screen, the arrow at the bottom starts this far from the lower edge (pixels), with some space. */
-const ARROW_TOP = 130;
+/** On a high screen, the view moves when a hand is this near to the lower edge (pixels). */
+const EDGE = 120;
 
 const isBlock = (id) => THINGS[id]?.kind === 'block';
 const middle = (SIZE - 1) / 2;
 const thing = (id) => `snow.thing.${id === 'spruce' ? 'pine' : id}`;
 const picture = (file, box) => {
-  const img = el('img', { attrs: { src: file, alt: '', draggable: 'false' } });
+  const img = el('img', { attrs: { src: file, alt: '', draggable: 'false', decoding: 'sync' } });
   if (box) for (const [k, v] of Object.entries(box)) img.style[k] = `calc(var(--t) * ${v.toFixed(4)})`;
   return img;
 };
@@ -79,17 +99,20 @@ export function mount(screen) {
   const canvas = el('canvas', { class: 'sn-fx', attrs: { 'aria-hidden': 'true' } });
   const cards = el('div', { class: 'sn-cards' });
   const next = iconButton(arrow(0), 'snow.next', () => turnPage(), 'sn-next');
-  const library = el('div', { class: 'sn-library', attrs: { 'aria-label': t('snow.library') } }, [cards, next]);
+  const pageButton = iconButton('', 'snow.blocks', () => swapPage(), 'sn-page');
+  const library = el('div', { class: 'sn-library', attrs: { 'aria-label': t('snow.library') } }, [pageButton, cards, next]);
   const modeButton = iconButton(BALL, 'snow.throw', () => setTool(tool === 'throw' ? 'hand' : 'throw'), 'sn-mode');
   const eraser = iconButton(ERASER, 'snow.erase', () => setTool(tool === 'erase' ? 'hand' : 'erase'), 'sn-erase');
+  const daysButton = iconButton(small(snowFile('gift')), 'snow.days', () => showDays(), 'sn-days-btn');
+  const edges = Object.keys(VIEWS).map((id) => el('span', { class: `sn-edge is-${id}`, html: arrow(VIEWS[id][2]) }));
   const arrows = Object.entries(VIEWS).map(([id, [x, y, by]]) => {
     const b = iconButton(arrow(by), `snow.view.${id}`, () => look(x * 1.6, y * 1.6), `sn-arrow is-${id}`);
     b.dataset.view = id;
     return b;
   });
-  const top = el('div', { class: 'sn-top' }, [library, el('div', { class: 'sn-tools' }, [modeButton, eraser])]);
+  const top = el('div', { class: 'sn-top' }, [library, el('div', { class: 'sn-tools' }, [modeButton, eraser, daysButton])]);
   const over = el('div', { class: 'sn-hands', attrs: { 'aria-hidden': 'true' } });
-  const scene = el('div', { class: 'sn-scene' }, [plate, world, canvas, ...arrows, top, over]);
+  const scene = el('div', { class: 'sn-scene' }, [plate, world, canvas, ...edges, ...arrows, top, over]);
   stage.layer.append(scene);
   const fx = snowFx(canvas), island = snowView(plate);
 
@@ -98,6 +121,12 @@ export function mount(screen) {
   let tool = 'hand';
   /** The block that a tap puts on the snow, when the child plays with touch. */
   let brush = null;
+  /** The page of the library: friends or blocks. */
+  let page = PAGES[0];
+  /** The place of the presents, when it is open: { node, at }. */
+  let days = null;
+  /** How strongly the hands move the view in each direction. */
+  let pushes = {};
   let size = null;
   let view = { x: 0, y: 0 };
   let aim = { ...view };
@@ -121,6 +150,7 @@ export function mount(screen) {
   }
   const byHand = () => mode === 'camera';
   function howTo() {
+    if (days) return snow.waiting ? ['snow.gift', byHand() ? 'snow.giftHand' : 'snow.giftTouch'] : ['snow.tomorrow'];
     if (tool === 'throw') return [byHand() ? 'snow.throwHand' : 'snow.throwTouch'];
     if (tool === 'erase') return [byHand() ? 'snow.eraseHand' : 'snow.eraseTouch'];
     if (brush) return ['snow.brush'];
@@ -214,9 +244,9 @@ export function mount(screen) {
     location.hash = `#/play/${snow.quest}`;
   }
 
-  /** A thing wakes: it dances for a moment, and it makes its sound. */
-  function wake(it, step = 0) {
-    island.wake(it);
+  /** A thing wakes: it dances for a moment, and it makes its sound. wait: milliseconds before it dances. */
+  function wake(it, step = 0, wait = 0) {
+    island.wake(it, 1, wait);
     const node = nodeOf(it);
     if (node) {
       node.classList.add('is-awake');
@@ -249,21 +279,26 @@ export function mount(screen) {
     scene.dataset.thrown = String(Number(scene.dataset.thrown || 0) + 1);
     // The ball goes to the middle of a thing that is near.
     const at = toIsland(p), hit = thingAt(snow, at.x, at.y), end = hit ? toStage(centerOf(hit)) : p;
-    fx.throwBall(from || { x: size.x0 + (size.W - size.x0) / 2, y: size.H + 30 }, end, size.T * 0.17, () => land(hit, end));
+    fx.throwBall(from || { x: (end.x + size.W) / 3, y: size.H * 0.66 }, end, size.T * 0.19, () => land(hit, end));
   }
   function land(hit, p) {
     if (!alive) return;
     fx.splat(p.x, p.y, size.T * 0.2);
+    fx.puff(p.x, p.y, size.T * 0.42);
     instruments.kit('tomLow', 0.35);
     instruments.kit('hihat', 0.5);
+    if (hit) {
+      island.hit(hit);
+      if (CRUMBS[hit.id]) fx.crumbs(p.x, p.y, size.T * 0.2, CRUMBS[hit.id]);
+    }
     const list = !hit ? [] : hit.rim ? [{ ...hit, step: 0 }] : chain(snow, hit.x, hit.y);
     scene.dataset.chain = String(list.length);
-    if (list.length) dance(list);
+    if (list.length) dance(list, HIT_MS);
   }
   /** The things of a chain dance one after the other. An elephant throws the hit to a thing that is far away. */
-  function dance(list) {
+  function dance(list, wait = 0) {
     for (const it of list) {
-      later(it.step * STEP_MS, () => wake(it, it.step));
+      later(it.step * STEP_MS, () => wake(it, it.step, it.step ? 0 : wait));
       const { shot } = it;
       if (shot) later(it.step * STEP_MS + TRUNK_MS, () => {
         const from = toScreen(it.x, it.y, it.h), to = toStage(toScreen(shot.x, shot.y, shot.h));
@@ -285,38 +320,119 @@ export function mount(screen) {
     });
   }
 
-  /** Open a present: the new friend dances on a round stage. */
+  // ---- The place of the presents ----
+
+  /** The three pictures of a friend. The style file shows one of them. */
+  const poses = (id) => ['a', 'b', 'c'].map((s) => el('img', { class: `is-${s}`, attrs: { src: snowFile(id, 'y', s), alt: '' } }));
+  /** One round stage: an open present shows its friend, and a present that must wait has a lock. */
+  function dayStage(n) {
+    const id = snow.got[n], state = id ? 'got' : n < snow.got.length + snow.waiting ? 'ready' : 'locked';
+    const show = id ? poses(id) : [el('img', { attrs: { src: snowFile('gift'), alt: '' } })];
+    const stand = el('span', { class: 'sn-day-thing' }, show);
+    if (state === 'locked') stand.append(el('img', { class: 'sn-day-lock', attrs: { src: snowFile('lock'), alt: '' } }));
+    const node = el('button', { class: `sn-day is-${state}`, dataset: { n: String(n + 1), hold: `present-${n}` }, attrs: { type: 'button', 'aria-label': `${n + 1}. ${t(id ? thing(id) : 'snow.thing.gift')}` } }, [
+      el('img', { class: 'sn-day-podium', attrs: { src: snowFile('podium'), alt: '' } }), stand, el('span', { class: 'sn-day-number', text: String(n + 1) }), ...(id ? [el('span', { class: 'sn-day-mark', html: CHECK })] : []),
+    ]);
+    node.choose = () => {
+      if (opening) return;
+      busy();
+      if (state === 'ready') { open(); return; }
+      node.classList.remove('is-shaking');
+      void node.offsetWidth;
+      node.classList.add('is-shaking');
+      if (id) { instruments.key('musicbox', SCALE[4]); if (!talking) say([thing(id), `snow.fun.${id}`]); } else { sfx.pebble(); if (!talking) say(['snow.tomorrow']); }
+    };
+    onTap(node, node.choose);
+    return node;
+  }
+  /** Show the presents. at: the number of the one in the middle, from 0. */
+  function showDays(at = Math.min(snow.got.length, GIFTS.length - 1), quiet = false) {
+    if (!size || opening) return;
+    if (!days) {
+      const move = (by, name) => {
+        const b = iconButton(arrow(by < 0 ? 180 : 0), name, () => { sfx.flip(); busy(); turnDays(by); }, `sn-day-arrow is-${by < 0 ? 'left' : 'right'}`);
+        Object.assign(b, { choose: () => turnDays(by), again: true });
+        return b;
+      };
+      const leave = () => { sfx.flip(); busy(); hideDays(); instruct(); };
+      const close = iconButton(small(snowFile('tree')), 'snow.island', leave, 'sn-day-close');
+      close.choose = leave;
+      const row = el('div', { class: 'sn-day-row' });
+      const node = el('div', { class: 'sn-days' }, [
+        el('img', { class: 'sn-cliffs is-left', attrs: { src: snowFile('cliffs'), alt: '' } }), el('img', { class: 'sn-cliffs is-right', attrs: { src: snowFile('cliffs'), alt: '' } }),
+        el('p', { class: 'sn-day-count' }, [el('img', { attrs: { src: snowFile('gift'), alt: '' } }), el('span', { text: '' })]), row, move(-1, 'snow.view.left'), move(1, 'snow.view.right'), close,
+      ]);
+      for (const [k, b] of node.querySelectorAll('.icon-btn').entries()) b.dataset.hold = `button-${k}`;
+      for (const k of kids.values()) { k.carry?.back(); k.carry = null; k.hold = null; }
+      choose(null);
+      days = { node, row, at: 0 };
+      scene.insertBefore(node, over);
+      scene.classList.add('is-days');
+      if (!quiet) { sfx.flip(); instruct(); say([...howTo(), ...(snow.waiting ? [] : wish())]); }
+    }
+    days.at = at;
+    turnDays(0);
+  }
+  function turnDays(by) {
+    days.at = Math.min(GIFTS.length - 1, Math.max(0, days.at + by));
+    days.row.replaceChildren(...[-1, 0, 1].map((d) => (GIFTS[days.at + d] ? dayStage(days.at + d) : el('span', { class: 'sn-day is-none' }))));
+    days.node.querySelector('.sn-day-count span').textContent = `${snow.got.length} / ${GIFTS.length}`;
+    const [left, right] = days.node.querySelectorAll('.sn-day-arrow');
+    left.classList.toggle('is-hidden', days.at === 0);
+    right.classList.toggle('is-hidden', days.at === GIFTS.length - 1);
+    rects = null;
+  }
+  function hideDays() {
+    days?.node.remove();
+    days = null;
+    scene.classList.remove('is-days');
+    rects = null;
+  }
+
+  /** Open a present: it shakes, the dark shape of the new friend shows, and then the friend dances on its stage. */
   async function open(gift = topAt(snow, FIXED.gift.x, FIXED.gift.y)) {
     if (opening || !snow.waiting) return;
-    opening = true;
     busy();
-    const node = nodeOf(gift), r = openGift(snow);
-    island.open(gift, true);
-    sfx.star();
-    const show = el('div', { class: 'sn-got' }, [
-      el('div', { class: 'sn-got-stage' }, [
-        el('img', { class: 'sn-got-podium', attrs: { src: snowFile('podium'), alt: '' } }),
-        el('div', { class: 'sn-got-friend' }, ['b', 'c'].map((s) => el('img', { attrs: { src: snowFile(r.id, 'y', s), alt: '' } }))),
-      ]),
-      el('p', { class: 'sn-got-name', text: t(thing(r.id)) }),
-      el('p', { class: 'sn-got-count' }, [el('img', { attrs: { src: snowFile('gift'), alt: '' } }), el('span', { text: `${r.snow.got.length} / ${GIFTS.length}` })]),
-    ]);
-    later(420, () => { scene.append(show); const s = scene.getBoundingClientRect(); fx.sparkle(s.width / 2, s.height / 2, 30, size.T * 0.6); });
+    showDays(snow.got.length, true);
+    opening = true;
+    const r = openGift(snow), stand = days.row.children[1], quick = matchMedia('(prefers-reduced-motion: reduce)').matches;
     snow = askQuest(r.snow);
     keep();
+    days.node.classList.add('is-opening');
+    sfx.star();
+    const wait = (ms) => new Promise((done) => { setTimeout(done, quick ? Math.min(ms, 200) : ms); });
+    for (let n = 0; n < 5; n++) later(n * 170, () => instruments.kit('tomLow', 0.2 + n * 0.08));
+    await wait(SHAKE_MS);
+    if (!alive) return;
+    const friend = el('span', { class: 'sn-day-thing is-shape' }, poses(r.id));
+    const flash = el('span', { class: 'sn-day-flash' }), words = el('div', { class: 'sn-day-words' }, [el('p', { class: 'sn-got-name', text: t(thing(r.id)) }), el('p', { class: 'sn-got-fun', text: t(`snow.fun.${r.id}`) })]);
+    stand.querySelector('.sn-day-thing').replaceWith(friend);
+    days.node.append(flash);
+    sfx.up();
+    await wait(SHAPE_MS);
+    if (!alive) return;
+    friend.classList.remove('is-shape');
+    flash.remove();
+    days.node.append(words);
+    days.node.querySelector('.sn-day-count span').textContent = `${snow.got.length} / ${GIFTS.length}`;
+    const b = friend.getBoundingClientRect(), s = scene.getBoundingClientRect(), mid = { x: b.left - s.left + b.width / 2, y: b.top - s.top + b.height * 0.6 };
+    fx.papers(mid.x, mid.y, b.width * 0.16, PAPER);
+    fx.sparkle(mid.x, mid.y, 24, b.width * 0.3);
+    instruments.kit('crash', 0.4);
     talking++;
-    await answer('snow', true, node, ['snow.got', thing(r.id)]);
+    await answer('snow', true, friend, ['snow.got', thing(r.id), `snow.fun.${r.id}`]);
     talking--;
     if (!alive) return;
-    show.remove();
     opening = false;
-    island.open(gift, false);
+    hideDays();
     draw();
+    page = 'friends';
     drawCards(r.id);
-    instruct();
+    if (gift) island.land(gift);
     // In front of the camera, the new thing goes into the hand of the child that is there.
     const kid = byHand() && [...kids.values()].find((k) => k.at && !k.carry);
     if (kid && tool === 'hand') kid.carry = carry(r.id);
+    instruct();
     say(kid ? ['snow.putHand'] : howTo().slice(-1));
   }
 
@@ -326,7 +442,7 @@ export function mount(screen) {
   function carry(id, way = 'x', from = null) {
     const ghost = el('div', { class: 'sn-ghost' }, [picture(snowFile(id, way), pictureBox(id))]);
     scene.append(ghost);
-    const c = { id, look: way, from, to: null };
+    const c = { id, look: way, from, to: null, no: null, since: performance.now() };
     carries.add(c);
     scene.classList.add('is-carrying');
     const end = () => {
@@ -334,15 +450,21 @@ export function mount(screen) {
       carries.delete(c);
       scene.classList.toggle('is-carrying', carries.size > 0);
     };
-    c.move = (p) => {
+    /** The island shows the thing at its cell. Over the library, the thing is at the hand. */
+    c.move = (p, inBox = false) => {
       const at = toIsland(p);
+      ghost.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      ghost.classList.toggle('is-hidden', !inBox);
+      c.to = c.no = null;
+      if (inBox) return;
       c.to = dropAt(snow, at.x, at.y, isBlock(id) ? REACH.block : REACH.thing);
       // The hand stays where it put the last block down: the next block goes on the top of it.
       if (!c.to && c.over) {
         const { x, y } = c.over, foot = toScreen(x, y), h = heightFor(snow, x, y);
         if (h > 0 && Math.abs(at.x - foot.x) < 0.5 && at.y < foot.y + CELL_H / 2 && at.y > toScreen(x, y, h).y) c.to = { x, y, h };
       }
-      ghost.style.transform = `translate(${p.x}px, ${p.y}px)`;
+      if (!c.to) c.no = blockedAt(snow, at.x, at.y);
+      else if (isLine(id)) c.to.look = from ? way : turnFor(snow, c.to.x, c.to.y);
     };
     c.drop = () => {
       const { to } = c;
@@ -428,7 +550,7 @@ export function mount(screen) {
     draggable(node, {
       onTap: () => tapCard(id),
       onStart: () => { sfx.pebble(); c = carry(id); },
-      onMove: (x, y) => c.move(inStage(x, y)),
+      onMove: (x, y) => c.move(inStage(x, y), overLibrary(x, y)),
       onEnd: (x, y, e, cancelled) => {
         if (cancelled || overLibrary(x, y)) c.away();
         else { c.move(inStage(x, y)); c.drop(); }
@@ -439,10 +561,22 @@ export function mount(screen) {
     return node;
   }
   function drawCards(fresh = null) {
-    cards.replaceChildren(...owned(snow).map((id) => card(id, id === fresh)));
+    cards.replaceChildren(...owned(snow, page).map((id) => card(id, id === fresh)));
     cards.scrollLeft = 0;
+    const other = page === 'blocks' ? 'friends' : 'blocks';
+    pageButton.innerHTML = PAGE[other] + SWAP;
+    pageButton.setAttribute('aria-label', t(`snow.${other}`));
+    library.dataset.page = page;
     choose(null);
+    fitCards();
     rects = null;
+  }
+  /** Change between the friends and the blocks. */
+  function swapPage() {
+    page = page === 'blocks' ? 'friends' : 'blocks';
+    busy();
+    sfx.flip();
+    drawCards();
   }
   /** The next cards. After the last cards, the first ones come again. */
   function turnPage() {
@@ -468,12 +602,21 @@ export function mount(screen) {
     for (const k of kids.values()) { k.carry?.back(); k.carry = null; k.throwing = null; k.hold = null; }
     choose(null);
     scene.dataset.tool = tool;
-    for (const [node, id, icon] of [[modeButton, 'throw', BALL], [eraser, 'erase', ERASER]]) {
-      node.innerHTML = tool === id ? mitten(1) : icon;
-      node.setAttribute('aria-label', t(tool === id ? 'snow.build' : `snow.${id}`));
-    }
+    drawTools();
     instruct();
     say(howTo());
+  }
+  /** The two buttons show what comes next: with the eraser or with a new thing in the hand, the mitten makes the hand free. */
+  let shown = '';
+  function drawTools() {
+    const full = [...kids.values()].some((k) => k.carry && !k.carry.from), now = `${tool} ${full}`;
+    if (now === shown) return;
+    shown = now;
+    for (const [node, id, icon] of [[modeButton, 'throw', BALL], [eraser, 'erase', ERASER]]) {
+      const free = tool === id || (id === 'erase' && full);
+      node.innerHTML = free ? mitten(1) : icon;
+      node.setAttribute('aria-label', t(free ? 'snow.build' : `snow.${id}`));
+    }
   }
 
   // ---- The place of the island on the screen ----
@@ -490,18 +633,18 @@ export function mount(screen) {
     root.style.setProperty('--bar-y', `${Math.max(0, Math.round(f.safe.y0) - 8)}px`);
     const box = top.getBoundingClientRect(), s = scene.getBoundingClientRect(), x0 = f.safe.x0, y0 = Math.max(f.safe.y0, box.bottom - s.top);
     // A cell is large enough for a small finger, and a large screen shows most of the island.
-    const T = Math.min(200, Math.max(94, Math.min((f.W - x0) / 13, (f.H - y0) / 5.6)));
+    const T = Math.min(200, Math.max(94, Math.min((f.W - x0) / 13.5, (f.H - y0) / 5.8)));
     const was = size;
     // On a wide screen the library is at the very top, and a hand must get there.
-    size = { W: f.W, H: f.H, T, x0, y0: f.safe.y0, handTop: scene.classList.contains('is-wide') ? 0 : f.safe.y0, center: { x: (x0 + f.W) / 2, y: (y0 + f.H) / 2 + T * 0.15 } };
-    size.far = { x: Math.max(0, 8.4 - (f.W - x0) / 2 / T), up: Math.max(0, 5.9 - (size.center.y - y0) / T), down: Math.max(0, 5.2 - (f.H - size.center.y) / T) };
+    size = { W: f.W, H: f.H, T, x0, y0: f.safe.y0, under: y0, handTop: scene.classList.contains('is-wide') ? 0 : f.safe.y0, center: { x: (x0 + f.W) / 2, y: (y0 + f.H) / 2 + T * 0.15 } };
+    size.far = { x: Math.max(0, 12.2 - (f.W - x0) / 2 / T), up: Math.max(0, 8.1 - (size.center.y - y0) / T), down: Math.max(0, 7.1 - (f.H - size.center.y) / T) };
     if (!was || was.W !== f.W || was.H !== f.H) fitCards();
     if (!was || was.T !== T) { scene.style.setProperty('--t', `${T}px`); rects = null; }
     if (!was || was.W !== f.W || was.H !== f.H) {
       // The first view: the tree and the presents, and on a high screen also the house. The arrow at the bottom does not cover the presents.
       if (!was) {
-        const high = (f.H - y0) / T, gift = toScreen(FIXED.gift.x, FIXED.gift.y).y - (f.H - ARROW_TOP - size.center.y) / T;
-        aim = { x: f.W < f.H * 0.7 ? -0.2 : 0, y: Math.max(high > 5.6 ? -0.95 : -0.3, f.W < f.H ? gift : -1) };
+        const high = (f.H - y0) / T, gift = toScreen(FIXED.gift.x, FIXED.gift.y).y - (f.H - EDGE - size.center.y) / T;
+        aim = { x: f.W < f.H * 0.7 ? -0.3 : 0, y: Math.max(high > 5.6 ? -0.95 : -0.3, f.W < f.H ? gift : -1) };
         view = { ...aim };
       }
       look(0, 0);
@@ -526,7 +669,7 @@ export function mount(screen) {
 
   let press = null;
   scene.addEventListener('pointerdown', (e) => {
-    if (press || e.button > 0 || !size || mode === 'setup' || e.target.closest('.sn-top, .sn-arrow, .sn-wish')) return;
+    if (press || e.button > 0 || !size || mode === 'setup' || e.target.closest('.sn-top, .sn-arrow, .sn-wish, .sn-days')) return;
     e.preventDefault();
     const p = inStage(e.clientX, e.clientY), at = toIsland(p);
     const it = tool === 'throw' ? null : thingAt(snow, at.x, at.y);
@@ -563,7 +706,7 @@ export function mount(screen) {
     }
     if (!press.moved) return;
     if (press.carry) {
-      press.carry.move(p);
+      press.carry.move(p, overLibrary(e.clientX, e.clientY));
       library.classList.toggle('is-over', overLibrary(e.clientX, e.clientY));
     } else {
       look((press.last.x - p.x) / size.T, (press.last.y - p.y) / size.T);
@@ -637,46 +780,62 @@ export function mount(screen) {
     rectsAt = now;
     const s = scene.getBoundingClientRect(), lib = library.getBoundingClientRect();
     const box = (node) => { const r = node.getBoundingClientRect(); return { x0: r.left - s.left, x1: r.right - s.left, y0: r.top - s.top, y1: r.bottom - s.top }; };
-    rects = [{ key: 'mode', box: box(modeButton), choose: () => setTool(tool === 'throw' ? 'hand' : 'throw') }, { key: 'erase', box: box(eraser), choose: () => setTool(tool === 'erase' ? 'hand' : 'erase') }];
-    for (const b of arrows) if (!b.classList.contains('is-hidden')) rects.push({ key: `view-${b.dataset.view}`, box: box(b), view: VIEWS[b.dataset.view] });
+    if (days) {
+      // The buttons are over the presents.
+      rects = ['.icon-btn', '.sn-day'].flatMap((kind) => [...days.node.querySelectorAll(`${kind}[data-hold]:not(.is-hidden)`)]).map((b) => ({ key: b.dataset.hold, box: box(b), choose: b.choose, again: b.again, node: b }));
+      return rects;
+    }
+    rects = [{ key: 'mode', node: modeButton, box: box(modeButton), choose: () => setTool(tool === 'throw' ? 'hand' : 'throw') }, { key: 'erase', node: eraser, box: box(eraser), choose: (k) => (k?.carry && !k.carry.from ? freeHand(k) : setTool(tool === 'erase' ? 'hand' : 'erase')) }, { key: 'days', node: daysButton, box: box(daysButton), choose: () => showDays() }];
     if (wishNode && tool === 'hand') rects.push({ key: 'wish', box: box(wishNode), choose: goPlay, need: HOLD.leave });
     if (tool !== 'hand') return rects;
-    rects.push({ key: 'next', box: box(next), choose: turnPage, again: true });
+    rects.push({ key: 'next', node: next, box: box(next), choose: turnPage, again: true, shelf: true }, { key: 'page', node: pageButton, box: box(pageButton), choose: swapPage, shelf: true });
     for (const node of cards.children) {
       const r = node.getBoundingClientRect(), mid = (r.left + r.right) / 2;
-      if (mid > lib.left && mid < next.getBoundingClientRect().left) rects.push({ key: `card-${node.dataset.thing}`, box: box(node), id: node.dataset.thing });
+      if (mid > lib.left && mid < next.getBoundingClientRect().left) rects.push({ key: `card-${node.dataset.thing}`, node, box: box(node), id: node.dataset.thing });
     }
     rects.push({ key: 'library', box: box(library), library: true });
     return rects;
   }
 
-  /** What is under the hand: { key, need, choose, wake, view }. */
+  /** A new thing goes back to the library, and the hand is free. */
+  function freeHand(k) {
+    k.carry?.away();
+    k.carry = null;
+    instruct();
+  }
+  const inside = ({ box: b }, { x, y }) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1;
+
+  /** What is under the hand: { key, need, choose, wake, it }. */
   function under(k, now) {
     if (opening) return null;
-    const { x, y } = k.at, hit = buttons(now).filter(({ box: b }) => x >= b.x0 && x <= b.x1 && y >= b.y0 && y <= b.y1);
-    // The library is the box for a thing in the hand. A new thing from the library must first leave it.
+    const { x, y } = k.at, hit = buttons(now).filter((b) => inside(b, k.at)), b = hit.find((q) => !q.library);
+    // The library is the box for a thing that comes from the island. Such a thing must first leave it.
     if (k.carry) {
-      const box = hit.some((b) => b.library || b.id || b.key === 'next');
+      const box = hit.some((q) => q.library || q.id || q.shelf);
       if (!box) k.carry.out = true;
-      if (box) return k.carry.out ? { key: 'away', need: HOLD.button, choose: () => { k.carry.away(); k.carry = null; } } : null;
+      if (box && k.carry.from) return k.carry.out ? { key: 'away', need: HOLD.button, choose: () => freeHand(k) } : null;
+      if (b?.id && b.id === k.carry.id) return null;
     }
-    const b = hit.find((q) => !q.library);
-    // A hand comes up from below, where an arrow is. It moves the view only when it was at another place first.
-    if (b?.view) return k.free ? { key: b.key, view: b.view } : null;
-    k.free = true;
-    if (b?.id) return { key: b.key, need: HOLD.button, choose: () => { sfx.pebble(); busy(); k.carry = carry(b.id); if (!talking) say(firstBlock(b.id) || (snow.got.length < 3 ? ['snow.putHand'] : [thing(b.id)])); } };
-    if (b) return { key: b.key, need: b.need || HOLD.button, choose: b.choose, again: b.again };
-    if (hit.length) return null;
-    // A hand that stays where it took the thing does not put it down again.
-    if (k.carry && !k.carry.moved && Math.hypot(x - k.carry.start.x, y - k.carry.start.y) < size.T * 0.6) return null;
-    if (k.carry) k.carry.moved = true;
+    // With a thing in the hand, the child can take a different thing.
+    if (b?.id) return { key: b.key, need: HOLD.button, choose: () => { sfx.pebble(); busy(); k.carry?.away(); k.last = ''; k.carry = carry(b.id); if (!talking) say(firstBlock(b.id) || (snow.got.length < 3 ? ['snow.putHand'] : [thing(b.id)])); } };
+    if (b) return { key: b.key, need: b.need || HOLD.button, choose: () => b.choose(k), again: b.again };
+    if (hit.length || days) return null;
     if (k.carry) {
-      const { to, id } = k.carry;
+      const { to, id, from } = k.carry;
+      // A hand that stays where it took the thing does not put it down again. A button of a remote does.
+      if (!k.carry.moved && Math.hypot(x - k.carry.start.x, y - k.carry.start.y) >= size.T * 0.6) k.carry.moved = true;
       if (!to) return null;
-      const cell = `${to.x},${to.y}`;
-      if (!isBlock(id)) return { key: `cell-${cell}`, need: HOLD.put, choose: () => { k.carry.drop(); k.carry = null; k.hold = { on: `thing-${cell}`, held: 0, done: true }; } };
-      // The next block comes into the hand at once. A tower grows more slowly than a wall.
-      return { key: `cell-${cell},${to.h}`, need: k.last === cell ? HOLD.higher : HOLD.block, choose: () => { k.carry.drop(); k.last = cell; k.carry = carry(id); Object.assign(k.carry, { start: { ...k.at }, moved: true, out: true, over: to }); k.hold = null; } };
+      const cell = `${to.x},${to.y}`, { moved } = k.carry;
+      if (from) return { key: `${moved ? 'cell' : 'wait'}-${cell}`, need: moved ? HOLD.put : Infinity, choose: () => { k.carry.drop(); k.carry = null; k.hold = { on: `thing-${cell}`, held: 0, done: true }; } };
+      // The next thing comes into the hand at once. A tower grows more slowly than a wall. A friend waits until the hand moves.
+      return { key: `${moved ? 'cell' : 'wait'}-${cell},${to.h}`, need: !moved ? Infinity : !isBlock(id) ? HOLD.put : k.last === cell ? HOLD.higher : HOLD.block, choose: () => {
+        k.carry.drop();
+        k.last = cell;
+        k.carry = carry(id);
+        Object.assign(k.carry, { start: { ...k.at }, moved: isBlock(id), out: true, over: isBlock(id) ? to : null });
+        k.hold = null;
+        if (!saidMany && !isBlock(id) && !talking) { saidMany = true; say(['snow.freeHand']); }
+      } };
     }
     const at = toIsland(k.at), it = thingAt(snow, at.x, at.y);
     if (!it) return null;
@@ -686,7 +845,7 @@ export function mount(screen) {
     if (it.id === 'gift') return { key, it, wake: true, need: HOLD.button, choose: () => open(it) };
     return { key, it, wake: true, need: HOLD.pick, choose: THINGS[it.id] ? () => { k.carry = pick(it); } : null };
   }
-  const toss = (k) => throwAt({ ...k.at }, { x: k.at.x + (k.side === 'right' ? -1 : 1) * size.T * 0.9, y: size.H + 30 });
+  const toss = (k) => throwAt({ ...k.at }, { x: (k.at.x + size.W / 2) / 2 + (k.side === 'right' ? -1 : 1) * size.W * 0.08, y: size.H * 0.66 });
 
   function hands(k, p, f, now) {
     const list = p.ahead ? pointers(p.ahead) : [];
@@ -719,25 +878,54 @@ export function mount(screen) {
 
     if (k.carry) {
       k.carry.start ??= { ...k.at };
-      k.carry.move(k.at);
+      k.carry.move(k.at, !days && buttons(now).some((b) => inside(b, k.at)));
     }
     const on = under(k, now), need = on?.need || Infinity;
     k.on = on;
     k.hold = holdOn(k.hold, on?.key || null, f.dt, on?.choose ? need : Infinity);
-    // An arrow waits a moment, because a hand often goes over it on its way.
-    if (on?.view && k.hold.held > HOLD.view) { look(on.view[0] * f.dt * 3.2, on.view[1] * f.dt * 3.2); busy(); }
+    pushView(k, f, now);
     // A friend wakes when the hand comes over it.
     if (on?.wake && !k.hold.woke && k.hold.held > 0.12) { k.hold.woke = true; busy(); rouse(on.it); name(on.it.id); }
     // The button for more cards works again and again while the hand stays on it.
     if (k.hold.chosen) { on.choose(); if (on.again) k.hold = null; }
-    const full = on?.view ? HOLD.view : need, ring = (on?.choose && !on.quiet && !k.hold?.done) || (on?.view && k.hold?.held < full);
-    const part = ring && k.hold ? Math.max(0, (k.hold.held / full - 0.15) / 0.85) : 0;
+    const part = on?.choose && !on.quiet && k.hold && !k.hold.done ? Math.max(0, (k.hold.held / need - 0.15) / 0.85) : 0;
     k.node.style.setProperty('--p', String(Math.round(part * 100)));
     k.node.style.transform = `translate(${k.at.x}px, ${k.at.y}px)`;
     k.node.classList.toggle('is-left', k.side === 'left');
     k.node.classList.toggle('is-on', Boolean(on));
     k.trail += f.dt;
     if (tool !== 'throw' && k.trail > 0.05) { k.trail = 0; fx.sparkle(k.at.x, k.at.y + size.T * 0.22, 1, size.T * 0.16); }
+  }
+
+  /** Near an edge of the screen, the hand moves the view. A hand that comes up from below must first be in the free middle. */
+  function pushView(k, f, now) {
+    if (days || opening) return;
+    const push = edgePush(k.at, { x0: size.x0, y0: size.under, x1: size.W, y1: size.H }), button = buttons(now).some((b) => inside(b, k.at));
+        // A hand on a thing near the edge can take it. The view moves only when the hand is at the very edge.
+    const calm = k.on?.it && Math.max(Math.abs(push.x), Math.abs(push.y)) < 0.5;
+    if (button || calm || (!push.x && !push.y)) { k.free = true; k.edge = 0; return; }
+    if (!k.free) return;
+    k.edge = (k.edge || 0) + f.dt;
+    if (k.edge < HOLD.view) return;
+    look(push.x * f.dt * VIEW_SPEED, push.y * f.dt * VIEW_SPEED * 0.75);
+    busy();
+    for (const [id, [x, y]] of Object.entries(VIEWS)) pushes[id] = Math.max(pushes[id] || 0, push.x * x + push.y * y);
+  }
+  /** The card or the button under a hand glows. */
+  let glowing = [];
+  function drawGlow(now) {
+    const next = opening ? [] : buttons(now).filter((b) => b.node && [...kids.values()].some((k) => k.at && inside(b, k.at))).map((b) => b.node);
+    for (const node of glowing) if (!next.includes(node)) node.classList.remove('is-near');
+    for (const node of next) node.classList.add('is-near');
+    glowing = next;
+  }
+  /** Light arrows at the edges show where the view goes. */
+  function drawEdges() {
+    for (const node of edges) {
+      const id = Object.keys(VIEWS)[edges.indexOf(node)], on = String(arrows.find((b) => b.dataset.view === id).classList.contains('is-hidden') ? 0 : Math.min(1, Math.round((pushes[id] || 0) * 10) / 5));
+      if (node.dataset.on !== on) { node.dataset.on = on; node.style.opacity = on; }
+    }
+    pushes = {};
   }
 
   /** The button of a remote or of a controller in the other hand: it chooses at once. True when a hand was there. */
@@ -758,8 +946,8 @@ export function mount(screen) {
 
   let aloneAt = 0;
   let smokeAt = 0;
-  const chimney = toScreen(AROUND[0].x - 0.62, AROUND[0].y - 0.18);
-  chimney.y -= 2.5 * UP;
+  const chimney = toScreen(AROUND[0].x - 0.95, AROUND[0].y + 0.34);
+  chimney.y -= 3.7 * UP;
   /** The island lives: a friend moves a little, and smoke comes out of the house. */
   function live(now) {
     if (now > aloneAt) {
@@ -770,6 +958,9 @@ export function mount(screen) {
     if (now > smokeAt) { smokeAt = now + 480; const p = toStage(chimney); fx.smoke(p.x, p.y, size.T * 0.13); }
   }
 
+  /** The things under the hands and under a finger get a white line. */
+  const marks = () => (days ? [] : [...[...kids.values()].filter((k) => k.at && !k.carry).map((k) => k.on?.it), press && !press.carry ? press.it : null].filter(Boolean));
+
   stage.onFrame((f) => {
     if (!alive) return;
     const now = performance.now();
@@ -777,7 +968,7 @@ export function mount(screen) {
     const ease = 1 - Math.exp(-f.dt * 9);
     view = { x: view.x + (aim.x - view.x) * ease, y: view.y + (aim.y - view.y) * ease };
     world.style.transform = `translate(${(size.center.x - view.x * size.T).toFixed(1)}px, ${(size.center.y - view.y * size.T).toFixed(1)}px)`;
-    island.frame({ now, T: size.T, to: toStage, snow, drops: [...carries].filter((c) => c.to).map((c) => ({ id: c.id, look: c.look, ...c.to })) });
+    island.frame({ now, T: size.T, to: toStage, snow, drops: [...carries].filter((c) => c.to || c.no).map((c) => ({ id: c.id, look: c.look, since: c.since, ...(c.to || c.no), no: !c.to })), marks: marks() });
     // The island is at its place when the setup ends. The hands play a moment later.
     scene.classList.add('is-on');
     if (mode === 'setup') return;
@@ -785,12 +976,15 @@ export function mount(screen) {
       const here = f.paused ? [] : f.players.filter((p) => p.present);
       for (const p of here) hands(kidOf(p.id), p, f, now);
       for (const k of kids.values()) if (!here.some((p) => p.id === k.id)) hands(k, {}, f, now);
+      drawEdges();
+      drawGlow(now);
+      drawTools();
     }
     live(now);
     fx.frame(f.dt);
     scene.dataset.carry = [...carries].map((c) => c.id).join(' ');
     if (talking || carries.size) busy();
-    else if (now - lastAt > HELP_MS && helps < HELPS && !f.paused) { helps++; busy(); say([...howTo(), ...wish()]); }
+    else if (now - lastAt > HELP_MS && helps < HELPS && !f.paused) { helps++; busy(); say(helps === 2 && byHand() && !days ? ['snow.edgeHand'] : [...howTo(), ...wish()]); }
   });
 
   draw();

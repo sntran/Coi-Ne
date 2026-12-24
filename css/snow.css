@@ -4,10 +4,11 @@
 
 .sn-scene { position: absolute; inset: 0; overflow: clip; touch-action: none; cursor: pointer;
   --t: 110px; --sn-line: #4a4378; --sn-white: #ffffff; --sn-shade: #dcd9f6; --sn-grid: rgb(255 255 255 / 0.9); --sn-gold: #ffd34d; --sn-fire1: #ff7a4a; --sn-fire2: #ff9fc4; --sn-fire3: #8fdcff; --sn-fire4: #b9f08a;
+  --sn-crumb: #c4803f; --sn-brown: #7a4a33; --sn-red: #e2503c; --sn-ice: #bfe6fb; --sn-yes: #8fe37c; --sn-no: #ff3d3d; --hand: clamp(60px, 7vmin, 92px);
   background:
-    radial-gradient(60% 34% at 18% 6%, rgb(255 214 226 / 0.6), transparent 70%),
-    radial-gradient(50% 30% at 84% 10%, rgb(255 236 206 / 0.5), transparent 72%),
-    linear-gradient(#b3a7e0 0%, #8f8fd6 34%, #6f7fcb 68%, #5a6cbd 100%); }
+    radial-gradient(60% 34% at 18% 6%, rgb(255 176 208 / 0.65), transparent 70%),
+    radial-gradient(50% 30% at 84% 10%, rgb(255 206 176 / 0.55), transparent 72%),
+    linear-gradient(#b594e0 0%, #8d83d8 34%, #6b76cf 68%, #5365bd 100%); }
 .body-stage:is(.is-setup, .is-error) .sn-scene, .sn-scene:not(.is-on) { visibility: hidden; }
 .game-snow .stage { background: #6f7fcb; }
 /* The island fills the screen, also behind the Home button and the speaker button. */
@@ -29,28 +30,79 @@
 .sn-scene .is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 .sn-ghost { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 12; pointer-events: none; filter: drop-shadow(0 12px 8px rgb(74 67 120 / 0.35)); }
 .sn-ghost img { translate: 0 calc(var(--t) * -0.12); }
-/* A new friend dances on a round stage of ice, with its name. */
-.sn-got { --g: min(46vh, 62vw, 380px); position: absolute; inset: 0; z-index: 14; display: grid; place-content: center; justify-items: center; pointer-events: none; color: #fff; animation: sn-dark 0.35s ease both;
-  background: radial-gradient(circle at 50% 46%, rgb(122 176 255 / 0.92), rgb(74 84 184 / 0.94) 46%, rgb(48 44 120 / 0.95) 100%); }
-.sn-got-stage { position: relative; width: var(--g); height: calc(var(--g) * 0.98); animation: sn-got 0.6s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
-.sn-got-stage::before { content: ''; position: absolute; inset: -34%; background: conic-gradient(from 0deg, rgb(255 244 200 / 0.4) 0 15deg, transparent 15deg 30deg, rgb(255 244 200 / 0.4) 30deg 45deg, transparent 45deg 60deg, rgb(255 244 200 / 0.4) 60deg 75deg, transparent 75deg 90deg, rgb(255 244 200 / 0.4) 90deg 105deg, transparent 105deg 120deg, rgb(255 244 200 / 0.4) 120deg 135deg, transparent 135deg 150deg, rgb(255 244 200 / 0.4) 150deg 165deg, transparent 165deg 180deg, rgb(255 244 200 / 0.4) 180deg 195deg, transparent 195deg 210deg, rgb(255 244 200 / 0.4) 210deg 225deg, transparent 225deg 240deg, rgb(255 244 200 / 0.4) 240deg 255deg, transparent 255deg 270deg, rgb(255 244 200 / 0.4) 270deg 285deg, transparent 285deg 300deg, rgb(255 244 200 / 0.4) 300deg 315deg, transparent 315deg 330deg, rgb(255 244 200 / 0.4) 330deg 345deg, transparent 345deg 360deg); -webkit-mask: radial-gradient(circle, #000 10%, transparent 66%); mask: radial-gradient(circle, #000 10%, transparent 66%); animation: sn-turn 24s linear infinite; }
-.sn-got-podium { position: absolute; left: 12%; bottom: -14%; width: 76%; }
-.sn-got-friend { position: absolute; inset: 0; animation: sn-dance 0.95s ease-in-out infinite; transform-origin: 50% 72%; }
-.sn-got-friend img { position: absolute; width: 126%; left: -13%; top: -15%; }
-.sn-got-friend img + img { animation: sn-swap 0.95s steps(1) infinite; }
-.sn-got-friend img:first-child { animation: sn-swap 0.95s steps(1) -0.475s infinite; }
-.sn-got-name { margin: 0; font-size: clamp(30px, 6.4vmin, 60px); font-weight: 800; line-height: 1.15; text-align: center; text-shadow: 0 3px 0 rgb(48 44 120 / 0.6); }
-.sn-got-name::first-letter { text-transform: uppercase; }
-.sn-got-count { display: flex; align-items: center; gap: 2px; margin: 0; font-size: clamp(20px, 3.6vmin, 32px); font-weight: 700; }
 
-.sn-got .sn-got-count img { position: static; width: 2.6em; height: 2.6em; margin: -0.7em -0.3em -0.5em; }
+/* The place of the presents: blue ice and sky. Three round stages show, and the one in the middle is the largest. */
+.sn-days { --s: min(34vw, 40vh, 380px); position: absolute; inset: 0; z-index: 12; overflow: clip; display: grid; place-items: center; color: #fff; cursor: default; animation: sn-dark 0.3s ease both;
+  background: radial-gradient(38% 24% at 26% 74%, rgb(255 255 255 / 0.5), transparent 72%), radial-gradient(34% 20% at 72% 80%, rgb(255 255 255 / 0.55), transparent 72%), radial-gradient(60% 40% at 50% 104%, rgb(255 255 255 / 0.8), transparent 74%), radial-gradient(circle at 50% 44%, #c8f1ff 0, #6cc4ff 26%, #3b86ea 60%, #2a58c4 100%); }
+.sn-cliffs { position: absolute; bottom: -9%; height: min(100%, 80vw); width: auto; max-width: none; pointer-events: none; }
+.sn-cliffs.is-left { left: -4%; }
+.sn-cliffs.is-right { right: -4%; transform: scaleX(-1); }
+.sn-day-row { position: relative; display: flex; align-items: center; justify-content: center; margin-top: 6vh; }
+.sn-day { position: relative; flex: none; width: var(--s); height: var(--s); margin: 0 calc(var(--s) * -0.06); padding: 0; border: 0; background: none; color: inherit; cursor: pointer; scale: 0.76; transition: scale 0.2s; }
+.sn-day:nth-child(2) { scale: 1; z-index: 1; }
+.sn-day:nth-child(odd) { translate: 0 -9%; }
+.sn-day.is-none { visibility: hidden; }
+.sn-day.is-pressed { scale: 0.94; }
+.sn-day img { position: absolute; max-width: none; pointer-events: none; user-select: none; -webkit-user-drag: none; }
+.sn-day-podium { left: 6%; bottom: -13%; width: 88%; }
+.sn-day-thing { position: absolute; inset: 0; transform-origin: 50% 78%; }
+.sn-day-thing img { width: 118%; left: -9%; top: -20%; }
+.sn-day-thing :is(.is-b, .is-c) { visibility: hidden; }
+.sn-day.is-locked .sn-day-thing > img:first-child { filter: hue-rotate(205deg) saturate(0.75) brightness(0.92); }
+.sn-day .sn-day-lock { width: 40%; left: 30%; top: 33%; }
+.sn-day-number { position: absolute; left: 0; right: 0; bottom: -2%; font-size: calc(var(--s) * 0.17); font-weight: 800; line-height: 1; text-align: center; text-shadow: 0 3px 0 #4a63c8, 0 0 10px rgb(48 60 150 / 0.7); }
+.sn-day-mark { position: absolute; right: 8%; top: 2%; width: 30%; }
+.sn-day-check { width: 100%; fill: none; stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; }
+.sn-check { stroke: #7be04a; }
+.sn-check-back { stroke: #fff; stroke-width: 20; }
+.sn-day.is-ready .sn-day-thing { animation: sn-wait 1.7s ease-in-out infinite; }
+.sn-day.is-shaking .sn-day-thing { animation: sn-shake 0.5s ease-in-out; }
+.sn-day.is-got.is-shaking .sn-day-thing { animation: sn-dance 0.95s ease-in-out 2; }
+.sn-day.is-got.is-shaking .is-a { visibility: hidden; }
+.sn-day.is-got.is-shaking .is-b { visibility: visible; animation: sn-swap 0.95s steps(1) -0.475s 2; }
+.sn-day.is-got.is-shaking .is-c { visibility: visible; animation: sn-swap 0.95s steps(1) 2; }
+.sn-day-count { position: absolute; top: calc(18px + var(--bar-y, 0px)); left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 2px; margin: 0; font-size: clamp(24px, 4.4vmin, 40px); font-weight: 800; text-shadow: 0 3px 0 rgb(42 88 196 / 0.8); white-space: nowrap; }
+.sn-day-count img { width: 2.7em; height: 2.7em; margin: -0.8em -0.35em -0.5em; }
+.sn-scene .sn-day-arrow { position: absolute; top: 50%; z-index: 2; width: 88px; height: 88px; min-width: 88px; min-height: 88px; }
+.sn-day-arrow.is-left { left: calc(14px + max(var(--safe-left), var(--bar-x, 0px))); }
+.sn-day-arrow.is-right { right: calc(14px + var(--safe-right)); }
+.sn-day-arrow .sn-line { stroke: #f29a1f; }
+.sn-scene .sn-day-close { position: absolute; z-index: 2; right: calc(12px + var(--safe-right)); top: calc(20px + var(--bar-y, 0px)); width: 92px; height: 92px; min-width: 92px; min-height: 92px; overflow: hidden; }
+.sn-scene.is-wide .sn-day-close { top: calc(118px + var(--safe-top)); }
+.sn-day-close img { width: 118%; height: 118%; max-width: none; margin-top: 8%; }
+/* On a high screen the arrows are under the presents. */
+@media (orientation: portrait) {
+  .sn-days { --s: min(40vw, 40vh, 380px); }
+  .sn-scene .sn-day-arrow { top: calc(50% + var(--s) * 0.72); }
+  .sn-day-arrow.is-left { left: calc(50% - 108px); }
+  .sn-day-arrow.is-right { right: calc(50% - 108px); }
+}
+/* A present opens: only its stage stays. It grows and shakes, then the dark shape shows, and then the colors. */
+.sn-days.is-opening :is(.sn-day-arrow, .sn-day-close), .sn-days.is-opening .sn-day:not(:nth-child(2)) { opacity: 0; visibility: hidden; transition: opacity 0.25s, visibility 0.25s; }
+.sn-days.is-opening .sn-day:nth-child(2) { scale: 1.24; transition: scale 0.9s ease-in; }
+.sn-days.is-opening .sn-day-number { opacity: 0; }
+.sn-days.is-opening .is-ready .sn-day-thing { animation: sn-shake 0.19s ease-in-out 5; }
+.sn-days.is-opening .is-ready .sn-day-thing:has(.is-c) { animation: sn-got 0.5s cubic-bezier(0.2, 1.5, 0.4, 1), sn-dance 0.95s ease-in-out 0.5s infinite; }
+.sn-days.is-opening .is-ready .sn-day-thing.is-shape { animation: sn-got 0.4s cubic-bezier(0.2, 1.5, 0.4, 1); filter: brightness(0) opacity(0.86); }
+.sn-day.is-ready .sn-day-thing:not(.is-shape) .is-a:not(:only-child) { visibility: hidden; }
+.sn-day.is-ready .sn-day-thing:not(.is-shape) .is-b { visibility: visible; animation: sn-swap 0.95s steps(1) -0.475s infinite; }
+.sn-day.is-ready .sn-day-thing:not(.is-shape) .is-c { visibility: visible; animation: sn-swap 0.95s steps(1) infinite; }
+.sn-day-flash { position: absolute; inset: 0; z-index: 3; pointer-events: none; background: #fff; animation: sn-flash 0.6s ease-out both; }
+.sn-day-words { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: clamp(70px, 15vh, 150px); pointer-events: none; animation: sn-got 0.5s cubic-bezier(0.2, 1.5, 0.4, 1) both; }
+.sn-got-name { margin: 0; font-size: clamp(32px, 7vmin, 68px); font-weight: 800; line-height: 1.1; text-align: center; text-shadow: 0 3px 0 #2a58c4, 0 0 14px rgb(30 60 160 / 0.8); }
+.sn-got-name::first-letter { text-transform: uppercase; }
+.sn-got-fun { margin: 4px auto 0; max-width: 24em; font-size: clamp(20px, 3.7vmin, 36px); font-weight: 700; line-height: 1.25; text-align: center; text-wrap: balance; text-shadow: 0 2px 0 #2a58c4, 0 0 12px rgb(30 60 160 / 0.9); }
 @keyframes sn-dark { from { opacity: 0; } }
+@keyframes sn-flash { from { opacity: 1; } to { opacity: 0; } }
 @keyframes sn-got { from { transform: scale(0.2); } }
-@keyframes sn-turn { to { transform: rotate(1turn); } }
 @keyframes sn-swap { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 @keyframes sn-dance { 0%, 50%, 100% { transform: none; } 25% { transform: translateY(-9%) rotate(-4deg); } 75% { transform: translateY(-9%) rotate(4deg); } }
+@keyframes sn-shake { 0%, 100% { transform: none; } 25% { transform: rotate(-7deg) scale(1.05, 0.96); } 75% { transform: rotate(7deg) scale(0.96, 1.05); } }
+@keyframes sn-wait { 0%, 70%, 100% { transform: none; } 78% { transform: translateY(-7%) rotate(-5deg); } 86% { transform: rotate(5deg); } 93% { transform: translateY(-4%); } }
 
 .sn-fx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.sn-scene.is-days .sn-fx { z-index: 12; }
+.sn-scene:has(.is-opening) .sn-hands { opacity: 0; }
 
 /* Sỏi thinks of a game. A round of it brings a present. */
 .sn-wish { position: absolute; left: calc(var(--t) * var(--x) - 48px); top: calc(var(--t) * (var(--y) - 0.78) - 96px); width: 96px; height: 96px; z-index: 900; border-radius: 50%; border: 0; display: grid; place-items: center; cursor: pointer; animation: w-bob 2.4s ease-in-out infinite;
@@ -59,11 +111,12 @@
 .sn-world .sn-wish img { position: static; width: 80px; height: 80px; }
 .sn-world .sn-wish .sn-wish-gift { position: absolute; width: 78px; height: 78px; right: -26px; bottom: -22px; }
 
-/* The library at the top, and the buttons for the snowballs and the eraser. On a wide screen the library is between the
-   Home button and the speaker button. */
-.sn-top { position: absolute; z-index: 10; left: calc(8px + max(var(--safe-left), var(--bar-x, 0px))); right: calc(8px + var(--safe-right)); top: calc(16px + var(--bar-y, 0px)); display: flex; gap: 10px; align-items: flex-start; pointer-events: none; }
+/* The library at the top: a button for the other page, the things, and a button for more. The buttons for the snowballs,
+   the eraser, and the presents are under it. On a wide screen the library is between the Home button and the speaker
+   button. */
+.sn-top { position: absolute; z-index: 10; left: calc(8px + max(var(--safe-left), var(--bar-x, 0px))); right: calc(8px + var(--safe-right)); top: calc(16px + var(--bar-y, 0px)); display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; align-items: flex-start; pointer-events: none; }
 .sn-top > * { pointer-events: auto; }
-.sn-library { position: relative; flex: 1; min-width: 0; justify-content: space-between; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 30px; background: rgb(248 246 255 / 0.88); box-shadow: inset 0 -5px 8px rgb(74 67 120 / 0.14), 0 5px 12px rgb(74 67 120 / 0.34); transition: background 0.2s; }
+.sn-library { position: relative; flex: 1 1 100%; min-width: 0; justify-content: space-between; display: flex; align-items: center; gap: 6px; padding: 6px; border-radius: 30px; background: rgb(248 246 255 / 0.88); box-shadow: inset 0 -5px 8px rgb(74 67 120 / 0.14), 0 5px 12px rgb(74 67 120 / 0.34); transition: background 0.2s; }
 .sn-cards { flex: 1; min-width: 0; display: flex; gap: 6px; overflow: auto hidden; scrollbar-width: none; border-radius: 24px; }
 .sn-cards::-webkit-scrollbar { display: none; }
 .sn-library::after, .sn-mode::after { content: ''; position: absolute; left: -14px; top: -57px; width: 124px; height: 124px; transform: scaleX(-1); background: url('../pictures/world/snow-cap.webp') center / contain no-repeat; pointer-events: none; }
@@ -72,14 +125,26 @@
 .sn-card img { position: absolute; width: 190%; height: 190%; max-width: none; left: -45%; top: -52%; pointer-events: none; }
 .sn-card.is-pressed, .sn-card.is-dragging, .sn-card.is-chosen { background: #ffe9a8; }
 .sn-card.is-chosen { box-shadow: inset 0 0 0 5px #ffb52e; }
+/* The thing under a hand glows and grows. */
+.sn-card.is-near, .sn-scene .icon-btn.is-near { background: radial-gradient(circle, #fff8d8 0, #ffd968 70%, #ffc53a 100%); }
+.sn-card.is-near img { scale: 1.14; }
+.sn-card img { transition: scale 0.12s; }
+.icon-btn.is-near { scale: 1.07; }
 .sn-card.is-fresh { animation: sn-fresh 1s ease-in-out 4; }
 @keyframes sn-fresh { 50% { background: #ffe08a; transform: scale(1.08); } }
 .sn-scene .icon-btn, .game-snow .game-bar .icon-btn { border: 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #fff 0 16%, #f7f5ff 46%, #d5d2f0 100%); box-shadow: inset 0 -5px 8px rgb(74 67 120 / 0.16), 0 4px 0 rgb(74 67 120 / 0.26), 0 8px 14px rgb(74 67 120 / 0.3); }
 .sn-scene .icon-btn svg { width: 66%; height: 66%; }
-.sn-next { flex: none; width: 80px; height: 80px; min-width: 80px; min-height: 80px; }
-.sn-tools { flex: none; display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.sn-next, .sn-page { position: relative; flex: none; width: 80px; height: 80px; min-width: 80px; min-height: 80px; }
+.sn-page img { position: absolute; width: 112%; height: 112%; max-width: none; left: -6%; top: -9%; pointer-events: none; }
+.sn-library[data-page="blocks"] .sn-page img { width: 150%; height: 150%; left: -25%; top: -29%; }
+.sn-scene .sn-page .sn-swap { position: absolute; right: -9px; bottom: -7px; width: 40px; height: 40px; }
+.sn-swap-back { fill: #fff; stroke: #d5d2f0; stroke-width: 3; }
+.sn-page { overflow: visible; }
+.sn-tools { flex: none; display: flex; align-items: center; gap: 12px; }
 .sn-scene.is-wide .sn-top { left: calc(120px + var(--safe-left)); right: calc(120px + var(--safe-right)); top: calc(14px + var(--safe-top)); }
-.sn-scene.is-wide .sn-tools { position: absolute; right: -112px; top: 104px; }
+.sn-scene.is-wide .sn-tools { position: absolute; right: -112px; top: 104px; flex-direction: column; }
+.sn-days-btn { width: 84px; height: 84px; min-width: 84px; min-height: 84px; }
+.sn-tools .sn-days-btn img { width: 124%; height: 124%; max-width: none; margin-top: -12%; }
 .sn-erase { width: 84px; height: 84px; min-width: 84px; min-height: 84px; }
 .sn-erase svg, .sn-erase img { width: 72% !important; height: 72% !important; }
 .sn-mode { position: relative; flex: none; width: 98px; height: 98px; min-width: 98px; min-height: 98px; }
@@ -95,36 +160,47 @@
 .sn-scene[data-mode="touch"] .sn-next { display: none; }
 .is-pad .sn-scene[data-mode="touch"] .sn-next { display: grid; }
 
-/* The arrows move the view. A finger drags the snow. */
-.sn-arrow { position: absolute; z-index: 9; width: 80px; height: 80px; min-width: 80px; min-height: 80px; opacity: 0.82; }
-.sn-scene[data-mode="touch"] .sn-arrow { display: none; }
+/* The arrows move the view for a controller, and for a finger that draws with a block or with the eraser. A hand in the
+   air goes to the edge of the screen, and a finger drags the snow. */
+.sn-arrow { position: absolute; z-index: 9; display: none; width: 80px; height: 80px; min-width: 80px; min-height: 80px; opacity: 0.82; }
 .is-pad .sn-scene[data-mode="touch"] .sn-arrow, .sn-scene[data-mode="touch"]:is(.is-brush, [data-tool="erase"]) .sn-arrow { display: grid; }
 .sn-arrow.is-left { left: calc(6px + var(--safe-left)); top: 56%; }
 .sn-arrow.is-right { right: calc(6px + var(--safe-right)); top: 56%; }
 .sn-arrow.is-up { left: 50%; margin-left: -40px; top: calc(118px + var(--bar-y, 0px)); }
 .sn-scene.is-wide .sn-arrow.is-up { top: 118px; }
 .sn-arrow.is-down { left: 50%; margin-left: -40px; bottom: calc(8px + var(--safe-bottom)); }
-/* On a narrow screen, three arrows are in a row at the bottom, next to the camera picture. The middle of the island stays free. */
+/* On a narrow screen, three arrows are in a row at the bottom. The middle of the island stays free. */
 @media (orientation: portrait) and (max-width: 560px) {
   .sn-arrow:is(.is-left, .is-right, .is-down) { left: auto; top: auto; margin: 0; bottom: calc(8px + var(--safe-bottom)); }
   .sn-arrow.is-right { right: calc(6px + var(--safe-right)); }
   .sn-arrow.is-down { right: calc(90px + var(--safe-right)); }
   .sn-arrow.is-left { right: calc(174px + var(--safe-right)); }
+  .sn-arrow.is-up { left: calc(8px + var(--safe-left)); margin: 0; top: calc(130px + var(--bar-y, 0px)); }
 }
+/* The view goes this way: a light arrow at the edge. */
+.sn-edge { position: absolute; z-index: 9; width: 74px; height: 74px; opacity: 0; pointer-events: none; transition: opacity 0.2s; filter: drop-shadow(0 2px 5px rgb(74 67 120 / 0.6)); }
+.sn-edge svg { width: 100%; height: 100%; }
+.sn-edge .sn-line { stroke: var(--sn-white); stroke-width: 9; }
+.sn-edge.is-left { left: 8px; top: 50%; }
+.sn-edge.is-right { right: 8px; top: 50%; }
+.sn-edge.is-up { left: calc(50% - 37px); top: calc(112px + var(--bar-y, 0px)); }
+.sn-edge.is-down { left: calc(50% - 37px); bottom: 8px; }
 
-/* The hand of each child: a mitten with a warm light. With the snowballs, it is a cross to aim. */
+/* The hand of each child: a small mitten with a white line. With the snowballs, it is a cross to aim. */
 .sn-hands { position: absolute; inset: 0; z-index: 13; pointer-events: none; }
-.sn-hand { position: absolute; left: -46px; top: -46px; width: 92px; height: 92px; will-change: transform; transition: opacity 0.2s; }
-.sn-hand-in { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 50%; background: radial-gradient(circle, rgb(255 246 206 / 0.95) 0 24%, rgb(255 236 170 / 0.6) 48%, rgb(255 236 170 / 0) 70%); }
+.sn-hand { position: absolute; left: calc(var(--hand) / -2); top: calc(var(--hand) / -2); width: var(--hand); height: var(--hand); will-change: transform; transition: opacity 0.2s; }
+.sn-hand-in { position: absolute; inset: 0; display: grid; place-items: center; }
 .sn-hand-in > * { grid-area: 1 / 1; display: none; }
-.sn-hand-in > img { display: block; width: 90%; height: 90%; filter: drop-shadow(0 5px 4px rgb(74 67 120 / 0.45)); transition: scale 0.12s; }
+.sn-hand-in > img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 4px 3px rgb(74 67 120 / 0.5)); transition: scale 0.12s; }
 .sn-hand.is-left .sn-hand-in > img { transform: scaleX(-1); }
 .sn-hand.is-on .sn-hand-in > img { scale: 0.9; }
 .sn-scene[data-tool="erase"] .sn-hand-in > img { display: none; }
-.sn-scene[data-tool="erase"] .sn-hand-in > svg:nth-of-type(1) { display: block; width: 78%; height: 78%; }
-.sn-scene[data-tool="throw"] .sn-hand-in { background: none; }
+.sn-scene[data-tool="erase"] .sn-hand-in > svg:nth-of-type(1) { display: block; width: 100%; height: 100%; }
 .sn-scene[data-tool="throw"] .sn-hand-in > img { display: none; }
-.sn-scene[data-tool="throw"] .sn-hand-in > svg:nth-of-type(2) { display: block; width: 100%; height: 100%; }
+.sn-scene[data-tool="throw"] .sn-hand-in > svg:nth-of-type(2) { display: block; width: 116%; height: 116%; }
+/* In the place of the presents, each tool is a mitten. */
+.sn-scene.is-days .sn-hand-in > svg { display: none !important; }
+.sn-scene.is-days .sn-hand-in > img { display: block !important; }
 .sn-scene[data-tool="throw"] .sn-hand.is-on .sn-hand-in { scale: 1.18; }
 .sn-ring { position: absolute; inset: -11px; transform: rotate(-90deg); }
 .sn-ring circle { fill: none; stroke: #ffb52e; stroke-width: 3.6; stroke-linecap: round; stroke-dasharray: var(--p, 0) 100; opacity: calc(var(--p, 0) * 10); }
@@ -133,12 +209,18 @@
 .sn-line { fill: none; stroke: var(--sn-line); }
 .sn-aim-back { stroke: var(--sn-white); }
 .sn-aim { stroke: var(--color); }
-.sn-aim-dot { fill: var(--color); stroke: var(--sn-white); stroke-width: 2; }
+.sn-aim-glass { fill: rgb(120 190 255 / 0.45); }
+.sn-aim-flake { stroke: var(--sn-white); }
+.sn-aim-tip { fill: var(--color); stroke: var(--sn-white); stroke-width: 2.6; stroke-linejoin: round; }
 
-/* The camera picture is small, in a corner. The marks on the hands stay on it. */
-.body-stage.is-small-camera { --small: 0.24; }
-.body-stage.is-small-camera .body-video { z-index: 3; transform-origin: 0 100%; transform: translate(calc(100% * var(--small) + 10px + max(var(--safe-left), var(--bar-x, 0px))), calc(-10px - var(--safe-bottom))) scale(calc(var(--small) * -1), var(--small)); border-radius: 70px; box-shadow: 0 0 0 14px #fff; }
-.body-stage.is-small-camera .body-marks { transform-origin: 0 100%; transform: translate(calc(10px + max(var(--safe-left), var(--bar-x, 0px))), calc(-10px - var(--safe-bottom))) scale(var(--small)); overflow: hidden; border-radius: 70px; }
+/* The camera picture is small, at the bottom right, in a white frame with snow on it. The marks on the hands stay on it. */
+.body-stage.is-small-camera { --small: 0.2; --gap: 14px; }
+.body-stage.is-small-camera .body-video { z-index: 3; transform-origin: 100% 100%; transform: translate(calc(-100% * var(--small) - var(--gap) - var(--safe-right)), calc(-1 * var(--gap) - var(--safe-bottom))) scale(calc(var(--small) * -1), var(--small)); border-radius: 110px; box-shadow: 0 0 0 26px #fbf8ff, 0 24px 40px 20px rgb(74 67 120 / 0.5); }
+.body-stage.is-small-camera .body-marks { transform-origin: 100% 100%; transform: translate(calc(-1 * var(--gap) - var(--safe-right)), calc(-1 * var(--gap) - var(--safe-bottom))) scale(var(--small)); overflow: hidden; border-radius: 110px; }
+.body-stage.is-small-camera::after { content: ''; position: absolute; z-index: 3; pointer-events: none; right: calc(var(--gap) - 16px + var(--safe-right)); bottom: calc(var(--gap) + 100% * var(--small) + var(--safe-bottom) - 38px); width: 108px; height: 108px; background: url('../pictures/world/snow-cap.webp') center / contain no-repeat; }
+.body-stage.is-small-camera:has(.is-opening) :is(.body-video, .body-marks), .body-stage.is-small-camera:has(.is-opening)::after { opacity: 0; }
+@media (orientation: portrait) { .body-stage.is-small-camera { --small: 0.21; } }
+@media (orientation: portrait) and (max-width: 560px) { .body-stage.is-small-camera { --small: 0.25; } }
 
 /* A present waits on the island: the Home button of the other game shows it. */
 .home-btn.has-present { position: relative; animation: w-bob 1.2s ease-in-out infinite; }
@@ -147,13 +229,18 @@
 @media (orientation: landscape) and (max-height: 560px) {
   .sn-library { padding: 4px; }
   .sn-card { width: 80px; height: 80px; }
-  .sn-tools { flex-direction: row; }
-  .sn-mode, .sn-erase { width: 82px; height: 82px; min-width: 82px; min-height: 82px; }
+  .sn-mode, .sn-erase, .sn-days-btn { width: 80px; height: 80px; min-width: 80px; min-height: 80px; }
+  .sn-top { flex-wrap: nowrap; }
+  .sn-library { flex: 1 1 0; }
+  .sn-days { --s: min(25vw, (100vw - 290px) / 2.5, 54vh); }
+  .sn-day-row { margin: 2vh 0 0 var(--bar-x, 0px); }
+  .sn-day-words { bottom: 12px; }
+  .sn-scene .sn-day-close { width: 80px; height: 80px; min-width: 80px; min-height: 80px; top: 8px; }
   /* The arrows are in a column at the right edge, so they do not lie over the friends. */
   .sn-arrow.is-up { left: auto; right: calc(6px + var(--safe-right)); margin: 0; top: 98px; }
   .sn-arrow.is-right { top: 186px; }
   .sn-arrow.is-down { left: auto; right: calc(6px + var(--safe-right)); margin: 0; bottom: 6px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sn-got, .sn-got *, .sn-got-stage::before, .sn-wish, .home-btn.has-present { animation: none; }
+  .sn-days, .sn-days *, .sn-wish, .home-btn.has-present { animation: none; }
 }

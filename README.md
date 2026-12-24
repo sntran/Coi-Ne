@@ -260,46 +260,56 @@ two games do not:
 
 #### The snow island (Đảo tuyết)
 
-The snow island has no levels and no wrong answer. It is a small world of cubes on a winter evening, with a forest around
-it and a large tree in the middle. The child builds and decorates it, and it stays in the browser of the device.
+The snow island has no levels and no wrong answer. It is a world of cubes on a pink winter evening, with a wood
+house, a pond, a forest, and a large tree in the middle. The child builds and decorates it, and it stays in the browser of the device.
 
 | The child wants to | In front of the camera | With touch |
 | --- | --- | --- |
 | Make a friend dance | Put one hand up. A mitten shows on the screen. Move it over a friend. | Tap the friend. |
 | Take a thing | Hold the hand on a thing at the top (1 second), or on a thing on the snow (1.5 seconds). A ring fills. | Drag the thing. |
-| Put it down | Hold the hand on the snow (1 second). A white frame shows where it goes. | Let go. A tap on a thing at the top also puts it on the snow. |
-| Build with blocks | A block stays in the hand. Move the hand over the snow to build a wall. Keep the hand still to build a tower. | Tap a block at the top. Then tap the snow, or draw a wall with the finger. |
+| Put it down | Hold the hand on the snow (1 second). The tile is green. The thing is red when it cannot stand there. | Let go. A tap on a thing at the top also puts it on the snow. |
+| Put down many | A new thing stays in the hand, so the child can put down more of them. | Tap the thing at the top again. |
+| Stop | Hold the hand on the mitten at the right. | Let go. |
+| Build with blocks | Choose the first button of the row at the top: it changes between the friends and the blocks. Move the hand over the snow to build a wall. Keep the hand still to build a tower. | Tap a block at the top. Then tap the snow, or draw a wall with the finger. |
 | Turn it | Put it back on the same place. | Tap it (for the things that have a front). |
 | Put it away | Hold it on the row at the top. | Drag it to the row at the top. |
 | Take things away quickly | Choose the eraser, and hold it on a thing (0.8 seconds). | Choose the eraser, and tap the thing. |
 | Throw a snowball | Choose the snowball button. One hand aims with the cross. The other hand goes up quickly. | Choose the snowball button, then tap a place. |
-| See the other parts of the island, or more things at the top | Hold the hand on an arrow. | Drag the snow. |
+| See the other parts of the island | Move the hand to the edge of the screen. | Drag the snow. |
+| See the presents | Hold the hand on the present at the right. | Tap the present at the right. |
 
 - **A button in the other hand.** One hand points, and the other hand can hold a game controller or a small remote (for
   example a remote for slides). Its button (A, Enter, Space, or Page Down) chooses at once, so the child does not wait for
   the ring.
-- **The snowballs.** Each thing that a snowball hits dances and plays a note, and then gives the hit to its neighbors. A
+- **The snowballs.** A ball is very large when it leaves the child, and it gets small on its way to the thing. The thing
+  bends, and pieces of it fly away for a moment. Nothing breaks. Each thing that a snowball hits dances and plays a note, and then gives the hit to its neighbors. A
   friend gives it to all four sides. A friend that slides, such as the penguin, gives it only along its line. The elephant
   throws a snowball with its trunk to the first thing in front of it, also when that thing is far away. Most decorations
   end the chain. So the child can build a long line of friends and see them dance one after the other.
 - **Each friend has its own dance**: the rabbit jumps, the penguin slides, the dragon flies, and the fireworks go up. The
   trees of the forest let their snow fall.
 - **A child with one hand** can also throw: hold the cross on a thing for 2.2 seconds.
-- **The blocks** (snow, ice, stone, wood, brick, and lantern) have no limit. A stack can have 5 things. All the other things
-  can also be on the island more than one time. The island has 15 x 15 cells without the corners.
+- **The blocks** (snow, ice, stone, wood, logs, brick, bamboo, candy, and lantern) have no limit. A stack can have 5 things. All the other things
+  can also be on the island more than one time. The island has 21 x 21 cells without the corners.
 - **The presents.** There are 25. One waits on the first day and one comes on each new day. Sỏi also wishes for another move
   game, and its picture shows in a bubble over Sỏi. One good round of that game brings a present, so the child moves the
-  whole body between two visits. Up to 5 presents wait in front of the tree, and nothing gets lost.
-- An island from the first version of the game (9 x 9 cells) moves to the middle of the large island with all its things.
+  whole body between two visits. Up to 5 presents wait in front of the tree, and nothing gets lost. There is
+  no clock that counts down.
+- **A present that opens** shakes, then the dark shape of the new friend shows, and then the friend dances. Sỏi says its
+  name and a funny sentence. The presents stand on round stages of ice with their numbers. A tap on an open one says the
+  sentence again, and the next ones have a lock.
+- An island from an earlier version of the game (9 x 9 or 15 x 15 cells) moves to the middle of the large island with all
+  its things.
 - Two or three children can play together. Each child has a mitten in an own color.
-- The camera picture is small, in a corner. When the camera does not see the hand, a thing in the hand goes back to
+- The camera picture is small, in the corner at the bottom right. When the camera does not see the hand, a thing in the hand goes back to
   its place.
 
-The rules are in `js/logic/snow.js`: the island, the chain, the presents, the dances, the place of the hand, and the throw.
+The rules are in `js/logic/snow.js`: the island, the chain, the presents, the dances, the place of the hand, the edges, and
+the throw.
 `js/core/snow-view.js` draws the island on a canvas. It draws again only the parts where something moves, so that the
 device has time for the camera. The snow in the air is in `js/core/snow-fx.js`, and the styles are in `css/snow.css`. The
 pictures come from the models in `tools/world/snow.js` (the friends and the things) and `tools/world/snow-land.js` (the
-ground, the blocks, and the forest).
+ground, the house, the blocks, the forest, and the ice around the presents).
 
 How the camera works:
 
@@ -745,7 +755,7 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   and `outside` scenes again.
 - `snow.js` has the friends and the decorations of the snow island, and the snow globe of the game button. Each friend has
   three pictures: at rest, and two for its dance. `snow-land.js` has the ground, the blocks, the forest, the mittens, and the
-  round stage of the presents. All the pictures of the island have about 1.8 MB. `node tools/world/make.mjs snow:elephant,cup`
+  round stage of the presents. All the pictures of the island have about 2.1 MB. `node tools/world/make.mjs snow:elephant,cup`
   draws only these friends.
 - `icons.js` has the 48 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.

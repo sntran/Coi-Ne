@@ -29,7 +29,8 @@ test('snow: each thing has its pictures and its name in both languages', () => {
     for (const turn of s.TURNS) for (const state of ['a', 'b', 'c']) has(s.snowFile(id, turn, state));
     for (const words of names) assert.ok(words[`snow.thing.${id}`], id);
   }
-  for (const id of [...Object.keys(s.RIM), 'ground', 'ball', 'glow-light', 'podium', 'cap', 'mitten-1', 'mitten-2', 'mitten-3']) has(id.startsWith('mitten') ? `pictures/world/snow-${id}.webp` : s.snowFile(id));
+  for (const words of names) for (const id of s.GIFTS) assert.ok(words[`snow.fun.${id}`], id);
+  for (const id of [...Object.keys(s.RIM), 'ground', 'ball', 'glow-light', 'podium', 'cap', 'cliffs', 'lock', 'mitten-1', 'mitten-2', 'mitten-3']) for (const turn of s.TURNS) has(id.startsWith('mitten') ? `pictures/world/snow-${id}.webp` : s.snowFile(id, turn));
   assert.equal(s.GIFTS.length, 25);
   assert.equal(s.GIFTS.length + s.FIRST.length, Object.keys(s.THINGS).length);
 });
@@ -44,13 +45,15 @@ test('snow: the island of the first day has a snowman, fir trees, some blocks, a
   assert.ok(kinds.filter((id) => id === 'fir').length > 1 && kinds.some((id) => s.BLOCKS.includes(id)));
   for (const t of s.listThings(snow)) assert.ok(s.onIsland(t.x, t.y) && !s.fixedAt(t.x, t.y), `${t.id} ${t.x},${t.y}`);
   assert.equal(s.topAt(snow, s.FIXED.gift.x, s.FIXED.gift.y).id, 'gift');
-  assert.deepEqual(s.owned(snow), ['snowman', 'fir', ...s.BLOCKS]);
+  assert.deepEqual(s.owned(snow, 'friends'), ['snowman', 'fir']);
+  assert.deepEqual(s.owned(snow, 'blocks'), [...s.BLOCKS]);
+  assert.deepEqual(s.owned({ ...snow, got: ['penguin', 'lantern'] }, 'friends').slice(0, 2), ['lantern', 'penguin'], 'the newest thing is first');
   assert.deepEqual(s.normalizeSnow(JSON.parse(JSON.stringify(snow))), snow);
 });
 
 test('snow: things stand on the snow and on blocks, and not on each other', () => {
   let snow = empty();
-  for (const [x, y, why] of [[7, 7, 'the tree stays'], [6, 8, 'the tree is wide'], [0, 0, 'the corner is water'], [15, 3, 'outside'], [6, 10, 'Sỏi stays'], [9, 9, 'the presents have their place']]) assert.equal(s.put(snow, 'fox', x, y), snow, why);
+  for (const [x, y, why] of [[10, 10, 'the tree stays'], [9, 11, 'the tree is wide'], [0, 0, 'the corner is water'], [s.SIZE, 6, 'outside'], [9, 13, 'Sỏi stays'], [12, 12, 'the presents have their place']]) assert.equal(s.put(snow, 'fox', x, y), snow, why);
   for (let i = 0; i < s.HIGH + 2; i++) snow = s.put(snow, s.BLOCKS[i % s.BLOCKS.length], 2, 2);
   assert.equal(s.stackAt(snow, 2, 2).length, s.HIGH, 'a stack has a limit');
   snow = s.put(s.take(snow, 2, 2).snow, 'fox', 2, 2);
@@ -59,7 +62,7 @@ test('snow: things stand on the snow and on blocks, and not on each other', () =
   const taken = s.take(snow, 2, 2);
   assert.equal(taken.thing.id, 'fox');
   assert.equal(s.stackAt(taken.snow, 2, 2).length, s.HIGH - 1);
-  assert.equal(s.take(snow, 12, 12).thing, null);
+  assert.equal(s.take(snow, 15, 15).thing, null);
 });
 
 test('snow: a full island takes no more things', () => {
@@ -76,8 +79,8 @@ test('snow: the free cell is near, and it has nothing on it', () => {
 });
 
 test('snow: friends give the hit to the things beside them, and a deco ends the chain', () => {
-  const list = s.chain(row('snowman', 'fox', 'cat', 'bell', 'bear'), 1, 12);
-  assert.deepEqual(list.map((t) => [t.id, t.step]), [['snowman', 0], ['fox', 1], ['cat', 2], ['bell', 3]]);
+  const list = s.chain(row('snowman', 'fox', 'cat', 'lamp', 'bear'), 1, 12);
+  assert.deepEqual(list.map((t) => [t.id, t.step]), [['snowman', 0], ['fox', 1], ['cat', 2], ['lamp', 3]]);
   assert.equal(s.friendsIn(list), 3);
   assert.deepEqual(s.chain(empty(), 1, 12), [], 'only snow');
 });
@@ -99,7 +102,7 @@ test('snow: a new penguin looks along the line where a friend stands', () => {
 
 test('snow: ice gives the hit, the other blocks do not, and a high friend is too far', () => {
   assert.deepEqual(s.chain(row('fox', 'ice', 'cat'), 1, 12).map((t) => t.id), ['fox', 'ice', 'cat']);
-  for (const id of ['snow', 'stone', 'wood', 'brick', 'glow']) assert.deepEqual(s.chain(row('fox', id, 'cat'), 1, 12).map((t) => t.id), ['fox', id]);
+  for (const id of s.BLOCKS.filter((b) => b !== 'ice')) assert.deepEqual(s.chain(row('fox', id, 'cat'), 1, 12).map((t) => t.id), ['fox', id]);
   let snow = row('fox');
   for (const id of ['snow', 'snow', 'cat']) snow = s.put(snow, id, 2, 12);
   assert.deepEqual(s.chain(snow, 1, 12).map((t) => t.id), ['fox']);
@@ -174,15 +177,24 @@ test('snow: bad saved data gives a good island', () => {
   assert.deepEqual(s.listThings(snow).map((t) => t.id), ['snow'], 'the fox is still in its present');
 });
 
+test('snow: a smaller island of an earlier version goes to the middle, with the same things around the tree', () => {
+  const snow = s.normalizeSnow({ v: 2, got: ['penguin'], waiting: 2, cells: { '9,6': [{ id: 'snowman' }], '3,11': [{ id: 'brick' }, { id: 'penguin', turn: 'y' }] } });
+  assert.equal(s.stackAt(snow, 12, 9)[0].id, 'snowman');
+  assert.deepEqual(s.stackAt(snow, 6, 14), [{ id: 'brick' }, { id: 'penguin', turn: 'y' }]);
+  assert.equal(snow.waiting, 2);
+  // Each place of the island with 15 x 15 cells is also a place of the large island.
+  for (let x = 1; x < 14; x++) for (let y = 1; y < 14; y++) assert.ok(s.onIsland(x + 3, y + 3), `${x},${y}`);
+});
+
 test('snow: an island of the first version keeps all its things and its presents', () => {
   const cells = { '6,3': [{ id: 'snowman' }], '3,3': [{ id: 'penguin', turn: 'y' }], '4,5': [{ id: 'snow' }, { id: 'snow' }, { id: 'lantern' }], '1,1': [{ id: 'fir' }], '5,1': [{ id: 'ice' }] };
   const old = { cells, opened: 4, waiting: 1, day: '2026-12-22', quest: null, last: 'kite' }, snow = s.normalizeSnow(old);
-  assert.equal(snow.v, 2);
+  assert.equal(snow.v, 3);
   assert.deepEqual(snow.got, ['penguin', 'lantern', 'rabbit', 'campfire']);
   assert.equal(snow.waiting, 1);
   assert.equal(snow.last, 'kite');
   assert.deepEqual(s.listThings(snow).map((t) => t.id).sort(), Object.values(cells).flat().map((t) => t.id).sort());
-  assert.equal(s.stackAt(snow, 9, 6)[0].id, 'snowman', 'the small island is in the middle of the large island');
+  assert.equal(s.stackAt(snow, 12, 9)[0].id, 'snowman', 'the small island is in the middle of the large island');
   assert.deepEqual(s.normalizeSnow(JSON.parse(JSON.stringify(snow))), snow, 'only one time');
 });
 
@@ -193,14 +205,14 @@ test('snow: each cell and each thing is where the screen shows it', () => {
     if (s.canPut(empty(), x, y)) assert.deepEqual(s.dropAt(empty(), p.x, p.y), { x, y, h: 0 });
   }
   // Between the cells, a block has no place, and a friend goes to the nearest free cell.
-  const tree = s.toScreen(6, 8);
+  const tree = s.toScreen(9, 11);
   assert.equal(s.dropAt(empty(), tree.x, tree.y), null);
   const near = s.dropAt(empty(), tree.x, tree.y, s.REACH.thing);
-  assert.ok(Math.abs(near.x - 6) + Math.abs(near.y - 8) <= 2);
+  assert.ok(Math.abs(near.x - 9) + Math.abs(near.y - 11) <= 2);
   let snow = row('snow', 'fox');
   snow = s.put(snow, 'cat', 1, 12);
-  for (const t of [s.topAt(snow, 1, 12), s.topAt(snow, 2, 12), s.topAt(snow, 7, 7), s.topAt(snow, 6, 10)]) { const c = s.centerOf(t); assert.equal(s.thingAt(snow, c.x, c.y).id, t.id); }
-  const free = s.toScreen(12, 9);
+  for (const t of [s.topAt(snow, 1, 12), s.topAt(snow, 2, 12), s.topAt(snow, 10, 10), s.topAt(snow, 9, 13)]) { const c = s.centerOf(t); assert.equal(s.thingAt(snow, c.x, c.y).id, t.id); }
+  const free = s.toScreen(15, 13);
   assert.equal(s.thingAt(snow, free.x, free.y), null, 'only snow');
   const pine = { ...s.AROUND.find((r) => r.id === 'pine'), h: 0, rim: true }, c = s.centerOf(pine);
   assert.equal(s.thingAt(snow, c.x, c.y).rim, true, 'the forest wakes too');
@@ -282,4 +294,31 @@ test('snow: a hand that stays chooses one time, and must go away before the next
   assert.equal(chosen, 1);
   hold(null, 1); hold('b', 12);
   assert.equal(chosen, 2);
+});
+
+test('snow: the view moves only when a hand is near an edge, and faster at the edge', () => {
+  const box = { x0: 0, y0: 100, x1: 1200, y1: 800 };
+  assert.deepEqual(s.edgePush({ x: 600, y: 450 }, box), { x: 0, y: 0 });
+  assert.deepEqual(s.edgePush({ x: 1200, y: 100 }, box), { x: 1, y: -1 });
+  assert.deepEqual(s.edgePush({ x: 0, y: 800 }, box), { x: -1, y: 1 });
+  const near = s.edgePush({ x: 1100, y: 450 }, box), nearer = s.edgePush({ x: 1170, y: 450 }, box);
+  assert.ok(near.x > 0 && near.x < 0.4 && nearer.x > near.x && near.y === 0);
+  // On a narrow phone, the middle of the screen stays still too.
+  const phone = { x0: 0, y0: 190, x1: 360, y1: 640 };
+  for (const x of [70, 180, 290]) assert.equal(s.edgePush({ x, y: 400 }, phone).x, 0, `${x}`);
+});
+
+test('snow: a place where nothing can stand gives the cell under the hand, for the red thing', () => {
+  const { x, y } = s.FIXED.tree, p = s.toScreen(x, y);
+  assert.equal(s.dropAt(s.newSnow(), p.x, p.y, 0.4), null);
+  assert.deepEqual(s.blockedAt(s.newSnow(), p.x, p.y), { x, y, h: 0 });
+});
+
+test('snow: a snowball presses a thing down, and then the thing is as before', () => {
+  for (const id of ['cake', 'stone', 'tree', 'cabin']) {
+    const all = Array.from({ length: 41 }, (_, k) => s.hitOf(id, k / 40));
+    for (const e of [all[0], all.at(-1)]) assert.ok(Math.abs(e.wide - 1) < 0.02 && Math.abs(e.tall - 1) < 0.02, id);
+    assert.ok(Math.min(...all.map((h) => h.tall)) < (id === 'cake' ? 0.6 : 0.9), id);
+    assert.ok(Math.min(...all.map((h) => h.tall)) > 0.4, id);
+  }
 });

@@ -5,26 +5,28 @@
 // that a phone has time for the camera. The colors are in css/snow.css.
 
 import {
-  THINGS, AROUND, RIM, CELL_H, UP, BLOCK_H, DANCE_S, snowFile, pictureBox, toScreen, onIsland, stackAt, allThings, danceOf,
+  THINGS, AROUND, RIM, CELL_H, UP, BLOCK_H, DANCE_S, HIT_S, snowFile, pictureBox, toScreen, onIsland, stackAt, allThings, danceOf, hitOf,
 } from '../logic/snow.js';
 
 /** The lights of the evening: how large they are, in cells, and how high. */
-const LIGHTS = { tree: [2.6, 1.6], lamp: [1.5, 1.2], campfire: [1.7, 0.35], lantern: [1.2, 0.9], igloo: [0.9, 0.2], cake: [0.9, 0.4], glow: [1.25, 0.45], cabin: [1.9, 0.7], fir: [0.7, 0.8] };
+const LIGHTS = { tree: [2.6, 1.6], lamp: [1.5, 1.2], campfire: [1.7, 0.35], lantern: [1.2, 0.9], igloo: [0.9, 0.2], glow: [1.25, 0.45], cabin: [3.4, 0.6], post: [1.3, 0.95], fir: [0.7, 0.8] };
 /** The lights of a flame. They are never quite still: a new look after each FLAME_MS. */
-const FLAMES = ['campfire', 'lantern', 'cake'];
+const FLAMES = ['campfire', 'lantern'];
 const FLAME_MS = 140;
 /** How far a dance goes out of the picture of the thing, in cells. */
 const DANCE_OUT = 0.85;
 const LAND_S = 0.45;
+/** A new thing in the hand comes down from above in this time, in milliseconds. */
+const FALL_MS = 260;
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const keyOf = (t) => `${t.x},${t.y},${t.h}`;
 
 export function snowView(canvas) {
   const g = canvas.getContext('2d'), still = calm();
-  const style = getComputedStyle(canvas), white = style.getPropertyValue('--sn-white') || 'white', line = style.getPropertyValue('--sn-grid') || 'white';
-  const pictures = new Map(), dances = new Map(), landed = new Map(), open = new Set();
-  let list = [], W = 0, H = 0, k = 1, flameAt = 0, seen = '', dirty = true;
+  const style = getComputedStyle(canvas), white = style.getPropertyValue('--sn-white') || 'white', line = style.getPropertyValue('--sn-grid') || 'white', yes = style.getPropertyValue('--sn-yes') || 'green', no = style.getPropertyValue('--sn-no') || 'red';
+  const pictures = new Map(), dances = new Map(), landed = new Map(), hits = new Map(), open = new Set();
+  let list = [], W = 0, H = 0, k = 1, flameAt = 0, seen = '', dirty = true, marked = [];
   /** The boxes that changed in the last drawing. The things there must go back to their place. */
   let before = [];
 
@@ -52,6 +54,39 @@ export function snowView(canvas) {
     }
     return sprites.get(name) || null;
   }
+  /** A copy of a sprite in one color. solid: only the thing, without its soft shadow. */
+  function painted(from, color, power, solid) {
+    const c = Object.assign(document.createElement('canvas'), { width: from.width, height: from.height }), q = c.getContext('2d', { willReadFrequently: solid });
+    q.drawImage(from, 0, 0);
+    if (solid) {
+      const d = q.getImageData(0, 0, c.width, c.height);
+      for (let i = 3; i < d.data.length; i += 4) d.data[i] = Math.min(255, Math.max(0, (d.data[i] - 185) * 5));
+      q.putImageData(d, 0, 0);
+    }
+    q.globalCompositeOperation = 'source-atop';
+    q.globalAlpha = power;
+    q.fillStyle = color;
+    q.fillRect(0, 0, c.width, c.height);
+    return c;
+  }
+  /** The white line around a thing, in its exact shape. */
+  function outline(file, id, T, size = 1) {
+    const name = `line ${file} ${size}`, from = !sprites.has(name) && sprite(file, id, T, size);
+    if (from) {
+      const shape = painted(from, white, 1, true), c = Object.assign(document.createElement('canvas'), { width: from.width, height: from.height }), q = c.getContext('2d'), r = Math.max(2.5, T * 0.026) * k;
+      for (let i = 0; i < 16; i++) q.drawImage(shape, Math.cos((i * Math.PI) / 8) * r, Math.sin((i * Math.PI) / 8) * r);
+      q.globalCompositeOperation = 'destination-out';
+      q.drawImage(shape, 0, 0);
+      sprites.set(name, c);
+    }
+    return sprites.get(name) || null;
+  }
+  /** The thing in red: it cannot stand here. */
+  function red(file, id, T) {
+    const name = `red ${file}`, from = !sprites.has(name) && sprite(file, id, T);
+    if (from) sprites.set(name, painted(from, no, 0.62, false));
+    return sprites.get(name) || null;
+  }
   const ground = snowFile('ground'), light = snowFile('glow-light');
   const rim = AROUND.map((r) => ({ ...r, size: Math.round(r.size * 10) / 10, h: 0, rim: true, key: keyOf({ ...r, h: 0 }), depth: (r.x + r.y) * 10 }));
 
@@ -77,6 +112,12 @@ export function snowView(canvas) {
         return { state: d.power < 1 ? 'a' : m.state, x: (m.go * way * 0.5 + m.side) * q, y: (m.go * CELL_H * 0.5 - m.up * UP) * q, turn: m.turn * q, wide: 1 + (m.wide - 1) * q, tall: 1 + (m.tall - 1) * q };
       }
       dances.delete(t.key);
+    }
+    const hit = hits.get(t.key);
+    if (hit !== undefined) {
+      const part = (now - hit) / 1000 / HIT_S;
+      if (part < 1 && !still) return { state: 'a', x: 0, y: 0, turn: 0, ...hitOf(t.id, part) };
+      hits.delete(t.key);
     }
     const at = landed.get(t.key);
     if (at !== undefined) {
@@ -114,15 +155,30 @@ export function snowView(canvas) {
     }
     g.globalAlpha = 1;
   }
-  function drawDrop(drop, to, T) {
-    const p = to(toScreen(drop.x, drop.y, drop.h)), img = picture(snowFile(drop.id, drop.look)), up = (THINGS[drop.id].kind === 'block' ? BLOCK_H : 0.9) * UP, c = CELL_H / 2;
-    if (img) stamp(img, drop.id, p, T, 1, null, 0.62);
+  /** The thing in the hand at its cell: a green tile and a white line. A thing that cannot stand here is red. */
+  function drawDrop(drop, to, T, now) {
+    const p = to(toScreen(drop.x, drop.y, drop.h)), file = snowFile(drop.id, drop.look);
+    if (drop.no) {
+      const img = red(file, drop.id, T);
+      if (img) stamp(img, drop.id, p, T, 1, null, 0.9);
+      g.globalAlpha = 1;
+      return;
+    }
+    const part = still ? 1 : Math.min(1, (now - drop.since) / FALL_MS), fall = (1 - part) ** 2 * T * 2.6;
+    g.globalAlpha = 0.72;
+    g.fillStyle = yes;
+    path(FLOOR, p, T);
+    g.fill();
+    if (fall > 1) {
+      // Lines of light behind the thing that comes down.
+      g.globalAlpha = 0.6 * (1 - part);
+      g.fillStyle = white;
+      for (const [x, w, long] of [[-0.3, 0.05, 1.7], [-0.08, 0.08, 2.3], [0.16, 0.05, 1.9], [0.32, 0.035, 1.4]]) g.fillRect(p.x + x * T, p.y - fall - (0.4 + long) * T, w * T, long * T);
+    }
+    const q = { x: p.x, y: p.y - fall }, img = sprite(file, drop.id, T), edge = outline(file, drop.id, T);
+    if (img) stamp(img, drop.id, q, T);
+    if (edge) stamp(edge, drop.id, q, T);
     g.globalAlpha = 1;
-    path([[-0.5, 0], [0, c], [0.5, 0], [0.5, -up], [0, -c - up], [-0.5, -up]], p, T);
-    g.lineJoin = 'round';
-    g.strokeStyle = white;
-    g.lineWidth = Math.max(4, T * 0.045);
-    g.stroke();
   }
 
   return {
@@ -152,6 +208,8 @@ export function snowView(canvas) {
       dances.set(key, { at: now + wait, power });
     },
     land(t) { landed.set(keyOf(t), performance.now()); },
+    /** A snowball presses a thing down. */
+    hit(t) { hits.set(keyOf(t), performance.now()); },
     /** The present with this key is open. */
     open(t, on) { open[on ? 'add' : 'delete'](keyOf(t)); dirty = true; },
     /** A friend on the screen, for a small move. */
@@ -163,16 +221,19 @@ export function snowView(canvas) {
     ready: () => Boolean(picture(ground)) && list.every((t) => picture(snowFile(t.id, t.turn))),
     /**
      * Draw the island. T: the width of a cell in pixels. to(q): the point on the screen of a point of the island.
-     * drop: { id, look, x, y, h } where the thing in the hand goes down, or null.
+     * drops: { id, look, x, y, h, no, since } where the things in the hands go down. no: it cannot stand here. since: when
+     * the hand took it. marks: the things under the hands. They get a white line around them.
      */
-    frame({ now, T, to, snow, drops }) {
-      const o = to({ x: 0, y: 0 }), place = `${o.x.toFixed(1)},${o.y.toFixed(1)},${T},${drops.map((d) => `${d.id}${d.x},${d.y},${d.h}`).join(' ')}`;
-      const all = dirty || place !== seen, flames = !still && now - flameAt > FLAME_MS, screen = [0, 0, W, H];
+    frame({ now, T, to, snow, drops, marks = [] }) {
+      const o = to({ x: 0, y: 0 }), place = `${o.x.toFixed(1)},${o.y.toFixed(1)},${T},${drops.map((d) => `${d.id}${d.look}${d.x},${d.y},${d.h}${d.no ? 'no' : ''}`).join(' ')}`;
+      const all = dirty || place !== seen || drops.some((d) => now - d.since < FALL_MS + 40), flames = !still && now - flameAt > FLAME_MS, screen = [0, 0, W, H];
       const at = (t) => to(toScreen(t.x, t.y, t.h));
       if (all) for (const t of list) t.box = boxOf(t, at(t), T);
       // The boxes to draw again: where a thing moves now, and where a thing moved in the last drawing.
-      const moving = all ? [] : list.filter((t) => dances.has(t.key) || landed.has(t.key) || (flames && FLAMES.includes(t.id))).map((t) => boxOf(t, at(t), T, DANCE_OUT)).filter((b) => meet(b, screen));
-      const boxes = all ? [screen] : [...moving, ...before];
+      const moving = all ? [] : list.filter((t) => dances.has(t.key) || landed.has(t.key) || hits.has(t.key) || (flames && FLAMES.includes(t.id))).map((t) => boxOf(t, at(t), T, DANCE_OUT)).filter((b) => meet(b, screen));
+      const line = marks.map(keyOf), change = [...line.filter((q) => !marked.includes(q)), ...marked.filter((q) => !line.includes(q))];
+      const boxes = all ? [screen] : [...moving, ...before, ...(change.length ? list.filter((t) => change.includes(t.key)).map((t) => t.box) : [])];
+      marked = line;
       before = moving;
       if (flames) flameAt = now;
       if (!boxes.length) return;
@@ -190,10 +251,10 @@ export function snowView(canvas) {
       // On a sharp screen a copy of the ground needs too much memory.
       const land = k > 1 ? picture(ground) : sprite(ground, 'ground', T);
       if (land) stamp(land, 'ground', o, T);
-      for (const d of drops) drawGrid(snow, d, to, T);
-      const glow = picture(light), waiting = [...drops].sort((a, b) => a.x + a.y - b.x - b.y);
+      for (const d of drops) if (!d.no) drawGrid(snow, d, to, T);
+      const glow = picture(light), waiting = drops.filter((d) => !d.no).sort((a, b) => a.x + a.y - b.x - b.y);
       for (const t of list) {
-        while (waiting.length && (waiting[0].x + waiting[0].y) * 10 + waiting[0].h < t.depth) drawDrop(waiting.shift(), to, T);
+        while (waiting.length && (waiting[0].x + waiting[0].y) * 10 + waiting[0].h < t.depth) drawDrop(waiting.shift(), to, T, now);
         t.inside = meet(t.box, screen);
         const m = moveOf(t, now), lamp = LIGHTS[t.id], p = at(t), reach = m || lamp ? boxOf(t, p, T, DANCE_OUT) : t.box;
         if (!boxes.some((b) => meet(b, reach))) continue;
@@ -204,10 +265,19 @@ export function snowView(canvas) {
           g.drawImage(glow, p.x - r, p.y - high * UP * T - r * 0.85, r * 2, r * 1.7);
         }
         const state = open.has(t.key) ? 'b' : m?.state || 'a';
-        const img = (state !== 'a' && sprite(snowFile(t.id, t.turn, state), t.id, T, t.size)) || sprite(snowFile(t.id, t.turn), t.id, T, t.size);
+        const awake = state !== 'a' && sprite(snowFile(t.id, t.turn, state), t.id, T, t.size), file = snowFile(t.id, t.turn, awake ? state : 'a'), img = awake || sprite(file, t.id, T, t.size);
         if (img) stamp(img, t.id, p, T, t.size, m);
+        const edge = line.includes(t.key) && outline(file, t.id, T, t.size);
+        if (edge) stamp(edge, t.id, p, T, t.size, m);
       }
-      for (const d of waiting) drawDrop(d, to, T);
+      for (const d of waiting) drawDrop(d, to, T, now);
+      // The red thing is over everything. The white line of the other things shows also through the tree and the walls.
+      for (const d of drops) {
+        if (d.no) { drawDrop(d, to, T, now); continue; }
+        const edge = now - d.since > FALL_MS && outline(snowFile(d.id, d.look), d.id, T);
+        if (edge) stamp(edge, d.id, to(toScreen(d.x, d.y, d.h)), T, 1, null, 0.5);
+        g.globalAlpha = 1;
+      }
       g.restore();
     },
   };
