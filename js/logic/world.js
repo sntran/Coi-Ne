@@ -3,7 +3,7 @@
 
 /** The games at each place. Each game of the app is at one place. */
 export const PLACE_GAMES = {
-  home: ['coloring', 'sorting', 'snow', 'feelings', 'memory', 'where', 'seek', 'spot'],
+  home: ['coloring', 'sorting', 'snow', 'tet', 'feelings', 'memory', 'where', 'seek', 'spot'],
   garden: ['farm', 'patterns', 'fruit', 'stork'],
   bridge: ['numbers', 'bubbles'],
   dinh: ['oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],
@@ -119,9 +119,10 @@ export function repairNow(world, place, all = false) {
 /**
  * The games that the place shows now. More stars at the place give more games.
  * @param {(game: string) => number} starsIn the stars of a game
+ * @param {string[]} [asleep] the games of another season (js/logic/season.js)
  */
-export function gamesAt(place, starsIn, all = false) {
-  const games = PLACE_GAMES[place];
+export function gamesAt(place, starsIn, all = false, asleep = []) {
+  const games = PLACE_GAMES[place].filter((g) => !asleep.includes(g));
   if (all) return games;
   const stars = games.reduce((n, g) => n + starsIn(g), 0);
   // A game that the child knows from the list is always there.
@@ -134,9 +135,10 @@ export const NEEDS = 3;
  * The repairs come first, then the game that calls. Then each place asks for the game with the fewest stars. The day
  * changes the places.
  * @param {string} [options.call] a game where something waits for the child, for example a present on the snow island
+ * @param {string[]} [options.asleep] the games of another season
  * @returns {Array<{place: string, repair?: string, game?: string, calls?: boolean}>}
  */
-export function needs(world, starsIn, { all = false, day = 0, call = null } = {}) {
+export function needs(world, starsIn, { all = false, day = 0, call = null, asleep = [] } = {}) {
   const list = REPAIR_IDS.filter((id) => repairNow(world, REPAIRS[id].place, all)).map((id) => ({ place: REPAIRS[id].place, repair: id }));
   const free = PLACES.filter((p) => isOpen(world, p, all) && !repairNow(world, p, all));
   const from = call && placeOf(call);
@@ -145,7 +147,7 @@ export function needs(world, starsIn, { all = false, day = 0, call = null } = {}
   for (let i = 0; i < free.length && list.length < NEEDS; i++) {
     const place = free[(i * 3 + day) % free.length];
     if (list.some((n) => n.place === place)) continue;
-    const game = gamesAt(place, starsIn, all).reduce((a, b) => (starsIn(b) < starsIn(a) ? b : a));
+    const game = gamesAt(place, starsIn, all, asleep).reduce((a, b) => (starsIn(b) < starsIn(a) ? b : a));
     list.push({ place, game });
   }
   return list;

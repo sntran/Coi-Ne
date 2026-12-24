@@ -9,7 +9,9 @@ import {
 } from '../logic/progress.js';
 import { normalizeBook } from '../logic/stickers.js';
 import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
-import { normalizeSnow, gameDone } from '../logic/snow.js';
+import { normalizeSnow, gameDone, dayOf } from '../logic/snow.js';
+import { normalizeTet, treeCalls } from '../logic/tet.js';
+import { asleep } from '../logic/season.js';
 
 function browserStorage() {
   try {
@@ -30,6 +32,7 @@ let gallery = loadGallery(store);
 let stickerBook = normalizeBook(store.read('stickers', null));
 let world = normalizeWorld(store.read('world', null));
 let snow = normalizeSnow(store.read('snow', null));
+let tet = normalizeTet(store.read('tet', null));
 
 export function getSettings() {
   return settings;
@@ -148,6 +151,22 @@ export function saveSnow(next) {
   store.write('snow', snow);
   return snow;
 }
+
+/** The mai trees of the child, one for each year (see js/logic/tet.js). */
+export function getTet() {
+  return tet;
+}
+
+export function saveTet(next) {
+  tet = next;
+  store.write('tet', tet);
+  return tet;
+}
+/** The mai tree waits for the child today. */
+export const treeWaits = () => treeCalls(tet, dayOf(new Date()));
+
+/** The games of another season. They sleep today, but a parent can keep all of them open. */
+export const sleepingGames = () => asleep(dayOf(new Date()), settings.allSeasons);
 
 /** The gifts for the room come from the stars and from the repairs. */
 export function giftCount() {

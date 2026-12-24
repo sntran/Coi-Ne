@@ -13,7 +13,7 @@ import { renderRoom } from './core/room.js';
 import { loadWorldData, worldData, layoutNow, onLayout, part, sceneBox } from './core/scene.js';
 import { PLACES, isOpen } from './logic/world.js';
 import { onSettingsChange, closeSettings } from './core/settings.js';
-import { getSettings, getWorld } from './core/state.js';
+import { getSettings, getWorld, sleepingGames } from './core/state.js';
 import { ALL_GAMES } from './core/game-icons.js';
 import { loadImages } from './core/images.js';
 import { startRestClock } from './core/rest.js';
@@ -50,7 +50,7 @@ async function route(keepSettings = false) {
   cleanup = () => {};
   document.querySelectorAll('.overlay:not(.settings-layer):not(.rest-layer)').forEach((o) => o.remove());
   const match = location.hash.match(/^#\/play\/([a-z]+)(?:\/(.*))?$/);
-  const id = match && GAMES.has(match[1]) ? match[1] : null;
+  const id = match && GAMES.has(match[1]) && !sleepingGames().includes(match[1]) ? match[1] : null;
   setScenery(id || '');
   if (!id) {
     cleanup = showVillage();

@@ -89,6 +89,16 @@ test('a game that calls gets a bubble at its place, after the repairs', () => {
   }
 });
 
+test('a game of another season is not at its place, and it does not ask for the child', () => {
+  const none = () => 0, all = W.gamesAt('home', none, true), some = W.gamesAt('home', none, true, ['snow', 'tet']);
+  assert.ok(all.includes('snow') && all.includes('tet'));
+  assert.deepEqual(some, all.filter((g) => !['snow', 'tet'].includes(g)));
+  // The place shows as many games as before, but no game that sleeps.
+  assert.equal(W.gamesAt('home', none, false, ['snow']).length, W.gamesAt('home', none).length);
+  const w = repaired('roof', 'garden', 'bridge');
+  for (let day = 0; day < 40; day++) assert.ok(!W.needs(w, none, { all: true, day, asleep: ['snow', 'tet'] }).some((n) => ['snow', 'tet'].includes(n.game)), `day ${day}`);
+});
+
 test('the village remembers that the child knows the way into the snow globe', () => {
   assert.equal(W.normalizeWorld({ globe: true }).globe, true);
   assert.ok(!('globe' in W.normalizeWorld({ globe: 'yes' })));

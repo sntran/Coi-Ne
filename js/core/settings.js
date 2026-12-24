@@ -440,6 +440,11 @@ function renderSettings() {
       changeHandler({ village: true });
       renderSettings();
     }), 'settings.allOpenHint'),
+    row('settings.allSeasons', choice([[true, 'settings.on'], [false, 'settings.off']], s.allSeasons, (v) => {
+      updateSettings({ allSeasons: v });
+      changeHandler({ village: true });
+      renderSettings();
+    }), 'settings.allSeasonsHint'),
     row('settings.rest', choice(REST_OPTIONS.map((m) => [m, m ? 'settings.restMinutes' : 'settings.off', m]), s.rest, (v) => {
       updateSettings({ rest: v });
       renderSettings();

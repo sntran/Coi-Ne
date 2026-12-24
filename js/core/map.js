@@ -6,7 +6,7 @@ import { sfx } from './sound.js';
 import { el, onTap, wait, iconButton } from './ui.js';
 import { gamePicture } from './game-icons.js';
 import { settingsButton } from './settings.js';
-import { getWorld, saveWorld, getSettings, gameStars } from './state.js';
+import { getWorld, saveWorld, getSettings, gameStars, treeWaits, sleepingGames } from './state.js';
 import { presentWaits } from './globe.js';
 import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, worldFile, loadEarly, pointStyle } from './scene.js';
 import { PLACES, FAR, REPAIRS, isOpen, isRepaired, repairNow, needs, route, stopOf } from '../logic/world.js';
@@ -126,7 +126,7 @@ export function renderMap(container) {
     location.hash = hash;
   };
 
-  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: presentWaits() ? 'snow' : null });
+  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: treeWaits() ? 'tet' : presentWaits() ? 'snow' : null, asleep: sleepingGames() });
   // On a small screen the places are near to each other. A tap goes to the nearest one, and a tap on a bubble goes to
   // the place of the bubble.
   const spots = [];
@@ -151,9 +151,9 @@ export function renderMap(container) {
     if (!need) continue;
     b.classList.add('has-need');
     const sign = el('img', { attrs: { src: need.repair ? worldFile(`${SIGN[need.repair]}-tall`) : gamePicture(need.game), alt: '' } });
-    // A present waits on the snow island: snow comes out of the house.
+    // A present waits on the snow island, or the mai tree waits: snow or petals come out of the house.
     const snow = need.calls && el('span', { class: 'w-snow', attrs: { 'aria-hidden': 'true' } }, SNOW.map(([x, y, s], i) => el('i', { style: { '--x': `${x}`, '--y': `${y}`, '--s': `${s}`, '--n': `${i}` } })));
-    b.append(el('span', { class: `w-need${need.repair ? ' is-repair' : ''}${need.calls ? ' is-call' : ''}` }, [snow, sign]));
+    b.append(el('span', { class: `w-need${need.repair ? ' is-repair' : ''}${need.calls ? ` is-call is-${need.game}` : ''}` }, [snow, sign]));
   }
   // On a wide screen the signpost is too near to the garden. There the button in the bar opens the list.
   if (layout === 'tall') spot('sign', map.places.sign, t('world.list'), () => go('sign', '#/list', 'world.list'), 'is-small');
@@ -174,7 +174,7 @@ export function renderMap(container) {
   }, 'list-btn');
   screen.tools.append(book, list, settingsButton());
 
-  const hello = asks.some((n) => n.repair) ? 'world.first' : asks.some((n) => n.calls) ? 'world.snow' : 'world.hello';
+  const hello = asks.some((n) => n.repair) ? 'world.first' : asks.some((n) => n.calls) ? (treeWaits() ? 'world.tet' : 'world.snow') : 'world.hello';
   if (bridgeIsNew && farIsOpen) {
     bridgeIsNew = false;
     ready.then(() => wait(500)).then(() => {

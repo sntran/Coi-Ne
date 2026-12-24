@@ -15,6 +15,8 @@ export const DEFAULT_SETTINGS = Object.freeze({
   rest: DEFAULT_REST,
   // A parent can open all the places of the village and all their games.
   allOpen: false,
+  // A parent can keep the games of all the seasons open (js/logic/season.js).
+  allSeasons: false,
 });
 
 export function createStore(storage, prefix = PREFIX) {
@@ -64,6 +66,7 @@ export function loadSettings(store) {
   s.speaker = normalizeSpeaker(s.speaker);
   s.rest = normalizeRest(s.rest);
   s.allOpen = s.allOpen === true;
+  s.allSeasons = s.allSeasons === true;
   return s;
 }
 

@@ -10,7 +10,7 @@
 import { el, wait, hideCaption } from './ui.js';
 import { speak, stopSpeech } from './speech.js';
 import { sfx, instruments, SCALE } from './sound.js';
-import { getSnow, getWorld, saveWorld } from './state.js';
+import { getSnow, getWorld, saveWorld, sleepingGames } from './state.js';
 import { snowView } from './snow-view.js';
 import { calls, dayOf, snowFile } from '../logic/snow.js';
 
@@ -31,7 +31,7 @@ const LATE_MS = 4000;
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** A present waits on the island. */
-export const presentWaits = () => calls(getSnow(), dayOf(new Date()));
+export const presentWaits = () => !sleepingGames().includes('snow') && calls(getSnow(), dayOf(new Date()));
 
 // ---- The globe ----
 

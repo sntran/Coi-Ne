@@ -7,6 +7,7 @@ import { ROOT, readJson } from './helpers.js';
 import { seeded } from '../js/logic/random.js';
 import { P, toPoints, bodySize, neckOf } from '../js/logic/body.js';
 import { MOVE_GAMES } from '../js/core/game-icons.js';
+import { SEASON_GAMES } from '../js/logic/season.js';
 import * as s from '../js/logic/snow.js';
 
 const data = readJson('tests/data/poses.json');
@@ -35,8 +36,8 @@ test('snow: each thing has its pictures and its name in both languages', () => {
   assert.equal(s.GIFTS.length + s.FIRST.length, Object.keys(s.THINGS).length);
 });
 
-test('snow: Sỏi asks for each of the other move games', () => {
-  assert.deepEqual([...s.QUESTS].sort(), MOVE_GAMES.filter((g) => g !== 'snow').sort());
+test('snow: Sỏi asks for each of the other move games that are open all year', () => {
+  assert.deepEqual([...s.QUESTS].sort(), MOVE_GAMES.filter((g) => !SEASON_GAMES.includes(g)).sort());
 });
 
 test('snow: the island of the first day has a snowman, fir trees, some blocks, and a present', () => {

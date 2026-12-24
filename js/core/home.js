@@ -11,6 +11,7 @@ import { settingsButton } from './settings.js';
 import { homeLand } from './scenery.js';
 import { crayon } from './paper.js';
 import { goIn } from './globe.js';
+import { sleepingGames } from './state.js';
 
 let opening = false;
 
@@ -51,9 +52,10 @@ function group(titleKey, ids, className, color) {
   const title = el('h2', { class: 'group-title', text: t(titleKey) });
   title.insertAdjacentHTML('beforeend', underline(color));
   onTap(title, () => speak(titleKey));
+  const asleep = sleepingGames();
   return el('section', { class: `game-group ${className}` }, [
     title,
-    el('div', { class: 'game-grid' }, ids.map(gameButton)),
+    el('div', { class: 'game-grid' }, ids.filter((id) => !asleep.includes(id)).map(gameButton)),
   ]);
 }
 

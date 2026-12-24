@@ -153,6 +153,7 @@ Hold the gear button on the map for 3 seconds. The settings let you change:
 - **Record your own voice** (see below).
 - The level of each game.
 - **Open all the places of the village**: the child can go to all the places and all the games, with no repair and no star.
+- **Open the season games all year**: the snow island and the Tết mai tree are open on each day of the year.
 - The **rest time**: off, 15, 20, or 30 minutes.
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
@@ -189,7 +190,7 @@ On the first day, three things are broken. A bubble on the map shows each of the
 - A wrong piece goes back, and Sỏi says "Thử lại nha". After two mistakes, the right hole or plank shows itself. A repair
   that is not complete stays as it is for the next time.
 - A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
-  48 games at one time. The list always has all of them, and a parent can open all the places in the settings.
+  49 games at one time. The list always has all of them, and a parent can open all the places in the settings.
 - After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
 - **The room** (Phòng của con) is the inside of the house, with the same posts, bricks, and shutters. The village is
   around it. Each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16 things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows
@@ -256,7 +257,8 @@ two games do not:
 | Thả diều (Fly the kite) | Each child has a kite, and paper stars hang on strings. The child holds the arms out like an airplane and leans to a side, and the kite flies to that side. Both arms up: the kite goes up. Both arms down: it goes down. Each level has 2 steps. 1: get all the stars; the height comes automatically. 2: Sỏi says the way: left or right, then also up or down. 3: get the stars in the order of the numbers. 4: Sỏi says 2 or 3 colors, and the children get the stars in that order from memory. The kite must stay on a wrong star for a moment before Sỏi says "try again", so a kite can fly over a star. |
 | Đá cầu (Keep the shuttlecock up) | A shuttlecock with feathers comes down slowly, and the child hits it up again with the head, a hand, or a lifted leg. With two or three children, it goes from one child to the next. A shadow on the ground shows where it comes down. Each level has 2 steps. 1: hit it with any part of the body. 2: Sỏi says the number of hits and counts them. 3: Sỏi says the part: the head, a hand, or a leg, then also the left hand and the right hand. 4: in the evening, count down from 5 or 10, and the shuttlecock flies to the moon. When it falls on the ground, Sỏi throws it again, and the count stays. When the camera cannot see the legs, the game does not ask for a leg. |
 | Ban nhạc tí hon (The little band) | The child pretends to play, and the instrument makes real music. An instrument shows on the body of each child: a violin, a đàn cò, a t'rưng, a guitar, or two drums. For the violin and the đàn cò, one hand moves like a bow: a fast hand is loud, a slow hand is soft, and a hand that rests is silent. The other hand finds the note. On the violin and the guitar, a hand that goes up makes a high note. On the đàn cò, a hand that goes down makes a high note, as on a real one. The guitar sounds when a hand goes up or down in front of the tummy, and the t'rưng and the drums sound when a hand hits them. A child who moves the bow with the left hand gets a turned instrument. To change the instrument, hold a hand in the ring over the head. All the notes come from one five-note scale, so two or three children always sound good together. Each level has 2 steps. 1: play freely, and animals come to listen. 2: play fast like the rabbit or slowly like the turtle. 3: play high like the chick or low like the water buffalo. 4: two things at the same time, for example fast and low; in step 2 of this level, Sỏi only plays, and the children play the same by ear. |
-| Đảo tuyết (Snow island) | Each child has a snow island with cubes to build, and it stays from day to day. Below, "The snow island" tells how it works. |
+| Đảo tuyết (Snow island) | Each child has a snow island with cubes to build, and it stays from day to day. Below, "The snow island" tells how it works. It is open from 1 December until the mai tree comes. |
+| Cây mai Tết (The Tết mai tree) | Each child has a mai tree for Tết: take off its leaves, water it each day, and open its flowers on the first day of Tết. It is open near Tết. Below, "The Tết mai tree" tells how it works. |
 
 #### The snow island (Đảo tuyết)
 
@@ -323,6 +325,49 @@ device has time for the camera. The snow in the air is in `js/core/snow-fx.js`, 
 pictures come from the models in `tools/world/snow.js` (the friends and the things) and `tools/world/snow-land.js` (the
 ground, the house, the blocks, the forest, and the ice around the presents).
 
+#### The Tết mai tree (Cây mai Tết)
+
+In the South, families take all the leaves off their mai tree about two weeks before Tết, so that it is full of yellow
+flowers on the first day of the year. In this game, the child does the same with a tree of its own. The game has no levels and no wrong answer.
+
+| When | What the child does | In front of the camera | With touch |
+| --- | --- | --- | --- |
+| From the 15th day of the last lunar month (15 days before Tết) | Takes off the 48 twigs of leaves. A ladybug and a snail hide behind them. | Put a hand on a leaf, and pull it away. Both hands work. | Pull a leaf, move the finger over many leaves, or tap a leaf. |
+| Then each day | Waters the tree: three times with the coconut dipper. | Move the hand to the jar, then over the tree. | Tap the jar, or drag the dipper to the tree. |
+| Each day after the water | An animal comes, or there is a Tết decoration for the tree. | Move the hand to the decoration, then keep it at a place of the tree. | Drag it to the tree, or tap it. |
+| From the first day of Tết | Opens the flowers. | Touch the golden buds. | Tap them. |
+
+- **The buds grow with the real days.** The calendar shows the number of days until Tết. In the last three days, some buds
+  open early.
+- **Each flower plays a note** of one song. When all the 48 flowers are open, the animals dance and the petals fall. Then the flowers
+  are an instrument.
+- **The animals** are a butterfly, a sparrow, a dragonfly, a frog, a mantis, a rooster, and a goat. They greet the child
+  when it touches them.
+- **Nothing gets lost.** The tree waits when the child does not come for some days, and a child who starts late gets two
+  gifts each day. Sỏi never says that the time is short. Each year has a new tree.
+- Two or three children can work at one tree.
+
+The rules are in `js/logic/tet.js`. `js/core/tet-view.js` draws the tree, the animals, and the hands on a canvas. It draws
+again only the parts where something moves. The styles are in `css/tet.css`. The pictures come from the models in `tools/world/tet-game.js`. `data/world.json` has the place of
+each twig on the picture of the tree.
+
+#### The season games
+
+The snow island and the mai tree are large games for a season. The dates are in `js/logic/season.js`. It has a table of
+the Tết days until 2050.
+
+| Game | Open |
+| --- | --- |
+| Snow island | From 1 December until the day before the mai tree comes |
+| Tết mai tree | From 15 days before Tết until the 15th day of the first lunar month |
+
+- Out of its season, a game is not in the list. The snow globe is still at the house, but it is small and asleep: a
+  tap shakes it and plays its music. The island waits in it with all the things that the child built.
+- In its season, the mai tree of the child stands at the house in the village, as it is on that day. When it waits for
+  the child, golden petals come out of the house on the map.
+- A parent can open the season games all year in the settings. Then the mai tree has a short story: after each water, one
+  night goes by, and it is some days later. So the family can see the full game on one day.
+
 How the camera works:
 
 - The body tracker is MediaPipe Pose Landmarker (the "lite" model), in `vendor/mediapipe/`. It runs on
@@ -349,7 +394,7 @@ How the camera works:
   one leg up, how much the child moves, a jump, a squat, a step of a run, and the players),
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
-  `js/logic/cau.js`, `js/logic/band.js`, and `js/logic/snow.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
+  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, and `js/logic/tet.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
   `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The child that shows a shape is in `js/core/puppet.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
@@ -359,7 +404,7 @@ How the camera works:
   The lion drums: tap the drums (and the gong). Catch the fruit: tap the arrows to move the basket.
   Fly the kite: tap a star, and the kite flies to it. Keep the shuttlecock up: tap the button of the
   part at the correct time. The little band: a paper child plays, and a finger moves its hands. A button
-  changes the instrument. The snow island: tap and drag (see the table above).
+  changes the instrument. The snow island and the Tết mai tree: tap and drag (see the tables above).
 - The tests use the points that the tracker found on two photos of real people (`tests/data/poses.json`).
 
 ### Before the times table
@@ -590,8 +635,8 @@ npx playwright install chromium
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
 | `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
-| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), and the room. |
-| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, and chooses there with A while one hand is in the air. |
+| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), and the room. |
+| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, and chooses on the island with A while one hand is in the air. |
 
 You can give sizes and other limits, for example:
 
@@ -603,7 +648,8 @@ npm run pad -- 412x750 reach,play snow          # only the screens and the plays
 npm run offline -- https://sntran.github.io/Coi-Ne/
 ```
 
-Set `SHOTS=folder` to save a picture of each screen with a problem. When the network cannot reach the
+Set `SHOTS=folder` to save a picture of each screen with a problem. The checks always start on 10 December 2026, so that
+the season of the year does not change the result (`WINTER_DAY` in `tools/browser/common.mjs`). When the network cannot reach the
 Tailwind CDN, set `TAILWIND_FILE` to a local copy of the Tailwind script. Each check ends with exit code 1
 when it finds a problem. Run `npm run audit` and `npm run play` after you change the layout of a game.
 
@@ -779,12 +825,15 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   fireworks. `tet-village.js` puts the things and the figures into the village. These pictures are a design, and the app does
   not have them yet, so a run without names does not draw them. Use `OUT` with the scenes `tet:map:tall`, `tet:street:wide`,
   and `tet:night:tall` (each of them can be `tall` or `wide`), or `tet:sizes` (all the figures side by side).
-- `icons.js` has the 48 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
+- `tet-game.js` has the pictures of the Tết mai tree game: the bare tree with a list of its twigs (`mai:tree`), the leaves, buds, and
+  flowers (`mai:parts`), the decorations (`mai:things`), the hands, the animals, the jar, the calendar, and the yard. Its
+  pictures have about 0.7 MB.
+- `icons.js` has the 49 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
 much for many phones, and it uses the battery. A picture of the map has about 0.4 MB, and it looks the same on each
-device. All the pictures of the village have about 6.5 MB. In a test with a processor that is four times slower than a
+device. All the pictures of the village have about 7 MB, without the two season games. In a test with a processor that is four times slower than a
 usual computer, the map moves with 59 frames each second, and the pictures of a screen use about 9 MB of memory.
 
 ## Pictures and licenses
