@@ -72,7 +72,10 @@ export const layoutCheck = ({ route, mayScroll }) => {
         // The 7 x 7 Go board is for older children (levels 5 and 6). Its places can be 44 px, the usual
         // smallest touch size, so that the board fits on a phone.
         const min = c.matches('.go-board.is-large .go-spot') ? 44 : 56;
-        if (!badge && !c.matches('.loco-square .loco-pebble, .w-weed, .w-hole, .bp-hit') && (r.width < min || r.height < min)) res.push(`small ${name(c)} ${Math.round(r.width)}x${Math.round(r.height)}`);
+        // A small picture can have a larger touch area around it that you cannot see (::after).
+        const more = getComputedStyle(c, '::after'), extra = more.content !== 'none' && more.position === 'absolute' && more.pointerEvents !== 'none';
+        const wide = Math.max(r.width, extra ? parseFloat(more.width) || 0 : 0), high = Math.max(r.height, extra ? parseFloat(more.height) || 0 : 0);
+        if (!badge && !c.matches('.loco-square .loco-pebble, .w-weed, .w-hole, .bp-hit') && (wide < min || high < min)) res.push(`small ${name(c)} ${Math.round(wide)}x${Math.round(high)}`);
         // A placed piece is done: only its shape shows, and its box can reach past the edge.
         if (c.matches('.is-placed')) continue;
         if (r.left < -2 || r.top < -2 || r.right > innerWidth + 2 || r.bottom > innerHeight + 2) {
@@ -81,7 +84,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
         }
         // A large control (for example a picture to color) gets a grid of points.
         const big = r.width * r.height > 20000;
-        const pts = big
+        // The mai tree of the calendar has empty corners, and the snow globe stands in one of them. So only its middle counts.
+        const pts = c.matches('.cal-tree') ? [0.35, 0.5, 0.65].flatMap((x) => [0.3, 0.5, 0.7].map((y) => [x, y])) : big
           ? Array.from({ length: 25 }, (_, k) => [0.1 + 0.2 * (k % 5), 0.1 + 0.2 * Math.floor(k / 5)])
           : [[0.5, 0.5], [0.3, 0.3], [0.7, 0.3], [0.3, 0.7], [0.7, 0.7]];
         let covered = 0;
@@ -102,7 +106,7 @@ export const layoutCheck = ({ route, mayScroll }) => {
       // Geometric overlap, whatever is on top.
       const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing, .tt-place, .bp-hit')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing, .tt-place, .bp-hit, .cal-tree')).map((c) => ({ c, r: c.getBoundingClientRect() }));
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]; const bb = boxes[j];
         if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;
