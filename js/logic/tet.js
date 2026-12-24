@@ -7,10 +7,11 @@
 //    the next water makes the buds grow for all the days. Each water also brings a visitor or a thing for the tree.
 // 3. In the last three days, some buds open early. From the first day of Tết, all of them can open. Each flower has its note.
 //
-// Out of the season there is a second tree for the story: each water takes the child some days nearer to Tết.
+// With the calendar at the house, the child can go to a different day (js/core/clock.js). Then there is a second tree, so that the
+// tree of the year does not change. It is as if Sỏi cared for it on the days before (timeGoes).
 
 import { seeded, shuffle } from './random.js';
-import { BEFORE_TET, daysToTet, inSeason, tetFor } from './season.js';
+import { BEFORE_TET, addDays, daysToTet, inSeason, tetFor } from './season.js';
 
 /** The places of the leaves and the flowers on the tree. tools/world/tet-game.js makes a tree with the same number. */
 export const SPOTS = 48;
@@ -19,8 +20,6 @@ const ALL = Array.from({ length: SPOTS }, (_, i) => i);
 export const ORDER = Object.freeze(shuffle(seeded(6), ALL));
 /** The number of buds that can be open, for the days until Tết. */
 export const RIPE = Object.freeze({ 3: 3, 2: 6, 1: 10, 0: SPOTS });
-/** The days until Tết in the story. */
-export const STORY = Object.freeze([15, 12, 9, 6, 3, 2, 1, 0]);
 /** The dippers of water that the tree drinks each day. */
 export const POURS = 3;
 
@@ -35,20 +34,34 @@ export const GIFTS = Object.freeze(VISITORS.flatMap((v, i) => [v, THINGS[i]]));
 const NEVER = BEFORE_TET + 1;
 export const newTree = () => ({ pulled: [], grown: NEVER, water: null, gifts: [], hung: {}, open: [] });
 
-// ---- The two trees ----
+// ---- The trees and the days ----
 
-/** The tree for this day: the tree of the year in the season, and the tree of the story in the other time. */
-export const treeKey = (today) => (inSeason('tet', today) ? tetFor(today).slice(0, 4) : 'story');
-export const treeOf = (data, today) => data[treeKey(today)] || newTree();
-export const keepTree = (data, today, tree) => ({ ...data, [treeKey(today)]: tree });
 /**
- * The day of a tree.
- * @returns {{today: string, left: number, story: boolean}} left: the days until Tết. In the story, the water makes the days go.
+ * The tree on a different day of the calendar. On the days between, Sỏi cares for it: the leaves are off, the buds grow, the
+ * animals come, and the things hang on the tree. The water of the new day waits for the child. After Tết, all the flowers are
+ * open. Before that, and out of the season, the tree has all its leaves.
+ * @param {object} tree the tree of an earlier day (tree.day). The work of the child stays. A later tree is not used.
  */
-export function dayFor(tree, today) {
-  const story = !inSeason('tet', today);
-  return { today, story, left: story ? Math.min(STORY[0], tree.grown) : daysToTet(today) };
+export function timeGoes(tree, day) {
+  if (tree.day === day) return tree;
+  const left = daysToTet(day);
+  if (!inSeason('tet', day) || left >= BEFORE_TET) return { ...newTree(), day };
+  const before = tree.day && tree.day < day && inSeason('tet', tree.day) && tetFor(tree.day) === tetFor(day) ? tree : newTree();
+  const gifts = [...before.gifts, ...GIFTS.filter((g) => !before.gifts.includes(g))].slice(0, Math.max(before.gifts.length, BEFORE_TET - left));
+  const grown = left < 0 ? 0 : Math.min(before.grown, left + 1);
+  let next = { ...before, day, pulled: ALL, grown, gifts, water: left < 0 ? day : null, open: [...new Set([...before.open, ...(left < 0 ? ORDER : ORDER.slice(0, RIPE[left + 1] || 0))])] };
+  toHang(next).forEach((id) => { next = hang(next, id, ORDER[(THINGS.indexOf(id) * 7 + 3) % SPOTS], ORDER); });
+  return next;
 }
+export const treeOn = (day) => timeGoes(newTree(), day);
+
+/** The tree for this day. trip: the calendar is at a different day, so this is the second tree. */
+export const treeOf = (data, today, trip = false) => (trip ? timeGoes(data.trip || newTree(), today) : data[tetFor(today)?.slice(0, 4)] || newTree());
+export const keepTree = (data, today, tree, trip = false) => ({ ...data, [trip ? 'trip' : tetFor(today).slice(0, 4)]: trip ? { ...tree, day: today } : tree });
+/** left: the days until Tết. */
+export const dayFor = (today) => ({ today, left: daysToTet(today) });
+/** Is there a next day for the tree on the calendar? */
+export const hasTomorrow = (today) => inSeason('tet', addDays(today, 1));
 
 // ---- The leaves ----
 
@@ -59,9 +72,8 @@ export const pull = (tree, i) => (tree.pulled.includes(i) || !ALL.includes(i) ? 
 
 /** The buds are smaller than they can be today. */
 export const thirsty = (tree, { left }) => !leavesLeft(tree) && tree.grown > Math.max(0, left);
-/** Water does something now: the buds grow, the next day of the story comes, or a gift still waits. */
-export const wantsWater = (tree, day) => thirsty(tree, day)
-  || (!leavesLeft(tree) && (day.story ? tree.grown > 0 : tree.water !== day.today && tree.gifts.length < GIFTS.length));
+/** Water does something now: the buds grow, or a gift still waits. */
+export const wantsWater = (tree, day) => thirsty(tree, day) || (!leavesLeft(tree) && tree.water !== day.today && tree.gifts.length < GIFTS.length);
 
 /**
  * The tree drank all its water.
@@ -69,10 +81,9 @@ export const wantsWater = (tree, day) => thirsty(tree, day)
  */
 export function water(tree, day) {
   if (!wantsWater(tree, day)) return { tree, gifts: [] };
-  // In the story, the first water is on day 15. Then each water goes to the next day of the story.
-  const left = day.story ? STORY.find((d) => d < tree.grown) : Math.max(0, day.left);
-  // A child who starts late gets two gifts each day, so that nothing is lost. The story is short: it always gives two.
-  const count = day.story || NEVER - day.left - tree.gifts.length > 1 ? 2 : 1;
+  const left = Math.max(0, day.left);
+  // A child who starts late gets two gifts each day, so that nothing is lost.
+  const count = NEVER - day.left - tree.gifts.length > 1 ? 2 : 1;
   const gifts = GIFTS.filter((g) => !tree.gifts.includes(g)).slice(0, count);
   return { tree: { ...tree, grown: Math.min(tree.grown, left), water: day.today, gifts: [...tree.gifts, ...gifts] }, gifts };
 }
@@ -126,10 +137,7 @@ export function phase(tree, day) {
   return allOpen(tree) ? 'full' : 'rest';
 }
 /** The tree waits for the child today. Then the house on the map shows it. */
-export function treeCalls(data, today) {
-  const tree = treeOf(data, today);
-  return inSeason('tet', today) && !['rest', 'full'].includes(phase(tree, dayFor(tree, today)));
-}
+export const treeCalls = (data, today, trip = false) => inSeason('tet', today) && !['rest', 'full'].includes(phase(treeOf(data, today, trip), dayFor(today)));
 
 // ---- The saved data ----
 
@@ -146,10 +154,12 @@ function normalizeTree(raw) {
   tree.open = list(raw.open, ORDER.slice(0, RIPE[tree.grown] || 0));
   return tree;
 }
-/** Good data from the saved data: the tree of each year, and the tree of the story. */
+/** Good data from the saved data: the tree of each year, and the tree for the days of the calendar. */
 export function normalizeTet(raw) {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
-  return Object.fromEntries(Object.entries(raw).filter(([k]) => /^(\d{4}|story)$/.test(k)).map(([k, tree]) => [k, normalizeTree(tree)]));
+  const data = Object.fromEntries(Object.entries(raw).filter(([k]) => /^\d{4}$/.test(k)).map(([k, tree]) => [k, normalizeTree(tree)]));
+  if (/^\d{4}-\d\d-\d\d$/.test(raw.trip?.day)) data.trip = { ...normalizeTree(raw.trip), day: raw.trip.day };
+  return data;
 }
 
 // ---- The tree on the screen ----

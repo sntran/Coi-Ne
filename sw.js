@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '549f865e1ef1';
+const VERSION = 'a6648a9cd40a';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-24';
 const CACHE = `coine-${VERSION}`;
@@ -24,6 +24,7 @@ const FILES = [
   './manifest.webmanifest',
   './credits.json',
   './css/app.css',
+  './css/calendar.css',
   './css/globe.css',
   './css/paper.css',
   './css/snow.css',
@@ -33,8 +34,10 @@ const FILES = [
   './js/core/band-art.js',
   './js/core/body.js',
   './js/core/bodystage.js',
+  './js/core/calendar.js',
   './js/core/camera-button.js',
   './js/core/clips.js',
+  './js/core/clock.js',
   './js/core/crayon.js',
   './js/core/dance.js',
   './js/core/drag.js',
@@ -156,6 +159,7 @@ const FILES = [
   './js/logic/lessons.js',
   './js/logic/letters.js',
   './js/logic/loco.js',
+  './js/logic/lunar.js',
   './js/logic/market.js',
   './js/logic/memory.js',
   './js/logic/music.js',
@@ -761,6 +765,7 @@ const FILES = [
   './pictures/world/tet-sparrow-b.webp',
   './pictures/world/tet-tree-tall.webp',
   './pictures/world/tet-tree-wide.webp',
+  './pictures/world/tet-wall.webp',
   './pictures/world/tet-yard-tall.webp',
   './pictures/world/tet-yard-wide.webp',
   './pictures/world/weed-1-tall.webp',

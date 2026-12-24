@@ -9,6 +9,7 @@ import { mascot, loadFaces } from './core/mascot.js';
 import { renderList } from './core/home.js';
 import { renderMap } from './core/map.js';
 import { renderPlace } from './core/places.js';
+import { renderCalendar } from './core/calendar.js';
 import { renderRoom } from './core/room.js';
 import { loadWorldData, worldData, layoutNow, onLayout, part, sceneBox } from './core/scene.js';
 import { PLACES, isOpen } from './logic/world.js';
@@ -36,6 +37,7 @@ function showVillage() {
   const back = () => setBackScreen(location.hash);
   if (name === 'list') { back(); return renderList(app); }
   if (name === 'room') { back(); return renderRoom(app); }
+  if (name === 'calendar') { back(); return renderCalendar(app); }
   if (name === 'place' && PLACES.includes(id) && isOpen(getWorld(), id, getSettings().allOpen)) { back(); return renderPlace(app, id); }
   setBackScreen('#/');
   return renderMap(app);

@@ -8,6 +8,8 @@ import { gamePicture } from './game-icons.js';
 import { settingsButton } from './settings.js';
 import { getWorld, saveWorld, getSettings, gameStars, treeWaits, sleepingGames } from './state.js';
 import { presentWaits } from './globe.js';
+import { calendarButton } from './calendar.js';
+import { travels } from './clock.js';
 import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, worldFile, loadEarly, pointStyle } from './scene.js';
 import { PLACES, FAR, REPAIRS, isOpen, isRepaired, repairNow, needs, route, stopOf } from '../logic/world.js';
 
@@ -173,6 +175,8 @@ export function renderMap(container) {
     location.hash = '#/list';
   }, 'list-btn');
   screen.tools.append(book, list, settingsButton());
+  // The child is at a different day of the calendar: the calendar shows it here, and a tap goes back to its pages.
+  if (travels()) screen.root.append(calendarButton('cal-trip'));
 
   const hello = asks.some((n) => n.repair) ? 'world.first' : asks.some((n) => n.calls) ? (treeWaits() ? 'world.tet' : 'world.snow') : 'world.hello';
   if (bridgeIsNew && farIsOpen) {

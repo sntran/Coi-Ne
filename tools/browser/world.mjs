@@ -1,5 +1,5 @@
 // Plays the village like a child: the walk on the map, the three repairs of the first day, the clouds that go
-// away, the games at the places, the snow globe, and the room. Usage: npm run world [-- 390x844,844x390 [day,seasons]]
+// away, the games at the places, the snow globe, and the room. Usage: npm run world [-- 390x844,844x390 [day,seasons,calendar]]
 
 import { loadPlaywright, startServer, newContext, pool, shot } from './common.mjs';
 import { ORDER, GIFTS, newTree, pull } from '../../js/logic/tet.js';
@@ -262,7 +262,7 @@ async function run(size) {
 }
 
 // The seasons: near Tết, the house on the map calls, and the mai tree of the child stands at the house. In the summer, both
-// games are closed, and the globe sleeps. A parent can open both.
+// games are closed, and the globe sleeps.
 const TREE = { ...ORDER.reduce(pull, newTree()), grown: 0, water: '2027-02-06', gifts: [...GIFTS], open: ORDER.slice(0, 20) };
 const REPAIRED = REPAIR_IDS.reduce((w, id) => [...(REPAIRS[id].first || []), ...REPAIRS[id].pieces].reduce((v, p) => putPiece(v, id, p), w), emptyWorld());
 async function season(size, day) {
@@ -310,9 +310,10 @@ async function season(size, day) {
       await page.locator('.w-maitree').tap({ force: true });
       await page.waitForFunction(() => location.hash === '#/play/tet').catch(() => bad('the mai tree does not open the game'));
     }
-    await page.evaluate(() => import('/js/core/state.js').then((m) => m.updateSettings({ allSeasons: true })));
+    // The calendar goes to a day in the winter. The globe is awake there, and the tree of the child does not change.
+    await page.evaluate(() => import('/js/core/clock.js').then((m) => m.travelTo('2026-12-10')));
     await go('#/place/home', '.w-globe .sg-land.is-ready');
-    if (await count('.w-asleep') || await count('.w-game-tet') !== 1) bad('the setting of the parent does not open both games');
+    if (await count('.w-asleep') || await count('.w-game-tet')) bad('the calendar does not open the island');
   } catch (e) {
     bad(e.message.split('\n').slice(0, 3).join(' '));
     await shot(page, `world-${size}-${day}-stop`);
@@ -322,8 +323,84 @@ async function season(size, day) {
   return problems;
 }
 
-const PARTS = (process.argv[3] || 'day,seasons').split(',');
-const jobs = [...(PARTS.includes('day') ? SIZES : []).map((size) => () => run(size)), ...(PARTS.includes('seasons') ? SIZES : []).flatMap((size) => ['2027-02-07', '2027-07-01'].map((day) => () => season(size, day)))];
+/** The calendar in the room: the child finds it, turns its pages, goes to the special days, plays there, and comes back. */
+async function calendar(size) {
+  const problems = [], bad = (text) => problems.push(`${size} calendar: ${text}`);
+  const browser = await chromium.launch(), ctx = await newContext(browser, size, { serviceWorkers: 'block' });
+  await ctx.addInitScript((world) => {
+    if (sessionStorage.getItem('set')) return;
+    sessionStorage.setItem('set', '1');
+    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, voice: false, allOpen: true }));
+    localStorage.setItem('coine.world', JSON.stringify(world));
+  }, REPAIRED);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', (e) => bad(`error: ${e.message}`));
+  page.on('response', (r) => { if (r.status() >= 400) bad(`${r.status()} ${r.url()}`); });
+  const tap = async (selector) => { const r = await page.locator(selector).first().boundingBox(); await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2); };
+  const day = async (want, what) => { await page.waitForFunction((d) => document.querySelector('.world-calendar')?.dataset.day === d && !document.querySelector('.cal-block.is-running'), want, { timeout: 9000 }).catch(async () => bad(`${what}: the day is ${await page.locator('.world-calendar').getAttribute('data-day')}, not ${want}`)); await page.waitForTimeout(700); };
+  const hash = (h) => page.waitForFunction((x) => location.hash === x, h).catch(() => bad(`did not open ${h}`));
+  const trees = () => page.evaluate(() => { const d = JSON.parse(localStorage.getItem('coine.tet') || '{}'); return Object.keys(d).join(); });
+  try {
+    await page.goto(server.url);
+    await page.locator('.play-btn').tap({ force: true });
+    await page.locator('.world-map .w-scene.is-ready').waitFor();
+    await page.addStyleTag({ content: '.caption { display: none !important; }' });
+    if (await page.locator('.cal-trip').count()) bad('the map shows a calendar on the real day');
+    await page.evaluate(() => { location.hash = '#/room'; });
+    await page.locator('.cal-post').waitFor();
+    await page.waitForTimeout(500);
+    await tap('.cal-post');
+    await hash('#/calendar');
+    await day('2026-12-10', 'at the start');
+    // A finger turns the page, and turns it back.
+    const box = await page.locator('.cal-pages').boundingBox(), x = box.x + box.width * 0.62, y = box.y + box.height * 0.6;
+    const swipe = async (dx, dy) => { await page.mouse.move(x, y); await page.mouse.down(); await page.mouse.move(x + dx, y + dy, { steps: 6 }); await page.mouse.up(); };
+    await swipe(-90, 8); await day('2026-12-11', 'a swipe to the left');
+    await page.touchscreen.tap(x, y); await day('2026-12-12', 'a tap on the right side');
+    await page.touchscreen.tap(box.x + box.width * 0.12, y); await day('2026-12-11', 'a tap on the left side');
+    await swipe(90, 0); await day('2026-12-10', 'a swipe to the right');
+    await swipe(-20, 0); await day('2026-12-10', 'a swipe that is too short');
+    if (await page.locator('.cal-today:not(.is-hidden)').count()) bad('the button for today shows on the real day');
+    const small = await page.evaluate(() => [...document.querySelectorAll('.cal-jump:not(.is-hidden), .cal-tree, .cal-globe:not(.is-hidden)')].filter((n) => { const r = n.getBoundingClientRect(); return r.width < 80 || r.height < 80 || r.left < -2 || r.right > innerWidth + 2 || !n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).map((n) => n.className));
+    if (small.length) bad(`these are small or covered: ${small}`);
+    // The next special days.
+    await tap('.cal-jump.is-after'); await day('2027-01-22', 'the day of the leaves');
+    await shot(page, `world-${size}-calendar-mai`);
+    if (await page.locator('.cal-globe:not(.is-hidden)').count()) bad('the snow globe is there near Tết');
+    await tap('.cal-tree'); await hash('#/play/tet');
+    await page.waitForTimeout(500);
+    await page.evaluate(() => { location.hash = '#/calendar'; });
+    await day('2027-01-22', 'after the game');
+    await tap('.cal-jump.is-after'); await day('2027-02-06', 'the first day of Tết');
+    await shot(page, `world-${size}-calendar-tet`);
+    // The map shows the day, and the calendar comes back from there.
+    await page.evaluate(() => { location.hash = '#/'; });
+    await page.locator('.cal-trip').waitFor();
+    await page.waitForTimeout(500);
+    if (!await page.locator('.w-need.is-tet').count()) bad('the house does not call for the mai tree');
+    await tap('.cal-trip'); await hash('#/calendar');
+    await day('2027-02-06', 'from the map');
+    await tap('.cal-today'); await day('2026-12-10', 'back to today');
+    if ((await trees()).includes('2027')) bad('the trip changed the tree of the year');
+    // A page of the last day does not turn, and the calendar still works.
+    await page.evaluate(() => import('/js/core/clock.js').then((m) => { m.travelTo('2027-12-11'); location.hash = '#/room'; }));
+    await page.locator('.cal-post').waitFor();
+    await page.evaluate(() => { location.hash = '#/calendar'; });
+    await day('2027-12-11', 'the last page');
+    await swipe(-90, 0); await day('2027-12-11', 'after the last page');
+    await swipe(90, 0); await day('2027-12-10', 'back from the last page');
+  } catch (e) {
+    bad(e.message.split('\n').slice(0, 3).join(' '));
+    await shot(page, `world-${size}-calendar-stop`);
+  }
+  await browser.close();
+  console.log(`${size} calendar: ${problems.length ? `${problems.length} problems` : 'good'}`);
+  return problems;
+}
+
+const PARTS = (process.argv[3] || 'day,seasons,calendar').split(',');
+const jobs = [...(PARTS.includes('day') ? SIZES : []).map((size) => () => run(size)), ...(PARTS.includes('seasons') ? SIZES : []).flatMap((size) => ['2027-02-07', '2027-07-01'].map((day) => () => season(size, day))), ...(PARTS.includes('calendar') ? SIZES : []).map((size) => () => calendar(size))];
 const problems = (await pool(jobs, 3, (job) => job())).flat();
 server.close();
 if (problems.length) { console.log(problems.join('\n')); process.exit(1); }

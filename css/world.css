@@ -75,8 +75,10 @@ body:has(.world-screen) .scenery { display: none; }
 .w-games {
   position: absolute; z-index: 20; left: 0; right: 0; bottom: calc(14px + var(--safe-bottom));
   padding: 0 calc(10px + var(--safe-right)) 0 calc(10px + var(--safe-left)); box-sizing: border-box;
-  display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 2.4vmin, 22px);
+  display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 2.4vmin, 22px); pointer-events: none;
 }
+/* Between the bubbles, a touch goes to the place behind them. */
+.w-games > * { pointer-events: auto; }
 .w-bubble { position: relative; display: grid; place-items: center; }
 .w-game { width: clamp(96px, 29vw, 190px); aspect-ratio: 1; animation: w-in 0.5s cubic-bezier(0.3, 1.5, 0.6, 1) backwards; transition: transform 0.12s ease; }
 .w-game:nth-child(2) { animation-delay: 0.08s; } .w-game:nth-child(3) { animation-delay: 0.16s; } .w-game:nth-child(4) { animation-delay: 0.24s; } .w-game:nth-child(n + 5) { animation-delay: 0.32s; }

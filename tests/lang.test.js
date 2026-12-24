@@ -41,7 +41,7 @@ const PREFIXES = [
   'numbers', 'patterns', 'shapes', 'sorting', 'letters', 'memory', 'oanquan', 'taptamvong', 'oantuti',
   'choichuyen', 'story', 'dongdao', 'pic', 'abc', 'app', 'rec', 'tones', 'trace', 'dots', 'where', 'feel', 'market',
   'music', 'fest', 'stickers', 'rest', 'share', 'dedication', 'go', 'chess', 'spot', 'seek', 'cards', 'fish', 'lessons',
-  'build', 'farm',
+  'build', 'farm', 'tet', 'cal', 'calPage',
 ];
 
 test('each text key in the JavaScript files is in the language files', () => {

@@ -5,7 +5,7 @@
 
 // The fetches of the service worker go through the routes of Playwright only with this setting.
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = '1';
-const { loadPlaywright, startServer, newContext } = await import('./common.mjs');
+const { loadPlaywright, startServer, newContext, dayFor } = await import('./common.mjs');
 const { MAX_LEVELS } = await import('../../js/logic/progress.js');
 const { INSTRUMENTS } = await import('../../js/logic/music.js');
 const { PLACES } = await import('../../js/logic/world.js');
@@ -24,7 +24,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
 // All the places of the village are open.
-await page.addInitScript(() => { if (!localStorage.getItem('coine.settings')) localStorage.setItem('coine.settings', JSON.stringify({ allOpen: true, allSeasons: true })); });
+await page.addInitScript(() => { if (!localStorage.getItem('coine.settings')) localStorage.setItem('coine.settings', JSON.stringify({ allOpen: true })); });
 
 // The first visit, online. The service worker keeps the files.
 await page.goto(base);
@@ -69,9 +69,10 @@ const missing = await page.evaluate(async () => {
   return out;
 });
 
-const routes = ['#/', '#/list', '#/room', ...PLACES.map((p) => `#/place/${p}`), ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers', '#/play/coloring/gallery', '#/play/coloring/pic/xichlo',
+const routes = ['#/', '#/list', '#/room', '#/calendar', ...PLACES.map((p) => `#/place/${p}`), ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers', '#/play/coloring/gallery', '#/play/coloring/pic/xichlo',
   ...INSTRUMENTS.map((i) => `#/play/music/${i}`), '#/play/festival/tet/mam', '#/play/festival/trungthu/lanterns'];
 for (const r of routes) {
+  await dayFor(page, r);
   await page.evaluate((h) => { location.hash = h; }, r);
   await page.waitForTimeout(900);
   const skip = page.locator('.story-skip');

@@ -114,10 +114,10 @@ test('bad saved progress becomes a clean progress', () => {
 test('settings: save and load, with safe values', () => {
   const store = createStore(memoryStorage());
   assert.deepEqual(loadSettings(store), { ...DEFAULT_SETTINGS });
-  saveSettings(store, { lang: 'en', voice: false, rate: 1.1, voices: { vi: 'com.apple.voice.Linh', en: null }, speaker: 'thuc-doan', rest: 15, allOpen: true, allSeasons: true });
-  assert.deepEqual(loadSettings(store), { lang: 'en', voice: false, rate: 1.1, voices: { vi: 'com.apple.voice.Linh', en: null }, speaker: 'thuc-doan', rest: 15, allOpen: true, allSeasons: true });
-  saveSettings(store, { lang: 'fr', voice: 'yes', rate: 9, voices: { vi: 3, en: '' }, speaker: 'robot', allOpen: 'yes', allSeasons: 1 });
-  assert.deepEqual(loadSettings(store), { lang: 'vi', voice: true, rate: 1.3, voices: { vi: null, en: null }, speaker: 'my-duyen', rest: 20, allOpen: false, allSeasons: false });
+  saveSettings(store, { lang: 'en', voice: false, rate: 1.1, voices: { vi: 'com.apple.voice.Linh', en: null }, speaker: 'thuc-doan', rest: 15, allOpen: true });
+  assert.deepEqual(loadSettings(store), { lang: 'en', voice: false, rate: 1.1, voices: { vi: 'com.apple.voice.Linh', en: null }, speaker: 'thuc-doan', rest: 15, allOpen: true });
+  saveSettings(store, { lang: 'fr', voice: 'yes', rate: 9, voices: { vi: 3, en: '' }, speaker: 'robot', allOpen: 'yes' });
+  assert.deepEqual(loadSettings(store), { lang: 'vi', voice: true, rate: 1.3, voices: { vi: null, en: null }, speaker: 'my-duyen', rest: 20, allOpen: false });
   saveSettings(store, { voices: 'bad' });
   assert.deepEqual(loadSettings(store).voices, { vi: null, en: null });
 });

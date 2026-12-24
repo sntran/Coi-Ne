@@ -10,6 +10,7 @@ import { draggable } from './drag.js';
 import { svgText } from './images.js';
 import { getWorld, saveWorld, giftCount, getGallery } from './state.js';
 import { worldData, worldFile, part, worldScreen } from './scene.js';
+import { calendarButton } from './calendar.js';
 import { WALL_THINGS, thingFile, placeThing, turnThing, takeThing, thingsInBox, backToFront, keepInside } from '../logic/world.js';
 import { findPicture } from '../logic/coloring.js';
 import { makeOutline, fillOf } from '../games/outline.js';
@@ -40,7 +41,8 @@ export function renderRoom(container) {
     el('source', { attrs: { media: '(orientation: landscape)', srcset: worldFile('room-out-wide') } }),
     el('img', { attrs: { src: worldFile('room-out-tall'), alt: '', draggable: 'false' } }),
   ]);
-  const room = el('div', { class: 'w-room' }, [outside, part('room')]);
+  // The calendar of the house hangs on a post. Nobody tells the child what it can do (js/core/calendar.js).
+  const room = el('div', { class: 'w-room' }, [outside, part('room'), calendarButton('cal-post')]);
   const box = el('div', { class: 'w-box', attrs: { 'aria-label': t('room.box') } });
   const soi = mascot('happy', 'w-room-soi');
   onTap(soi, () => { soi.classList.remove('bounce'); void soi.offsetWidth; soi.classList.add('bounce'); speak('room.say'); });

@@ -1,0 +1,86 @@
+/* The calendar of the house (js/core/calendar.js): the yard with the mai tree, the calendar with its pages, and the small calendar in the room. */
+
+.world-calendar { background: #a9d8a0; --tt-gold: #ffd34d; --tt-light: #fff6c8; --tt-water: #5bb8e8; --tt-spray: #d6f3ff; --cal-red: #c8281f; --cal-ink: #2d5a45; --cal-paper: #fffaf0; }
+.cal-yard { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; object-fit: cover; object-position: 50% 100%; pointer-events: none; user-select: none; }
+.world-calendar .is-hidden { visibility: hidden; opacity: 0; pointer-events: none; }
+
+/* The place of the calendar: at the top of a tall screen, and at the left of a wide screen. */
+.cal-stand { --high: min(47vh, calc(146vw - 184px)); position: absolute; z-index: 3; left: 0; right: 0; top: calc(92px + var(--safe-top)); height: var(--high); display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.cal-stand > * { pointer-events: auto; }
+.cal-block { position: relative; flex: none; height: 100%; aspect-ratio: var(--ratio); filter: drop-shadow(0 12px 16px rgb(60 30 10 / 0.4)); container-type: size; }
+.cal-block > img { width: 100%; height: 100%; display: block; pointer-events: none; user-select: none; }
+.cal-pages { position: absolute; cursor: grab; touch-action: none; perspective: 900px; }
+.cal-side { position: absolute; z-index: 8; top: 0; bottom: 0; border-radius: 8px; }
+.cal-side.is-left { left: 0; width: 30%; }
+.cal-side.is-right { right: 0; width: 68%; }
+.cal-side:focus-visible { outline: 6px solid var(--p-orange); outline-offset: 2px; }
+
+.cal-page { position: absolute; inset: 0; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; padding: 3cqh 4cqw 2cqh; overflow: hidden; border-radius: 1.2cqw;
+  color: var(--cal-ink); background: linear-gradient(rgb(120 80 30 / 0.16), transparent 7%), radial-gradient(120% 90% at 40% 20%, #fffdf7, var(--cal-paper) 55%, #f4e9d3);
+  user-select: none; font-weight: 800; line-height: 1; transform-origin: 50% 0; }
+.cal-page.is-sunday, .cal-page.is-special { color: var(--cal-red); }
+.cal-head { width: 100%; display: flex; justify-content: space-between; column-gap: 2cqw; font-size: 4.4cqh; padding-bottom: 1.6cqh; border-bottom: 0.7cqh solid currentcolor; white-space: nowrap; }
+.cal-head span::first-letter { text-transform: uppercase; }
+.cal-day { font-size: 27cqh; letter-spacing: -0.05em; margin-top: 2.4cqh; height: 20cqh; line-height: 21.5cqh; font-variant-numeric: tabular-nums; }
+.cal-week { font-size: 6.6cqh; margin-top: 1.4cqh; }
+.cal-moon { margin-top: auto; width: 100%; padding-top: 1.6cqh; border-top: 0.35cqh dashed rgb(120 90 60 / 0.5); display: grid; gap: 1cqh; justify-items: center; font-size: 4.5cqh; white-space: nowrap; color: #7a5a3c; }
+.cal-moon small { font-size: 3.8cqh; font-weight: 700; opacity: 0.85; }
+.cal-page.is-special { background: linear-gradient(rgb(120 80 30 / 0.16), transparent 7%), radial-gradient(90% 60% at 50% 38%, #fff3b8, #ffe9a8 45%, #fff3da 100%); box-shadow: inset 0 0 0 1.3cqw #f2b93c; }
+.cal-page.is-special .cal-day { font-size: 23cqh; width: 100%; padding-right: 25cqw; box-sizing: border-box; text-align: center; }
+.cal-picture { position: absolute; right: 2cqw; top: 12cqh; width: 27cqw; aspect-ratio: 1; object-fit: contain; }
+.cal-page.is-held { box-shadow: 0 14px 24px rgb(60 30 10 / 0.35); }
+.cal-page.is-off { z-index: 3; pointer-events: none; animation: cal-off var(--ms) cubic-bezier(0.35, 0.1, 0.7, 0.6) both; }
+.cal-page.is-back { z-index: 4; animation: cal-back var(--ms) cubic-bezier(0.2, 0.7, 0.4, 1) both; }
+@keyframes cal-off { 25% { transform: rotateX(28deg) translateY(-3%) rotate(-2deg); } 78% { opacity: 1; } to { transform: translate(-85%, 75%) rotate(-48deg) rotateX(40deg) scale(0.8); opacity: 0; } }
+@keyframes cal-back { from { transform: translate(-85%, 75%) rotate(-48deg) rotateX(40deg) scale(0.8); opacity: 0; } 22% { opacity: 1; } 70% { transform: rotateX(24deg); } }
+.cal-block.is-running { animation: cal-shake 0.24s linear infinite; }
+@keyframes cal-shake { 25% { rotate: 0.6deg; } 75% { rotate: -0.6deg; } }
+
+/* The next special day at the right, and the special day before at the left. */
+.cal-jump { z-index: 2; flex: none; width: clamp(88px, 14vmin, 128px); height: clamp(88px, 14vmin, 128px); }
+.cal-jump.is-before { margin-right: -30px; }
+.cal-jump.is-after { margin-left: -30px; }
+.cal-jump > img { width: 74%; height: 74%; object-fit: contain; }
+.cal-when { position: absolute; left: 50%; top: 100%; translate: -50% -35%; padding: 3px 10px 2px; border-radius: 14px; background: var(--cal-red); color: #fff; font-weight: 800; font-size: 18px; line-height: 1.1; white-space: nowrap; box-shadow: 0 3px 6px rgb(60 30 10 / 0.35); }
+.cal-arrow { position: absolute; top: 50%; width: 18px; height: 18px; border: solid var(--cal-red); border-width: 7px 7px 0 0; border-radius: 3px; }
+.is-after .cal-arrow { right: -2px; transform: translateY(-50%) rotate(45deg); }
+.is-before .cal-arrow { left: -2px; transform: translateY(-50%) rotate(-135deg); }
+
+/* The mai tree, the snow globe, and the game of the day. */
+.cal-tree { --tree: min(100vw, calc(100vh - var(--high-of-stand, 47vh) - 92px)); position: absolute; z-index: 2; left: 50%; bottom: 1vh; translate: -50% 0; width: var(--tree); height: var(--tree); padding: 0; border: 0; background: none; }
+.cal-tree canvas { width: 100%; height: 100%; pointer-events: none; position: relative; }
+.cal-tree.is-open::before, .cal-globe::before { content: ''; position: absolute; inset: -4%; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 244 200 / 0.75) 35%, rgb(255 236 170 / 0.3) 68%, transparent); animation: breathe 2.4s ease-in-out infinite; }
+.cal-tree.is-pressed canvas, .cal-globe.is-pressed .sg { transform: scale(0.96); }
+.cal-tree.is-day canvas, .cal-globe.is-day .sg { animation: w-bob 1.6s ease-in-out infinite; }
+.cal-globe { position: absolute; z-index: 3; left: calc(10px + var(--safe-left)); bottom: calc(12px + var(--safe-bottom)); width: clamp(120px, 34vw, 220px); padding: 0; border: 0; background: none; transition: opacity 0.6s ease; }
+.cal-globe .sg { width: 100%; }
+.cal-games { position: absolute; z-index: 4; right: calc(14px + var(--safe-right)); bottom: calc(16px + var(--safe-bottom)); }
+.cal-games .w-game { width: clamp(110px, 32vw, 180px); }
+
+@media (orientation: landscape) {
+  .cal-stand { --high: calc(100vh - 28px); right: auto; left: calc(84px + var(--safe-left)); top: 14px; width: 48vw; }
+  .cal-tree { --tree: min(94vh, 44vw); left: auto; right: calc(2vw + var(--safe-right)); translate: none; }
+  .cal-globe { left: auto; right: calc(min(94vh, 44vw) * 0.72 + 2vw + var(--safe-right)); width: clamp(100px, 28vh, 230px); }
+}
+@media (orientation: landscape) and (max-height: 599px) { .world-calendar .bar-tools { padding-left: 52px; } }
+@media (orientation: landscape) and (min-height: 600px) {
+  .cal-stand { --high: min(76vh, 56vw); top: 14vh; left: 0; width: 52vw; }
+}
+
+/* The small calendar: on a post in the room, and on the map when the child is at a different day. */
+.cal-small { position: relative; padding: 0; border: 0; background: none; }
+.cal-small img { width: 100%; display: block; pointer-events: none; }
+.cal-small-page { position: absolute; container-type: size; display: grid; align-content: center; justify-items: center; background: #fffaf0; color: var(--cal-ink, #2d5a45); line-height: 0.95; }
+.cal-small-page.is-sunday { color: #c8281f; }
+.cal-small-page small { font-weight: 800; font-size: 26cqh; }
+.cal-small-page b { font-weight: 800; font-size: 56cqh; letter-spacing: -0.04em; }
+/* On the post in the room: it has the direction of the wall, and it moves a little in the wind. A larger area takes the touch, but the
+   things of the child come before it. */
+.cal-post { position: absolute; left: 88.6%; top: 33.6%; width: 9%; transform: skewY(17deg) scaleX(0.92); transform-origin: 50% 0; animation: cal-wind 5.5s ease-in-out infinite; }
+.cal-post img { filter: drop-shadow(0 3px 2px rgb(60 30 10 / 0.45)); }
+.cal-post::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 88px); height: max(100%, 88px); transform: translate(-50%, -50%); }
+@keyframes cal-wind { 0%, 60%, 100% { rotate: 0deg; } 68% { rotate: 5deg; } 78% { rotate: -4deg; } 88% { rotate: 2deg; } }
+.cal-trip { position: absolute; z-index: 1200; left: calc(12px + var(--safe-left)); top: calc(104px + var(--safe-top)); width: 84px; filter: drop-shadow(0 5px 8px rgb(60 30 10 / 0.4)); }
+.cal-small.is-pressed { scale: 0.94; }
+
+@media (prefers-reduced-motion: reduce) { .cal-post, .cal-tree::before, .cal-tree canvas, .cal-globe::before, .cal-globe .sg, .cal-block.is-running { animation: none !important; } }

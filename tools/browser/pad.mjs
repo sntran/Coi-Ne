@@ -8,7 +8,7 @@
 //   drags, and uses B (back) and Y (say again). The tool ends with exit code 1 when a check fails.
 
 import fs from 'node:fs';
-import { loadPlaywright, startServer, newContext, pool, quiet, PLAY_SIZES, shot } from './common.mjs';
+import { loadPlaywright, startServer, newContext, dayFor, pool, quiet, PLAY_SIZES, shot } from './common.mjs';
 import { newSnow, put } from '../../js/logic/snow.js';
 import { ORDER, SPOTS, newTree, pull } from '../../js/logic/tet.js';
 import { MAX_LEVELS } from '../../js/logic/progress.js';
@@ -20,7 +20,7 @@ const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
 const parts = partsArg.split(',');
 
 const ROUTES = [
-  '#/', '#/list', '#/room', '#/place/home', '#/place/garden', '#/place/bridge', '#/place/dinh', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
+  '#/', '#/list', '#/room', '#/calendar', '#/place/home', '#/place/garden', '#/place/bridge', '#/place/dinh', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
   '#/play/coloring/gallery', '#/play/coloring/pic/fish',
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
   ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
@@ -37,7 +37,7 @@ async function padPage(size, progress = {}, data = {}) {
     if (!sessionStorage.getItem('set')) {
       sessionStorage.setItem('set', '1');
       localStorage.setItem('coine.progress', JSON.stringify({ games }));
-      localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allSeasons: true }));
+      localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
       for (const [k, v] of Object.entries(more)) localStorage.setItem(`coine.${k}`, JSON.stringify(v));
     }
     window.__pad = { buttons: Array(17).fill(false), axes: [0, 0, 0, 0] };
@@ -544,12 +544,24 @@ const PLAYS = {
       await c.press(A);
       await c.wait(2300);
     }
+    if (!(await phase('rest'))) return 'the tree does not rest after the water';
+    await quiet(page);
+    // The calendar turns a page with A. The water of the next day brings the first gift.
+    if (!(await c.goTo('.tt-calendar'))) return 'the finger cannot go to the calendar';
+    await c.press(A);
+    if (!(await phase('water'))) return 'the page of the calendar did not turn';
+    await quiet(page);
+    for (let k = 1; k <= 3; k++) {
+      if (!(await c.goTo('.tt-place[data-key="jar"]'))) return 'the finger cannot go to the jar on the next day';
+      await c.press(A);
+      await c.wait(2300);
+    }
     if (!(await phase('hang'))) return 'no gift came after the water';
     await page.locator('.tt-thing').first().waitFor({ timeout: 20000 });
     await quiet(page);
     if (!(await c.goTo('.tt-thing'))) return 'the finger cannot go to the gift';
     await c.press(A);
-    return (await page.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('coine.tet')).story.hung).length === 1, null, { timeout: 5000 }).then(() => true, () => false)) ? null : 'the gift is not on the tree';
+    return (await page.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('coine.tet')).trip.hung).length === 1, null, { timeout: 5000 }).then(() => true, () => false)) ? null : 'the gift is not on the tree';
   },
   // Đảo tuyết with the camera: one hand is in the air, and the controller is in the other hand. A chooses under the hand.
   async remote(page, c) {
@@ -597,6 +609,7 @@ async function start(page, c, route) {
   await c.press(A);
   await c.press(A);
   await c.wait(800);
+  await dayFor(page, route);
   await page.evaluate((r) => { location.hash = r; }, route);
   await c.wait(1500);
 }
@@ -604,7 +617,7 @@ async function start(page, c, route) {
 async function play(size, name) {
   const progress = name === 'go' ? { go: { level: 2 } } : {};
   // On the snow island, one block stands where each screen shows it. The mai tree has only two leaves.
-  const data = { snow: { snow: put(newSnow(), 'snow', 9, 12) }, tet: { tet: { story: ORDER.slice(0, SPOTS - 2).reduce(pull, newTree()) } } };
+  const data = { snow: { snow: put(newSnow(), 'snow', 9, 12) }, tet: { tet: { trip: { ...ORDER.slice(0, SPOTS - 2).reduce(pull, newTree()), day: '2027-01-22' } } } };
   const { ctx, page, errors } = await padPage(size, progress, data[name]);
   const c = controls(page);
   let why;

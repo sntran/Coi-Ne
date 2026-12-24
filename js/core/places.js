@@ -12,7 +12,8 @@ import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, bubble, wo
 import { gamesAt, repairNow } from '../logic/world.js';
 import { snowGlobe, presentWaits, comesBack } from './globe.js';
 import { treePicture } from './tet-view.js';
-import { snowFile, dayOf } from '../logic/snow.js';
+import { today, travels } from './clock.js';
+import { snowFile } from '../logic/snow.js';
 import { treeOf } from '../logic/tet.js';
 import { startRepair } from './repair.js';
 
@@ -38,7 +39,7 @@ function sleepingGlobe() {
 /** The mai tree of the child, as it is today. In its season it is large, at the place of the globe. */
 function treeButton() {
   const b = el('button', { class: 'w-game w-game-tet w-globe w-maitree', attrs: { type: 'button', 'aria-label': t('game.tet.name') } });
-  treePicture(treeOf(getTet(), dayOf(new Date()))).then((picture) => b.append(picture));
+  treePicture(treeOf(getTet(), today(), travels())).then((picture) => b.append(picture));
   onTap(b, () => openGame('tet', b));
   return b;
 }

@@ -1,4 +1,5 @@
-// Move game: Cây mai Tết (The Tết mai tree). It is open only near Tết, or always when a parent wants it (js/logic/season.js).
+// Move game: Cây mai Tết (The Tết mai tree). It is open only near Tết (js/logic/season.js). When the calendar at the house shows a
+// different day (js/core/clock.js), the calendar in the game also turns its pages, and the tree changes from day to day.
 //
 // In front of the camera, both hands take the leaves off the tree: a leaf stays in the hand, gets longer, and goes off. More
 // children can help. Then a hand takes water out of the jar and gives it to the tree. The buds grow with the real days until
@@ -10,14 +11,16 @@
 import { t } from '../core/i18n.js';
 import { speakAll } from '../core/speech.js';
 import { sfx, instruments, bleat, SCALE } from '../core/sound.js';
-import { el, answer, onTap, iconButton, wait } from '../core/ui.js';
+import { el, answer, onTap, wait } from '../core/ui.js';
 import { bodyStage } from '../core/bodystage.js';
 import { getTet, saveTet } from '../core/state.js';
+import { today as dayNow, travels, travelTo } from '../core/clock.js';
 import { loadWorldData, worldFile } from '../core/scene.js';
 import { tetView } from '../core/tet-view.js';
-import { dayOf, pointers, followHand, holdOn } from '../logic/snow.js';
+import { pointers, followHand, holdOn } from '../logic/snow.js';
+import { addDays } from '../logic/season.js';
 import {
-  SPOTS, POURS, SONG, PULL, VISITORS, THINGS, treeOf, keepTree, dayFor, newTree, leavesLeft, pull, water, wantsWater, ripe, openBud, allOpen,
+  SPOTS, POURS, SONG, PULL, VISITORS, THINGS, treeOf, keepTree, timeGoes, hasTomorrow, dayFor, leavesLeft, pull, water, wantsWater, ripe, openBud, allOpen,
   guests, toHang, hang, phase, nearest, byDistance,
 } from '../logic/tet.js';
 
@@ -33,7 +36,9 @@ const FLY_MS = 520;
 const POUR_MS = 950;
 /** In front of the camera, a thing hangs when the hand stays at the tree for this time (seconds). */
 const HANG_S = 0.55;
-const NIGHT_MS = 2300;
+/** A page of the calendar flies away for this time, and Sỏi speaks when no page turns for the second time. */
+const PAGE_MS = 650;
+const QUIET_MS = 900;
 /** So many things show at one time. The others come when there is a place. */
 const TRAY = 2;
 /** On a tall screen, the small camera picture is this part of the height (--small in css/tet.css). */
@@ -42,29 +47,25 @@ const SMALL_CAMERA = 0.2;
 const REACH = { leaf: 0.3, bud: 0.27, tree: 0.6 };
 
 const DROP = '<svg viewBox="0 0 24 30" aria-hidden="true"><path d="M12 2C16 9 21 14 21 20a9 9 0 0 1-18 0C3 14 8 9 12 2z"/><path class="tt-drop-shine" d="M7.5 19a4.6 4.6 0 0 0 3.6 5"/></svg>';
-const MOON = '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M62 8a42 42 0 1 0 30 58A36 36 0 0 1 62 8z"/></svg>';
 
 let saidIntro = false;
 
 export function mount(screen) {
-  const stage = bodyStage(screen), today = dayOf(new Date());
-  let tree = treeOf(getTet(), today);
-  const day = () => dayFor(tree, today);
+  const stage = bodyStage(screen), trip = travels();
+  let today = dayNow(), tree = treeOf(getTet(), today, trip);
+  const day = () => dayFor(today);
 
   const yard = el('img', { class: 'tt-yard', attrs: { alt: '', draggable: 'false' } });
   const canvas = el('canvas', { class: 'tt-land', attrs: { 'aria-hidden': 'true' } });
   const places = el('div', { class: 'tt-places' });
   const number = el('span', { class: 'tt-number' });
   const calendar = el('button', { class: 'tt-calendar', attrs: { type: 'button', 'aria-label': t('tet.calendar') } }, [el('img', { attrs: { src: file('calendar'), alt: '', draggable: 'false' } }), number]);
-  onTap(calendar, () => sayDays());
+  onTap(calendar, () => tapCalendar());
   const count = el('span', { class: 'tt-count', attrs: { 'aria-hidden': 'true' } }, [el('img', { attrs: { alt: '' } }), el('b')]);
   const top = el('div', { class: 'tt-top' }, [calendar, count]);
   const drops = el('span', { class: 'tt-drops', attrs: { 'aria-hidden': 'true' }, html: DROP.repeat(POURS) });
   const tray = el('div', { class: 'tt-tray' });
-  const again = iconButton('again', 'tet.again', () => plantAgain(), 'tt-again is-hidden');
-  const stars = Array.from({ length: 16 }, (_, i) => el('i', { style: { left: `${(i * 61) % 97}%`, top: `${(i * 37) % 58}%`, '--n': String(i % 5) } }));
-  const night = el('div', { class: 'tt-night', attrs: { 'aria-hidden': 'true' } }, [...stars, el('span', { class: 'tt-moon', html: MOON })]);
-  const scene = el('div', { class: 'tt-scene' }, [yard, canvas, places, top, drops, tray, again, night]);
+  const scene = el('div', { class: 'tt-scene' }, [yard, canvas, places, top, drops, tray]);
   stage.layer.append(scene);
 
   let view = null;
@@ -75,7 +76,7 @@ export function mount(screen) {
   let lastAt = performance.now();
   let helps = 0;
   let pours = 0;
-  /** A story runs now: the night, or the visitors that come. The child can still touch the tree. */
+  /** A story runs now: the visitors that come, or the feast. The child can still touch the tree. */
   let story = false;
   let size = null;
   /** The hands and the fingers on the tree. */
@@ -100,10 +101,36 @@ export function mount(screen) {
     return left > 1 ? { key: 'tet.days', params: { n: left } } : left === 1 ? 'tet.oneDay' : left === 0 ? 'tet.today' : 'tet.after';
   }
   function sayDays() { sfx.flip(); busy(); if (!talking) say([daysText()]); }
+  /** On a different day of the calendar, a page can turn when the leaves are off. */
+  const canTurn = () => trip && !story && !leavesLeft(tree) && hasTomorrow(today);
+  const tapCalendar = () => (canTurn() ? turnPage() : sayDays());
+  let quiet = 0;
+  /** A page goes off the calendar: it is the next day, and the tree changes. */
+  function turnPage() {
+    busy();
+    sfx.flip();
+    const old = el('span', { class: 'tt-number is-off', text: number.textContent });
+    calendar.append(old);
+    setTimeout(() => old.remove(), PAGE_MS);
+    pours = 0;
+    today = addDays(today, 1);
+    travelTo(today);
+    change(timeGoes(tree, today));
+    for (const id of guests(tree)) view.wake(id, now());
+    view.shake(0.35);
+    instruments.key('musicbox', SCALE[Math.max(0, 8 - Math.max(0, day().left)) % SCALE.length]);
+    clearTimeout(quiet);
+    quiet = setTimeout(async () => {
+      if (!alive || story) return;
+      if (day().left === 0) { sfx.star(); const c = view.crown(); view.petals(c.x, c.y, 12, 1); }
+      await say([daysText()]);
+      if (alive && !story) instruct();
+    }, QUIET_MS);
+  }
   function howTo() {
     const way = byHand() ? 'Hand' : 'Touch';
     return {
-      leaves: [`tet.pull${way}`], water: [`tet.water${way}`], hang: [`tet.hang${way}`], open: ['tet.open'], full: ['tet.play'], rest: ['tet.tomorrow'],
+      leaves: [`tet.pull${way}`], water: [`tet.water${way}`], hang: [`tet.hang${way}`], open: ['tet.open'], full: ['tet.play'], rest: [canTurn() ? 'tet.turnPage' : 'tet.tomorrow'],
     }[phase(tree, day())];
   }
   function instruct(speak = true) {
@@ -121,7 +148,7 @@ export function mount(screen) {
 
   function change(next) {
     tree = next;
-    saveTet(keepTree(getTet(), today, tree));
+    saveTet(keepTree(getTet(), today, tree, trip));
     draw();
   }
   /** The parts of the screen that show the numbers and the things. */
@@ -132,6 +159,8 @@ export function mount(screen) {
     scene.dataset.open = String(tree.open.length);
     number.textContent = left > 0 ? String(left) : '';
     calendar.classList.toggle('is-tet', left <= 0);
+    calendar.classList.toggle('is-next', canTurn() && ['rest', 'full'].includes(what));
+    scene.dataset.day = today;
     const leaves = what === 'leaves', flowers = !leaves && tree.open.length > 0;
     count.classList.toggle('is-hidden', !leaves && !flowers);
     const picture = file(leaves ? 'one-1' : 'flower');
@@ -139,7 +168,6 @@ export function mount(screen) {
     count.lastChild.textContent = String(leaves ? leavesLeft(tree) : tree.open.length);
     drops.classList.toggle('is-hidden', !wantsWater(tree, day()) || what === 'leaves');
     drops.querySelectorAll('svg').forEach((d, i) => d.classList.toggle('is-full', i < pours));
-    again.classList.toggle('is-hidden', !(day().story && allOpen(tree)));
     drawTray();
     drawPlaces();
   }
@@ -271,13 +299,11 @@ export function mount(screen) {
   async function drink() {
     story = true;
     pours = 0;
-    const before = day(), r = water(tree, before), passes = before.story && r.tree.grown < before.left;
+    const r = water(tree, day());
     for (const g of r.gifts) hidden.add(g);
-    if (passes) await sleep(() => change(r.tree));
-    else change(r.tree);
-    if (!alive) return;
+    change(r.tree);
     grow();
-    if (passes || !before.story) await say([passes ? daysText() : 'tet.grow']);
+    await say(['tet.grow']);
     for (const g of r.gifts) {
       if (!alive) return;
       hidden.delete(g);
@@ -294,21 +320,6 @@ export function mount(screen) {
     sfx.happy();
     view.shake(0.5);
     view.points().forEach((p, i) => { if (i % 3 === 0) wait(i * 28).then(() => { if (alive) view.sparkle(p.x, p.y - view.U * 0.1, 3, 0.16); }); });
-  }
-  /** In the story, the tree sleeps for a night, and some days go. */
-  async function sleep(fn) {
-    night.classList.add('is-on');
-    [6, 4, 3, 2].forEach((n, i) => wait(200 + i * 330).then(() => { if (alive) instruments.key('musicbox', SCALE[n]); }));
-    say(['tet.night']);
-    await wait(NIGHT_MS * 0.55);
-    if (!alive) return;
-    fn();
-    calendar.classList.remove('is-new');
-    void calendar.offsetWidth;
-    calendar.classList.add('is-new');
-    await wait(NIGHT_MS * 0.45);
-    night.classList.remove('is-on');
-    await wait(350);
   }
 
   // ---- The flowers ----
@@ -337,7 +348,7 @@ export function mount(screen) {
     SONG.slice(24, 36).forEach((note, i) => wait(i * 190).then(() => { if (alive) instruments.key('musicbox', SCALE[note]); }));
     await answer('tet', true, calendar, ['tet.full']);
     story = false;
-    if (alive) instruct(false);
+    if (alive) { draw(); instruct(false); }
   }
   let played = 0;
   function ring(i) {
@@ -347,12 +358,6 @@ export function mount(screen) {
     view.nudge(p, 0.7, 0.45);
     view.petals(p.x, p.y, 1);
     view.sparkle(p.x, p.y - view.U * 0.1, 3, 0.18);
-  }
-  function plantAgain() {
-    sfx.up();
-    grips.clear();
-    change(newTree());
-    instruct();
   }
 
   // ---- The visitors and the things ----
@@ -411,7 +416,7 @@ export function mount(screen) {
     if (at - rectsAt > 300) {
       rectsAt = at;
       const s = scene.getBoundingClientRect();
-      rects = [...tray.children, ...(again.classList.contains('is-hidden') ? [] : [again]), calendar].map((node) => { const r = node.getBoundingClientRect(); return { node, x0: r.left - s.left - 14, y0: r.top - s.top - 14, x1: r.right - s.left + 14, y1: r.bottom - s.top + 14 }; });
+      rects = [...tray.children, calendar].map((node) => { const r = node.getBoundingClientRect(); return { node, x0: r.left - s.left - 14, y0: r.top - s.top - 14, x1: r.right - s.left + 14, y1: r.bottom - s.top + 14 }; });
     }
     return rects.filter((r) => r.node.isConnected);
   }
@@ -427,7 +432,7 @@ export function mount(screen) {
       const i = nearest(tip, p, U * REACH.leaf, hasLeaf);
       if (i >= 0 && ![...grips.values()].some((k) => k.leaf === i)) return { key: `leaf-${i}`, do: (k) => { k.leaf = i; view.nudge(points[i], 0.25, 0.3); sfx.tap(); busy(); } };
     }
-    if (button) return { key: button === again ? 'again' : 'calendar', hold: button === again ? plantAgain : sayDays };
+    if (button) return { key: 'calendar', hold: tapCalendar };
     if (!leaves) {
       const m = view.middleOf('jar', at);
       if (Math.hypot(p.x - m.x, p.y - m.y) < m.r * 1.1) return { key: 'jar', do: (k) => { if (!story) k.carry = { dipper: takeDipper(k) }; } };
@@ -467,7 +472,7 @@ export function mount(screen) {
     }
     const on = under(p, at, k.hand);
     if (on?.hold) {
-      k.hold = holdOn(k.hold, on.key, seconds, on.key === 'again' ? 1.4 : 0.5);
+      k.hold = holdOn(k.hold, on.key, seconds, 0.5);
       if (k.hold.chosen) on.hold();
     } else k.hold = null;
     if ((on?.key || null) === k.over) return;
@@ -499,7 +504,7 @@ export function mount(screen) {
 
   const inStage = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
   scene.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || mode === 'setup' || !size || e.target.closest('.tt-calendar, .tt-again')) return;
+    if (e.button > 0 || mode === 'setup' || !size || e.target.closest('.tt-calendar')) return;
     e.preventDefault();
     scene.setPointerCapture?.(e.pointerId);
     rectsAt = 0;

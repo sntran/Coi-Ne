@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from '../js/logic/tet.js';
 
-const at = (tree, today) => T.dayFor(tree, today);
+const at = (tree, today) => T.dayFor(today);
 const bare = (tree = T.newTree()) => T.ORDER.reduce(T.pull, tree);
 const date = (n) => new Date(Date.UTC(2027, 1, 6 - n)).toISOString().slice(0, 10);
 
@@ -66,29 +66,49 @@ test('tet: a child who starts late loses nothing', () => {
   assert.equal(T.ripe(late).length, T.SPOTS);
 });
 
-test('tet: the story goes from day 15 to Tết without the season', () => {
-  const today = '2026-12-24';
-  let tree = bare();
-  const days = [];
-  for (let n = 0; n < T.STORY.length; n++) {
-    const r = T.water(tree, at(tree, today));
-    tree = r.tree;
-    days.push(at(tree, today).left);
-    for (const id of T.toHang(tree)) tree = T.hang(tree, id, 0, T.ORDER);
-    for (const i of T.ripe(tree)) tree = T.openBud(tree, i);
+test('tet: on the calendar, the tree changes with each page', () => {
+  assert.deepEqual(T.treeOn('2026-12-24'), { ...T.newTree(), day: '2026-12-24' });
+  assert.equal(T.leavesLeft(T.treeOn(date(15))), T.SPOTS);
+  assert.equal(T.leavesLeft(T.treeOn(date(-15))), T.SPOTS, 'after the season, the tree has leaves again');
+  const seen = new Set();
+  for (let n = 14; n >= 0; n--) {
+    const tree = T.treeOn(date(n)), day = T.dayFor(date(n));
+    assert.equal(T.phase(tree, day), 'water', `the water of day ${n} waits for the child`);
+    assert.equal(tree.gifts.length, Math.min(T.GIFTS.length, 15 - n));
+    assert.deepEqual(T.toHang(tree), []);
+    assert.equal(T.water(tree, day).gifts.length, n > 1 ? 1 : 0);
+    seen.add(JSON.stringify(T.ORDER.map((i) => T.look(tree, i))));
   }
-  assert.deepEqual(days, T.STORY);
-  assert.deepEqual(tree.gifts, T.GIFTS);
-  assert.equal(T.phase(tree, at(tree, today)), 'full');
-  assert.equal(T.wantsWater(tree, at(tree, today)), false);
+  assert.equal(seen.size, 15);
+  assert.equal(T.phase(T.water(T.treeOn(date(0)), T.dayFor(date(0))).tree, T.dayFor(date(0))), 'open');
+  for (const n of [-1, -14]) assert.equal(T.phase(T.treeOn(date(n)), T.dayFor(date(n))), 'full');
 });
 
-test('tet: each year has its tree, and the story has its own tree', () => {
-  const data = T.keepTree(T.keepTree({}, '2026-12-24', bare()), date(10), T.pull(T.newTree(), 1));
-  assert.deepEqual(Object.keys(data), ['2027', 'story']);
+test('tet: the work of the child stays when the pages turn to a later day', () => {
+  let tree = T.water({ ...bare(), day: date(15) }, T.dayFor(date(15))).tree;
+  tree = T.water(T.timeGoes(tree, date(14)), T.dayFor(date(14))).tree;
+  tree = T.hang(tree, 'lixi', 7, [7]);
+  const later = T.timeGoes(tree, date(5));
+  assert.equal(later.hung.lixi, 7);
+  assert.equal(later.gifts.length, 10);
+  assert.equal(T.timeGoes(later, date(5)), later);
+  // Back in time, the tree is as it was on that day.
+  assert.deepEqual(T.timeGoes(later, date(12)), T.treeOn(date(12)));
+  assert.deepEqual(T.timeGoes(later, '2028-01-20'), T.treeOn('2028-01-20'));
+  assert.equal(T.hasTomorrow(date(1)), true);
+  assert.equal(T.hasTomorrow(date(-14)), false);
+});
+
+test('tet: each year has its tree, and the calendar has its own tree', () => {
+  const trip = T.water(T.treeOn(date(9)), T.dayFor(date(9))).tree;
+  const data = T.keepTree(T.keepTree({}, date(10), T.pull(T.newTree(), 1)), date(9), trip, true);
+  assert.deepEqual(Object.keys(data), ['2027', 'trip']);
   assert.equal(T.treeOf(data, date(9)).pulled.length, 1);
   assert.equal(T.treeOf(data, '2028-01-20').pulled.length, 0);
-  assert.equal(T.treeOf(data, '2027-06-01').pulled.length, T.SPOTS);
+  assert.equal(T.treeOf(data, date(9), true).water, date(9));
+  assert.equal(T.treeOf(data, date(8), true).water, null);
+  assert.deepEqual(T.treeOf({}, date(8), true), T.treeOn(date(8)));
+  assert.equal(T.treeCalls({ 2027: T.newTree() }, date(-3), true), false);
 });
 
 test('tet: the house on the map calls only when the tree needs the child', () => {
@@ -120,7 +140,9 @@ test('tet: the saved data is good after each change', () => {
   assert.deepEqual(T.normalizeTet(JSON.parse(JSON.stringify(data))), data);
   assert.deepEqual(T.normalizeTet(null), {});
   assert.deepEqual(T.normalizeTet([1]), {});
-  assert.deepEqual(T.normalizeTet({ x: 1, story: 'no' }), { story: T.newTree() });
+  assert.deepEqual(T.normalizeTet({ x: 1, story: {}, trip: 'no' }), {});
+  const trip = T.treeOn(date(4));
+  assert.deepEqual(T.normalizeTet(JSON.parse(JSON.stringify({ trip }))), { trip });
   const bad = T.normalizeTet({ 2027: { pulled: [1, 1, 99, 'a'], grown: 2, open: [1], gifts: ['goat'] } })[2027];
   assert.deepEqual(bad, { ...T.newTree(), pulled: [1] });
   assert.deepEqual(T.normalizeTet({ 2027: { ...bare(), grown: 9, open: [1, 2], gifts: ['lixi', 'x'], hung: { lixi: 3, hat: 4 } } })[2027].open, []);

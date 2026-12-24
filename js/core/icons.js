@@ -35,6 +35,7 @@ export const icons = {
   left: s(sign('M40 11 L19 32 L40 53', 8)),
   right: s(sign('M24 11 L45 32 L24 53', 8)),
   star: s(`${cut(starPath(32, 34, 29, 0.52), 'yellow')}${crayon('M24 32 L32 20 M26 40 L38 24', 'orange', 3)}`),
+  today: s(`${cut('M9 11 H55 V57 H9 Z', 'white')}${cut('M9 11 H55 V26 H9 Z', 'red', FLAT)}${sign('M21 6 V17 M43 6 V17', 5)}${cut(starPath(32, 42, 12.5, 0.52), 'yellow')}`),
   again: s(sign('M48 22 A20 20 0 1 0 52 36 M51 9 V24 H36', 5.6)),
   next: s(sign('M13 32 H49 M35 17 L50 32 L35 47', 7)),
   close: s(sign('M18 18 L46 46 M46 18 L18 46', 7)),

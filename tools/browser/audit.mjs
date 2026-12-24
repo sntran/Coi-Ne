@@ -6,7 +6,7 @@
 // It prints each problem and ends with exit code 1 when it finds one.
 
 import { layoutCheck } from './check.mjs';
-import { loadPlaywright, startServer, newContext, pool, shot, ALL_SIZES } from './common.mjs';
+import { loadPlaywright, startServer, newContext, dayFor, pool, shot, ALL_SIZES } from './common.mjs';
 import { MAX_LEVELS } from '../../js/logic/progress.js';
 import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
@@ -28,8 +28,8 @@ const ROOM = [['bed', 43, 50, 'a'], ['rug', 52, 66, 'a'], ['plant', 24, 61, 'a']
   .map(([id, x, y, turn]) => ({ id, x, y, turn }));
 // The village on the first day (level 1), and with all its places and games open (level 2).
 const VILLAGE = {
-  1: ['#/', '#/room', ...PLACES.filter((p) => !FAR.includes(p)).map((p) => `#/place/${p}`)],
-  2: ['#/', '#/room', ...PLACES.map((p) => `#/place/${p}`)],
+  1: ['#/', '#/room', '#/calendar', ...PLACES.filter((p) => !FAR.includes(p)).map((p) => `#/place/${p}`)],
+  2: ['#/', '#/room', '#/calendar', ...PLACES.map((p) => `#/place/${p}`)],
 };
 // Lists may scroll on purpose.
 const MAY_SCROLL = ['#/list', '#/play/letters', '#/play/music', '#/play/stickers', '#/play/coloring', '#/play/coloring/gallery', '#/play/coloring/group/'];
@@ -49,7 +49,7 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
     const games = {};
     for (const [g, m] of Object.entries(max)) games[g] = { level: Math.min(L, m) };
     localStorage.setItem('coine.progress', JSON.stringify({ games }));
-    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allOpen: L > 1, allSeasons: true }));
+    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allOpen: L > 1 }));
     if (L === 2) localStorage.setItem('coine.world', JSON.stringify({ room }));
   }, [level, MAX_LEVELS, ROOM]);
   const page = await ctx.newPage();
@@ -67,6 +67,7 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
   if (only) routes = routes.filter((r) => (only === '#/' ? r === only : r.includes(only)));
   for (const route of routes) {
     errors = [];
+    await dayFor(page, route);
     await page.evaluate((r) => { location.hash = '#/list'; location.hash = r; }, route);
     await page.waitForTimeout(700);
     // Skip the picture story.

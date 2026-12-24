@@ -9,9 +9,10 @@ import {
 } from '../logic/progress.js';
 import { normalizeBook } from '../logic/stickers.js';
 import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
-import { normalizeSnow, gameDone, dayOf } from '../logic/snow.js';
+import { normalizeSnow, gameDone } from '../logic/snow.js';
 import { normalizeTet, treeCalls } from '../logic/tet.js';
 import { asleep } from '../logic/season.js';
+import { today, travels } from './clock.js';
 
 function browserStorage() {
   try {
@@ -152,7 +153,7 @@ export function saveSnow(next) {
   return snow;
 }
 
-/** The mai trees of the child, one for each year (see js/logic/tet.js). */
+/** The mai trees of the child, one for each year, and one for the days of the calendar (see js/logic/tet.js). */
 export function getTet() {
   return tet;
 }
@@ -163,10 +164,10 @@ export function saveTet(next) {
   return tet;
 }
 /** The mai tree waits for the child today. */
-export const treeWaits = () => treeCalls(tet, dayOf(new Date()));
+export const treeWaits = () => treeCalls(tet, today(), travels());
 
-/** The games of another season. They sleep today, but a parent can keep all of them open. */
-export const sleepingGames = () => asleep(dayOf(new Date()), settings.allSeasons);
+/** The games of another season. They sleep today. */
+export const sleepingGames = () => asleep(today());
 
 /** The gifts for the room come from the stars and from the repairs. */
 export function giftCount() {

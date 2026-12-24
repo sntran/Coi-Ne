@@ -26,7 +26,8 @@ import { FRIENDS as HELPED } from '../../js/logic/farm.js';
 
 const texts = JSON.parse(readFileSync(join(ROOT, 'lang/vi.json'), 'utf8'));
 // The parents read these texts. The games do not speak them.
-const SILENT = /^(settings|about|rec|dedication|camera|app)\./;
+// The words on the pages of the calendar (calPage) are only to read.
+const SILENT = /^(settings|about|rec|dedication|camera|app|calPage)\./;
 const ALSO = ['settings.holdHint', 'settings.rateSample', 'settings.speakerSample'];
 // More letters than this for all the clips of one part: use the short pieces. (500 letters are about 40 seconds.)
 const MAX_LETTERS = 500;
@@ -77,6 +78,7 @@ const VALUES = {
   build: { n: count(2, 20), k: under('build.kind.'), f: pics(HELPED) },
   snow: { n: count(3, 20) },
   tet: { n: count(2, 15) },
+  cal: { n: count(1, 31) },
   farm: { n: count(1, 8), c: under('farm.crop.', '.n'), f: pics(HELPED) },
 };
 

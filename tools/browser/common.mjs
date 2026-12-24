@@ -78,6 +78,11 @@ export async function newContext(browser, size, { day = WINTER_DAY, ...options }
   return ctx;
 }
 
+/** A day when a game of a season is open, for the games that are closed on WINTER_DAY. */
+const GAME_DAYS = { tet: '2027-01-22' };
+/** Go with the calendar of the app (js/core/clock.js) to a day when the game of this screen is open. */
+export const dayFor = (page, route) => page.evaluate((day) => import('./js/core/clock.js').then((m) => m.travelTo(day)), GAME_DAYS[route.match(/^#\/play\/(\w+)/)?.[1]] || WINTER_DAY);
+
 /** Run the tasks with at most `limit` of them at the same time. */
 export async function pool(items, limit, fn) {
   const out = [];
