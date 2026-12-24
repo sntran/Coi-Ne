@@ -770,6 +770,10 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   round stage of the presents. All the pictures of the island have about 2.1 MB. `node tools/world/make.mjs snow:elephant,cup`
   draws only these friends. The scene `snow:globe-frame` draws the snow globe with an empty glass, because the app puts the
   island or the picture of the camera into it. It also draws the snow in the air (`snow-flakes.webp`).
+- `tet.js` has the models for Tết: mai trees, hoa giấy, flowers, lanterns, the lion with two children, Ông Địa, the goat, the
+  pot of bánh tét, and the fireworks. `tet-village.js` puts them into the village. These pictures are a design, and the app
+  does not have them yet, so a run without names does not draw them. Use `OUT` with the scenes `tet:map:tall`,
+  `tet:street:wide`, and `tet:night:tall` (each of them can be `tall` or `wide`).
 - `icons.js` has the 48 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 

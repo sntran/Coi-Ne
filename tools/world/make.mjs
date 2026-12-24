@@ -3,7 +3,7 @@
 //   node tools/world/make.mjs              all the pictures
 //   node tools/world/make.mjs soi map:tall     some scenes
 //
-// The models are code (houses.js, nature.js, people.js, soi.js). A browser draws them one time, and the app shows
+// The models are code (houses.js, nature.js, people.js, soi.js, and more). A browser draws them one time, and the app shows
 // the pictures. So a phone does not have to draw one million triangles, and the pictures work offline.
 // OUT names a different folder for a test. FAST=1 makes small and noisy pictures, to test a model. WORKERS is the number of browsers at the same time.
 

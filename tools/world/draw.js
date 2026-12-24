@@ -21,6 +21,15 @@ export function paint(more = {}) {
   return m;
 }
 
+/** Paint that gives light in its own color: a lantern, a fire, or a firework. power: how strong. */
+export function shine(power = 1) {
+  const m = paint({ emissive: '#ffffff' });
+  const first = m.onBeforeCompile;
+  m.onBeforeCompile = (s) => { first(s); s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', `totalEmissiveRadiance = vColor.rgb * ${power.toFixed(3)}; diffuseColor.rgb *= .06;`); };
+  m.customProgramCacheKey = () => `shine${power}`;
+  return m;
+}
+
 const quad = new T.Mesh(new T.PlaneGeometry(2, 2));
 const flat = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1);
 const FULL = 'varying vec2 u; void main(){ u = uv; gl_Position = vec4(position.xy, 0., 1.); }';
@@ -32,15 +41,15 @@ const add = new T.ShaderMaterial({
 });
 // From light to color: a soft limit for the bright places, a little glow, and a little more contrast.
 const grade = new T.ShaderMaterial({
-  uniforms: { t: { value: null }, n: { value: 1 }, ex: { value: 1 }, glow: { value: 0 }, k: { value: 1 }, px: { value: new T.Vector2() } },
+  uniforms: { t: { value: null }, n: { value: 1 }, ex: { value: 1 }, glow: { value: 0 }, many: { value: 48 }, k: { value: 1 }, px: { value: new T.Vector2() } },
   vertexShader: FULL,
   blending: T.NoBlending,
-  fragmentShader: `uniform sampler2D t; uniform float n, ex, glow, k; uniform vec2 px; varying vec2 u;
+  fragmentShader: `uniform sampler2D t; uniform float n, ex, glow, many, k; uniform vec2 px; varying vec2 u;
     vec3 neutral(vec3 c){ float x=min(c.r,min(c.g,c.b)); float o=x<.08?x-6.25*x*x:.04; c-=o; float p=max(c.r,max(c.g,c.b)); const float s=.76; if(p<s) return c; float d=1.-s; float q=1.-d*d/(p+d-s); c*=q/p; float g=1.-1./(.15*(p-q)+1.); return mix(c,vec3(q),g); }
     vec3 srgb(vec3 c){ return mix(c*12.92, 1.055*pow(max(c,vec3(0.)),vec3(1./2.4))-.055, step(.0031308,c)); }
     void main(){
       vec4 s = texture2D(t,u)/n; vec3 c = s.rgb/max(s.a,.002)*ex;
-      if (glow > 0.) { vec3 g = vec3(0.); for (float i=0.;i<48.;i++){ float a=i*2.39996, r=sqrt(i/48.)*34.*k; g += max(texture2D(t,u+vec2(cos(a),sin(a))*r*px).rgb/n*ex-.78,0.); } c += g/48.*glow; }
+      if (glow > 0.) { vec3 g = vec3(0.); for (float i=0.;i<many;i++){ float a=i*2.39996, r=sqrt(i/many)*34.*k; g += max(texture2D(t,u+vec2(cos(a),sin(a))*r*px).rgb/n*ex-.78,0.); } c += g/many*glow; }
       c = neutral(c); float l=dot(c,vec3(.2126,.7152,.0722)); c = mix(vec3(l),c,1.04); c = mix(c, c*c*(3.-2.*c), .1);
       gl_FragColor = vec4(srgb(clamp(c,0.,1.)), clamp(s.a,0.,1.)); }`,
 });
@@ -59,13 +68,14 @@ const spread = (i, base) => {
 /**
  * Draw meshes and give the pixels.
  * @param {object} o
- *   cam, width, height (pixels), frames, crop: { x, y, w, h } a part of the picture, exposure, glow
+ *   cam, width, height (pixels), frames, crop: { x, y, w, h } a part of the picture, exposure, glow, glowPoints (more points for thin lines of light)
  *   show: meshes that we see. hide: meshes that only hold the light and hide what is behind them (for a cutout).
  *   cast: meshes that make a shadow, but that we do not see.
  *   light: { sun: [x, y, z], sunColor, sunPower, sky, ground, skyPower, fill, center, reach, soft, size }
  *   fog: [color, near, far] or null, back: a color, or null for no background
+ *   lamps: small lights without a shadow, [[x, y, z], color, power, reach]
  */
-export function draw({ cam, width, height, frames = 24, crop = null, exposure = 0.98, glow = 0, show, hide = [], cast = [], light, fog = null, back = null }) {
+export function draw({ cam, width, height, frames = 24, crop = null, exposure = 0.98, glow = 0, glowPoints = 48, show, hide = [], cast = [], light, fog = null, back = null, lamps = [] }) {
   const scene = new T.Scene();
   const { x, y, w, h } = crop || { x: 0, y: 0, w: width, h: height };
   const keep = [];
@@ -95,6 +105,7 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
   };
   const sun = lamp(light.size || 4096), sky = lamp((light.size || 4096) / 2);
   scene.add(new T.HemisphereLight(light.sky || '#dcecf5', light.ground, light.fill));
+  for (const [at, color, power, reach] of lamps) { const p = new T.PointLight(color, power, reach, 1.6); p.position.set(...at); scene.add(p); }
   const near = { minFilter: T.NearestFilter, magFilter: T.NearestFilter };
   const one = new T.WebGLRenderTarget(w, h, { type: T.HalfFloatType, ...near });
   let sum = new T.WebGLRenderTarget(w, h, { type: T.FloatType, depthBuffer: false, ...near });
@@ -110,7 +121,7 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
     sun.intensity = light.sunPower;
     const th = 6.28318 * c, rad = Math.sqrt(d * 0.94), up = Math.sqrt(1 - rad * rad);
     sky.position.copy(center).addScaledVector(V(rad * Math.cos(th), up, rad * Math.sin(th)), 80);
-    sky.color.copy(C('#bcd9f2')).lerp(C('#fff0d8'), rad * 0.75);
+    sky.color.copy(C(light.skyTop || '#bcd9f2')).lerp(C(light.skyEdge || '#fff0d8'), rad * 0.75);
     sky.intensity = light.skyPower;
     cam.setViewOffset(width, height, x + a - 0.5, y + b - 0.5, w, h);
     renderer.setRenderTarget(one);
@@ -124,7 +135,7 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
   }
   cam.clearViewOffset();
   const out = new T.WebGLRenderTarget(w, h, { depthBuffer: false, ...near });
-  Object.assign(grade.uniforms, { t: { value: sum.texture }, n: { value: frames }, ex: { value: exposure }, glow: { value: glow }, k: { value: width / 412 }, px: { value: new T.Vector2(1 / w, 1 / h) } });
+  Object.assign(grade.uniforms, { t: { value: sum.texture }, n: { value: frames }, ex: { value: exposure }, glow: { value: glow }, many: { value: glowPoints }, k: { value: width / 412 }, px: { value: new T.Vector2(1 / w, 1 / h) } });
   pass(grade, out);
   const raw = new Uint8Array(w * h * 4);
   renderer.readRenderTargetPixels(out, 0, 0, w, h, raw);

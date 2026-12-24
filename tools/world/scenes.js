@@ -2,13 +2,14 @@
 
 import * as T from 'three';
 import { Build, V, C, reseed } from './lib.js';
-import { draw, paint, withShadow, boxOf, cutBox, sheetOf, webp, smallPng } from './draw.js';
+import { draw, paint, shine, withShadow, boxOf, cutBox, sheetOf, webp, smallPng } from './draw.js';
 import * as K from './people.js';
 import * as S from './soi.js';
 import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './village.js';
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, TURN } from './icons.js';
+import { TET_THINGS, tetGroups, TET_SHOTS } from './tet-village.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -287,6 +288,36 @@ export const scenes = {
     return { pictures, data };
   },
 
+  /**
+   * The village at Tết. 'map' (tall or wide), 'street' (the flower street, with the lion), or 'night' (the last evening of the year).
+   * Or the names of things (with commas between them).
+   */
+  async tet(what, layout = 'tall') {
+    const shot = TET_SHOTS[what];
+    if (!shot) {
+      const size = Math.round(420 * quality.scale);
+      return { pictures: what.split(',').map((id) => { const [fn, high, y, around = 0.3] = TET_THINGS[id]; return [`tet-${id}`, thing(mesh(fn), { width: size, height: size, cam: lens({ at: [0, y, 0], high, aspect: 1, up: 0.32, around }), light: { ...SMALL, reach: high * 1.4, center: [0, y, 0] }, shadow: 0.55 })]; }) };
+    }
+    const wide = layout === 'wide', map = what === 'map', [width, height] = sized((map ? LAYOUTS : VIEWS)[layout]);
+    const village = makeVillage({ wide: map && wide });
+    Object.assign(village.make, tetGroups(village));
+    const lamps = village.lamps[what] || [], ready = groupsOf(village), night = what === 'night';
+    // A group with the name of a light gives light. In a day picture it only has its color.
+    const get = (names) => names.map((n) => { if (!n.startsWith('light')) return ready([n])[0]; const m = village.make[n]().mesh(night ? shine({ lightSky: 1.5, lightFire: 0.82 }[n] || 1.05) : paint()); m.castShadow = !night; return m; });
+    let cam, light = { ...DAY };
+    if (map) {
+      cam = wide ? lens({ at: [-0.9, 1.2, 0.6], high: 42, aspect: width / height, up: 0.56, fov: 20 }) : lens({ at: [0, 1.6, -4.0], high: 43, aspect: width / height, up: 0.6, fov: 20 });
+      Object.assign(light, { center: [0, 0, wide ? 0 : -4], reach: wide ? 40 : 36 });
+    } else {
+      const [u, v, y, high, up, around] = shot[layout], [cx, cy, cz] = village.spot(u, v);
+      cam = lens({ at: [cx, Math.max(0, cy) + y, cz], high, aspect: width / height, up, around, fov: shot.fov || 20 });
+      Object.assign(light, night ? EVENING : {}, { center: [cx, 0, cz - 4], reach: shot.reach || 20 });
+    }
+    const far = cam.position.distanceTo(V(...light.center)), color = night ? '#27306b' : '#dbeceb';
+    const picture = draw({ cam, width, height, frames: quality.frames, light, exposure: night ? 1.12 : 0.98, glow: night ? 1.1 : 0, glowPoints: 480, fog: [color, far + (night ? 14 : 15), far + (night ? 95 : 62)], back: color, lamps, show: get(shot.show([...LAND, ...GOOD])) });
+    return { pictures: [[`tet-${what}-${layout}`, picture, 0.88]] };
+  },
+
   /** The snow island. 'globe-frame': the magic globe with an empty glass, and the snowflakes in it. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */
   async snow(names = 'land') {
     const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [84, 74, 140];
@@ -327,6 +358,8 @@ export const scenes = {
     return { pictures };
   },
 };
+/** The light of the last evening of the year: a blue sky, and a moon at the left. The lanterns and the fire give the warm light. */
+const EVENING = { sun: [-0.7, 0.9, 0.35], sunColor: '#8fa2ff', sunPower: 0.95, sky: '#5a68c8', ground: '#3a3f7a', skyPower: 0.78, fill: 0.7, skyTop: '#5f70d8', skyEdge: '#b58ad0' };
 /** The light of a winter evening. The sun is low at the left, with a pink light, and the shadows are violet. */
 const SNOW_LIGHT = { sun: [-0.3, 1.25, 1.1], sunColor: '#ffc9c4', sunPower: 2.75, sky: '#d3c3ff', ground: '#cfa6e6', skyPower: 1.95, fill: 1.5, center: [0, 0.6, 0], reach: 2.8, soft: 0.16, size: 1024 };
 /** The blue light of the place of the presents. */
