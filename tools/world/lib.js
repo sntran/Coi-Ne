@@ -30,7 +30,12 @@ function roundBox(w, h, d, seg, r) {
 
 /** Many shapes with their colors in one mesh. */
 export class Build {
-  constructor() { this.p = []; this.n = []; this.c = []; this.stack = [new T.Matrix4()]; }
+  constructor() { this.p = []; this.n = []; this.c = []; this.stack = [new T.Matrix4()]; this.g = null; this.gloss = 0; }
+  /**
+   * The gloss of the next shapes: 0 is dull, 1 is like glass, and 1 to 2 is metal. Only the paint `rich` shows it.
+   * With a function, the gloss is only for the shapes of this function.
+   */
+  glossy(k = 0, fn = null) { if (!this.g) this.g = new Array(this.p.length / 3).fill(0); const old = this.gloss; this.gloss = k; if (fn) { fn(); this.gloss = old; } return this; }
   get m() { return this.stack[this.stack.length - 1]; }
   at(x, y, z, ry = 0, s = 1, fn, rx = 0, rz = 0) {
     const sc = typeof s === 'number' ? V(s, s, s) : V(...s);
@@ -48,7 +53,7 @@ export class Build {
       if (base) _c.copy(base); else { const q = color(x, y, z, N.getX(i), N.getY(i), N.getZ(i)); q.isColor ? _c.copy(q) : _c.set(q); }
       _v.set(x, y, z).applyMatrix4(m); this.p.push(_v.x, _v.y, _v.z);
       _v.set(N.getX(i), N.getY(i), N.getZ(i)).applyMatrix3(_n).normalize(); this.n.push(_v.x, _v.y, _v.z);
-      this.c.push(_c.r * k, _c.g * k, _c.b * k); }
+      this.c.push(_c.r * k, _c.g * k, _c.b * k); if (this.g) this.g.push(this.gloss); }
     return this;
   }
   box(w, h, d, color, p, o = {}) { return this.geo(roundBox(w, h, d, o.seg ?? 2, Math.min(o.round ?? 0.04, w / 2.01, h / 2.01, d / 2.01)), color, { p, ...o }); }
@@ -79,7 +84,15 @@ export class Build {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); let k = 0;
     return this.geo(g, () => { _c.setRGB(col[k], col[k + 1], col[k + 2]); k += 3; return _c.clone(); }, { vary: 0, ...o });
   }
-  mesh(material) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = true; return m; }
+  /** A triangle whose three normals have no direction gets the normal of its face. Without this, it makes white dots. */
+  mend() {
+    const { p, n } = this, none = (i) => Math.abs(n[i]) + Math.abs(n[i + 1]) + Math.abs(n[i + 2]) < 1e-6;
+    for (let i = 0; i < n.length; i += 9) if (none(i) && none(i + 3) && none(i + 6)) {
+      const f = V(p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]).cross(V(p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2])).normalize(); if (f.y < 0) f.negate(); if (!f.lengthSq()) f.set(0, 1, 0);
+      for (let k = 0; k < 9; k += 3) { n[i + k] = f.x; n[i + k + 1] = f.y; n[i + k + 2] = f.z; }
+    }
+  }
+  mesh(material) { this.mend(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); if (this.g) g.setAttribute('gloss', new T.Float32BufferAttribute(this.g, 1)); const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = true; return m; }
 }
 
 /** One slope of a tile roof. (0,0) is the middle of the eave. The slope goes up and back (-z). */

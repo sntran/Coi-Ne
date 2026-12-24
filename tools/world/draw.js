@@ -21,6 +21,35 @@ export function paint(more = {}) {
   return m;
 }
 
+/**
+ * Paint for the figures: it shows the gloss of a shape (see Build), with the sky as a soft mirror picture, and a little light at the
+ * edge, as on skin, cloth, and fur.
+ */
+export function rich({ edge = 0.3 } = {}) {
+  const m = new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 1, metalness: 0 });
+  m.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float gloss; varying float vGloss;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGloss = gloss;');
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vGloss;')
+      .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal; float faceDirection = 1.0;')
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = 1. - .92 * ( vGloss > 1. ? vGloss - 1. : vGloss );')
+      .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vGloss > 1. ? .9 : 0.;')
+      // The light of the sky already comes from draw(). The mirror picture gives only the gloss.
+      .replace('#include <lights_fragment_maps>', T.ShaderChunk.lights_fragment_maps.replace(/iblIrradiance \+= [^;]*;/g, ''))
+      .replace('#include <opaque_fragment>', `float rim = pow(1. - clamp(dot(normal, normalize(vViewPosition)), 0., 1.), 3.); outgoingLight += diffuseColor.rgb * rim * ${edge.toFixed(3)} * (.35 + .65 * clamp(normal.y, 0., 1.));\n// A limit for very bright points. Without it, they make white dots in the soft parts of the picture.\noutgoingLight = min(outgoingLight, vec3(1.7));\n#include <opaque_fragment>`);
+  };
+  return m;
+}
+/** The mirror picture: a sky with large soft lamps. */
+let mirrors = {};
+function mirror(night) {
+  const id = night ? 'night' : 'day'; if (mirrors[id]) return mirrors[id];
+  const s = new T.Scene(), put = (color, power, w, h, p) => { const q = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: C(color).multiplyScalar(power), side: T.DoubleSide })); q.position.set(...p); q.lookAt(0, 0, 0); s.add(q); };
+  const dome = new T.Mesh(new T.SphereGeometry(20, 32, 20), new T.ShaderMaterial({ side: T.BackSide, uniforms: { a: { value: C(night ? '#2c3a86' : '#a9d0f0') }, b: { value: C(night ? '#1a2050' : '#fbe9cf') }, c: { value: C(night ? '#141c33' : '#8fa86a') } }, vertexShader: 'varying float y; void main(){ y = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 a, b, c; varying float y; void main(){ gl_FragColor = vec4(y > 0. ? mix(b, a, pow(y, .6)) : mix(b * .7, c * .55, min(1., -y * 4.)), 1.); }' }));
+  s.add(dome); if (night) { put('#ffb060', 7, 5, 3, [6, 1, 9]); put('#8fa2ff', 2, 7, 5, [-9, 10, 3]); } else { put('#fff4dc', 9, 7, 6, [-7, 11, 8]); put('#ffffff', 3, 10, 4, [9, 9, 4]); }
+  const maker = new T.PMREMGenerator(renderer); mirrors[id] = maker.fromScene(s, 0.02).texture; maker.dispose();
+  return mirrors[id];
+}
+
 /** Paint that gives light in its own color: a lantern, a fire, or a firework. power: how strong. */
 export function shine(power = 1) {
   const m = paint({ emissive: '#ffffff' });
@@ -73,9 +102,11 @@ const spread = (i, base) => {
  *   cast: meshes that make a shadow, but that we do not see.
  *   light: { sun: [x, y, z], sunColor, sunPower, sky, ground, skyPower, fill, center, reach, soft, size }
  *   fog: [color, near, far] or null, back: a color, or null for no background
+ *   focus: { at: [x, y, z], open } the place that is sharp, and how open the lens is: more open makes the rest softer
+ *   night: the mirror picture of the paint `rich` is a night sky
  *   lamps: small lights without a shadow, [[x, y, z], color, power, reach]
  */
-export function draw({ cam, width, height, frames = 24, crop = null, exposure = 0.98, glow = 0, glowPoints = 48, show, hide = [], cast = [], light, fog = null, back = null, lamps = [] }) {
+export function draw({ cam, width, height, frames = 24, crop = null, exposure = 0.98, glow = 0, glowPoints = 48, show, hide = [], cast = [], light, fog = null, back = null, lamps = [], focus = null, night = false }) {
   const scene = new T.Scene();
   const { x, y, w, h } = crop || { x: 0, y: 0, w: width, h: height };
   const keep = [];
@@ -92,6 +123,8 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
   show.forEach((m) => { m.renderOrder = 0; });
   if (fog) scene.fog = new T.Fog(...fog);
   if (back) scene.background = C(back);
+  // Only the paint with gloss gets the mirror picture. With scene.environment, the other paint would take light from it too.
+  show.forEach((m) => { if (m.material.isMeshStandardMaterial) m.material.envMap = mirror(night); });
   const lamp = (size) => {
     const l = new T.DirectionalLight('#fff', 1);
     l.castShadow = true;
@@ -114,6 +147,8 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
   renderer.setRenderTarget(sum);
   renderer.clear();
   const center = V(...light.center), way = V(...light.sun).normalize(), soft = light.soft || 0.065;
+  const eye = cam.position.clone(), turn = cam.quaternion.clone(), side = V(1, 0, 0).applyQuaternion(turn), top = V(0, 1, 0).applyQuaternion(turn), look = V(0, 0, -1).applyQuaternion(turn);
+  const sharp = focus && eye.clone().addScaledVector(look, V(...focus.at).sub(eye).dot(look));
   for (let i = 0; i < frames; i++) {
     const a = spread(i + 1, 2), b = spread(i + 1, 3), c = spread(i + 1, 5), d = spread(i + 1, 7);
     sun.position.copy(center).addScaledVector(way.clone().add(V(a - 0.5, b - 0.5, c - 0.5).multiplyScalar(soft)).normalize(), 80);
@@ -123,6 +158,8 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
     sky.position.copy(center).addScaledVector(V(rad * Math.cos(th), up, rad * Math.sin(th)), 80);
     sky.color.copy(C(light.skyTop || '#bcd9f2')).lerp(C(light.skyEdge || '#fff0d8'), rad * 0.75);
     sky.intensity = light.skyPower;
+    // The lens is at a different place in each frame, and it looks at the same point. So only this distance is sharp.
+    if (sharp) { const r = Math.sqrt(spread(i + 1, 11)) * focus.open, q = 6.28318 * spread(i + 1, 13); cam.position.copy(eye).addScaledVector(side, Math.cos(q) * r).addScaledVector(top, Math.sin(q) * r); cam.up.copy(top); cam.lookAt(sharp); cam.updateMatrixWorld(); }
     cam.setViewOffset(width, height, x + a - 0.5, y + b - 0.5, w, h);
     renderer.setRenderTarget(one);
     renderer.setClearColor(0x000000, 0);
@@ -133,6 +170,7 @@ export function draw({ cam, width, height, frames = 24, crop = null, exposure = 
     pass(add, next);
     [sum, next] = [next, sum];
   }
+  if (sharp) { cam.position.copy(eye); cam.quaternion.copy(turn); cam.updateMatrixWorld(); }
   cam.clearViewOffset();
   const out = new T.WebGLRenderTarget(w, h, { depthBuffer: false, ...near });
   Object.assign(grade.uniforms, { t: { value: sum.texture }, n: { value: frames }, ex: { value: exposure }, glow: { value: glow }, many: { value: glowPoints }, k: { value: width / 412 }, px: { value: new T.Vector2(1 / w, 1 / h) } });
