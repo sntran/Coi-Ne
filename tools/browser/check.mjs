@@ -107,6 +107,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
           if (pic.closest('.sn-land, .sn-fx')) continue;
           let r = pic.getBoundingClientRect();
           if (area(r) < 8000) continue;
+          // The picture of the snow globe has an empty edge at the left and at the right: a tenth of its width.
+          if (pic.matches('.sg-frame')) r = { left: r.left + r.width * 0.1, top: r.top, right: r.right - r.width * 0.1, bottom: r.bottom };
           // The landscape of the sticker book goes on behind its frame, and the board cuts it. So its box is the frame.
           if (pic.tagName.toLowerCase() === 'svg' && !(pic.matches('.sticker-scene') && getComputedStyle(pic.parentElement).overflow === 'hidden')) {
             try {

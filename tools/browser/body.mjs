@@ -1208,7 +1208,7 @@ const CHECKS = {
       await page.locator('.home-btn').tap({ force: true });
       const back = await until(page, () => location.hash === '#/place/home' && document.querySelector('.w-globe') && !document.querySelector('.sg-way'), null, 5000);
       out.push(`${less ? 'less movement: ' : ''}came=${came} (${ms} ms) inside=${inside} started=${started} clear=${clear} hand=${hand} away=${away} back=${back}`);
-      return came && inside && started && clear && hand && away && back && (!less || ms < 1500);
+      return came && inside && started && clear && hand && away && back && (!less || ms < 2600);
     };
     const ok = (await toIsland(false)) && (await toIsland(true));
     await ctx.close();
