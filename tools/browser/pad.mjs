@@ -525,6 +525,25 @@ const PLAYS = {
     return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
   },
   // Đêm giao thừa with no camera: A sends the wood to the fire and the cakes to the rack, and then the fireworks to the sky.
+  async lan(page, c) {
+    await start(page, c, '#/play/lan');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    const is = (key, value, timeout = 9000) => page.waitForFunction(([k, v]) => document.querySelector('.la-scene').dataset[k] === String(v), [key, value], { timeout }).then(() => true, () => false);
+    await page.locator('.ho-place[data-key="elders"]').waitFor({ timeout: 15000 });
+    if (!(await c.goTo('.ho-place[data-key="elders"]'))) return 'the finger cannot go to the grandparents';
+    await c.press(A);
+    if (!(await is('card', 'open', 15000))) return 'the envelope does not open';
+    if (!(await is('phase', 'dance', 15000))) return 'the lion does not come';
+    for (const n of [1, 2, 3]) {
+      if (!(await is('story', 'false', 20000))) return `the story ${n} does not end`;
+      if (!(await c.goTo('.ho-place[data-key="luck"]'))) return `the finger cannot go to the luck ${n}`;
+      await c.press(A);
+      if (!(await page.waitForFunction((k) => { const d = document.querySelector('.la-scene').dataset; return Number(d.taken) >= k || d.card === 'scroll'; }, n, { timeout: 14000 }).then(() => true, () => false))) return `the lion does not take the luck ${n}`;
+    }
+    if (!(await is('danced', 1, 24000))) return 'the dance does not end';
+  },
   async giaothua(page, c) {
     await start(page, c, '#/play/giaothua');
     await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });

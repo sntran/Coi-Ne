@@ -1089,10 +1089,26 @@ function tetHands(page, look) {
       await page.waitForTimeout(ms);
       return true;
     },
+    /** Both hands at a place of the body: right and down from the neck, in body sizes. */
+    async both(i, left, right, ms = 750) {
+      const pose = toPoints(look.poses[i], look.w, look.h), size = bodySize(pose), neck = neckOf(pose), to = ([x, y]) => ({ x: neck.x + x * size, y: neck.y + y * size });
+      at[i] = { left: to(left), right: to(right) };
+      await setLook(page, now());
+      await page.waitForTimeout(ms);
+    },
     async rest(i, side) { at[i][side] = { ...at[i][side], y: neckOf(toPoints(look.poses[i], look.w, look.h)).y + bodySize(toPoints(look.poses[i], look.w, look.h)) * 1.9 }; await setLook(page, now()); await page.waitForTimeout(500); },
   };
 }
 const leafAt = (page, nth = 0) => middle(page, `.tt-place[data-key^="spot-"] >> nth=${nth}`);
+
+const lanPage = async (size, { day = '2027-02-06', camera = 'fake', look = POSES.one, days = [] } = {}) => {
+  const p = await bodyPage(size, { game: 'lan', camera, day, data: { lan: { 2027: { days, danced: 0 } } } });
+  if (camera === 'fake') await setLook(p.page, look); else await p.page.locator('.body-touch').first().click({ force: true });
+  return p;
+};
+const lanReady = async (page) => (await pastSetup(page)) && until(page, () => document.querySelector('.la-scene.is-on')?.dataset.mode === 'camera', null, 12000);
+const lanState = (page) => page.evaluate(() => ({ ...document.querySelector('.la-scene').dataset }));
+const lanIs = (page, key, value, timeout = 9000) => until(page, ([k, v]) => document.querySelector('.la-scene').dataset[k] === String(v), [key, value], timeout);
 
 /** The street of a child who already put this number of things. */
 const streetWith = (n, open = false) => { const s = BOATS.flat().slice(0, n).reduce((q, id) => putThing(q, id, freeFor(q, id)[0]), newStreet()); return open ? cut(s) : s; };
@@ -1179,6 +1195,75 @@ const CHECKS = {
     const fires = Number((await nightState(page)).fires) - before;
     await ctx.close();
     return { ok: started && sky && fires >= 4 && !errors.length, info: `sky=${sky} fires=${fires} ${errors.join(' | ')}` };
+  },
+  // Múa lân: the arms in front of the chest are a wish for the grandparents. The hand leads the lion, and two hands up take the luck.
+  lan: [
+    async (size) => {
+      const { ctx, page, errors } = await lanPage(size), started = await lanReady(page), hand = tetHands(page, POSES.one);
+      await hand.both(0, [-0.25, 0.5], [0.25, 0.5], 900);
+      const card = await lanIs(page, 'card', 'open', 14000);
+      await hand.both(0, [0.6, 1.6], [-0.6, 1.6], 600);
+      await shot(page, `lan-card-${size}`);
+      const dance = await lanIs(page, 'phase', 'dance', 14000), { width, height } = page.viewportSize(), took = [], frames = [];
+      for (const n of [1, 2, 3]) {
+        await lanIs(page, 'story', 'false', 20000);
+        await hand.rest(0, 'left');
+        await hand.goTo(0, 'right', { x: width * 0.5, y: height * 0.72 });
+        const at = (await lanState(page)).lion;
+        // The lion stops at the gate. It does not go on while the hand is at the near end.
+        await page.waitForTimeout(2600);
+        frames.push(`${at}>${(await lanState(page)).lion}`);
+        await hand.both(0, [0.4, -1.05], [-0.4, -1.05], 300);
+        took.push(await until(page, (k) => { const d = document.querySelector('.la-scene').dataset; return Number(d.taken) >= k || d.card === 'scroll'; }, n, 7000));
+        if (n === 1) await shot(page, `lan-luck-${size}`);
+      }
+      const scroll = await lanIs(page, 'card', 'scroll', 6000);
+      await page.waitForTimeout(1500);
+      await shot(page, `lan-scroll-${size}`);
+      const again = await lanIs(page, 'danced', 1, 20000), stars = await score(page, 'lan'), saved = await page.evaluate(() => JSON.parse(localStorage.getItem('coine.lan'))[2027]);
+      await ctx.close();
+      return { ok: started && card && dance && took.every(Boolean) && scroll && again && stars >= 2 && saved.danced === 1 && saved.days.length === 1 && !errors.length, info: `card=${card} dance=${dance} lion=${frames} took=${took} scroll=${scroll} danced=${again} score=${stars} ${errors.join(' | ')}` };
+    },
+    async (size) => {
+      const { ctx, page, errors } = await lanPage(size, { camera: 'none' });
+      await until(page, () => document.querySelector('.la-scene.is-on')?.dataset.mode === 'touch', null, 12000);
+      const tap = async (key) => { const p = await middle(page, `.ho-place[data-key="${key}"]`); if (p) await page.mouse.click(p.x, p.y); return Boolean(p); };
+      await tap('elders');
+      const dance = await lanIs(page, 'phase', 'dance', 22000), { width, height } = page.viewportSize(), took = [];
+      // A finger pulls the lion to the first gate.
+      await page.mouse.move(width * 0.5, height * 0.4);
+      await page.mouse.down();
+      await page.mouse.move(width * 0.5, height * 0.68, { steps: 14 });
+      await page.waitForTimeout(2600);
+      const { lion } = await lanState(page);
+      await page.mouse.up();
+      for (const n of [1, 2, 3]) {
+        await lanIs(page, 'story', 'false', 20000);
+        await tap('luck');
+        took.push(await until(page, (k) => { const d = document.querySelector('.la-scene').dataset; return Number(d.taken) >= k || d.card === 'scroll'; }, n, 12000));
+      }
+      const again = await lanIs(page, 'danced', 1, 24000);
+      // On the same day there is no second envelope: the lion waits.
+      await page.evaluate(() => { location.hash = '#/'; });
+      await page.waitForTimeout(600);
+      await page.evaluate(() => { location.hash = '#/play/lan'; });
+      await page.locator('.body-touch').first().click({ timeout: 15000 });
+      const back = await until(page, () => document.querySelector('.la-scene.is-on')?.dataset.phase === 'dance', null, 12000);
+      await ctx.close();
+      return { ok: dance && Number(lion) > 0.4 && Number(lion) < 0.55 && took.every(Boolean) && again && back && !errors.length, info: `touch: dance=${dance} lion=${lion} took=${took} danced=${again} back=${back} ${errors.join(' | ')}` };
+    },
+  ],
+  // Two children: the first one leads the lion, and the second one leads Ông Địa.
+  async lans(size) {
+    const { ctx, page, errors } = await lanPage(size, { look: POSES.two, days: ['2027-02-06'] }), started = await lanReady(page), hand = tetHands(page, POSES.two), { width, height } = page.viewportSize();
+    await lanIs(page, 'story', 'false', 9000);
+    await Promise.all([0, 1].map((i) => hand.goTo(i, 'right', { x: width * 0.5, y: height * (i ? 0.72 : 0.36) })));
+    const apart = await until(page, () => { const { lion, dia } = document.querySelector('.la-scene').dataset; return Number(dia) > Number(lion) + 0.3; }, null, 14000), one = await lanState(page);
+    await shot(page, `lan-two-${size}`);
+    await Promise.all([0, 1].map((i) => hand.goTo(i, 'right', { x: width * 0.5, y: height * (i ? 0.36 : 0.72) })));
+    const change = await until(page, () => { const { lion, dia } = document.querySelector('.la-scene').dataset; return Number(lion) > Number(dia) + 0.1; }, null, 14000), two = await lanState(page);
+    await ctx.close();
+    return { ok: started && one.phase === 'dance' && apart && change && !errors.length, info: `lion=${one.lion},${two.lion} dia=${one.dia},${two.dia} ${errors.join(' | ')}` };
   },
   // Đường hoa Tết: a hand takes the two things of a boat and puts them at a place. The evening comes with the lights.
   hoa: [
