@@ -281,6 +281,82 @@ const flame = (b, k) => { for (const [r, h, c, y] of [[0.2, 0.62, '#f2743a', 0.1
 const stick = (b, a, c, r, color) => b.tube([a, a.map((v, i) => (v + c[i]) / 2), c], r, color, { n: 6, seg: 12 });
 const stripes = (n, one = RED, two = '#fffaf2') => (t) => C(Math.floor(t * n) % 2 ? one : two);
 
+/** Things with a face and two feet. They look at the camera, as the animals do. */
+const LIVELY = {
+  // A golden bell with a red bow. It swings.
+  bell: (b, awake) => {
+    feet(b, '#c4503a', { x: 0.16, z: 0.24, r: 0.12 });
+    b.at(0, awake ? 0.14 : 0.05, 0, 0, 1, () => {
+      const side = [[0.4, 0.1], [0.415, 0.15], [0.36, 0.24], [0.32, 0.4], [0.3, 0.56], [0.24, 0.72], [0.12, 0.83], [0.02, 0.86]];
+      b.lathe([[0.02, 0.1], ...side], (x, y) => (y < 0.18 ? C('#dd9a24') : C(GOLD).lerp(C('#ffe48c'), smooth(0.35, 0.85, y) * 0.6)), [0, 0, 0], { seg: 60, vary: 0 });
+      b.ring(0.325, 0.022, '#dd9a24', [0, 0.38, 0], { r: [FLAT, 0, 0], seg: 50, vary: 0 }); b.ball(0.08, '#c98a26', [0, 0.08, 0.12], { seg: 18, rows: 12, vary: 0 });
+      b.ring(0.075, 0.028, '#dd9a24', [0, 0.93, 0], { seg: 26, vary: 0 }); bow(b, 0.8, 1.15, RED);
+      const at = (x, y, out = 0) => { const Y = 0.55 + y, r = 0.32 - 0.3 * Math.max(0, Y - 0.5) ** 1.5 - 0.02; return [x, Y, Math.sqrt(Math.max(0.01, r * r - x * x)) + out]; };
+      face(b, at, awake, { gap: 0.115, y: 0.05, size: 0.05, cheek: 0.19 }); lips(b, at, -0.04, awake);
+    }, 0, awake * 0.22);
+  },
+  // A thick candy cane.
+  candy: (b, awake) => b.at(0, 0, 0, 0, 1.24, () => {
+    feet(b, '#fffaf2', { x: 0.12, z: 0.08, r: 0.1 });
+    b.at(-0.1, awake ? 0.14 : 0.04, 0, 0, 1, () => {
+      b.tube([[0.06, 0.02, 0], [0.05, 0.3, 0], [0.04, 0.62, 0], [0.09, 0.86, 0], [0.24, 0.98, 0], [0.39, 0.88, 0], [0.42, 0.72, 0]], (q) => 0.135 - 0.03 * q, (x, y, z) => { const way = y < 0.72 && x < 0.24 ? y : 0.72 + 0.19 * (PI - Math.atan2(y - 0.72, x - 0.24)); return C(Math.sin((way + 0.45 * (x < 0.24 ? x : 0) + 0.3 * z) * 34) > 0 ? RED : '#fffaf2'); }, { n: 150, seg: 40, vary: 0 });
+      b.ball(0.137, RED, [0.06, 0.04, 0], { s: [1, 0.6, 1], seg: 24, rows: 16, vary: 0 }); b.ball(0.104, '#fffaf2', [0.42, 0.715, 0], { s: [1, 0.75, 1], seg: 20, rows: 14, vary: 0 });
+      // The face is on a white part, so that the stripes do not hide it.
+      b.ball(1, '#fffaf2', [0.045, 0.47, 0.03], { s: [0.22, 0.195, 0.15], seg: 40, rows: 30, vary: 0 });
+      const f = egg(0.22, 0.195, 0.15, 0.47, 0.03), at = (x, y, out) => { const q = f(x, y, out); return [q[0] + 0.045, q[1], q[2]]; };
+      face(b, at, awake, { gap: 0.08, y: 0.035, size: 0.044, cheek: 0.14 }); b.at(0, 0, 0, 0, 1, () => lips(b, at, -0.05, awake));
+      b.at(0.05, 0.27, 0.06, 0, 0.8, () => bow(b, 0, 1, GREEN));
+    }, 0, awake * 0.2);
+  }),
+  // A snow globe with a small house. The glass is a painted ball, and the face is on the foot of the globe.
+  globe: (b, awake) => {
+    feet(b, '#8a5636', { x: 0.17, z: 0.23, r: 0.11 });
+    b.at(0, awake ? 0.14 : 0.07, 0, 0, 1, () => {
+      const wood = (r) => [[0.02, 0.05], [r + 0.06, 0.05], [r + 0.085, 0.1], [r + 0.05, 0.2], [r + 0.02, 0.3], [r - 0.03, 0.36], [0.02, 0.36]];
+      b.lathe(wood(0.3), (x, y) => C('#4f93c9').lerp(C('#3f78b0'), smooth(0.3, 0.05, y)), [0, 0, 0], { seg: 60, vary: 0 }); b.ring(0.3, 0.032, GOLD, [0, 0.34, 0], { r: [FLAT, 0, 0], seg: 54, vary: 0 });
+      const at = (x, y, out = 0) => { const Y = 0.2 + y, r = 0.35 - 0.12 * (Y - 0.2); return [x, Y, Math.sqrt(Math.max(0.01, r * r - x * x)) + out]; };
+      face(b, at, awake, { gap: 0.115, y: 0.035, size: 0.045, cheek: 0.19 }); lips(b, at, -0.045, awake);
+      b.at(0, 0.68, 0, 0, 1, () => {
+        b.ball(1, (x, y) => { const hill = -0.18 + 0.12 * Math.sin(x * 3 + 1); return y < hill ? C('#ffffff') : C(awake ? '#8fc4e8' : '#a9cfe6').lerp(C('#d8ecf6'), smooth(0.2, -0.5, y)); }, [0, 0, 0], { s: 0.36, seg: 90, rows: 70, vary: 0 });
+        const on = (x, y, out = 0) => [x, y, Math.sqrt(Math.max(0, 1 - (x / 0.36) ** 2 - (y / 0.36) ** 2)) * 0.36 + out];
+        b.at(...on(0.01, -0.07, -0.01), 0, 1.25, () => { b.box(0.17, 0.13, 0.05, '#f6d9a0', [0, 0.05, 0], { round: 0.015, vary: 0 }); b.slab(shape([[-0.13, 0], [0.13, 0], [0, 0.12]]), 0.05, RED, { p: [0, 0.11, -0.02], bevel: 0.01, vary: 0 }); b.box(0.05, 0.08, 0.02, awake ? '#fff2a4' : '#7a5338', [0, 0.03, 0.03], { round: 0.005, vary: 0 }); }, -0.2);
+        const dots = awake ? 30 : 8; for (let k = 0; k < dots; k++) { const a = k * 2.4 + (awake < 0 ? 1.1 : 0), r = 0.06 + 0.25 * Math.sqrt((k + 0.5) / dots), y = awake ? Math.sin(a) * r : -0.2 + Math.abs(Math.sin(a)) * r * 0.5 + (k % 3) * 0.12; b.ball(0.018, '#ffffff', on(Math.cos(a) * r, y, 0.002), { seg: 8, rows: 6, vary: 0 }); }
+        b.tube([[-0.22, 0.12], [-0.17, 0.2], [-0.09, 0.26]].map(([x, y]) => on(x, y, 0.004)), 0.02, '#ffffff', { n: 10, seg: 8 });
+      });
+    }, 0, awake * 0.16);
+  },
+  // A present with a face. When it wakes, its lid jumps.
+  present: (b, awake) => {
+    feet(b, TEAL, { x: 0.16, z: 0.14, r: 0.105 });
+    b.at(0, awake ? 0.1 : 0.03, 0, 0, 1, () => {
+      const paper = (x, y) => (Math.abs(x) < 0.055 ? C(RED) : Math.sin(x * 34) * Math.sin(y * 34) > 0.86 ? C('#ffe9a8') : C(YELLOW));
+      b.box(0.58, 0.46, 0.5, paper, [0, 0.31, 0], { round: 0.06, seg: 22, vary: 0 });
+      const at = (x, y, out = 0) => [x, 0.33 + y, 0.255 + out - 0.05 * Math.max(0, Math.abs(x) - 0.22)];
+      // The face hides the ribbon in front.
+      b.ball(1, YELLOW, [0, 0.33, 0.24], { s: [0.25, 0.17, 0.02], seg: 40, rows: 24, vary: 0 });
+      face(b, at, awake, { gap: 0.12, y: 0.03, size: 0.05, cheek: 0.2 }); lips(b, at, -0.06, awake);
+      b.at(awake * 0.05, awake ? 0.72 : 0.58, 0, 0, 1, () => { b.box(0.66, 0.13, 0.58, (x, y) => (Math.abs(x) < 0.06 ? C(RED) : C('#fbd96a')), [0, 0, 0], { round: 0.05, seg: 14, vary: 0 }); b.box(0.665, 0.06, 0.12, RED, [0, 0.055, 0], { round: 0.02, vary: 0 }); bow(b, 0.07, 1.7, RED); }, 0, awake * 0.2);
+      if (awake) for (const [x, y, z, c] of [[0.34, 0.86, 0.1, BLUE], [-0.36, 0.9, 0.14, PINK], [0.28, 1.08, -0.1, GREEN]]) b.ball(0.04, c, [x * awake, y, z], { seg: 10, rows: 8, vary: 0 });
+    }, 0, awake * 0.08);
+  },
+  // A gingerbread house. The two windows are over the face.
+  cake: (b, awake) => {
+    const w = '#c4803f', ice = '#fffaf2';
+    feet(b, '#8f5533', { x: 0.17, z: 0.17, r: 0.1 });
+    b.at(0, awake ? 0.1 : 0.04, 0, 0, 1, () => {
+      b.box(0.64, 0.46, 0.5, w, [0, 0.27, 0], { round: 0.05, seg: 4, vary: 0 }); b.slab(shape([[-0.31, 0], [0.31, 0], [0, 0.34]]), 0.44, w, { p: [0, 0.48, -0.22], bevel: 0.02, vary: 0 });
+      for (const q of [-1, 1]) b.at(q * 0.19, 0.68, 0, 0, 1, () => { b.box(0.54, 0.08, 0.66, '#8f5533', [0, 0, 0], { round: 0.03, seg: 4, vary: 0 }); b.box(0.52, 0.06, 0.62, ice, [0, 0.05, 0], { round: 0.028, seg: 4, vary: 0 }); for (let i = 0; i < 5; i++) b.ball(0.04, LIGHTS[(i + (q > 0 ? 2 : 0)) % 5], [-0.12 + (i % 2) * 0.2, 0.09, -0.22 + i * 0.11], { seg: 12, rows: 9, vary: 0 }); }, 0, -q * 0.83);
+      for (let i = 0; i < 6; i++) b.ball(0.046, ice, [0, 0.89, -0.27 + i * 0.108], { seg: 12, rows: 9, vary: 0 });
+      // Drops of sugar hang from the roof, and the wall has a white line.
+      for (let i = 0; i < 7; i++) b.ball(0.034, ice, [-0.3 + i * 0.1, 0.06 + (i % 2) * 0.012, 0.25], { s: [1.2, 0.8, 0.6], seg: 12, rows: 9, vary: 0 });
+      const at = (x, y, out = 0) => [x, 0.29 + y, 0.254 + out]; face(b, at, awake, { gap: 0.13, y: 0.04, size: 0.05, cheek: 0.215 }); lips(b, at, -0.055, awake);
+      b.ball(0.085, awake ? '#fff0a0' : '#ffd062', [0, 0.6, 0.235], { s: [1, 1, 0.3], seg: 20, rows: 14, vary: 0 }); b.ring(0.088, 0.014, ice, [0, 0.6, 0.25], { seg: 28, vary: 0 });
+      b.box(0.13, 0.26, 0.13, w, [0.22, 0.86, -0.12], { round: 0.02, vary: 0 }); cap(b, 0.22, 0.99, -0.12, 0.1, 0.45);
+      if (awake) { const h = new T.Shape(); h.moveTo(0, -0.11); h.bezierCurveTo(-0.2, 0.04, -0.09, 0.17, 0, 0.07); h.bezierCurveTo(0.09, 0.17, 0.2, 0.04, 0, -0.11); b.slab(h, 0.05, '#f0708a', { p: [awake > 0 ? 0.24 : 0.1, awake > 0 ? 1.24 : 1.34, -0.12], s: awake > 0 ? 1.1 : 1.4, bevel: 0.025, vary: 0 }); }
+    }, 0, awake * 0.08);
+  },
+};
+
 const DECOS = {
   fir(b, awake) { b.cyl(0.07, 0.09, 0.24, '#8a5f3e', [0, 0.12, 0], { seg: 14 }); b.at(0, 0, 0, 0, 1, () => { branches(b, 0.2, 0.46, 0.5, 0.5); branches(b, 0.52, 0.36, 0.44, 2.2); branches(b, 0.82, 0.25, 0.4, 4); if (awake) for (let k = 0; k < 13; k++) { const a = k * 2.1, q = k / 13, r = mix(0.41, 0.16, q); b.ball(0.05, LIGHTS[(k + (awake < 0 ? 2 : 0)) % 5], [Math.cos(a) * r, 0.24 + q * 0.72, Math.sin(a) * r], { seg: 14, rows: 10, vary: 0 }); } topStar(b, 1.2, awake ? 0.13 : 0.1, awake); }, 0, awake * 0.05); },
   // The star lantern of the Mid-Autumn festival, on a stick.
@@ -293,35 +369,9 @@ const DECOS = {
     b.at(0, 0, 0, PI / 4, 1, () => { b.geo(new T.CylinderGeometry(0.21, 0.21, 0.24, 30, 1, false, -FLAT, PI).rotateX(-FLAT).rotateZ(PI), SNOW, { p: [0, 0.02, 0.44], vary: 0 }); b.slab((() => { const q = new T.Shape(); q.moveTo(-0.145, 0); q.lineTo(-0.145, 0.05); q.absarc(0, 0.05, 0.145, PI, 0, true); q.lineTo(0.145, 0); q.closePath(); return q; })(), 0.01, awake ? '#ffe894' : '#f0b04e', { p: [0, 0, 0.555], bevel: 0.004, vary: 0 }); if (awake) b.at(0, 0.0, 0.6, 0, 0.42, () => { const at = egg(0.3, 0.28, 0.25, 0.22); b.ball(1, '#8a6a58', [0, 0.22, 0], { s: [0.3, 0.28, 0.25], seg: 26, rows: 20, vary: 0 }); for (const q of [-1, 1]) b.ball(0.12, '#8a6a58', [q * 0.24, 0.48, 0], { s: [1, 1, 0.5], seg: 16, rows: 12, vary: 0 }); joy(b, at, 0.12, 0.03, 0.06); const [, y, z] = at(0, -0.07); b.ball(0.045, PINK, [0, y, z + 0.02], { seg: 10, rows: 8 }); }); });
     cap(b, 0, 0.5, 0, 0.2, 0.25);
   },
-  bell(b, awake) { for (const q of [-1, 1]) { b.cyl(0.045, 0.055, 1.0, '#a8683f', [q * 0.37, 0.5, 0], { seg: 12 }); cap(b, q * 0.37, 0.02, 0, 0.12, 0.35); } b.box(0.98, 0.09, 0.12, '#8f5533', [0, 1.02, 0], { round: 0.03, seg: 3 }); b.box(0.92, 0.06, 0.13, SNOW, [0, 1.085, 0], { round: 0.03, seg: 4, vary: 0 }); b.at(0, 0.97, 0, 0, 1, () => { b.lathe([[0.02, -0.06], [0.1, -0.09], [0.15, -0.2], [0.18, -0.38], [0.27, -0.5], [0.255, -0.53], [0.02, -0.46]], (x, y) => C(GOLD).lerp(C('#fff0a8'), smooth(-0.2, -0.1, y) * 0.5), [0, 0, 0], { seg: 40, vary: 0 }); b.ring(0.2, 0.018, '#d99a26', [0, -0.41, 0], { r: [FLAT, 0, 0], seg: 36, vary: 0 }); b.ball(0.062, '#c98a26', [0, -0.55, 0], { seg: 16, rows: 12, vary: 0 }); bow(b, -0.02, 0.8, RED); }, awake * 0.55); },
-  candy(b, awake) { for (const [q, s, c] of [[-1, 1, RED], [1, 0.8, GREEN]]) b.at(q * 0.13, 0, q * -0.13, PI / 4 + (q < 0 ? PI : 0), s, () => { b.tube([[0, 0, 0], [0, 0.35, 0], [0, 0.72, 0], [0.05, 0.92, 0], [0.18, 1.0, 0], [0.31, 0.92, 0], [0.34, 0.78, 0]], 0.068, stripes(13, c), { n: 78, seg: 18, along: true, vary: 0 }); }, 0, awake ? awake * -0.24 : -0.06); cap(b, 0, 0.03, 0, 0.3, 0.3); },
   lamp(b, awake) { const iron = '#3f5a5c'; cap(b, 0, 0.02, 0, 0.2, 0.3); b.lathe([[0.13, 0], [0.13, 0.06], [0.07, 0.12], [0.04, 0.2], [0.035, 1.0], [0.07, 1.04], [0.01, 1.06]], iron, [0, 0, 0], { seg: 20, vary: 0 }); b.lathe([[0.02, 1.04], [0.09, 1.06], [0.15, 1.3], [0.02, 1.32]], awake ? '#fff0a0' : '#ffd062', [0, 0, 0], { seg: 6, vary: 0 }); for (let k = 0; k < 6; k++) { const a = (k * PI) / 3 + FLAT; stick(b, [Math.cos(a) * 0.09, 1.06, Math.sin(a) * 0.09], [Math.cos(a) * 0.15, 1.3, Math.sin(a) * 0.15], 0.012, iron); } b.lathe([[0.2, 1.3], [0.1, 1.41], [0.01, 1.47]], iron, [0, 0, 0], { seg: 6, vary: 0 }); cap(b, 0, 1.4, 0, 0.12, 0.45); b.at(0, 0.88, 0, PI / 4, 0.62, () => { bow(b, 0, 1.4, RED); }); },
-  // A snow globe with a small house. The glass is a painted ball.
-  globe(b, awake) {
-    b.lathe([[0.02, 0], [0.36, 0], [0.38, 0.08], [0.3, 0.2], [0.02, 0.2]], '#a8683f', [0, 0, 0], { seg: 40, vary: 0 }); b.ring(0.335, 0.03, GOLD, [0, 0.13, 0], { r: [FLAT, 0, 0], seg: 44, vary: 0 });
-    b.at(0, 0.53, 0, PI / 4, 1, () => {
-      b.ball(1, (x, y, z) => { const hill = -0.18 + 0.12 * Math.sin(x * 3 + 1); if (y < hill) return C('#ffffff'); const sky = C(awake ? '#8fc4e8' : '#a9cfe6').lerp(C('#d8ecf6'), smooth(0.2, -0.5, y)); return sky; }, [0, 0, 0], { s: 0.36, seg: 90, rows: 70, vary: 0 });
-      const on = (x, y, out = 0) => { const k = Math.sqrt(Math.max(0, 1 - (x / 0.36) ** 2 - (y / 0.36) ** 2)) * 0.36; return [x, y, k + out]; };
-      b.at(...on(0.01, -0.07, -0.01), 0, 1.25, () => { b.box(0.17, 0.13, 0.05, '#f6d9a0', [0, 0.05, 0], { round: 0.015, vary: 0 }); b.slab(shape([[-0.13, 0], [0.13, 0], [0, 0.12]]), 0.05, RED, { p: [0, 0.11, -0.02], bevel: 0.01, vary: 0 }); b.box(0.05, 0.08, 0.02, awake ? '#fff2a4' : '#7a5338', [0, 0.03, 0.03], { round: 0.005, vary: 0 }); }, -0.2);
-      const dots = awake ? 26 : 7; for (let k = 0; k < dots; k++) { const a = k * 2.4 + (awake < 0 ? 1.1 : 0), r = 0.06 + 0.25 * Math.sqrt((k + 0.5) / dots), y = awake ? Math.sin(a) * r : -0.2 + Math.abs(Math.sin(a)) * r * 0.5 + (k % 3) * 0.12; b.ball(0.017, '#ffffff', on(Math.cos(a) * r, y, 0.002), { seg: 8, rows: 6, vary: 0 }); }
-      b.tube([[-0.22, 0.12], [-0.17, 0.2], [-0.09, 0.26]].map(([x, y]) => on(x, y, 0.004)), 0.02, '#ffffff', { n: 10, seg: 8 });
-    });
-  },
   // A sled with a basket of oranges.
   sled(b, awake) { b.at(0, awake ? 0.12 : 0, 0, PI / 2, 1, () => { for (const q of [-1, 1]) { b.tube([[q * 0.24, 0.05, -0.42], [q * 0.24, 0.045, 0.1], [q * 0.24, 0.07, 0.36], [q * 0.24, 0.22, 0.47], [q * 0.24, 0.34, 0.4]], 0.032, RED, { n: 20, seg: 10, vary: 0 }); for (const z of [-0.28, 0.12]) b.cyl(0.025, 0.025, 0.16, WOOD, [q * 0.24, 0.13, z], { seg: 8 }); } for (const x of [-0.2, 0, 0.2]) b.box(0.17, 0.05, 0.84, '#d9a066', [x, 0.23, -0.04], { round: 0.02, seg: 3 }); b.lathe([[0.02, 0.26], [0.2, 0.26], [0.27, 0.48], [0.23, 0.48], [0.02, 0.36]], (x, y, z) => C('#c98f4a').multiplyScalar(0.9 + 0.14 * Math.sin(Math.atan2(z, x) * 22) * Math.sin(y * 80)), [0, 0, -0.14], { seg: 60, vary: 0 }); for (let k = 0; k < 6; k++) { const a = k * 1.05, up = awake ? 0.12 + (k % 3) * 0.1 : 0; b.ball(0.088, ORANGE, [Math.cos(a) * 0.13, 0.49 + up, -0.14 + Math.sin(a) * 0.13], { seg: 18, rows: 14 }); } b.ball(0.09, ORANGE, [0, 0.58 + (awake ? 0.34 : 0), -0.14], { seg: 18, rows: 14 }); b.ball(0.035, GREEN, [0.03, 0.66 + (awake ? 0.34 : 0), -0.14], { s: [1.4, 0.4, 0.8], seg: 10, rows: 8 }); }, awake * -0.16); },
-  // A gingerbread house.
-  cake(b, awake) {
-    const w = '#c4803f', ice = '#fffaf2', lit = awake ? '#fff0a0' : '#8a5530';
-    b.at(0, 0, 0, PI / 4, 1, () => {
-      b.box(0.62, 0.42, 0.5, w, [0, 0.24, 0], { round: 0.03, seg: 4, vary: 0 }); b.slab(shape([[-0.31, 0], [0.31, 0], [0, 0.34]]), 0.44, w, { p: [0, 0.44, -0.22], bevel: 0.02, vary: 0 });
-      for (const q of [-1, 1]) b.at(q * 0.19, 0.64, 0, 0, 1, () => { b.box(0.52, 0.07, 0.64, '#8f5533', [0, 0, 0], { round: 0.03, seg: 4, vary: 0 }); b.box(0.5, 0.05, 0.6, ice, [0, 0.045, 0], { round: 0.025, seg: 4, vary: 0 }); for (let i = 0; i < 5; i++) b.ball(0.036, LIGHTS[(i + (q > 0 ? 2 : 0)) % 5], [-0.12 + (i % 2) * 0.2, 0.08, -0.22 + i * 0.11], { seg: 12, rows: 9, vary: 0 }); }, 0, -q * 0.83);
-      for (let i = 0; i < 6; i++) b.ball(0.042, ice, [0, 0.845, -0.27 + i * 0.108], { seg: 12, rows: 9, vary: 0 });
-      b.box(0.16, 0.24, 0.03, '#7a4526', [0, 0.14, 0.26], { round: 0.012, seg: 3, vary: 0 }); b.ball(0.016, YELLOW, [0.045, 0.14, 0.285], { seg: 8, rows: 6 }); for (const q of [-1, 1]) { b.box(0.13, 0.13, 0.03, lit, [q * 0.2, 0.28, 0.255], { round: 0.01, vary: 0 }); b.box(0.15, 0.024, 0.045, ice, [q * 0.2, 0.21, 0.26], { round: 0.01, vary: 0 }); } b.ball(0.07, lit, [0, 0.54, 0.24], { s: [1, 1, 0.3], seg: 16, rows: 12, vary: 0 });
-      b.box(0.13, 0.26, 0.13, w, [0.22, 0.82, -0.12], { round: 0.02, vary: 0 }); cap(b, 0.22, 0.95, -0.12, 0.1, 0.45);
-      if (awake) { const h = new T.Shape(); h.moveTo(0, -0.11); h.bezierCurveTo(-0.2, 0.04, -0.09, 0.17, 0, 0.07); h.bezierCurveTo(0.09, 0.17, 0.2, 0.04, 0, -0.11); b.slab(h, 0.05, '#f0708a', { p: [awake > 0 ? 0.24 : 0.1, awake > 0 ? 1.2 : 1.3, -0.12], s: awake > 0 ? 1.1 : 1.4, bevel: 0.025, vary: 0 }); }
-    }); cap(b, 0, 0.0, 0, 0.5, 0.12);
-  },
-  present(b, awake) { giftBox(b, 0.56, 0.44, YELLOW, RED, awake, () => { b.at(0.02, 0.62, 0.02, PI / 4, 1, () => star(b, 0, 0, 0, 0.17, '#ffe88a')); for (const [x, y, z, c] of [[0.2, 0.7, 0.1, BLUE], [-0.05, 0.84, 0.24, PINK], [0.24, 0.92, -0.1, GREEN]]) b.ball(0.036, c, [x, y, z], { seg: 10, rows: 8, vary: 0 }); }); },
   // Three rockets in the snow. The game draws the fire flowers in the sky.
   firework(b, awake) {
     cap(b, 0, 0, 0, 0.42, 0.42); b.at(0, 0, 0, 0, 1.2, () => {
@@ -352,13 +402,13 @@ function tree(b, awake) {
 const soi = (b, awake) => b.at(0, awake ? 0.1 : 0, 0, 0, 1, () => puppy(b, 0, 0, 0, 0, 0.92, { mood: 'happy', shut: awake && 'joy' }), 0, awake * 0.1);
 const gift = (b, awake) => giftBox(b, 0.68, 0.5, RED, GOLD, awake, () => { for (const [x, y, z, c] of [[0.1, 0.7, 0.2, YELLOW], [0.26, 0.86, -0.02, BLUE], [-0.06, 0.94, 0.26, PINK], [0.2, 1.05, 0.2, GREEN]]) b.at(x, y, z, PI / 4, 1, () => star(b, 0, 0, 0, 0.09, c)); });
 
-const MODELS = { ...FRIENDS, ...DECOS, ...LAND, tree, soi, gift };
+const MODELS = { ...FRIENDS, ...LIVELY, ...DECOS, ...LAND, tree, soi, gift };
 export const SNOW_THINGS = Object.keys(MODELS);
 /** Draw a thing. A thing with a line looks along x or along y, and the others look at the camera. */
 export function snowThing(b, id, turn, state) {
-  const awake = { b: 1, c: -1 }[state] || 0, front = id in FRIENDS || id === 'soi', { pass } = THINGS[id] || FIXED[id] || RIM[id];
+  const awake = { b: 1, c: -1 }[state] || 0, front = id in FRIENDS || id in LIVELY || id === 'soi', { pass } = THINGS[id] || FIXED[id] || RIM[id];
   // In the dance a friend looks to the one side, and then to the other side.
-  const way = pass === 'line' || pass === 'shot' ? (turn === 'x' ? FLAT : 0) : front ? PI / 4 + awake * 0.3 : 0;
+  const way = pass === 'line' || pass === 'shot' ? (turn === 'x' ? FLAT : 0) : RIM[id]?.turns ? (turn === 'y' ? FLAT : 0) : front ? PI / 4 + awake * 0.3 : 0;
   b.at(0, 0, 0, way, 1, () => MODELS[id](b, awake, turn === 'x' ? -1 : 1));
 }
 
