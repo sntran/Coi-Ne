@@ -84,12 +84,15 @@ export class Build {
     const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(nn, 3)); let k = 0;
     return this.geo(g, () => { _c.setRGB(col[k], col[k + 1], col[k + 2]); k += 3; return _c.clone(); }, { vary: 0, ...o });
   }
-  /** A triangle whose three normals have no direction gets the normal of its face. Without this, it makes white dots. */
+  /** A corner without a direction gets the direction of the other corners, or of the face. Without this, it makes white dots. */
   mend() {
     const { p, n } = this, none = (i) => Math.abs(n[i]) + Math.abs(n[i + 1]) + Math.abs(n[i + 2]) < 1e-6;
-    for (let i = 0; i < n.length; i += 9) if (none(i) && none(i + 3) && none(i + 6)) {
-      const f = V(p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]).cross(V(p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2])).normalize(); if (f.y < 0) f.negate(); if (!f.lengthSq()) f.set(0, 1, 0);
-      for (let k = 0; k < 9; k += 3) { n[i + k] = f.x; n[i + k + 1] = f.y; n[i + k + 2] = f.z; }
+    for (let i = 0; i < n.length; i += 9) {
+      const bad = [i, i + 3, i + 6].filter(none); if (!bad.length) continue;
+      const f = V(n[i] + n[i + 3] + n[i + 6], n[i + 1] + n[i + 4] + n[i + 7], n[i + 2] + n[i + 5] + n[i + 8]);
+      if (f.lengthSq() < 1e-6) { f.set(p[i + 3] - p[i], p[i + 4] - p[i + 1], p[i + 5] - p[i + 2]).cross(V(p[i + 6] - p[i], p[i + 7] - p[i + 1], p[i + 8] - p[i + 2])); if (f.y < 0) f.negate(); }
+      f.normalize(); if (!f.lengthSq()) f.set(0, 1, 0);
+      for (const k of bad) { n[k] = f.x; n[k + 1] = f.y; n[k + 2] = f.z; }
     }
   }
   mesh(material) { this.mend(); const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new T.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new T.Float32BufferAttribute(this.c, 3)); if (this.g) g.setAttribute('gloss', new T.Float32BufferAttribute(this.g, 1)); const m = new T.Mesh(g, material); m.castShadow = m.receiveShadow = true; return m; }
