@@ -13,12 +13,12 @@ const diamond = (r) => shape([[0, r], [r, 0], [0, -r], [-r, 0]]);
 /** Move two sets of shapes in the same way. */
 export const both = (b, l, x, y, z, ry, s, fn) => b.at(x, y, z, ry, s, () => (l === b ? fn() : l.at(x, y, z, ry, s, fn)));
 /** Turn the next shapes, so that their +z looks along n. */
-const along = (b, [x, y, z], n, turn, fn) => { const d = V(...n).normalize(); b.at(x, y, z, Math.atan2(d.x, d.z), 1, () => b.at(0, 0, 0, 0, 1, fn, 0, turn), -Math.asin(clamp(d.y, -1, 1))); };
+export const along = (b, [x, y, z], n, turn, fn) => { const d = V(...n).normalize(); b.at(x, y, z, Math.atan2(d.x, d.z), 1, () => b.at(0, 0, 0, 0, 1, fn, 0, turn), -Math.asin(clamp(d.y, -1, 1))); };
 
 // ---- Flowers and trees ----
 
 /** A mai flower with few triangles, for a tree with many flowers. */
-function smallBlossom(b, r, color, open) {
+export function smallBlossom(b, r, color, open) {
   const a0 = C(color), a1 = C('#f0a000');
   for (let k = 0; k < 5; k++) b.at(0, 0, 0, 0, r, () => b.sheet(3, 4, (t, q) => { const w = (q - 0.5) * 2, W = 0.62 * Math.sin(PI * clamp(0.05 + t * 0.8)) ** 0.7; return [w * W, 0.08 + t * (1 - 0.1 * w * w), open * t * t + 0.12 * w * w * t]; }, (t) => a1.clone().lerp(a0, clamp(t * 2)), { flip: true }), 0, k * 1.2566);
   for (let k = 0; k < 6; k++) { const a = k * 1.05, q = 0.15 * r; b.ball(0.075 * r, '#e0641a', [Math.cos(a) * q, Math.sin(a) * q, 0.34 * r], { seg: 5, rows: 4, vary: 0 }); } b.ball(0.13 * r, '#f3a21c', [0, 0, 0.2 * r], { seg: 6, rows: 5, vary: 0 });
@@ -77,9 +77,9 @@ export function paperflower(b, x, y, z, s = 1, colors = ['#e83b86', '#ff6fae', '
   });
 }
 /** The head of a marigold: many small waved petals. */
-function marigoldHead(b, r, color) { const c0 = C(color), c1 = C(color).multiplyScalar(0.72); b.ball(r * 0.72, c1, [0, 0, 0], { s: [1, 0.72, 1], seg: 12, rows: 8 }); for (let i = 0; i < 74; i++) { const t = Math.acos(1 - 1.25 * ((i + 0.5) / 74)), f = i * 2.39996, n = [Math.sin(t) * Math.cos(f), Math.cos(t) * 0.8, Math.sin(t) * Math.sin(f)], k = mix(0.55, 0.92, Math.sin(t)); along(b, [n[0] * r * k, n[1] * r * 0.8, n[2] * r * k], [n[0], n[1] + 0.55, n[2]], rr(0, 6), () => b.sheet(2, 4, (a, u) => { const w = (u - 0.5) * 2; return [w * r * 0.3 * (0.5 + 0.5 * a), a * r * 0.3 - r * 0.12, r * (0.14 * a + 0.05 * Math.sin(u * 14))]; }, (a) => c1.clone().lerp(c0, 0.35 + 0.65 * a), { flip: true })); } }
+export function marigoldHead(b, r, color) { const c0 = C(color), c1 = C(color).multiplyScalar(0.72); b.ball(r * 0.72, c1, [0, 0, 0], { s: [1, 0.72, 1], seg: 12, rows: 8 }); for (let i = 0; i < 74; i++) { const t = Math.acos(1 - 1.25 * ((i + 0.5) / 74)), f = i * 2.39996, n = [Math.sin(t) * Math.cos(f), Math.cos(t) * 0.8, Math.sin(t) * Math.sin(f)], k = mix(0.55, 0.92, Math.sin(t)); along(b, [n[0] * r * k, n[1] * r * 0.8, n[2] * r * k], [n[0], n[1] + 0.55, n[2]], rr(0, 6), () => b.sheet(2, 4, (a, u) => { const w = (u - 0.5) * 2; return [w * r * 0.3 * (0.5 + 0.5 * a), a * r * 0.3 - r * 0.12, r * (0.14 * a + 0.05 * Math.sin(u * 14))]; }, (a) => c1.clone().lerp(c0, 0.35 + 0.65 * a), { flip: true })); } }
 /** A woven basket. */
-const basket = (b, r, h, color = '#c08a4e') => b.geo(new T.LatheGeometry([[0.02, 0], [0.76, 0], [0.86, 0.4], [1, 0.94], [1.04, 1], [0.94, 1], [0.9, 0.9]].map(([x, y]) => new T.Vector2(x * r, y * h)), 72), (x, y, z) => { const a = Math.atan2(z, x) * 14, k = Math.sin(a) * Math.sin((y / h) * 22 + (Math.floor(a / PI) % 2) * PI); return C(color).multiplyScalar(0.84 + 0.22 * k); }, { vary: 0.05 });
+export const basket = (b, r, h, color = '#c08a4e') => b.geo(new T.LatheGeometry([[0.02, 0], [0.76, 0], [0.86, 0.4], [1, 0.94], [1.04, 1], [0.94, 1], [0.9, 0.9]].map(([x, y]) => new T.Vector2(x * r, y * h)), 72), (x, y, z) => { const a = Math.atan2(z, x) * 14, k = Math.sin(a) * Math.sin((y / h) * 22 + (Math.floor(a / PI) % 2) * PI); return C(color).multiplyScalar(0.84 + 0.22 * k); }, { vary: 0.05 });
 /** A basket of marigolds (vạn thọ). */
 export function marigold(b, x, y, z, s = 1, colors = ['#ff8f12', '#ffa51f']) {
   b.at(x, y, z, rr(0, 6), s, () => { basket(b, 0.28, 0.3); foliage(b, 0, 0.42, 0, 0.3, { n: 110, size: 0.16, wide: 0.26 }); for (let k = 0; k < 13; k++) { const a = k * 2.4, r = 0.31 * Math.sqrt((k + 0.2) / 13), Y = 0.76 - r * 0.6 + rr(-0.03, 0.03); b.tube([[Math.cos(a) * r * 0.5, 0.35, Math.sin(a) * r * 0.5], [Math.cos(a) * r, Y - 0.05, Math.sin(a) * r]], 0.014, '#5f9440', { n: 3, seg: 5 }); b.at(Math.cos(a) * r, Y, Math.sin(a) * r, rr(0, 6), 1, () => marigoldHead(b, rr(0.105, 0.13), pickOf(colors)), Math.sin(a) * r * 1.1, -Math.cos(a) * r * 1.1); } });
@@ -165,12 +165,16 @@ export function drum(b, x, y, z, ry, s = 1) {
 
 /** A bánh tét: a long rice cake in banana leaves, with strings. */
 export const cake = (b, x, y, z, rx = 0, rz = 0, s = 1) => b.at(x, y, z, 0, s, () => { b.glossy(0.3, () => { b.cyl(0.105, 0.105, 0.62, (px, py, pz) => { const a = Math.atan2(pz, px); return C('#4f7f38').lerp(C('#7da854'), 0.5 + 0.5 * Math.sin(a * 3 + py * 5)).multiplyScalar(0.92 + 0.08 * Math.sin(a * 40)); }, [0, 0, 0], { seg: 44, rows: 6 }); for (const q of [-1, 1]) b.ball(0.105, '#6c9a4c', [0, q * 0.31, 0], { s: [1, 0.3, 1], seg: 26, rows: 12 }); }); for (let k = 0; k < 7; k++) b.ring(0.107, 0.0075, '#e8d3a0', [0, -0.255 + k * 0.085, 0], { r: [FLAT, 0, 0], seg: 28 }); for (const q of [-1, 1]) b.tube([[q * 0.108, -0.32, 0], [q * 0.108, 0.32, 0]], 0.0065, '#e8d3a0', { n: 2, seg: 5 }); }, rx, rz);
-/** A rack with pairs of bánh tét. */
-export function rack(b, x, y, z, ry, s = 1) {
+/** Two bánh tét with one string: the point (0, 0, 0) is where the string hangs. */
+export const cakePair = (b, x = 0, y = 0, z = 0) => { for (const q of [-1, 1]) { b.tube([[x, y, z], [x + q * 0.09, y - 0.28, z + 0.05]], 0.0085, '#e2c98f', { n: 3, seg: 5 }); cake(b, x + q * 0.115, y - 0.58, z + 0.05, 0, q * 0.06); } };
+/** The places of the pairs on the rack. */
+export const HOOKS = [-0.66, -0.22, 0.22, 0.66];
+/** A rack with pairs of bánh tét, or an empty rack. */
+export function rack(b, x, y, z, ry, s = 1, full = true) {
   b.at(x, y, z, ry, s, () => {
     for (const q of [-1, 1]) for (const w of [-1, 1]) b.tube([[q * 0.95, 0, w * 0.28], [q * 0.95, 1.6, w * -0.03]], (t) => 0.04 + (Math.floor(t * 20) % 5 === 0 ? 0.007 : 0), '#a9b552', { n: 20, seg: 10 });
     b.tube([[-1.12, 1.55, 0], [1.12, 1.55, 0]], (t) => 0.042 + (Math.floor(t * 28) % 6 === 0 ? 0.007 : 0), '#b9c25c', { n: 28, seg: 12 });
-    for (let k = 0; k < 4; k++) { const X = -0.66 + k * 0.44; for (const q of [-1, 1]) { b.tube([[X, 1.6, 0], [X + q * 0.09, 1.32, 0.05]], 0.0085, '#e2c98f', { n: 3, seg: 5 }); cake(b, X + q * 0.115, 1.02, 0.05, 0, q * 0.06); } }
+    if (full) for (const X of HOOKS) cakePair(b, X, 1.6, 0);
   });
 }
 /** One flame: it is wide and yellow below, and its red point bends. */
@@ -178,14 +182,22 @@ export function flame(l, x, y, z, h, r, way = 0) {
   const c = ['#fff3b8', '#ffd24a', '#ff9a1c', '#ff5a10'].map((q) => C(q)), at = (t) => { const k = clamp(t) * 2.999, i = Math.floor(k); return c[i].clone().lerp(c[i + 1], k - i); };
   l.sheet(22, 16, (t, u) => { const a = u * 2 * PI, R = r * Math.sin(PI * clamp(0.16 + t * 0.84)) ** 1.1 * (1 - 0.4 * t), bend = 0.75 * r * Math.sin(t * 4.2 + way) * t; return [x + Math.cos(a) * R + bend * Math.cos(way), y + h * t, z + Math.sin(a) * R + bend * Math.sin(way)]; }, (t) => at(t * 1.05), { flip: true });
 }
+/** A color between two colors. */
+export const mixOf = (a, b, t) => C(a).lerp(C(b), clamp(t));
+/** The lid of the pot. */
+export function kettleLid(b) {
+  b.glossy(1.55, () => b.geo(new T.LatheGeometry([[0.73, 1.3], [0.72, 1.35], [0.45, 1.45], [0.14, 1.5], [0.005, 1.505]].map(([p, q]) => new T.Vector2(p, q)), 80), '#9a9fa8', { vary: 0 }));
+  b.glossy(0.4, () => b.ball(0.07, '#2f2a28', [0, 1.55, 0], { s: [1, 0.8, 1], seg: 20, rows: 14 }));
+}
 /** The large pot on three stones, with a fire. */
-export function kettle(b, l, x, y, z, s = 1) {
+export function kettle(b, l, x, y, z, s = 1, { lid = true, fire = true } = {}) {
   both(b, l, x, y, z, 0, s, () => {
     for (let k = 0; k < 3; k++) { const a = 0.6 + k * 2.094; const c = new Clay(); c.part((px, py, pz) => len(px / 1.05, (py - 0.18) / 0.95, pz) - 0.24 - 0.02 * Math.sin(px * 17 + k * 3) * Math.sin(py * 15 + 1) * Math.sin(pz * 13), [[-0.32, -0.1, -0.32], [0.32, 0.46, 0.32]], '#8f897e', {}); b.at(Math.cos(a) * 0.6, 0, Math.sin(a) * 0.6, k, 1, () => stamp(b, c.mesh(0.022, (p, n, o) => { const q = 0.85 + 0.2 * Math.sin(p[0] * 90) * Math.sin(p[1] * 70 + p[2] * 80); o.r *= q; o.g *= q; o.b *= q; }))); }
     for (let k = 0; k < 7; k++) { const a = k * 0.9 + 0.3; b.tube([[Math.cos(a) * 0.95, 0.06, Math.sin(a) * 0.95], [Math.cos(a) * 0.1, 0.13, Math.sin(a) * 0.1]], (t) => 0.06 + 0.006 * Math.sin(t * 40), (px, py, pz) => C('#7a4d31').lerp(C('#2a1a14'), smooth(0.55, 0.25, len(px, pz))), { n: 14, seg: 10 }); }
-    for (let k = 0; k < 34; k++) { const a = k * 2.39996, q = 0.42 + 0.3 * ((k * 7) % 5) / 4; flame(l, Math.cos(a) * q, 0.06, Math.sin(a) * q, rr(0.34, 0.5) + 0.3 * (q - 0.42) * rr(0.2, 1.6), rr(0.08, 0.13), a + rr(0, 2)); }
+    if (fire) for (let k = 0; k < 34; k++) { const a = k * 2.39996, q = 0.42 + 0.3 * ((k * 7) % 5) / 4; flame(l, Math.cos(a) * q, 0.06, Math.sin(a) * q, rr(0.34, 0.5) + 0.3 * (q - 0.42) * rr(0.2, 1.6), rr(0.08, 0.13), a + rr(0, 2)); }
     b.glossy(1.5, () => b.geo(new T.LatheGeometry([[0.02, 0.38], [0.58, 0.38], [0.67, 0.46], [0.7, 0.6], [0.7, 1.18], [0.75, 1.22], [0.76, 1.27], [0.73, 1.3], [0.68, 1.28]].map(([p, q]) => new T.Vector2(p, q)), 80), (px, py) => C('#8b9099').lerp(C('#2a2523'), smooth(0.95, 0.4, py)), { vary: 0 }));
-    b.glossy(1.55, () => { b.geo(new T.LatheGeometry([[0.73, 1.3], [0.72, 1.35], [0.45, 1.45], [0.14, 1.5], [0.005, 1.505]].map(([p, q]) => new T.Vector2(p, q)), 80), '#9a9fa8', { vary: 0 }); for (const q of [-1, 1]) b.tube([[q * 0.7, 1.12, -0.13], [q * 0.83, 1.1, -0.09], [q * 0.83, 1.1, 0.09], [q * 0.7, 1.12, 0.13]], 0.022, '#6b6f78', { n: 14, seg: 10 }); }); b.glossy(0.4, () => b.ball(0.07, '#2f2a28', [0, 1.55, 0], { s: [1, 0.8, 1], seg: 20, rows: 14 }));
+    if (lid) kettleLid(b);
+    b.glossy(1.55, () => { for (const q of [-1, 1]) b.tube([[q * 0.7, 1.12, -0.13], [q * 0.83, 1.1, -0.09], [q * 0.83, 1.1, 0.09], [q * 0.7, 1.12, 0.13]], 0.022, '#6b6f78', { n: 14, seg: 10 }); });
   });
 }
 /** A mat with red and green lines. */

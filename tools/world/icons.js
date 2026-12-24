@@ -6,7 +6,7 @@ import * as H from './houses.js';
 import * as S from './soi.js';
 import { things } from './room.js';
 import { snowGlobe } from './snow.js';
-import { mai } from './tet.js';
+import { mai, gate, marigold, mum } from './tet.js';
 import { carp } from './tet-tao.js';
 
 const PI = Math.PI;
@@ -101,6 +101,7 @@ export const ICONS = {
   tet(b) { mai(b, -0.04, 0, 0, 0.76); },
   /** A kitchen god on his carp. */
   tao(b) { b.at(-0.12, 0.6, 0, 0.95, 0.72, () => carp(b, 0, 0), -0.2); },
+  hoa(b) { b.at(0, 0.02, -0.2, -0.3, 0.42, () => gate(b, b, 0, 0, 0, 0, 1, 3.0)); marigold(b, -0.5, 0, 0.42, 0.62); mum(b, 0.52, 0, 0.36, 0.56, ['#b5304f', '#ff86a6']); marigold(b, 0.08, 0, 0.6, 0.5, ['#ffcf14', '#ffdc3c']); },
   festival(b) { b.at(0, 1.12, 0, 0, 1.32, () => things.star(b)); },
   band(b) { b.at(-0.02, 0.56, 0, 0, 0.94, () => { b.ball(0.42, '#d98a3f', [0, 0, 0], { s: [1, 0.92, 0.34], seg: 34, rows: 22 }); b.ball(0.32, '#d98a3f', [0, 0.46, 0], { s: [1, 0.92, 0.42], seg: 34, rows: 22 }); b.cyl(0.14, 0.14, 0.04, DARK, [0, 0.12, 0.135], { r: [PI / 2, 0, 0], seg: 26 }); b.box(0.32, 0.05, 0.05, '#6b3f26', [0, -0.2, 0.14], { round: 0.02 }); b.box(0.15, 0.85, 0.08, '#8a5a3a', [0, 1.0, 0.1], { round: 0.02 }); b.box(0.24, 0.28, 0.09, '#6b3f26', [0, 1.5, 0.08], { round: 0.03 }); for (const q of [-1, 0, 1]) b.cyl(0.009, 0.009, 1.6, '#fffdf2', [q * 0.04, 0.6, 0.165], { seg: 5 }); for (const q of [-1, 1]) for (const y of [1.43, 1.57]) b.ball(0.045, CREAM, [q * 0.16, y, 0.08]); }, 0, -0.35); note(b, -0.85, 1.35, 0, 0.75, TEAL); },
 

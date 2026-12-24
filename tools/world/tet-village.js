@@ -9,12 +9,12 @@ import * as F from './figures.js';
 // ---- The figures ----
 
 const silk = (top, more = {}) => ({ top, ...more });
-const boy = (top, o = {}) => (b) => F.person(b, { cloth: silk(top), hair: { wrap: top }, mood: 'laugh', ...o });
-const girl = (top, style, o = {}) => (b) => F.person(b, { cloth: silk(top), hair: { style, flower: true, ribbon: '#f0b42c' }, mood: 'laugh', ...o });
-const grandpa = (o = {}) => (b) => { F.person(b, { who: 'elder', cloth: { top: '#4a3a32', low: '#3a2e28', trim: '#c9a45c', kind: 'baba', print: false }, hair: { style: 'thin', color: '#e9e4da' }, mood: 'joy', beard: true, hands: [[-0.42, 1.02, 0.18], [0.36, 1.15, 0.3]], ...o }); F.scarf(b, 1.69 - (o.sit ? 0.89 : 0)); };
-const grandma = (o = {}) => (b) => F.person(b, { who: 'elder', cloth: { top: '#7a3f74', low: '#2a2326', kind: 'baba', print: false, trim: '#5a2c55' }, hair: { style: 'knot', color: '#8d857e' }, mood: 'joy', hands: [[-0.14, 1.12, 0.36], [0.14, 1.12, 0.36]], ...o });
+export const boy = (top, o = {}) => (b) => F.person(b, { cloth: silk(top), hair: { wrap: top }, mood: 'laugh', ...o });
+export const girl = (top, style, o = {}) => (b) => F.person(b, { cloth: silk(top), hair: { style, flower: true, ribbon: '#f0b42c' }, mood: 'laugh', ...o });
+export const grandpa = (o = {}) => (b) => { F.person(b, { who: 'elder', cloth: { top: '#4a3a32', low: '#3a2e28', trim: '#c9a45c', kind: 'baba', print: false }, hair: { style: 'thin', color: '#e9e4da' }, mood: 'joy', beard: true, hands: [[-0.42, 1.02, 0.18], [0.36, 1.15, 0.3]], ...o }); F.scarf(b, 1.69 - (o.sit ? 0.89 : 0)); };
+export const grandma = (o = {}) => (b) => F.person(b, { who: 'elder', cloth: { top: '#7a3f74', low: '#2a2326', kind: 'baba', print: false, trim: '#5a2c55' }, hair: { style: 'knot', color: '#8d857e' }, mood: 'joy', hands: [[-0.14, 1.12, 0.36], [0.14, 1.12, 0.36]], ...o });
 const drummer = (b) => { M.drum(b, 0, 0, 0.58, 0, 0.78); F.person(b, { cloth: { top: '#d42a22', low: '#f0a52a', kind: 'baba', print: false }, hair: { style: 'short' }, mood: 'laugh', hands: [[-0.34, 1.2, 0.24], [0.2, 0.98, 0.36]] }); for (const [p, q] of [[[-0.34, 1.22, 0.26], [-0.22, 1.5, 0.56]], [[0.2, 0.99, 0.38], [0.12, 0.9, 0.76]]]) b.tube([p, q], 0.02, '#e9d2a0', { n: 3, seg: 10 }); };
-const WHITE = ['#f3ead9', '#fffaf0', '#8a6a52'], BLACK = ['#4a3830', '#f3e6d0', '#221814'];
+export const WHITE = ['#f3ead9', '#fffaf0', '#8a6a52'], BLACK = ['#4a3830', '#f3e6d0', '#221814'];
 
 /** Things and figures for a picture of one thing: [function, the height of the view, the middle of the view, the angle]. */
 export const TET_THINGS = {
@@ -28,7 +28,7 @@ export const TET_THINGS = {
 
 const WAY = [[1.0, 0.6], [3.2, 0.2], [9, 2.6], [13.2, 2.0], [18, 2.2], [22, 1.8], [25.6, 1.6]];
 /** The middle of the street at u, and its direction. */
-const middle = (u) => { const i = clamp(WAY.findIndex(([q]) => q > u) - 1, 0, WAY.length - 2), [a, b] = WAY[i], [c, d] = WAY[i + 1]; return mix(b, d, (u - a) / (c - a)); };
+export const middle = (u) => { const i = clamp(WAY.findIndex(([q]) => q > u) - 1, 0, WAY.length - 2), [a, b] = WAY[i], [c, d] = WAY[i + 1]; return mix(b, d, (u - a) / (c - a)); };
 /** The size of the flower pots and of the other things. Their models are larger than the real things. */
 const S = { marigold: 0.62, mum: 0.7, kumquat: 0.84, melons: 0.58, mai: 1.02, paperflower: 0.98, kettle: 0.74, rack: 0.82, mat: 1 };
 
@@ -37,9 +37,16 @@ const HOME = ['tetHome', 'lightHome'], FAMILY = ['tetFamily', 'lightFire'], OLD 
 export const TET_SHOTS = {
   map: { fine: 0.42, show: (all) => [...all.filter((n) => !['boats', 'children'].includes(n)), 'tetStreet', ...HOME, 'tetYard', 'tetBoats', 'tetMap', 'lightLanterns'] },
   street: { fine: 0.72, tall: [8.6, 2.35, 2.2, 9.0, 0.24, 0.05], wide: [8.6, 2.3, 1.75, 6.8, 0.22, 0.05], open: 0.075, sharp: [6.4, 2.3, 1.0], show: (all) => [...all.filter((n) => ![...OLD, 'home', 'garden', 'yard'].includes(n)), 'tetStreet', 'tetYard', 'tetBoats', 'tetLawn', 'tetBricks', 'lightLanterns'] },
+  // The last evening as the background of a game: a large sky, and nobody at the fire.
+  evening: { fine: 0.62, tall: [3.0, 2.75, 4.0, 14.4, 0.12, 0.0], wide: [3.0, 2.85, 3.3, 9.2, 0.12, 0.0], reach: 22, open: 0.03, sharp: [2.2, 2.2, 0.8], show: (all) => [...all.filter((n) => ![...OLD, 'kites', 'garden', 'banyan'].includes(n)), 'tetStreet', ...HOME, 'tetBoats', 'tetLawn', 'tetBricks', 'tetEvening', 'lightLanterns'] },
   night: { fine: 0.62, tall: [3.0, 2.0, 3.75, 10.3, 0.12, 0.0], wide: [3.0, 1.6, 2.7, 7.9, 0.12, 0.0], reach: 22, open: 0.05, sharp: [2.2, 2.2, 0.8], show: (all) => [...all.filter((n) => ![...OLD, 'kites', 'garden', 'banyan'].includes(n)), 'tetStreet', ...HOME, 'tetBoats', 'tetLawn', 'tetBricks', ...FAMILY, 'lightLanterns', 'lightSky'] },
 };
 
+/** The places at the fire, for the game of the last evening: [u, v]. */
+export const EVENING_PLACES = {
+  ong: [2.0, 0.15], ba: [1.8, 1.3], pot: [1.75, 2.75], be: [2.05, 4.0], chi: [1.6, 4.85], soi: [0.75, 3.75], de: [2.7, 5.9], decon: [0.95, 5.75], logs: [0.2, 1.35],
+  mat: [1.85, 0.7], rack: [3.3, 1.35], rackTurn: 0.05, rackSize: 1.12, potSize: 0.8,
+};
 /** All the figures side by side, from the smallest to the largest: [name, place, angle, function]. */
 export const SIZES = [
   ['rooster', -4.55, 0.5, (b) => F.rooster(b, {})], ['dog', -3.75, 0.35, (b) => F.puppy(b, { pose: 'stand' })], ['kid', -2.95, 0.6, (b) => F.goat(b, { young: true, bell: false, coat: WHITE })], ['goat', -1.8, 0.75, (b) => F.goat(b, { flower: true, turn: -0.3 })],
@@ -140,6 +147,9 @@ export function tetGroups(village) {
 
   // The last evening: the family sits at the pot of bánh tét, and the fireworks are behind the village. The fire is in front of them, so that its light is on their faces.
   pair('tetFamily', 'lightFire', () => { M.kettle(B, L, ...at(1.7, 2.75), S.kettle * 1.06); M.rack(B, ...at(3.0, 4.6), -0.2, S.rack); M.mat(B, ...at(1.75, 0.75), 0.1, 2.5, 1.5); }, 361);
+  // The same place for the game (tools/world/tet-night.js): the mat and the empty rack.
+  pair('tetEvening', null, () => { M.mat(B, ...at(EVENING_PLACES.mat[0], EVENING_PLACES.mat[1]), 0.05, 2.9, 1.6); M.rack(B, ...at(...EVENING_PLACES.rack), EVENING_PLACES.rackTurn, EVENING_PLACES.rackSize, false); }, 365);
+  cast('evening', []);
   cast('night', [
     ['elder', 1.95, 0.2, 0.45, grandpa({ sit: true, hands: [[-0.28, 0.44, 0.34], [0.26, 0.42, 0.36]] }), 0.04], ['elder', 1.75, 1.35, 0.35, grandma({ sit: true, hands: [[-0.26, 0.42, 0.36], [0.4, 0.62, 0.34]] }), 0.04],
     ['child', 2.0, 3.85, -0.35, boy('#2f7fc4', { hair: { wrap: '#d42a22' }, hands: [[-0.3, 0.6, 0.08], [0.4, 1.26, 0.1]] })], ['small', 1.5, 4.55, -0.45, girl('#e8477a', 'buns', { hands: [[-0.08, 0.82, 0.27], [0.08, 0.82, 0.27]] })],
@@ -155,6 +165,7 @@ export function tetGroups(village) {
     return L;
   };
   const lamp = (u, v, y, color, power, reach) => { const p = at(u, v); return [[p[0], p[1] + y, p[2]], color, power, reach]; };
-  village.lamps = { night: [lamp(0.9, 2.0, 0.7, '#ffa45a', 4.5, 8), lamp(0.9, 3.4, 0.7, '#ffa45a', 4.5, 8), lamp(0.2, 1.0, 1.6, '#ffc48a', 4, 7), lamp(0.2, 4.9, 1.4, '#ffc48a', 3, 6), lamp(-1.0, 3.3, 0.9, '#ffbe84', 3.2, 6), lamp(3.0, -4.6, 1.7, '#ffb46a', 4.5, 7), lamp(2.2, -1.9, 1.6, '#ffb46a', 2.6, 7), lamp(7.4, 2.4, 3.9, '#ffc48a', 5, 6), ...[9.0, 12.6, 16.4, 21.0].map((u) => lamp(u, middle(u), 2.6, '#ffb46a', 6, 8))] };
+  const SOFT = [lamp(0.2, 1.0, 1.6, '#ffc48a', 4, 7), lamp(0.2, 4.9, 1.4, '#ffc48a', 3, 6), lamp(-1.0, 3.3, 0.9, '#ffbe84', 3.2, 6), lamp(3.0, -4.6, 1.7, '#ffb46a', 4.5, 7), lamp(2.2, -1.9, 1.6, '#ffb46a', 2.6, 7), lamp(7.4, 2.4, 3.9, '#ffc48a', 5, 6), ...[9.0, 12.6, 16.4, 21.0].map((u) => lamp(u, middle(u), 2.6, '#ffb46a', 6, 8))];
+  village.lamps = { evening: [lamp(0.9, 2.2, 0.7, '#ffa45a', 3.4, 8), lamp(0.9, 3.3, 0.7, '#ffa45a', 3.4, 8), ...SOFT], night: [lamp(0.9, 2.0, 0.7, '#ffa45a', 4.5, 8), lamp(0.9, 3.4, 0.7, '#ffa45a', 4.5, 8), lamp(0.2, 1.0, 1.6, '#ffc48a', 4, 7), lamp(0.2, 4.9, 1.4, '#ffc48a', 3, 6), lamp(-1.0, 3.3, 0.9, '#ffbe84', 3.2, 6), lamp(3.0, -4.6, 1.7, '#ffb46a', 4.5, 7), lamp(2.2, -1.9, 1.6, '#ffb46a', 2.6, 7), lamp(7.4, 2.4, 3.9, '#ffc48a', 5, 6), ...[9.0, 12.6, 16.4, 21.0].map((u) => lamp(u, middle(u), 2.6, '#ffb46a', 6, 8))] };
   return groups;
 }

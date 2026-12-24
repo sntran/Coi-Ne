@@ -5,14 +5,17 @@ import { Build, V, C, reseed, mix, clamp } from './lib.js';
 import { draw, paint, rich, shine, withShadow, boxOf, cutBox, sheetOf, webp, smallPng } from './draw.js';
 import * as K from './people.js';
 import * as S from './soi.js';
-import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './village.js';
+import { makeVillage, path, PLACES, STOPS, WAYS, PLANTS, WEEDS, height as ground } from './village.js';
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
 import { ICONS, DEED_ICONS, TURN } from './icons.js';
-import { TET_THINGS, tetGroups, TET_SHOTS, SIZES } from './tet-village.js';
+import { TET_THINGS, tetGroups, TET_SHOTS, SIZES, EVENING_PLACES } from './tet-village.js';
+import { HOOKS } from './tet.js';
+import { FAMILY, NIGHT_THINGS, NIGHT_UNIT } from './tet-night.js';
 import { villagers, setFine, scaleOf } from './figures.js';
 import { WALL_CALENDAR, wallCalendar, TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
 import { YAWS, TEAMS, DRAGON, god, carp, dragonHead, dragonBody, skyLantern, CLOUDS, cloud, star, stork, scroll, skyGate, king, palace } from './tet-tao.js';
+import { FRONT, DOCK, middle, PLACES as STREET_PLACES, STREET_VIEW, STREET_THINGS, VIEW_OF, VISITORS, VISITOR_VIEW, cargoBoat, cargoHull, cutLand, landing, streetLawn, bricks } from './tet-street.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -414,6 +417,65 @@ export const scenes = {
     const wide = layout === 'wide', [width, height] = sized(wide ? [1600, 1000] : [1080, 1620]), high = wide ? 6.0 : 9.0, y = wide ? 2.1 : 3.1; setFine(0.6);
     const cam = lens({ at: [0, y, 0], high, aspect: width / height, up: 0.05, around: 0 }), f = V(0, 0.7, -0.2).project(cam);
     return { pictures: [[`tao-palace-${layout}`, draw({ cam, width, height, frames: quality.frames * 2, light: { ...MORNING, center: [0, 2, 0], reach: 9, size: 4096, soft: 0.2, fill: 1.3 }, show: [model((b) => palace(b, wide), 5).mesh(rich())] }), 0.84]], data: { size: [width, height], unit: Math.round(10000 / high) / 100, king: [percent((f.x + 1) / 2, 1), percent((1 - f.y) / 2, 1)] } };
+  },
+
+  /**
+   * The pictures of the game "Đường hoa Tết". 'street:tall' and 'street:wide': the street with no things, and where its places are. 'things': the
+   * things of the boats. 'boat': the boat. 'people': the visitors. After the name: only these things or visitors (with commas between them).
+   */
+  async hoa(what = 'things', layout = '') {
+    const px = (n) => Math.round(n * quality.scale), only = (ids) => (layout ? layout.split(',') : ids);
+    if (what === 'street') {
+      const [width, height] = sized(layout === 'wide' ? [2000, 1000] : [1080, 1620]), [u, v, y, high, up, around] = STREET_VIEW[layout], people = villagers(K); people.grandpa = () => {};
+      const village = makeVillage({ people, sign: false }), { spot, make } = village, [cx, , cz] = spot(u, v);
+      make.ground = ((old) => () => cutLand(old(), 24 - FRONT))(make.ground);
+      make.front = () => model((b) => { landing(b); bricks(b, spot); }, 41); make.lawn = () => model((b) => streetLawn(b, spot, path, ground), 43);
+      const cam = lens({ at: [cx, y, cz], high, aspect: width / height, up, around, fov: 20 }), far = cam.position.distanceTo(V(cx, 0, cz));
+      const get = (names) => names.map((n) => { setFine(0.5); const g = make[n](); return g.mesh(g.g ? rich() : paint()); });
+      const picture = draw({ cam, width, height, frames: quality.frames * (window.quality ? 1 : 4), light: { ...MORNING, center: [cx, 0, cz - 4], reach: 21, size: 4096 }, fog: ['#e3ebe6', far + 14, far + 60], back: '#cfe6ea', show: get([...LAND.filter((n) => !['children', 'grass', 'kites', 'yard', 'plantsNear'].includes(n)), 'front', 'lawn']) });
+      // A place: x and y of its middle on the ground in percent, and the length of 1 in the model there, in percent of the height.
+      const place = (pu, pv, dy = 0) => { const [x, q, z] = spot(pu, pv, dy), p = V(x, q, z).project(cam), t = V(x, q + 1, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1), Math.round(((t.y - p.y) / 2 / Math.cos(up)) * 10000) / 100]; };
+      const list = (key) => STREET_PLACES[key].map(([pu, q]) => place(pu, middle(pu) + q)), dock = (dv) => { const [x, , z] = spot(DOCK, middle(DOCK) + dv), p = V(x, -0.42, z).project(cam), t = V(x, 0.58, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1), Math.round(((t.y - p.y) / 2 / Math.cos(up)) * 10000) / 100]; };
+      const way = Array.from({ length: 13 }, (_, k) => { const pu = mix(23.5, 5.4, k / 12); return place(pu, middle(pu)); });
+      return { pictures: [[`hoa-street-${layout}`, picture, 0.82]], data: { size: [width, height], over: list('over'), large: list('large'), small: list('small'), dock: dock(DOCK - middle(DOCK) + 0.02), way } };
+    }
+    const cam = ([w, h, y], up = 0.36) => lens({ at: [0, y, 0], high: h, aspect: w / h, up, around: 0 });
+    const light = (h, y) => ({ ...MORNING, sun: [-0.7, 1.05, 0.85], center: [0, y, 0], reach: h, size: 2048, soft: 0.16 });
+    const one = (name, view, unit, fn, o = {}) => { setFine(o.fine || 0.7); return [`hoa-${name}`, thing(model(fn, o.seed).mesh(rich()), { width: px(view[0] * unit), height: px(view[1] * unit), cam: cam(view), frames: quality.frames + 8, light: light(view[1], view[2]), shadow: o.shadow ?? 0.7, fade: 0.1 }), 0.86]; };
+    if (what === 'boat') return { pictures: [one('boat', [6.2, 3.5, 1.0], 130, cargoBoat, { shadow: 0 }), one('hull', [6.2, 3.5, 1.0], 130, cargoHull, { shadow: 0 })] };
+    if (what === 'people') return { pictures: only(Object.keys(VISITORS)).flatMap((id) => { const [size, fn] = VISITORS[id], k = scaleOf(size); return [0, 1, 2].map((s) => one(`${id}-${s}`, VISITOR_VIEW[size], ['kid', 'dog'].includes(size) ? 170 : 135, (b) => b.at(0, 0, 0, ['goat', 'kid', 'dog'].includes(size) ? 0.35 : 0, k, () => fn(s)(b)))); }) };
+    return { pictures: only(Object.keys(STREET_THINGS)).map((id) => { const [kind, fn] = STREET_THINGS[id]; return one(id, VIEW_OF[kind], kind === 'over' ? 122 : 130, fn, { fine: 0.8 }); }) };
+  },
+
+  /**
+   * The game "Đêm giao thừa". 'land:tall' and 'land:wide': the evening with nobody at the fire, with the places as data. 'things' and
+   * 'people': the parts that move, or some of them ('things:pot,lid').
+   */
+  async dem(what = 'things', layout = '') {
+    const px = (n) => Math.round(n * quality.scale), only = (ids) => (layout ? layout.split(',') : ids), up = 0.12, seen = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, up, around: 0 });
+    if (what === 'land') {
+      const shot = TET_SHOTS.evening, [width, height] = sized(layout === 'wide' ? [2200, 1100] : [1300, 1950]), people = villagers(K); people.grandpa = () => {};
+      const village = makeVillage({ people, sign: false }); village.night = true;
+      Object.assign(village.make, tetGroups(village));
+      const [u, v, y, high, , around] = shot[layout], [cx, cy, cz] = village.spot(u, v), cam = lens({ at: [cx, Math.max(0, cy) + y, cz], high, aspect: width / height, up, around, fov: 20 });
+      const get = (names) => names.map((n) => { setFine(0.45); const light = n.startsWith('light'), g = village.make[n](), m = g.mesh(light ? shine(1.05) : g.g ? rich() : paint()); m.castShadow = !light; return m; });
+      const light = { ...EVENING, center: [cx, 0, cz - 4], reach: shot.reach }, far = cam.position.distanceTo(V(...light.center));
+      const picture = draw({ cam, width, height, frames: quality.frames * (window.quality ? 1 : 4), light, night: true, focus: { at: village.spot(...shot.sharp), open: shot.open }, exposure: 1.12, glow: 1.1, glowPoints: 480, fog: ['#27306b', far + 14, far + 95], back: '#27306b', lamps: village.lamps.evening, show: get(shot.show([...LAND, ...GOOD])) });
+      // A place: x and y on the ground in percent, and the length of 1 in the model there, in percent of the height.
+      const at = ([x, q, z]) => { const p = V(x, q, z).project(cam), t = V(x, q + 1, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1), Math.round(((t.y - p.y) / 2 / Math.cos(up)) * 10000) / 100]; };
+      const P = EVENING_PLACES, [rx, ry, rz] = village.spot(...P.rack), places = Object.fromEntries(['ong', 'ba', 'pot', 'be', 'chi', 'soi', 'de', 'decon', 'logs'].map((id) => [id, at(village.spot(...P[id]))]));
+      const hooks = HOOKS.map((x) => at([rx + x * P.rackSize * Math.cos(P.rackTurn), ry + 1.6 * P.rackSize, rz - x * P.rackSize * Math.sin(P.rackTurn)]));
+      return { pictures: [[`dem-land-${layout}`, picture, 0.86]], data: { size: [width, height], ...places, hooks } };
+    }
+    const one = (name, view, fn, { power = 0, side = 0, shadow = 0 } = {}) => {
+      setFine(0.75);
+      const solid = model(fn).mesh(power ? shine(power) : rich()), o = { cam: seen(view), width: px(view[0] * NIGHT_UNIT), height: px(view[1] * NIGHT_UNIT), frames: quality.frames + 12, exposure: 1.12, night: true, light: { ...EVENING, center: [0, view[2], 0], reach: view[1] * 1.3, size: 2048 } };
+      // The fire is beside the figures, and in front of them.
+      const lamps = power ? [] : side ? [[[side * 1.5, 0.75, 1.0], '#ffa45a', 3.6, 6], [[side * 0.4, 1.6, 2.4], '#ffc48a', 2.6, 6]] : [[[0, 0.35, 1.4], '#ffa45a', 3.4, 5], [[-0.6, 1.6, 2.2], '#ffc48a', 2.6, 6]];
+      return [`dem-${name}`, draw({ ...o, lamps, show: [solid], glow: power ? 0.5 : 0 }), 0.88];
+    };
+    if (what === 'people') return { pictures: only(Object.keys(FAMILY)).flatMap((id) => { const [size, view, ry, fn, side] = FAMILY[id], k = scaleOf(size); return [0, 1].map((pose) => one(`${id}-${pose}`, view, (b) => b.at(0, 0, 0, ry, k, () => fn(pose)(b)), { side })); }) };
+    return { pictures: only(Object.keys(NIGHT_THINGS)).map((id) => { const [view, fn, power] = NIGHT_THINGS[id]; return one(id, view, fn, { power }); }) };
   },
 
   /** The snow island. 'globe-frame': the magic globe with an empty glass, and the snowflakes in it. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */

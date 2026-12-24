@@ -20,6 +20,8 @@ const ALL = [
   'snow:fir,lantern,campfire,firework,fence', 'snow:igloo,bell,candy,lamp', 'snow:globe,sled,cake,present',
   'mai:yard:tall', 'mai:yard:wide', 'mai:tree:tall', 'mai:tree:wide', 'mai:parts', 'mai:things', 'mai:hands', 'mai:ladybug,snail,butterfly,sparrow,dragonfly', 'mai:frog,mantis,rooster,goat', 'mai:soi,jar,calendar', 'mai:wall',
   'tao:carp:0', 'tao:carp:1', 'tao:carp:2', 'tao:dragon:0', 'tao:dragon:1', 'tao:dragon:2', 'tao:sky', 'tao:gate', 'tao:king', 'tao:palace:tall', 'tao:palace:wide', 'tao:start:tall', 'tao:start:wide',
+  'hoa:street:tall', 'hoa:street:wide', 'hoa:boat', 'hoa:things:vantho,cuc,cuctim,maoga', 'hoa:things:huongduong,dongtien,chongchong,du', 'hoa:things:mai,tac,dua', 'hoa:things:giay,xuong,goat,banh', 'hoa:things:cong,long', 'hoa:things:co,nonla', 'hoa:people:be,chi', 'hoa:people:ong,ba', 'hoa:people:de,decon,soi',
+  'dem:land:tall', 'dem:land:wide', 'dem:things', 'dem:people:ong,ba', 'dem:people:be,chi', 'dem:people:soi,de,decon',
 ];
 const wanted = process.argv.slice(2);
 const jobs = (wanted.length ? wanted : ALL).map((x) => x.split(':'));
@@ -30,7 +32,7 @@ const problems = [];
 // The places of the pieces, of the points, and of the things: data/world.json. A run of some scenes changes only their parts.
 const dataFile = process.env.OUT ? path.join(out, 'world.json') : path.join(ROOT, 'data/world.json');
 const world = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : {};
-const keep = { map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; }, mai: (d, what, layout) => { const tet = (world.tet ||= {}); if (layout) (tet[what] ||= {})[layout] = d; else tet[what] = d; }, tao: (d, what, layout) => { ((world.tao ||= {})[what] ||= {})[layout] = d; } };
+const keep = { map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; }, mai: (d, what, layout) => { const tet = (world.tet ||= {}); if (layout) (tet[what] ||= {})[layout] = d; else tet[what] = d; }, dem: (d, what, layout) => { (world.dem ||= {})[layout] = d; }, hoa: (d, what, layout) => { ((world.hoa ||= {})[what] ||= {})[layout] = d; }, tao: (d, what, layout) => { ((world.tao ||= {})[what] ||= {})[layout] = d; } };
 fs.mkdirSync(out, { recursive: true });
 
 await pool(jobs, Number(process.env.WORKERS || 2), async ([scene, ...args]) => {
