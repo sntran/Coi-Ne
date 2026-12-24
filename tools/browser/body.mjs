@@ -14,6 +14,7 @@ import { isPart } from '../../js/logic/cau.js';
 import { noteHeight, TRUNG, SWAP, KINDS } from '../../js/logic/band.js';
 import { newSnow, put, toScreen, pointers } from '../../js/logic/snow.js';
 import { ORDER, SPOTS, GIFTS, newTree, pull, toHang, hang } from '../../js/logic/tet.js';
+import { BOATS, cut, freeFor, keepStreet, newStreet, normalizeHoa, put as putThing } from '../../js/logic/hoa.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
 const asLook = (d) => ({ w: d.w, h: d.h, poses: d.poses.map((p) => p.map(([x, y, v]) => ({ x, y, visibility: v }))) });
@@ -1092,7 +1093,107 @@ function tetHands(page, look) {
 }
 const leafAt = (page, nth = 0) => middle(page, `.tt-place[data-key^="spot-"] >> nth=${nth}`);
 
+/** The street of a child who already put this number of things. */
+const streetWith = (n, open = false) => { const s = BOATS.flat().slice(0, n).reduce((q, id) => putThing(q, id, freeFor(q, id)[0]), newStreet()); return open ? cut(s) : s; };
+const hoaPage = async (size, street, { day = '2027-01-24', camera = 'fake', look = POSES.one } = {}) => {
+  const p = await bodyPage(size, { game: 'hoa', camera, day, data: { hoa: keepStreet(normalizeHoa(null), day, street, false) } });
+  if (camera === 'fake') await setLook(p.page, look); else await p.page.locator('.body-touch').first().click({ force: true });
+  return p;
+};
+const hoaReady = async (page) => (await pastSetup(page)) && until(page, () => document.querySelector('.ho-scene.is-on')?.dataset.mode === 'camera', null, 12000);
+const hoaState = (page) => page.evaluate(() => ({ ...document.querySelector('.ho-scene').dataset, placed: JSON.parse(localStorage.getItem('coine.hoa') || '{}')[2027]?.placed || {} }));
+const hoaNode = (page, key, nth = 0) => middle(page, `.ho-place[data-key^="${key}"] >> nth=${nth}`);
+const thingsAre = (page, n, timeout = 6000) => until(page, (k) => Number(document.querySelector('.ho-scene').dataset.things) === k, n, timeout);
+/** The boat is at the landing, with its things. */
+const boatHere = (page) => until(page, () => document.querySelector('.ho-place[data-key^="cargo-"]'), null, 14000);
+
 const CHECKS = {
+  // Đường hoa Tết: a hand takes the two things of a boat and puts them at a place. The evening comes with the lights.
+  hoa: [
+    async (size) => {
+      const { ctx, page, errors } = await hoaPage(size, newStreet(), { day: '2027-01-23' }), started = await hoaReady(page), hand = tetHands(page, POSES.one);
+      const took = [];
+      for (const n of [1, 2]) {
+        await boatHere(page);
+        await hand.goTo(0, 'right', await hoaNode(page, 'cargo-'), 900);
+        const { carry } = await hoaState(page);
+        took.push(carry);
+        await hand.goTo(0, 'right', await hoaNode(page, 'free-', n - 1), 1100);
+        if (n === 1) await shot(page, `hoa-put-${size}`);
+        await thingsAre(page, n, 4000);
+      }
+      const night = await until(page, () => document.querySelector('.ho-scene.is-night'), null, 12000);
+      await page.waitForTimeout(1500);
+      await shot(page, `hoa-night-${size}`);
+      const s = await hoaState(page), stars = await score(page, 'hoa');
+      await ctx.close();
+      return { ok: started && s.boats === '1' && s.things === '2' && s.phase === 'rest' && night && !errors.length, info: `took=${took} placed=${Object.values(s.placed)} phase=${s.phase} night=${night} score=${stars} ${errors.join(' | ')}` };
+    },
+    // The street is full: a hand cuts the ribbon. Then it moves a pot to the place of a different pot.
+    async (size) => {
+      const { ctx, page, errors } = await hoaPage(size, streetWith(18), { day: '2027-02-02' }), started = await hoaReady(page), hand = tetHands(page, POSES.one);
+      const first = (await hoaState(page)).phase;
+      await hand.goTo(0, 'right', await hoaNode(page, 'ribbon'), 1200);
+      const open = await until(page, () => document.querySelector('.ho-scene').dataset.phase === 'open', null, 4000);
+      await shot(page, `hoa-open-${size}`);
+      await hand.rest(0, 'right');
+      await until(page, () => document.querySelector('.ho-scene.is-night'), null, 14000);
+      await page.waitForTimeout(2500);
+      const was = (await hoaState(page)).placed;
+      let now = was, carry = '';
+      for (let k = 0; k < 3 && !carry; k++) { await hand.goTo(0, 'right', await hoaNode(page, `thing-${k % 2 ? 'cuc' : 'vantho'}`), 2300); carry = (await hoaState(page)).carry; }
+      await hand.goTo(0, 'right', await hoaNode(page, `thing-${carry === 'cuc' ? 'vantho' : 'cuc'}`), 1500);
+      await page.waitForTimeout(400);
+      now = (await hoaState(page)).placed;
+      await ctx.close();
+      const changed = Object.keys(was).filter((id) => was[id] !== now[id]);
+      return { ok: started && first === 'ribbon' && open && changed.length === 2 && !errors.length, info: `first=${first} open=${open} carry=${carry} moved=${changed} ${errors.join(' | ')}` };
+    },
+    // No camera: pull one thing, tap the other one. The next boat comes. The street is the same after the way home.
+    async (size) => {
+      const { ctx, page, errors } = await hoaPage(size, newStreet(), { camera: 'none' });
+      await boatHere(page);
+      const p = await hoaNode(page, 'cargo-');
+      await page.mouse.move(p.x, p.y);
+      await page.mouse.down();
+      await page.mouse.move(p.x, p.y - 60, { steps: 6 });
+      const q = await hoaNode(page, 'free-', 1);
+      await page.mouse.move(q.x, q.y, { steps: 10 });
+      await page.mouse.up();
+      const pulled = await thingsAre(page, 1);
+      await page.waitForTimeout(500);
+      const r = await hoaNode(page, 'cargo-');
+      await page.touchscreen.tap(r.x, r.y);
+      const tapped = await thingsAre(page, 2), next = await until(page, () => document.querySelectorAll('.ho-place[data-key^="cargo-"]').length === 2, null, 15000);
+      await shot(page, `hoa-touch-${size}`);
+      const s = await hoaState(page);
+      await page.evaluate(() => { location.hash = '#/'; });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { location.hash = '#/play/hoa'; });
+      await page.locator('.body-touch').first().click({ force: true });
+      const same = await until(page, () => document.querySelector('.ho-scene.is-on')?.dataset.things === '2', null, 6000);
+      await ctx.close();
+      return { ok: pulled && tapped && next && same && s.boats === '1' && !errors.length, info: `touch: pulled=${pulled} tapped=${tapped} next boat=${next} same street=${same} ${errors.join(' | ')}` };
+    },
+  ],
+  // Two children: each of them takes one thing of the boat.
+  async hoas(size) {
+    const { ctx, page, errors } = await hoaPage(size, newStreet(), { look: POSES.two, day: '2027-01-23' }), started = await hoaReady(page), hand = tetHands(page, POSES.two);
+    await boatHere(page);
+    // One child takes a thing, and the other child takes the thing that is still there. Then both of them put their things down.
+    const goes = [];
+    for (const i of [0, 1]) {
+      await hand.goTo(i, 'right', await hoaNode(page, 'cargo-'), 1000);
+      goes.push((await hoaState(page)).carry.split(' ').find((id) => !goes.includes(id)) || '');
+    }
+    const { carry } = await hoaState(page);
+    await shot(page, `hoa-two-${size}`);
+    const to = await Promise.all(goes.map((id) => hoaNode(page, id === 'cong' ? 'free-over' : 'free-small')));
+    await Promise.all([0, 1].map((i) => hand.goTo(i, 'right', to[i], 1300)));
+    const two = await thingsAre(page, 2, 5000);
+    await ctx.close();
+    return { ok: started && two && carry.includes(' ') && !errors.length, info: `carry=${carry} two=${two} ${errors.join(' | ')}` };
+  },
   // Ông Táo về trời: a flight from the river to the hall.
   tao: [
     async (size) => {

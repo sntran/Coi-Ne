@@ -524,7 +524,32 @@ const PLAYS = {
     await c.press(A);
     return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
   },
-  // Cây mai Tết with no camera: pull the last two leaves, water the tree, and hang the gift, each with A.
+  // Đường hoa Tết with no camera: A sends each thing of the boat to the street. Then a thing dances, and the evening comes and goes.
+  async hoa(page, c) {
+    await start(page, c, '#/play/hoa');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    const things = (n) => page.waitForFunction((k) => Number(document.querySelector('.ho-scene').dataset.things) === k, n, { timeout: 8000 }).then(() => true, () => false);
+    for (const n of [1, 2]) {
+      await page.locator('.ho-place[data-key^="cargo-"]').first().waitFor({ timeout: 15000 });
+      if (!(await c.goTo('.ho-place[data-key^="cargo-"]'))) return `the finger cannot go to thing ${n} on the boat`;
+      await c.press(A);
+      if (!(await things(n))) return `thing ${n} is not in the street`;
+    }
+    // This is a trip with the calendar, so the next boat comes at once.
+    if (!(await page.waitForFunction(() => document.querySelectorAll('.ho-place[data-key^="cargo-"]').length === 2, null, { timeout: 15000 }).then(() => true, () => false))) return 'the next boat does not come';
+    await quiet(page);
+    if (!(await c.goTo('.ho-place[data-key^="thing-"]'))) return 'the finger cannot go to a thing of the street';
+    await c.press(A);
+    for (const night of [1, 0]) {
+      if (!(await c.goTo('.ho-light'))) return 'the finger cannot go to the button for the light';
+      await c.press(A);
+      await c.wait(400);
+      if ((await page.locator('.ho-scene.is-night').count()) !== night) return night ? 'the evening does not come' : 'it stays night';
+    }
+  },
+  // The flight of the kitchen gods with no camera.
   async tao(page, c) {
     await start(page, c, '#/play/tao');
     await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
@@ -548,6 +573,7 @@ const PLAYS = {
     await c.wait(500);
     return (await phase()) === 'river' ? undefined : 'no new flight starts';
   },
+  // Cây mai Tết with no camera: pull the last two leaves, water the tree, and hang the gift, each with A.
   async tet(page, c) {
     await start(page, c, '#/play/tet');
     await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
