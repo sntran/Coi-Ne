@@ -426,9 +426,30 @@ In the last evening of the year, the family sits at the pot of bánh tét in fro
 The rules and the shapes of the fireworks are in `js/logic/giaothua.js`. `js/core/night-view.js` draws the evening on a canvas. The colors of the
 fireworks are in `css/giaothua.css`. The pictures come from the models in `tools/world/tet-night.js`.
 
+#### The lion dance (Múa lân)
+
+On the first day of Tết, the grandparents wait for the child in the flower street. Then the lion comes with the drum.
+
+| Part | What the child does | In front of the camera | With touch |
+| --- | --- | --- | --- |
+| The wish (chúc Tết) | The child wishes the grandparents a happy new year, and gets a red envelope (lì xì) with a wish. | Cross the arms, or put the hands together in front of the chest. | Tap the grandparents. |
+| The dance | The child leads the lion along the flower street. Each thing that the lion passes dances and plays its note. | Move a hand. The lion goes there. | Pull the lion. |
+| The luck (hái lộc) | A lettuce, an envelope, and a scroll hang at three gates. The lion stands up and takes them. | Put two hands up. | Tap the luck. |
+
+- It is **the street that the child made** with the flower boats. When some places are free, the village brings the other things for this day. The saved
+  street does not change.
+- After each luck, one more friend walks behind the lion. The scroll opens and shows **Chúc Mừng Năm Mới**, and all the street dances. Then the luck
+  hangs at the gates again.
+- There is one envelope for each day, and each day has a different wish. A trip with the calendar has its own envelopes.
+- A second child leads **Ông Địa** with his fan. More children play the notes of the flowers.
+- The drum plays while the lion moves, and it is softer while Sỏi speaks.
+
+The rules are in `js/logic/lan.js`. `js/core/street-view.js` draws the street, also for this game. The pictures come from the models in
+`tools/world/tet-lion.js`.
+
 #### The season games
 
-The snow island, the mai tree, the flower street, the flight of the kitchen gods, and the last evening of the year are large games for a season. The dates are in `js/logic/season.js`. It has a table of
+The snow island, the mai tree, the flower street, the flight of the kitchen gods, the last evening of the year, and the lion dance are large games for a season. The dates are in `js/logic/season.js`. It has a table of
 the Tết days until 2050.
 
 | Game | Open |
@@ -438,6 +459,7 @@ the Tết days until 2050.
 | The flower street | From 14 days before Tết until 14 days after it |
 | The kitchen gods | From the 23rd day of the last lunar month until the day before Tết |
 | The last evening | From the day before Tết until the third day of Tết |
+| The lion dance | From the first day of Tết until 14 days after it |
 
 - Out of its season, a game is not in the list. The snow globe is still at the house, but it is small and asleep: a
   tap shakes it and plays its music. The island waits in it with all the things that the child built.
@@ -493,7 +515,7 @@ How the camera works:
   one leg up, how much the child moves, a jump, a squat, a step of a run, and the players),
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
-  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, `js/logic/tet.js`, `js/logic/tao.js`, `js/logic/hoa.js`, and `js/logic/giaothua.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
+  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, `js/logic/tet.js`, `js/logic/tao.js`, `js/logic/hoa.js`, `js/logic/giaothua.js`, and `js/logic/lan.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
   `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The child that shows a shape is in `js/core/puppet.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
@@ -934,7 +956,8 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   `hoa:things:mai,tac`), the boat (`hoa:boat`), and the visitors (`hoa:people`). The things have one camera, so that the game can put each thing at each place.
 - `tet-night.js` has the last evening of the year: the village at night (`dem:land:tall`, `dem:land:wide`), the pot, the flames, the wood, and the
   cakes (`dem:things`), and the family at the fire (`dem:people`). Each person has two pictures: one at the fire, and one that looks at the sky.
-- `icons.js` has the 52 toys of the game buttons, and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
+- `tet-lion.js` has the lion dance (`lan`): the lion, Ông Địa, the boy at the drum, the luck, and the red envelopes.
+- `icons.js` has the 53 toys of the game buttons, and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
