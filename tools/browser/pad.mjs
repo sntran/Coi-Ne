@@ -10,6 +10,7 @@
 import fs from 'node:fs';
 import { loadPlaywright, startServer, newContext, pool, quiet, PLAY_SIZES, shot } from './common.mjs';
 import { newSnow, put } from '../../js/logic/snow.js';
+import { ORDER, SPOTS, newTree, pull } from '../../js/logic/tet.js';
 import { MAX_LEVELS } from '../../js/logic/progress.js';
 import { MUSIC_SCREENS } from '../../js/logic/music.js';
 import { FESTIVALS } from '../../js/logic/festival.js';
@@ -30,14 +31,14 @@ const server = await startServer();
 const browser = await chromium.launch();
 
 /** A page with a test controller. window.__pad holds its buttons and sticks. */
-async function padPage(size, progress = {}, snow = null) {
+async function padPage(size, progress = {}, data = {}) {
   const ctx = await newContext(browser, size);
-  await ctx.addInitScript(([games, island]) => {
+  await ctx.addInitScript(([games, more]) => {
     if (!sessionStorage.getItem('set')) {
       sessionStorage.setItem('set', '1');
       localStorage.setItem('coine.progress', JSON.stringify({ games }));
-      localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0 }));
-      if (island) localStorage.setItem('coine.snow', JSON.stringify(island));
+      localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allSeasons: true }));
+      for (const [k, v] of Object.entries(more)) localStorage.setItem(`coine.${k}`, JSON.stringify(v));
     }
     window.__pad = { buttons: Array(17).fill(false), axes: [0, 0, 0, 0] };
     // Keep each element that listens for a touch, to find the ones that the D-pad cannot reach.
@@ -53,7 +54,7 @@ async function padPage(size, progress = {}, snow = null) {
       axes: window.__pad.axes.slice(),
     });
     Object.defineProperty(Navigator.prototype, 'getGamepads', { configurable: true, value: () => { window.__reads = (window.__reads || 0) + 1; return [make(), null, null, null]; } });
-  }, [progress, snow]);
+  }, [progress, data]);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -523,6 +524,33 @@ const PLAYS = {
     await c.press(A);
     return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
   },
+  // Cây mai Tết with no camera: pull the last two leaves, water the tree, and hang the gift, each with A.
+  async tet(page, c) {
+    await start(page, c, '#/play/tet');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    await page.waitForFunction(() => document.querySelector('.tt-scene.is-on')?.dataset.mode === 'touch', null, { timeout: 20000 });
+    const phase = (name, timeout = 20000) => page.waitForFunction((n) => document.querySelector('.tt-scene').dataset.phase === n, name, { timeout }).then(() => true, () => false);
+    for (const left of [1, 0]) {
+      if (!(await c.goTo('.tt-place[data-key^="spot-"]'))) return 'the finger cannot go to a leaf';
+      await c.press(A);
+      if (!(await page.waitForFunction((n) => Number(document.querySelector('.tt-scene').dataset.left) === n, left, { timeout: 4000 }).then(() => true, () => false))) return `the leaf did not go off (${left})`;
+    }
+    if (!(await phase('water'))) return 'the tree does not ask for water';
+    await quiet(page);
+    for (let k = 1; k <= 3; k++) {
+      if (!(await c.goTo('.tt-place[data-key="jar"]'))) return 'the finger cannot go to the jar';
+      await c.press(A);
+      await c.wait(2300);
+    }
+    if (!(await phase('hang'))) return 'no gift came after the water';
+    await page.locator('.tt-thing').first().waitFor({ timeout: 20000 });
+    await quiet(page);
+    if (!(await c.goTo('.tt-thing'))) return 'the finger cannot go to the gift';
+    await c.press(A);
+    return (await page.waitForFunction(() => Object.keys(JSON.parse(localStorage.getItem('coine.tet')).story.hung).length === 1, null, { timeout: 5000 }).then(() => true, () => false)) ? null : 'the gift is not on the tree';
+  },
   // Đảo tuyết with the camera: one hand is in the air, and the controller is in the other hand. A chooses under the hand.
   async remote(page, c) {
     await page.evaluate((one) => {
@@ -575,8 +603,9 @@ async function start(page, c, route) {
 
 async function play(size, name) {
   const progress = name === 'go' ? { go: { level: 2 } } : {};
-  // On the snow island, one block stands where each screen shows it.
-  const { ctx, page, errors } = await padPage(size, progress, name === 'snow' ? put(newSnow(), 'snow', 9, 12) : null);
+  // On the snow island, one block stands where each screen shows it. The mai tree has only two leaves.
+  const data = { snow: { snow: put(newSnow(), 'snow', 9, 12) }, tet: { tet: { story: ORDER.slice(0, SPOTS - 2).reduce(pull, newTree()) } } };
+  const { ctx, page, errors } = await padPage(size, progress, data[name]);
   const c = controls(page);
   let why;
   try {

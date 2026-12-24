@@ -57,10 +57,20 @@ export async function quiet(page, timeout = 20000) {
 /**
  * A browser context like a phone or a tablet.
  * When the network cannot reach the CDN, set TAILWIND_FILE to a local copy of the Tailwind script.
+ * Some games are open only in their season (js/logic/season.js). So the app always starts on the same day, WINTER_DAY, and its
+ * clock goes on from there. `day` gives a different day.
  */
-export async function newContext(browser, size, options = {}) {
+export const WINTER_DAY = '2026-12-10';
+export async function newContext(browser, size, { day = WINTER_DAY, ...options } = {}) {
   const [width, height] = size.split('x').map(Number);
   const ctx = await browser.newContext({ viewport: { width, height }, hasTouch: true, isMobile: width < 900, deviceScaleFactor: 1, ...options });
+  await ctx.addInitScript((start) => {
+    const Real = Date, begin = Real.now();
+    globalThis.Date = class extends Real {
+      constructor(...args) { if (args.length) super(...args); else super(Date.now()); }
+      static now() { return new Real(start).getTime() + Real.now() - begin; }
+    };
+  }, `${day}T09:00:00`);
   if (process.env.TAILWIND_FILE) {
     const body = fs.readFileSync(process.env.TAILWIND_FILE);
     await ctx.route(TAILWIND_URL, (r) => (ctx.offline ? r.abort('internetdisconnected') : r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body })));

@@ -49,7 +49,7 @@ const results = await pool(jobs, 4, async ({ size, level }) => {
     const games = {};
     for (const [g, m] of Object.entries(max)) games[g] = { level: Math.min(L, m) };
     localStorage.setItem('coine.progress', JSON.stringify({ games }));
-    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allOpen: L > 1 }));
+    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, allOpen: L > 1, allSeasons: true }));
     if (L === 2) localStorage.setItem('coine.world', JSON.stringify({ room }));
   }, [level, MAX_LEVELS, ROOM]);
   const page = await ctx.newPage();

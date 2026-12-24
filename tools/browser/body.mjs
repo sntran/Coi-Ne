@@ -12,7 +12,8 @@ import { loadPlaywright, startServer, newContext, pool, shot, ROOT, PLAY_SIZES }
 import { toPoints, partSpots, bodySize, neckOf, coverBox, P } from '../../js/logic/body.js';
 import { isPart } from '../../js/logic/cau.js';
 import { noteHeight, TRUNG, SWAP, KINDS } from '../../js/logic/band.js';
-import { newSnow, put, toScreen } from '../../js/logic/snow.js';
+import { newSnow, put, toScreen, pointers } from '../../js/logic/snow.js';
+import { ORDER, SPOTS, GIFTS, newTree, pull, toHang, hang } from '../../js/logic/tet.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
 const asLook = (d) => ({ w: d.w, h: d.h, poses: d.poses.map((p) => p.map(([x, y, v]) => ({ x, y, visibility: v }))) });
@@ -55,8 +56,8 @@ function onPart(look, i, part) {
  * A page of a move game. camera: 'fake' (test poses), 'none' (no camera), 'blocked' (the browser
  * blocks the camera, with no question), or 'denied' (a person closes the question after a moment).
  */
-async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false, data = {} }) {
-  const ctx = await newContext(browser, size);
+async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false, data = {}, day }) {
+  const ctx = await newContext(browser, size, { day });
   if (android) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); });
   if (oldBrowser) await ctx.addInitScript(() => { delete window.HTMLCameraElement; });
   await ctx.addInitScript(([g, L, S, cam, more]) => {
@@ -1004,7 +1005,135 @@ const emptyHand = (page) => until(page, () => !document.querySelector('.sn-scene
 /** Where the view of the island is, in pixels. */
 const viewAt = (page) => page.evaluate(() => { const m = new DOMMatrix(getComputedStyle(document.querySelector('.sn-world')).transform); return { x: m.e, y: m.f }; });
 
+
+// ---- Cây mai Tết ----
+
+/** A tree with only `left` leaves. */
+const treeWith = (left) => ORDER.slice(0, SPOTS - left).reduce(pull, newTree());
+/** The tree of Tết day: all the things are on it, and `left` flowers must open. */
+function treeAtTet(left) {
+  const tree = { ...treeWith(0), grown: 0, water: '2027-02-05', gifts: [...GIFTS], open: ORDER.slice(left) };
+  return toHang(tree).reduce((t, id, i) => hang(t, id, ORDER[i * 5], ORDER), tree);
+}
+const tetState = (page) => page.evaluate(() => {
+  const tree = JSON.parse(localStorage.getItem('coine.tet') || '{}')[2027];
+  return { ...document.querySelector('.tt-scene').dataset, grown: tree?.grown, water: tree?.water, gifts: tree?.gifts || [], hung: Object.keys(tree?.hung || {}) };
+});
+const phaseIs = (page, name, timeout = 9000) => until(page, (n) => document.querySelector('.tt-scene').dataset.phase === n, name, timeout);
+const tetPage = async (size, tree, { day = '2027-01-22', camera = 'fake', look = POSES.one } = {}) => {
+  const p = await bodyPage(size, { game: 'tet', camera, day, data: { tet: { 2027: tree } } });
+  if (camera === 'fake') await setLook(p.page, look);
+  return p;
+};
+/** The setup is over, and the hands work. */
+const tetReady = async (page) => (await pastSetup(page)) && until(page, () => document.querySelector('.tt-scene.is-on')?.dataset.mode === 'camera', null, 12000);
+/** The hands of the players over the tree. goTo() finds the place of the hand in the picture of the camera with the rules of the game. */
+function tetHands(page, look) {
+  const at = look.poses.map((_, i) => { const pose = toPoints(look.poses[i], look.w, look.h), size = bodySize(pose), neck = neckOf(pose); return { left: { x: neck.x + size * 0.7, y: neck.y + size * 1.9 }, right: { x: neck.x - size * 0.7, y: neck.y + size * 1.9 } }; });
+  const now = () => at.reduce((l, h, i) => moveHands(l, i, h), look);
+  return {
+    async goTo(i, side, to, ms = 750) {
+      if (!to) return false;
+      const { W, H } = await page.evaluate(() => ({ W: innerWidth, H: innerHeight })), size = bodySize(toPoints(look.poses[i], look.w, look.h));
+      for (let k = 0; k < 12; k++) {
+        const h = pointers(toPoints(now().poses[i], look.w, look.h)).find((x) => x.side === side);
+        at[i][side].x -= (to.x / W - h.u) * size * 0.8;
+        at[i][side].y += (to.y / H - h.v) * size * 0.8;
+      }
+      await setLook(page, now());
+      await page.waitForTimeout(ms);
+      return true;
+    },
+    async rest(i, side) { at[i][side] = { ...at[i][side], y: neckOf(toPoints(look.poses[i], look.w, look.h)).y + bodySize(toPoints(look.poses[i], look.w, look.h)) * 1.9 }; await setLook(page, now()); await page.waitForTimeout(500); },
+  };
+}
+const leafAt = (page, nth = 0) => middle(page, `.tt-place[data-key^="spot-"] >> nth=${nth}`);
+
 const CHECKS = {
+  // Cây mai Tết: pull the last leaves with a hand, water the tree, and hang the gift. A child who starts one day late gets two gifts.
+  tet: [
+    async (size) => {
+      const { ctx, page, errors } = await tetPage(size, treeWith(2), { day: '2027-01-23' });
+      const started = await tetReady(page), hand = tetHands(page, POSES.one), [w, h] = size.split('x').map(Number);
+      for (let k = 0; k < 6 && (await tetState(page)).left !== '0'; k++) {
+        const p = await leafAt(page);
+        await hand.goTo(0, 'right', p);
+        if (!k) await shot(page, `tet-leaf-${size}`);
+        if (p) await hand.goTo(0, 'right', { x: p.x + (p.x > w / 2 ? -1 : 1) * Math.min(w, h) * 0.3, y: p.y + h * 0.12 });
+      }
+      const bare = await phaseIs(page, 'water');
+      for (let k = 0; k < 3; k++) {
+        await hand.goTo(0, 'right', await middle(page, '.tt-place[data-key="jar"]'), 900);
+        await hand.goTo(0, 'right', { x: w / 2, y: h * 0.45 }, 900);
+        if (!k) await shot(page, `tet-water-${size}`);
+        await page.waitForTimeout(700);
+      }
+      const drank = await phaseIs(page, 'hang'), s1 = await tetState(page);
+      await until(page, () => document.querySelector('.tt-thing'), null, 9000);
+      await page.waitForTimeout(600);
+      await hand.goTo(0, 'right', await middle(page, '.tt-thing'), 900);
+      await hand.goTo(0, 'right', { x: w * 0.5, y: h * 0.35 }, 1600);
+      const hung = await until(page, () => Object.keys(JSON.parse(localStorage.getItem('coine.tet'))[2027].hung).length === 1, null, 5000);
+      await shot(page, `tet-hang-${size}`);
+      const rest = await phaseIs(page, 'rest', 6000), s2 = await tetState(page);
+      await ctx.close();
+      return { ok: started && bare && drank && hung && rest && s1.gifts.length === 2 && s1.water === '2027-01-23' && !errors.length, info: `bare=${bare} water=${drank} gifts=${s1.gifts} hung=${s2.hung} phase=${s2.phase} ${errors.join(' | ')}` };
+    },
+    // Tết day: a hand opens the last flowers, and the feast comes.
+    async (size) => {
+      const { ctx, page, errors } = await tetPage(size, treeAtTet(3), { day: '2027-02-06' });
+      const started = await tetReady(page), hand = tetHands(page, POSES.one);
+      const first = await phaseIs(page, 'open');
+      for (let k = 0; k < 8 && (await tetState(page)).phase === 'open'; k++) {
+        const at = await page.evaluate(() => { const open = JSON.parse(localStorage.getItem('coine.tet'))[2027].open, n = [...document.querySelectorAll('.tt-place[data-key^="spot-"]')].find((x) => !open.includes(Number(x.dataset.key.slice(5)))); if (!n) return null; const r = n.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+        await hand.goTo(0, 'left', at);
+      }
+      const full = await phaseIs(page, 'full', 4000);
+      await page.waitForTimeout(1200);
+      await shot(page, `tet-feast-${size}`);
+      const stars = await score(page, 'tet');
+      await ctx.close();
+      return { ok: started && first && full && !errors.length, info: `open=${first} full=${full} score=${stars} ${errors.join(' | ')}` };
+    },
+    // No camera: a finger goes over the tree and takes many leaves. A tap takes one leaf. The next day, a tap on the jar gives water.
+    async (size) => {
+      const { ctx, page, errors } = await tetPage(size, newTree(), { camera: 'none' }), [w, h] = size.split('x').map(Number);
+      await page.locator('.body-touch').first().click({ force: true });
+      await until(page, () => document.querySelector('.tt-scene.is-on')?.dataset.mode === 'touch');
+      const box = await page.evaluate(() => { const r = [...document.querySelectorAll('.tt-place[data-key^="spot-"]')].map((n) => n.getBoundingClientRect()); return { x0: Math.min(...r.map((q) => q.left)), x1: Math.max(...r.map((q) => q.right)), y0: Math.min(...r.map((q) => q.top)), y1: Math.max(...r.map((q) => q.bottom)) }; });
+      await page.mouse.move(Math.max(4, box.x0 - 20), (box.y0 + box.y1) / 2);
+      await page.mouse.down();
+      await page.mouse.move(Math.min(w - 4, box.x1 + 20), (box.y0 + box.y1) / 2, { steps: 20 });
+      await page.mouse.up();
+      const swept = SPOTS - Number((await tetState(page)).left);
+      const [x, y] = await leafAt(page).then((p) => [p.x, p.y]);
+      await page.touchscreen.tap(x, y);
+      const tapped = await until(page, (n) => Number(document.querySelector('.tt-scene').dataset.left) < n, SPOTS - swept, 3000);
+      await shot(page, `tet-touch-${size}`);
+      // The tree is there again after the way home, with the same leaves.
+      const left = (await tetState(page)).left;
+      await page.evaluate(() => { location.hash = '#/'; });
+      await page.waitForTimeout(500);
+      await page.evaluate(() => { location.hash = '#/play/tet'; });
+      await page.locator('.body-touch').first().click({ force: true });
+      const same = await until(page, (n) => document.querySelector('.tt-scene.is-on')?.dataset.left === n, left, 6000);
+      await ctx.close();
+      return { ok: swept >= 3 && tapped && same && h > 0 && !errors.length, info: `touch: swept=${swept} tapped=${tapped} same tree=${same} ${errors.join(' | ')}` };
+    },
+  ],
+  // Two children take the leaves at the same time.
+  async tets(size) {
+    const { ctx, page, errors } = await tetPage(size, treeWith(30), { look: POSES.two });
+    const started = await tetReady(page), hand = tetHands(page, POSES.two), [w, h] = size.split('x').map(Number);
+    for (const k of [0, 1]) {
+      await Promise.all([0, 1].map((i) => leafAt(page, i ? 12 + k : k).then((p) => hand.goTo(i, 'right', p, 700))));
+      if (!k) await shot(page, `tet-two-${size}`);
+      await Promise.all([0, 1].map((i) => hand.goTo(i, 'right', { x: w * (i ? 0.85 : 0.15), y: h * 0.7 }, 700)));
+    }
+    const left = Number((await tetState(page)).left);
+    await ctx.close();
+    return { ok: started && left <= 26 && !errors.length, info: `leaves 30 -> ${left} ${errors.join(' | ')}` };
+  },
   // Đảo tuyết with one hand: open the present, put the new thing on the snow, make the hand free, wake a friend, take it,
   // and put it into the box.
   snow: [

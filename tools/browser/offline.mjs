@@ -24,7 +24,7 @@ page.on('pageerror', (e) => errors.push(e.message));
 page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
 
 // All the places of the village are open.
-await page.addInitScript(() => { if (!localStorage.getItem('coine.settings')) localStorage.setItem('coine.settings', JSON.stringify({ allOpen: true })); });
+await page.addInitScript(() => { if (!localStorage.getItem('coine.settings')) localStorage.setItem('coine.settings', JSON.stringify({ allOpen: true, allSeasons: true })); });
 
 // The first visit, online. The service worker keeps the files.
 await page.goto(base);

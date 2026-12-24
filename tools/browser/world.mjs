@@ -1,7 +1,9 @@
 // Plays the village like a child: the walk on the map, the three repairs of the first day, the clouds that go
-// away, the games at the places, the snow globe, and the room. Usage: npm run world [-- 390x844,844x390]
+// away, the games at the places, the snow globe, and the room. Usage: npm run world [-- 390x844,844x390 [day,seasons]]
 
 import { loadPlaywright, startServer, newContext, pool, shot } from './common.mjs';
+import { ORDER, GIFTS, newTree, pull } from '../../js/logic/tet.js';
+import { REPAIRS, REPAIR_IDS, emptyWorld, putPiece } from '../../js/logic/world.js';
 
 const SIZES = process.argv[2] ? process.argv[2].split(',') : ['390x844', '360x640', '844x390', '820x1180', '1180x820'];
 const { chromium } = await loadPlaywright();
@@ -259,7 +261,70 @@ async function run(size) {
   return problems;
 }
 
-const problems = (await pool(SIZES, 3, run)).flat();
+// The seasons: near Tết, the house on the map calls, and the mai tree of the child stands at the house. In the summer, both
+// games are closed, and the globe sleeps. A parent can open both.
+const TREE = { ...ORDER.reduce(pull, newTree()), grown: 0, water: '2027-02-06', gifts: [...GIFTS], open: ORDER.slice(0, 20) };
+const REPAIRED = REPAIR_IDS.reduce((w, id) => [...(REPAIRS[id].first || []), ...REPAIRS[id].pieces].reduce((v, p) => putPiece(v, id, p), w), emptyWorld());
+async function season(size, day) {
+  const problems = [], bad = (text) => problems.push(`${size} ${day}: ${text}`), tet = day < '2027-03';
+  const browser = await chromium.launch(), ctx = await newContext(browser, size, { serviceWorkers: 'block', day });
+  await ctx.addInitScript(([tree, world]) => {
+    if (sessionStorage.getItem('set')) return;
+    sessionStorage.setItem('set', '1');
+    localStorage.setItem('coine.settings', JSON.stringify({ lang: 'vi', rest: 0, voice: false, allOpen: true }));
+    localStorage.setItem('coine.tet', JSON.stringify({ 2027: tree }));
+    // The repairs are done, so the house can call.
+    localStorage.setItem('coine.world', JSON.stringify(world));
+  }, [TREE, REPAIRED]);
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(8000);
+  page.on('pageerror', (e) => bad(`error: ${e.message}`));
+  page.on('response', (r) => { if (r.status() >= 400) bad(`${r.status()} ${r.url()}`); });
+  const go = async (hash, selector) => { await page.evaluate((h) => { location.hash = h; }, hash); await page.locator(selector).first().waitFor(); await page.waitForTimeout(900); };
+  const count = (selector) => page.locator(selector).count();
+  try {
+    await page.goto(server.url);
+    await page.locator('.play-btn').tap({ force: true });
+    await page.locator('.world-map .w-scene.is-ready').waitFor();
+    await go('#/place/home', '.world-place .w-scene.is-ready');
+    await page.addStyleTag({ content: '.caption { display: none !important; }' });
+    if (await count('.w-asleep') !== 1) bad('the globe does not sleep at the house');
+    if (await count('.w-maitree canvas') !== (tet ? 1 : 0)) bad('the mai tree is not as it must be in this season');
+    await shot(page, `world-${size}-${tet ? 'tet' : 'summer'}`);
+    const small = await page.evaluate(() => [...document.querySelectorAll('.w-games .w-game')].filter((n) => { const r = n.getBoundingClientRect(); return r.width < 80 || r.height < 80 || r.left < 0 || r.right > innerWidth || !n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).map((n) => n.className));
+    if (small.length) bad(`these games are small or covered: ${small}`);
+    // A tap on the globe that sleeps does not open the island.
+    await page.locator('.w-asleep').tap({ force: true });
+    await page.waitForTimeout(900);
+    if (await page.evaluate(() => location.hash) !== '#/place/home' || await count('.sg-way')) bad('the globe that sleeps opened');
+    await go('#/', '.world-map .w-scene.is-ready');
+    if (await count('.w-need.is-tet .w-snow i') > 0 !== tet) bad('the house on the map is not as it must be in this season');
+    await go('#/list', '.game-btn');
+    if (await count('.game-btn-snow')) bad('the snow island is in the list');
+    // A link to a game that is closed opens the village.
+    await page.evaluate(() => { location.hash = '#/play/snow'; });
+    await page.waitForFunction(() => location.hash === '#/' || document.querySelector('.world-map'), null, { timeout: 4000 }).catch(() => bad('the way to a closed game does not go to the village'));
+    if (await count('.sn-scene')) bad('the closed snow island is open');
+    if (tet) {
+      await go('#/place/home', '.w-maitree canvas');
+      await page.locator('.w-maitree').tap({ force: true });
+      await page.waitForFunction(() => location.hash === '#/play/tet').catch(() => bad('the mai tree does not open the game'));
+    }
+    await page.evaluate(() => import('/js/core/state.js').then((m) => m.updateSettings({ allSeasons: true })));
+    await go('#/place/home', '.w-globe .sg-land.is-ready');
+    if (await count('.w-asleep') || await count('.w-game-tet') !== 1) bad('the setting of the parent does not open both games');
+  } catch (e) {
+    bad(e.message.split('\n').slice(0, 3).join(' '));
+    await shot(page, `world-${size}-${day}-stop`);
+  }
+  await browser.close();
+  console.log(`${size} ${day}: ${problems.length ? `${problems.length} problems` : 'good'}`);
+  return problems;
+}
+
+const PARTS = (process.argv[3] || 'day,seasons').split(',');
+const jobs = [...(PARTS.includes('day') ? SIZES : []).map((size) => () => run(size)), ...(PARTS.includes('seasons') ? SIZES : []).flatMap((size) => ['2027-02-07', '2027-07-01'].map((day) => () => season(size, day)))];
+const problems = (await pool(jobs, 3, (job) => job())).flat();
 server.close();
 if (problems.length) { console.log(problems.join('\n')); process.exit(1); }
 console.log('The village works at all the sizes.');
