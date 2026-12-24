@@ -26,7 +26,7 @@ const cell = (s) => s / fine, hairs = (n) => Math.round(n * fine * fine);
 // ---- Eyes and other small parts ----
 
 /** A round eye with a brown iris, and two lights. It looks to the front. at: its center on the face. turn: to the side. */
-function eye(b, [x, y, z], r, { turn = 0, up = 0, iris = '#4a2a18', white = true, tall = 1.12, look = [0, 0], lid = null, lash = INK, shut = false } = {}) {
+export function eye(b, [x, y, z], r, { turn = 0, up = 0, iris = '#4a2a18', white = true, tall = 1.12, look = [0, 0], lid = null, lash = INK, shut = false } = {}) {
   b.at(x, y, z, turn, r, () => {
     if (shut) { b.tube([-1, -0.5, 0, 0.5, 1].map((k) => [k * 0.95, 0.1 + 0.55 * (1 - k * k), 0.28 - 0.1 * k * k]), (t) => 0.17 * (0.5 + 0.5 * Math.sin(PI * clamp(t * 0.8 + 0.1))), lash, { n: 16, seg: 10, vary: 0 }); return; }
     const [lx, ly] = look;
@@ -59,9 +59,9 @@ const silk = (u, v, size = 0.17) => { const row = Math.round(v / size), x = u / 
 /**
  * A person. who: child or elder. hands: the points of the two hands (left of the picture first). feet: the points of the feet.
  * cloth: { top, low, trim, print, kind: 'aodai' | 'baba' | 'team' }. hair: { style, color }. mood: smile, laugh, or joy (closed happy eyes).
- * sit: with crossed legs. mask: a function that draws a different head.
+ * sit: with crossed legs. mask: a function that draws a different head. over: a function that puts a hat on the head. beard: true (white), or a color.
  */
-export function person(b, { who = 'child', hands = null, feet = null, cloth = {}, hair = {}, skin = SKIN, mood = 'smile', turn = 0, nod = 0, tilt = 0, sit = false, look = [0, 0], mask = null, beard = false, seed = 5 } = {}) {
+export function person(b, { who = 'child', hands = null, feet = null, cloth = {}, hair = {}, skin = SKIN, mood = 'smile', turn = 0, nod = 0, tilt = 0, sit = false, look = [0, 0], mask = null, over = null, beard = false, seed = 5 } = {}) {
   reseed(seed); const H = { ...BODY[who] }, old = who === 'elder';
   const { top = RED, low = '#fff8ea', trim = GOLD, print = true, kind = 'aodai' } = cloth;
   const drop = sit ? H.hip - 0.13 : 0, at = (y) => y - drop, hip = at(H.hip), chest = at(H.chest), neck = at(H.neck), k = old ? 1.25 : 1;
@@ -112,7 +112,7 @@ export function person(b, { who = 'child', hands = null, feet = null, cloth = {}
     const th = q * (w.y > 0 ? -1 : 1) * (w.z > 0.8 ? -1 : 1); paw.limb([[...P(0.005, th * 0.03, 0.01), 0.02 * hs], [...P(0.045, th * 0.066, 0.022), 0.0165 * hs]], sk, { k: 0.015 });
   }
   stamp(b, paw.mesh(cell(0.0075)));
-  b.at(0, neck + 0.02, 0, turn, 1, () => b.at(0, -neck - 0.02, 0, 0, 1, () => (mask ? mask(b, at(H.head), H.R) : head(b, { Y: at(H.head), R: H.R, neck, skin, mood, hair, look, old, beard, k }))), nod, tilt);
+  b.at(0, neck + 0.02, 0, turn, 1, () => b.at(0, -neck - 0.02, 0, 0, 1, () => { if (mask) mask(b, at(H.head), H.R); else head(b, { Y: at(H.head), R: H.R, neck, skin, mood, hair, look, old, beard, k }); over?.(b, at(H.head), H.R / 0.335); }), nod, tilt);
 }
 
 /** The head: round cheeks, a small nose, a mouth that is open, ears, and hair. */
@@ -137,7 +137,7 @@ function head(b, { Y, R, neck, skin, mood, hair, look, old, beard, k }) {
     const brow = C(hair.color || '#241915'); b.tube([-1, 0, 1].map((t) => c.front(q * ex + q * t * 0.06 * L, ey + (0.112 + 0.02 * (1 - t * t) - (t > 0 ? 0.016 : 0)) * L, 0.003)), (t) => (old ? 0.018 : 0.0125) * L * Math.sin(PI * clamp(0.15 + t * 0.75)), brow, { n: 12, seg: 8, vary: 0 });
   }
   hairOf(b, { Y, L, ...hair });
-  if (beard) { const g = new Clay(), wh = C('#f3efe6'); g.ball([0, Y - 0.32 * L, 0.2 * L], [0.085, 0.1, 0.05], wh, { k: 0.05 }); g.limb([[0, Y - 0.36 * L, 0.2 * L, 0.055], [0, Y - 0.56 * L, 0.19 * L, 0.012]], wh, { k: 0.06 }); const s = g.mesh(cell(0.011)); stamp(b, s); fur(b, s, { n: hairs(2600), long: 0.085, wide: 0.008, flow: () => [0, -1, 0.1], stand: 0.12, mess: 0.12 }); for (const q of [-1, 1]) b.tube([c.front(q * 0.012, my + 0.034 * L, 0.008), c.front(q * 0.07 * L, my + 0.028 * L, 0.012), [q * 0.125 * L, my - 0.03 * L, 0.27 * L]], (t) => 0.02 * (1.1 - t), wh, { n: 12, seg: 9, vary: 0 }); }
+  if (beard) { const g = new Clay(), wh = C(beard === true ? '#f3efe6' : beard); g.ball([0, Y - 0.32 * L, 0.2 * L], [0.085, 0.1, 0.05], wh, { k: 0.05 }); g.limb([[0, Y - 0.36 * L, 0.2 * L, 0.055], [0, Y - 0.56 * L, 0.19 * L, 0.012]], wh, { k: 0.06 }); const s = g.mesh(cell(0.011)); stamp(b, s); fur(b, s, { n: hairs(2600), long: 0.085, wide: 0.008, flow: () => [0, -1, 0.1], stand: 0.12, mess: 0.12 }); for (const q of [-1, 1]) b.tube([c.front(q * 0.012, my + 0.034 * L, 0.008), c.front(q * 0.07 * L, my + 0.028 * L, 0.012), [q * 0.125 * L, my - 0.03 * L, 0.27 * L]], (t) => 0.02 * (1.1 - t), wh, { n: 12, seg: 9, vary: 0 }); }
 }
 
 /** Hair as one smooth form with the lines of the comb. style: short, bob, buns, braids, or thin (an old person). wrap: the color of a cloth ring (khăn đóng). flower: at the side. */

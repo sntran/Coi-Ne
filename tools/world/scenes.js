@@ -8,10 +8,11 @@ import * as S from './soi.js';
 import { makeVillage, PLACES, STOPS, WAYS, PLANTS, WEEDS, height } from './village.js';
 import { HOLES } from './houses.js';
 import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.js';
-import { ICONS, TURN } from './icons.js';
+import { ICONS, DEED_ICONS, TURN } from './icons.js';
 import { TET_THINGS, tetGroups, TET_SHOTS, SIZES } from './tet-village.js';
 import { villagers, setFine, scaleOf } from './figures.js';
 import { WALL_CALENDAR, wallCalendar, TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
+import { YAWS, TEAMS, DRAGON, god, carp, dragonHead, dragonBody, skyLantern, CLOUDS, cloud, star, stork, scroll, skyGate, king, palace } from './tet-tao.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -161,10 +162,16 @@ export const scenes = {
     return { pictures: out };
   },
 
+  /** The toys of the good deeds. */
+  async deeds(ids = '') {
+    const size = 256, cam = lens({ at: [0, 0.98, 0], high: 2.5, aspect: 1, up: 0.26, around: 0 });
+    return { pictures: (ids ? ids.split(',') : Object.keys(DEED_ICONS)).map((id) => [`deed-${id}`, thing(mesh((b) => DEED_ICONS[id](b)), { width: size, height: size, cam, shadow: 0.55 })]) };
+  },
+
   /** The pictures of the game buttons. */
   async games(ids = '') {
     const size = 256, cam = lens({ at: [0, 0.98, 0], high: 2.5, aspect: 1, up: 0.26, around: 0 });
-    return { pictures: (ids ? ids.split(',') : Object.keys(ICONS)).map((id) => [`game-${id}`, thing(id === 'tet' ? model((b) => ICONS.tet(b)).mesh(rich()) : mesh((b) => b.at(0, 0, 0, TURN[id] || 0, 1, () => ICONS[id](b))), { width: size, height: size, cam, shadow: 0.55 })]) };
+    return { pictures: (ids ? ids.split(',') : Object.keys(ICONS)).map((id) => [`game-${id}`, thing(id === 'tet' || id === 'tao' ? model((b) => ICONS[id](b)).mesh(rich()) : mesh((b) => b.at(0, 0, 0, TURN[id] || 0, 1, () => ICONS[id](b))), { width: size, height: size, cam, shadow: 0.55 })]) };
   },
 
   /** The icon of the app: the face of Sỏi in front of the hills. Drawn large, and then made smaller for each file. */
@@ -368,6 +375,47 @@ export const scenes = {
     return { pictures: (what === 'all' ? Object.keys(TET_GAME) : what.split(',')).flatMap((id) => { const [fn, states, high, y, around] = TET_GAME[id], size = px(id === 'calendar' ? 260 : 300); return states.map((s) => [`tet-${id}${states.length > 1 ? `-${'abc'[s]}` : ''}`, thing(model((b) => fn(b, s)).mesh(rich()), { width: size, height: size, frames: quality.frames * 2, cam: lens({ at: [0, y, 0], high, aspect: 1, up: id === 'jar' ? 0.34 : 0.14, around }), light: { ...MORNING, center: [0, 0.5, 0], reach: 3 }, shadow: ['calendar', 'butterfly', 'dragonfly', 'sparrow', 'ladybug', 'mantis'].includes(id) ? 0 : 0.6, fade: 0.08 })]); }) };
   },
 
+  /**
+   * The pictures of the game "Ông Táo về trời". 'carp:0', 'carp:1', 'carp:2': one carp with its god, from 4 angles, with the tail at 3 places.
+   * 'dragon:0' to 'dragon:2': the head from 4 angles, the body from 3 sides, and the god from 4 angles. 'sky': the things in the sky.
+   * 'gate', 'king', 'palace:tall', 'palace:wide', 'start:tall', and 'start:wide'. For a test, 'carp:0:2b' draws only one picture.
+   */
+  async tao(what = 'sky', layout = '', only = '') {
+    const px = (n) => Math.round(n * quality.scale), n = Number(layout) || 0, q = 0.86;
+    /** One picture with a clear background. y: the middle of the view. */
+    const one = (name, fn, high, y, [w, h] = [300, 300], o = {}) => { setFine(o.fine || 0.8); return [`tao-${name}`, draw({ cam: lens({ at: [o.x || 0, y, 0], high, aspect: w / h, up: o.up ?? 0.08, around: 0 }), width: px(w), height: px(h), frames: quality.frames * 2, light: { ...MORNING, sun: [-0.6, 1, 0.9], ground: '#e9dcc8', center: [0, y, 0], reach: high * Math.max(1, w / h) * 0.8, size: 2048, soft: 0.2, fill: 1.35, ...o.light }, show: [model(fn, o.seed || 5).mesh(rich())], ...o.more }), o.q || q]; };
+    if (what === 'carp') return { pictures: YAWS.flatMap((yaw, k) => [-1, 0, 1].filter((swim) => !only || only === `${k}${'abc'[swim + 1]}`).map((swim) => one(`carp-${n + 1}-${k}${'abc'[swim + 1]}`, (b) => b.at(0, 0, 0, yaw, 1, () => b.at(0, 0, 0.42, 0, 1, () => carp(b, n, swim)), -0.32), 3.15, 0.36, [300, 300]))) };
+    if (what === 'dragon') {
+      return { pictures: [
+        ...(only ? [YAWS[1]] : YAWS).map((yaw, k) => one(`head-${n + 1}-${k}`, (b) => b.at(0, 0, 0, yaw, 1, () => dragonHead(b, n), -0.1), 2.7, 0.2, [300, 300])),
+        ...(only ? [] : YAWS).map((yaw, k) => one(`god-${n + 1}-${k}`, (b) => b.at(0, 0, 0, yaw, 1, () => god(b, n, { wave: true })), 2.15, 0.86, [220, 220])),
+        ...[0, 0.5, 1].map((roll, k) => one(`body-${n + 1}-${k}`, (b) => dragonBody(b, n, roll), DRAGON.high, -0.3, [1200, Math.round((1200 * DRAGON.high) / DRAGON.long)], { up: 0, seed: 9 })),
+      ] };
+    }
+    if (what === 'sky') {
+      return { pictures: [
+        one('lantern', skyLantern, 1.5, 0.6, [260, 260]), one('star', star, 1.24, 0, [150, 150], { up: 0 }), one('scroll', scroll, 1.9, 0, [560, 372], { up: 0 }),
+        ...CLOUDS.map((_, k) => one(`cloud-${k + 1}`, (b) => cloud(b, k), 1.5, -0.02, [520, 260], { up: 0 })),
+        ...[0, 1].map((f) => one(`stork-${f + 1}`, (b) => b.at(0, 0, 0, 0.35, 1, () => stork(b, f)), 2.0, 0.1, [300, 220], { up: 0.2 })),
+      ] };
+    }
+    if (what === 'gate') return { pictures: [one('gate', skyGate, 7.2, 2.55, [1100, 850], { up: 0.02, fine: 0.5 })] };
+    if (what === 'king') return { pictures: [0, 1].map((laugh) => one(`king-${laugh + 1}`, (b) => king(b, laugh), 3.1, 1.45, [560, 560], { up: 0.06, fine: 1 })) };
+    if (what === 'start') {
+      // The river with the bridge, on the morning when the carps leave. The sky has one color at the top, and the game goes on with this color.
+      const [width, height] = sized(layout === 'wide' ? [1600, 1000] : [1080, 1620]), [u, v, y, high, up, around] = TAO_START[layout], people = villagers(K); people.grandpa = () => {};
+      const village = makeVillage({ people, sign: false }), get = (names) => names.map((k) => { setFine(0.5); return village.make[k]().mesh(paint()); }), [cx, , cz] = village.spot(u, v);
+      const cam = lens({ at: [cx, y, cz], high, aspect: width / height, up, around, fov: 22 }), far = cam.position.distanceTo(V(cx, 0, cz)), p = V(cx, 0.1, cz).project(cam);
+      const picture = draw({ cam, width, height, frames: quality.frames * (window.quality ? 1 : 4), light: { ...MORNING, center: [cx, 0, cz - 5], reach: 20, size: 4096 }, fog: ['#e3ebe6', far + 14, far + 60], show: get([...LAND.filter((k) => !['banyan', 'children', 'rong', 'dinh', 'yard'].includes(k)), 'home', 'bridge']) });
+      const { data } = picture, sky = [C('#7fc4e8'), C('#c9e6ea'), C('#fbeed2')], at = (t) => (t < 0.5 ? sky[0].clone().lerp(sky[1], t * 2) : sky[1].clone().lerp(sky[2], t * 2 - 1)).convertLinearToSRGB();
+      for (let row = 0; row < height; row++) { const c = at(clamp((row / height - 0.03) / 0.5)), rgb = [c.r * 255, c.g * 255, c.b * 255]; for (let x = 0; x < width; x++) { const i = (row * width + x) * 4, a = data[i + 3] / 255; if (a < 1) { for (let k = 0; k < 3; k++) data[i + k] = data[i + k] * a + rgb[k] * (1 - a); data[i + 3] = 255; } } }
+      return { pictures: [[`tao-start-${layout}`, picture, 0.8]], data: { size: [width, height], unit: Math.round(10000 / high) / 100, water: [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)] } };
+    }
+    const wide = layout === 'wide', [width, height] = sized(wide ? [1600, 1000] : [1080, 1620]), high = wide ? 6.0 : 9.0, y = wide ? 2.1 : 3.1; setFine(0.6);
+    const cam = lens({ at: [0, y, 0], high, aspect: width / height, up: 0.05, around: 0 }), f = V(0, 0.7, -0.2).project(cam);
+    return { pictures: [[`tao-palace-${layout}`, draw({ cam, width, height, frames: quality.frames * 2, light: { ...MORNING, center: [0, 2, 0], reach: 9, size: 4096, soft: 0.2, fill: 1.3 }, show: [model((b) => palace(b, wide), 5).mesh(rich())] }), 0.84]], data: { size: [width, height], unit: Math.round(10000 / high) / 100, king: [percent((f.x + 1) / 2, 1), percent((1 - f.y) / 2, 1)] } };
+  },
+
   /** The snow island. 'globe-frame': the magic globe with an empty glass, and the snowflakes in it. 'land': the ground. 'more': the ball, the mittens, and the other small pictures. Or the names of friends, things, and blocks (with commas between them). */
   async snow(names = 'land') {
     const view = ([w, h, y]) => lens({ at: [0, y, 0], high: h, aspect: w / h, ...SNOW_VIEW }), COLD = [84, 74, 140];
@@ -412,6 +460,8 @@ export const scenes = {
 const MORNING = { sun: [-0.7, 0.95, 0.75], sunColor: '#ffe6b8', sunPower: 3.2, ground: '#dcd9a0', skyPower: 2.2, fill: 1.0, soft: 0.13 };
 /** The place of the tree in the yard and the camera: [u, v, y, the height of the view, up, around]. */
 const YARD = { tall: [1.7, 1.5, 1.95, 5.0, 0.1, -0.12], wide: [1.7, 1.5, 1.24, 3.15, 0.1, -0.12] };
+/** The river where the carps start: [u, v, y, the height of the view, up, around]. */
+const TAO_START = { tall: [28.9, 4.1, 3.7, 11.6, 0.23, -0.1], wide: [28.8, 4.3, 1.9, 7.2, 0.23, -0.1] };
 /** The light of the last evening of the year: a blue sky, and a moon at the left. The lanterns and the fire give the warm light. */
 const EVENING = { sun: [-0.7, 0.9, 0.35], sunColor: '#8fa2ff', sunPower: 0.95, sky: '#5a68c8', ground: '#3a3f7a', skyPower: 0.78, fill: 0.7, skyTop: '#5f70d8', skyEdge: '#b58ad0' };
 /** The light of a winter evening. The sun is low at the left, with a pink light, and the shadows are violet. */

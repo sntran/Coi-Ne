@@ -7,6 +7,7 @@ import * as S from './soi.js';
 import { things } from './room.js';
 import { snowGlobe } from './snow.js';
 import { mai } from './tet.js';
+import { carp } from './tet-tao.js';
 
 const PI = Math.PI;
 const RED = '#e2503c', YELLOW = '#f9cf4e', BLUE = '#4f93c9', GREEN = '#7db356', TEAL = '#5aa7a0', CREAM = '#fff6e0', WOOD = '#c98f5c', DARK = '#4a2f28', PINK = '#ea8fa8', PURPLE = '#a57fc0', SKIN = '#f0bf95', ORANGE = '#f29a3c';
@@ -98,6 +99,8 @@ export const ICONS = {
   drum(b) { b.at(0, 0, 0, PI / 2 - 0.35, 1, () => H.drum(b, 0, 0, 0, 1.45)); for (const q of [-1, 1]) b.at(q * 0.36, 1.62, 0.75, 0, 1, () => { b.cyl(0.05, 0.04, 0.95, '#e9c07e', [0, 0, 0], { seg: 12 }); b.ball(0.1, RED, [0, -0.48, 0]); }, 0.2, q * -0.75); },
   lessons(b) { b.box(1.75, 0.75, 0.5, '#c2553f', [0, 0.95, -0.28], { round: 0.07, seg: 3 }); b.box(1.75, 0.2, 0.75, '#d9694e', [0, 0.56, 0.12], { round: 0.06, seg: 3 }); for (let i = 0; i < 7; i++) b.box(0.215, 0.07, 0.46, '#fffdf6', [-0.67 + i * 0.223, 0.69, 0.22], { round: 0.02, vary: 0 }); for (const i of [0, 1, 3, 4, 5]) b.box(0.12, 0.09, 0.27, '#2d2622', [-0.56 + i * 0.223, 0.76, 0.12], { round: 0.02 }); for (const q of [-1, 1]) b.box(0.16, 0.5, 0.6, '#c2553f', [q * 0.78, 0.25, 0.08], { round: 0.04 }); note(b, -0.35, 1.52, -0.1, 0.85, BLUE); note(b, 0.45, 1.6, -0.1, 0.6, '#e8b02c'); },
   tet(b) { mai(b, -0.04, 0, 0, 0.76); },
+  /** A kitchen god on his carp. */
+  tao(b) { b.at(-0.12, 0.6, 0, 0.95, 0.72, () => carp(b, 0, 0), -0.2); },
   festival(b) { b.at(0, 1.12, 0, 0, 1.32, () => things.star(b)); },
   band(b) { b.at(-0.02, 0.56, 0, 0, 0.94, () => { b.ball(0.42, '#d98a3f', [0, 0, 0], { s: [1, 0.92, 0.34], seg: 34, rows: 22 }); b.ball(0.32, '#d98a3f', [0, 0.46, 0], { s: [1, 0.92, 0.42], seg: 34, rows: 22 }); b.cyl(0.14, 0.14, 0.04, DARK, [0, 0.12, 0.135], { r: [PI / 2, 0, 0], seg: 26 }); b.box(0.32, 0.05, 0.05, '#6b3f26', [0, -0.2, 0.14], { round: 0.02 }); b.box(0.15, 0.85, 0.08, '#8a5a3a', [0, 1.0, 0.1], { round: 0.02 }); b.box(0.24, 0.28, 0.09, '#6b3f26', [0, 1.5, 0.08], { round: 0.03 }); for (const q of [-1, 0, 1]) b.cyl(0.009, 0.009, 1.6, '#fffdf2', [q * 0.04, 0.6, 0.165], { seg: 5 }); for (const q of [-1, 1]) for (const y of [1.43, 1.57]) b.ball(0.045, CREAM, [q * 0.16, y, 0.08]); }, 0, -0.35); note(b, -0.85, 1.35, 0, 0.75, TEAL); },
 
@@ -110,6 +113,19 @@ export const ICONS = {
 
   flock(b) { bird(b, 0.42, 1.55, 0, 0.98, BLUE); bird(b, -0.42, 1.0, -0.1, 0.86, RED); bird(b, 0.5, 0.55, 0.2, 0.8, YELLOW); },
   train(b) { b.box(1.5, 0.16, 0.8, '#3f4a55', [0, 0.36, 0], { round: 0.04 }); b.cyl(0.36, 0.36, 0.95, RED, [0.28, 0.76, 0], { r: [0, 0, PI / 2], seg: 34 }); b.cyl(0.38, 0.38, 0.08, YELLOW, [0.76, 0.76, 0], { r: [0, 0, PI / 2], seg: 34 }); b.box(0.62, 0.9, 0.78, BLUE, [-0.46, 0.86, 0], { round: 0.05, seg: 3 }); b.box(0.78, 0.1, 0.92, RED, [-0.46, 1.36, 0], { round: 0.045, seg: 3 }); for (const q of [-1, 1]) b.box(0.34, 0.32, 0.02, '#cfe9f2', [-0.46, 1.02, q * 0.39], { round: 0.01 }); b.lathe([[0.02, 0], [0.1, 0], [0.1, 0.2], [0.18, 0.36], [0.02, 0.36]], '#3f4a55', [0.5, 1.08, 0], { seg: 24 }); b.ball(0.12, YELLOW, [0.14, 1.12, 0]); for (const [x, y, r] of [[0.62, 1.66, 0.15], [0.42, 1.9, 0.2], [0.1, 2.05, 0.15]]) b.ball(r, '#ffffff', [x, y, 0], { vary: 0 }); for (const [x, r] of [[-0.48, 0.28], [0.12, 0.2], [0.56, 0.2]]) for (const q of [-1, 1]) { b.cyl(r, r, 0.1, '#5a4a40', [x, r, q * 0.42], { r: [PI / 2, 0, 0], seg: 30 }); b.cyl(r * 0.5, r * 0.5, 0.12, YELLOW, [x, r, q * 0.42], { r: [PI / 2, 0, 0], seg: 24 }); } },
+};
+/** Small toys for the good deeds that the kitchen gods tell (js/logic/tao.js). The other deeds use the picture of a game. */
+export const DEED_ICONS = {
+  roof(b) { b.at(0, 0.06, 0, -0.55, 0.235, () => H.home(b)); },
+  bridge(b) { b.at(0, 0.36, 0, 0.98, 0.29, () => H.bridge(b)); },
+  garden(b) {
+    b.box(1.9, 0.3, 1.1, '#8a5a3a', [0, 0.15, 0], { round: 0.1, seg: 3 });
+    b.box(1.7, 0.1, 0.92, '#6b4430', [0, 0.3, 0], { round: 0.05 });
+    for (const [x, z, s] of [[-0.55, 0.12, 1], [0.05, 0.2, 1.12], [0.6, 0.08, 0.95], [-0.25, -0.25, 0.9], [0.34, -0.26, 0.95]]) {
+      b.at(x, 0.36, z, x * 2, s, () => { b.ball(0.15, ORANGE, [0, 0, 0], { s: [1, 0.8, 1], seg: 18 }); for (let k = 0; k < 7; k++) { const a = k * 0.9; b.ball(0.1, k % 2 ? GREEN : '#7cc25a', [Math.cos(a) * 0.12, 0.38 + (k % 3) * 0.08, Math.sin(a) * 0.12], { s: [0.5, 2.6, 0.5], r: [Math.sin(a) * 0.4, 0, -Math.cos(a) * 0.4], seg: 12 }); } });
+    }
+  },
+  village(b) { b.at(0, 0.02, 0, -0.5, 0.2, () => H.dinh(b)); },
 };
 /** The games that need a turn, so that the good side is in front. */
 export const TURN = { train: -0.5, where: 0, farm: 0, smash: 0, flock: 0 };
