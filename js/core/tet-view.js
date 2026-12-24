@@ -40,6 +40,8 @@ const COME_MS = 1500;
 const OPEN_MS = 620;
 /** A gust of wind: it comes again after this time, it moves a twig for this time, and it needs this time to go over the screen (ms). */
 const GUST = { every: 7000, lasts: 1500, over: 2600 };
+/** With no frame for this time, the app was in the background. */
+const AWAY_MS = 1000;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 /** A quick start, a little too far, and back. */
@@ -104,7 +106,9 @@ export function tetView(canvas, { small = false } = {}) {
   }
   // Each frame makes a list of what is on the screen, from the back to the front. Only the parts of the canvas where the list
   // is not the same as before are drawn again, so that the device has time for the camera.
-  let list = [], shown = null;
+  let list = [], shown = null, last = 0;
+  // A device can clear the canvas while the app is in the background. Then all the parts must be drawn again.
+  canvas.addEventListener('contextrestored', () => { sprites = new Map(); shown = null; });
   /** A small movement that nobody sees must not draw a part again. So the numbers go in steps. */
   const steps = (v, step) => Math.round(v / step) * step;
   /** Put a sprite into the list, with its fixed point (ax, ay: parts of the picture) at a place. */
@@ -306,6 +310,8 @@ export function tetView(canvas, { small = false } = {}) {
      */
     frame({ now, dt, state, held = [], dippers = [], carried = [], hands = [], jar = true }) {
       if (!W) return;
+      if (now - last > AWAY_MS) shown = null;
+      last = now;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       list = [];
       const still = calm();
