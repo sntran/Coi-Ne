@@ -149,7 +149,7 @@ export function tetView(canvas, { small = false } = {}) {
     layout = small || H > W ? 'tall' : 'wide';
     tree = worldData().tet.tree[layout];
     const [tw, th] = tree.size, fy = tree.foot[1] / 100, high = fy - Math.min(...tree.spots.map((s) => s[1])) / 100;
-    if (small) { U = Math.min(W / tw, H / th) * 1.02; foot = { x: W / 2, y: H * 0.965 }; }
+    if (small) { U = Math.min((W * 1.02) / tw, (H * 0.965) / (high * th + 0.62)); foot = { x: W / 2, y: H * 0.965 }; }
     else if (layout === 'tall') { const y = camera ? H - camera - H * 0.03 : H * 0.82; U = Math.min((W * 1.03) / tw, (y - top) / (high * th + 0.42)); foot = { x: W / 2, y: Math.min(y, H - U * 0.98) }; }
     else { U = Math.min((W * 0.7) / tw, (H * 0.88) / (th * fy)); foot = { x: (Math.max(start, camera ? 0 : 20) + W - Math.max(20, camera)) / 2, y: Math.min(H * 0.93, Math.max(H * 0.84, U * th * fy + H * 0.05)) }; }
     box = { x: foot.x - (tree.foot[0] / 100) * tw * U, y: foot.y - fy * th * U, w: tw * U, h: th * U, camera, top, start };
