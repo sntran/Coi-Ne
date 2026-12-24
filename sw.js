@@ -2,9 +2,9 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'e0788e635bd6';
+const VERSION = '90f902795cc3';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
-const BUILT = '2026-12-23';
+const BUILT = '2026-12-24';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 // Apps in their own folder have their own service worker. This one does not answer for them.
@@ -548,6 +548,7 @@ const FILES = [
   './pictures/world/school-tall.webp',
   './pictures/world/school-wide.webp',
   './pictures/world/snow-ball.webp',
+  './pictures/world/snow-bamboo.webp',
   './pictures/world/snow-bear-a.webp',
   './pictures/world/snow-bear-b.webp',
   './pictures/world/snow-bear-c.webp',
@@ -570,6 +571,7 @@ const FILES = [
   './pictures/world/snow-cat-a.webp',
   './pictures/world/snow-cat-b.webp',
   './pictures/world/snow-cat-c.webp',
+  './pictures/world/snow-cliffs.webp',
   './pictures/world/snow-cup-a.webp',
   './pictures/world/snow-cup-b.webp',
   './pictures/world/snow-cup-c.webp',
@@ -613,6 +615,9 @@ const FILES = [
   './pictures/world/snow-lantern-a.webp',
   './pictures/world/snow-lantern-b.webp',
   './pictures/world/snow-lantern-c.webp',
+  './pictures/world/snow-lock.webp',
+  './pictures/world/snow-log.webp',
+  './pictures/world/snow-logs.webp',
   './pictures/world/snow-mitten-1.webp',
   './pictures/world/snow-mitten-2.webp',
   './pictures/world/snow-mitten-3.webp',
@@ -627,6 +632,8 @@ const FILES = [
   './pictures/world/snow-penguin-y-c.webp',
   './pictures/world/snow-pine.webp',
   './pictures/world/snow-podium.webp',
+  './pictures/world/snow-post-x.webp',
+  './pictures/world/snow-post-y.webp',
   './pictures/world/snow-present-a.webp',
   './pictures/world/snow-present-b.webp',
   './pictures/world/snow-present-c.webp',
@@ -646,6 +653,7 @@ const FILES = [
   './pictures/world/snow-seal-y-a.webp',
   './pictures/world/snow-seal-y-b.webp',
   './pictures/world/snow-seal-y-c.webp',
+  './pictures/world/snow-sign.webp',
   './pictures/world/snow-sled-a.webp',
   './pictures/world/snow-sled-b.webp',
   './pictures/world/snow-sled-c.webp',
@@ -661,6 +669,7 @@ const FILES = [
   './pictures/world/snow-squirrel-b.webp',
   './pictures/world/snow-squirrel-c.webp',
   './pictures/world/snow-stone.webp',
+  './pictures/world/snow-sweet.webp',
   './pictures/world/snow-train-x-a.webp',
   './pictures/world/snow-train-x-b.webp',
   './pictures/world/snow-train-x-c.webp',

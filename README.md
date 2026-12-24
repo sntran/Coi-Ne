@@ -699,7 +699,7 @@ the app or of the device, because the sentence changes. The recorder does not sh
 `voices/my-duyen/` and `voices/thuc-doan/` have the sounds of the two voices. Nobody recorded them: the open voice model
 [VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) made them.
 
-- Each voice has about 2,670 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
+- Each voice has about 2,840 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
   `data/voices/my-duyen.json` tells where each clip is.
 - The name of a clip is its text, not its key. So texts with the same words use the same clip. When you change a text,
   the old clip does not speak the new text. The voice of the device speaks it until you make the new clip.
