@@ -381,15 +381,41 @@ The rules are in `js/logic/tao.js`. `js/core/tao-view.js` draws the flight on a 
 a soft curve, in three views (from the side, from above, and between them). The styles and the colors of the sky are in `css/tao.css`. The pictures come from the models in
 `tools/world/tet-tao.js`.
 
+#### The Tết flower street (Đường hoa Tết)
+
+Before Tết, the cities and villages of the South make a street of flowers (đường hoa), and boats bring the flowers on the rivers. In this
+game, the child makes the flower street of the village. The street stays there until the end of the Tết season.
+
+| Part | What the child does | In front of the camera | With touch |
+| --- | --- | --- | --- |
+| The boat | Each day, a boat brings two things: for example, a gate and a pot of marigolds. The child brings them to the street. | Put a hand on a thing to take it. Hold the hand still at a place to put it down. | Pull a thing to its place, or tap it. |
+| The evening | After the last boat of the day, the lanterns and the trees give light. A button changes the day and the evening. | Hold a hand on the moon. | Tap the moon. |
+| The ribbon | After nine boats, the street is full. The child cuts the red ribbon, and the street is open. | Touch the ribbon. | Tap the ribbon. |
+| The open street | The people of the village come. The child can move each thing, or play music on the flowers. | Touch the things. Hold a hand on a thing to take it. | Tap or pull the things. |
+
+- **There is no wrong place.** A gate needs a place over the street, a tree needs a large place, and a flower pot needs a small place. The free places
+  for the thing in the hand have a gold ring. A thing always goes to the nearest one of them.
+- **Each thing plays its own note**, and it dances when the child or a visitor touches it. The notes are higher at the far end of the street.
+- **More things bring more visitors**: Sỏi, two children, the grandparents, and two goats walk through the street. In the year of the goat, one thing is a
+  large goat made of flowers. In each other year it is a tower of rice cakes.
+- **Nothing gets lost.** The boats of the days before wait at the landing. A child who starts one week late gets one boat after the other.
+- Two or three children can carry things at the same time.
+- On a trip with the calendar, the street is a second street. The street of the year does not change.
+
+The rules are in `js/logic/hoa.js`. `js/core/street-view.js` draws the street, the boat, the visitors, and the evening on a canvas. The styles and
+the colors of the lights are in `css/hoa.css`. The pictures come from the models in `tools/world/tet-street.js`. `data/world.json` has the
+places of the street on the picture for a tall screen and for a wide screen.
+
 #### The season games
 
-The snow island, the mai tree, and the flight of the kitchen gods are large games for a season. The dates are in `js/logic/season.js`. It has a table of
+The snow island, the mai tree, the flower street, and the flight of the kitchen gods are large games for a season. The dates are in `js/logic/season.js`. It has a table of
 the Tết days until 2050.
 
 | Game | Open |
 | --- | --- |
 | Snow island | From 1 December until the day before the mai tree comes |
 | Tết mai tree | From 15 days before Tết until the 15th day of the first lunar month |
+| The flower street | From 14 days before Tết until 14 days after it |
 | The kitchen gods | From the 23rd day of the last lunar month until the day before Tết |
 
 - Out of its season, a game is not in the list. The snow globe is still at the house, but it is small and asleep: a
@@ -397,6 +423,7 @@ the Tết days until 2050.
 - In its season, the mai tree of the child stands at the house in the village, as it is on that day. When it waits for
   the child, golden petals come out of the house on the map.
 - The kitchen gods wait at the bridge in the village. Before the first flight of the year, golden stars come out of the river on the map.
+- The flower street is beside the communal house (đình). When a boat waits at the landing, flowers come out of that place on the map.
 - With the calendar of the house, the child can play the games of a season on each day of the year.
 
 #### The calendar (Tờ lịch)
@@ -409,7 +436,7 @@ who touches it finds out that it is a time machine.
 - **The mai tree beside the calendar lives with the days.** It has green leaves in the year, then small buds, gold buds, and at Tết its
   flowers. In the winter, the snow globe is there too.
 - **The two round pictures** are the nearest special days: the snow island opens (1 December), the leaves go off the mai tree (the full
-  moon before Tết), the kitchen gods fly to the sky (the 23rd day of the last lunar month), the first day of Tết, and Trung Thu. A touch turns all the pages until that day.
+  moon before Tết), the first flower boat comes (one day later), the kitchen gods fly to the sky (the 23rd day of the last lunar month), the first day of Tết, and Trung Thu. A touch turns all the pages until that day.
 - **On each day, its games are open.** The child taps the tree or the globe to play, or goes to the village. There, a small calendar
   shows the day, and a tap on it opens the calendar again.
 - **Nothing of the real year changes.** The trip has its own mai tree. The presents of the snow island come with the real days. The trip
@@ -445,7 +472,7 @@ How the camera works:
   one leg up, how much the child moves, a jump, a squat, a step of a run, and the players),
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
-  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, `js/logic/tet.js`, and `js/logic/tao.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
+  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, `js/logic/tet.js`, `js/logic/tao.js`, and `js/logic/hoa.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
   `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The child that shows a shape is in `js/core/puppet.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
@@ -687,7 +714,7 @@ npx playwright install chromium
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
 | `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
 | `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), the room, and the calendar (its pages, the special days, and the way back to today). |
-| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, and chooses on the island with A while one hand is in the air. |
+| `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, puts flowers in the street, and chooses on the island with A while one hand is in the air. |
 
 You can give sizes and other limits, for example:
 
@@ -882,7 +909,9 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
   `mai:wall` draws the large calendar with an empty page, and `data/world.json` has the place of that page. The pictures have about 0.8 MB.
 - `tet-tao.js` has the kitchen gods, the carps, the dragons, the gate, the hall, and Ngọc Hoàng (`tao:sky`, `tao:carp:0`, `tao:dragon:0`,
   `tao:gate`, `tao:king`, `tao:palace:tall`, `tao:start:tall`). A carp and the head of a dragon have pictures from the front to the right side; the app turns them over for the left side.
-- `icons.js` has the 50 toys of the game buttons, and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
+- `tet-street.js` has the flower street: the place of the street in the village (`hoa:street:tall`, `hoa:street:wide`), the 19 things (`hoa:things`, or
+  `hoa:things:mai,tac`), the boat (`hoa:boat`), and the visitors (`hoa:people`). The things have one camera, so that the game can put each thing at each place.
+- `icons.js` has the 51 toys of the game buttons, and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
