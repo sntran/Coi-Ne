@@ -15,6 +15,11 @@ export const layoutCheck = ({ route, mayScroll }) => {
         }
         return true;
       };
+      // The text on a page of the calendar must fit between its edges.
+      for (const n of document.querySelectorAll('.cal-page :is(.cal-head, .cal-moon) :is(span, small)')) {
+        const r = n.getBoundingClientRect(), edge = n.closest('.cal-page').getBoundingClientRect();
+        if (r.left < edge.left + 1 || r.right > edge.right - 1) res.push(`cut text "${n.textContent}"`);
+      }
       const name = (n) => (n.className && typeof n.className === 'string' ? n.className.split(' ').filter(Boolean).slice(0, 2).join('.') : n.tagName.toLowerCase()) || n.tagName.toLowerCase();
       const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled)
         // A row of cards that scrolls: the check looks at the cards that the row shows completely.
@@ -118,8 +123,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
           if (area(r) < 8000) continue;
           // The picture of the snow globe has an empty edge at the left and at the right: a tenth of its width.
           if (pic.matches('.sg-frame')) r = { left: r.left + r.width * 0.1, top: r.top, right: r.right - r.width * 0.1, bottom: r.bottom };
-          // The landscape of the sticker book goes on behind its frame, and the board cuts it. So its box is the frame.
-          if (pic.tagName.toLowerCase() === 'svg' && !(pic.matches('.sticker-scene') && getComputedStyle(pic.parentElement).overflow === 'hidden')) {
+          // The landscape of the sticker book and the picture of a story go on behind their frame, and the frame cuts them. So the box is the frame.
+          if (pic.tagName.toLowerCase() === 'svg' && !(pic.matches('.sticker-scene, .story-picture > svg') && getComputedStyle(pic.parentElement).overflow === 'hidden')) {
             try {
               const g = pic.getBBox(); const m = pic.getScreenCTM();
               if (m && g.width) {
