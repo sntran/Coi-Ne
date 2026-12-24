@@ -13,7 +13,8 @@ import { normalizeSnow, gameDone } from '../logic/snow.js';
 import { normalizeTet, treeCalls } from '../logic/tet.js';
 import { normalizeTao, taoCalls } from '../logic/tao.js';
 import { normalizeHoa, streetCalls } from '../logic/hoa.js';
-import { asleep, daysToTet } from '../logic/season.js';
+import { normalizeNights, nightCalls } from '../logic/giaothua.js';
+import { asleep, daysToTet, inSeason } from '../logic/season.js';
 import { today, travels } from './clock.js';
 
 function browserStorage() {
@@ -38,6 +39,7 @@ let snow = normalizeSnow(store.read('snow', null));
 let tet = normalizeTet(store.read('tet', null));
 let tao = normalizeTao(store.read('tao', null));
 let hoa = normalizeHoa(store.read('hoa', null));
+let nights = normalizeNights(store.read('nights', null));
 
 export function getSettings() {
   return settings;
@@ -195,6 +197,19 @@ export function saveHoa(next) {
 }
 /** A flower boat waits for the child at the landing. */
 export const boatWaits = () => streetCalls(hoa, today(), daysToTet(today()), travels());
+
+/** The last evening of each year (see js/logic/giaothua.js). */
+export function getNights() {
+  return nights;
+}
+
+export function saveNights(next) {
+  nights = next;
+  store.write('nights', nights);
+  return nights;
+}
+/** The family waits for the child at the pot of bánh tét. */
+export const nightWaits = () => inSeason('giaothua', today()) && nightCalls(nights, today(), travels());
 
 /** The games of another season. They sleep today. */
 export const sleepingGames = () => asleep(today());

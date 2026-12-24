@@ -27,7 +27,11 @@ const TAO_DAY = 23;
 /** The first boat with flowers comes on this day before Tết. The flower street stays as long as the mai tree. */
 const HOA_FROM = 14;
 
-export const SEASON_GAMES = Object.freeze(['snow', 'tet', 'hoa', 'tao']);
+/** The last evening of the year (giao thừa) is the day before Tết. The family sits at the fire again until the third day of Tết. */
+const NIGHT_FROM = 1;
+const NIGHT_TO = -2;
+
+export const SEASON_GAMES = Object.freeze(['snow', 'tet', 'hoa', 'tao', 'giaothua']);
 
 const number = (day) => { const [y, m, d] = day.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 /** The days from one day to another day. */
@@ -47,6 +51,7 @@ export function inSeason(game, day) {
   const left = daysToTet(day);
   if (game === 'tet') return left !== null && left <= BEFORE_TET;
   if (game === 'hoa') return left !== null && left <= HOA_FROM;
+  if (game === 'giaothua') return left !== null && left <= NIGHT_FROM && left >= NIGHT_TO;
   // The last lunar month has 29 or 30 days.
   if (game === 'tao') return left > 0 && left < 9 && lunarOf(day).day >= TAO_DAY;
   if (game === 'snow') return day.slice(5) >= SNOW_FROM || (left !== null && left > BEFORE_TET && tetFor(day).slice(0, 4) === day.slice(0, 4));
@@ -63,6 +68,7 @@ export function specialOn(day) {
   if (left === BEFORE_TET) return { id: 'mai', game: 'tet' };
   if (left === HOA_FROM) return { id: 'hoa', game: 'hoa' };
   if (inSeason('tao', day) && lunarOf(day).day === TAO_DAY) return { id: 'tao', game: 'tao' };
+  if (left === NIGHT_FROM) return { id: 'giaothua', game: 'giaothua' };
   if (left === 0) return { id: 'tet', game: 'tet' };
   if (day.endsWith(`-${SNOW_FROM}`)) return { id: 'snow', game: 'snow' };
   // Trung Thu is on the 15th day of the lunar month 8. That is always in September or October.

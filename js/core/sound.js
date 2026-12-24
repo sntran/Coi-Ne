@@ -454,3 +454,24 @@ const KEYS = {
 
 /** Play a key of the keyboard with a sound of KEY_SOUNDS. Returns { stop() }. */
 instruments.key = (sound, freq) => (KEYS[sound] || KEYS.piano)(freq);
+
+/** The sounds of the last evening of the year: the fire and the fireworks. They are soft, so that no child gets a fright. */
+export const sparks = {
+  /** A rocket goes up. */
+  rocket() { tone(420, 0, 0.62, { type: 'sine', gain: 0.045, slide: 3.4 }); },
+  /** A firework opens: a deep soft sound, and then small sparks. level: from 0 to 1. */
+  boom(level = 1) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime;
+    drop(t0, 120, 38, 0.6, 0.42 * level);
+    noiseHit(t0, { type: 'lowpass', freq: 700, gain: 0.2 * level, decay: 0.35 });
+    for (let k = 0; k < 9; k++) noiseHit(t0 + 0.35 + Math.random() * 0.9, { type: 'highpass', freq: 5200, gain: 0.05 * level, decay: 0.03 + Math.random() * 0.03 });
+  },
+  /** The wood of a fire. */
+  crackle(level = 1) {
+    if (!ctx) return;
+    for (let k = 0; k < 3; k++) noiseHit(ctx.currentTime + Math.random() * 0.5, { type: 'bandpass', freq: 1400 + Math.random() * 2400, q: 2, gain: 0.09 * level, decay: 0.02 + Math.random() * 0.03 });
+  },
+  /** The water boils. */
+  bubble() { tone(260 + Math.random() * 240, 0, 0.09, { type: 'sine', gain: 0.05, slide: 1.9 }); },
+};

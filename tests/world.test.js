@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import * as W from '../js/logic/world.js';
 import { ALL_GAMES, EXPLORE_APPS, gamePicture } from '../js/core/game-icons.js';
 import { ROOT, readJson } from './helpers.js';
+import { asleep } from '../js/logic/season.js';
 
 const none = () => 0;
 const repaired = (...ids) => ids.reduce((w, id) => [...(W.REPAIRS[id].first || []), ...W.REPAIRS[id].pieces].reduce((v, p) => W.putPiece(v, id, p), w), W.emptyWorld());
@@ -62,8 +63,11 @@ test('a place shows some games, and each star shows one more', () => {
   assert.equal(W.gamesAt('dinh', (g) => (g === 'oanquan' ? 2 : 0)).length, 5);
   assert.equal(W.gamesAt('dinh', none, true).length, 10);
   assert.ok(W.gamesAt('home', (g) => (g === 'spot' ? 1 : 0)).includes('spot'), 'a game with a star stays');
-  const open = W.PLACES.filter((p) => W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none));
-  assert.ok(open.length <= 14, `${open.length} games on the first day`);
+  // Three season games are open on one day at most, and the last evening of the year is the day with the most games.
+  for (const [day, most] of [['2026-07-01', 14], ['2026-12-24', 14], ['2027-02-05', 16]]) {
+    const open = W.PLACES.filter((p) => W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none, false, asleep(day)));
+    assert.ok(open.length <= most, `${open.length} games on the first day, ${day}`);
+  }
 });
 
 test('the bubbles: the repairs first, never more than 3, and each at another place', () => {
@@ -93,8 +97,10 @@ test('a game of another season is not at its place, and it does not ask for the 
   const none = () => 0, all = W.gamesAt('home', none, true), some = W.gamesAt('home', none, true, ['snow', 'tet']);
   assert.ok(all.includes('snow') && all.includes('tet'));
   assert.deepEqual(some, all.filter((g) => !['snow', 'tet'].includes(g)));
-  // The place shows as many games as before, but no game that sleeps.
-  assert.equal(W.gamesAt('home', none, false, ['snow']).length, W.gamesAt('home', none).length);
+  // A game of the season is always at its place, also for a child with no stars.
+  assert.deepEqual(W.gamesAt('home', none, false, asleep('2026-12-24')), ['coloring', 'sorting', 'snow']);
+  assert.deepEqual(W.gamesAt('home', none, false, asleep('2027-02-05')), ['coloring', 'sorting', 'giaothua', 'tet']);
+  assert.deepEqual(W.gamesAt('home', none, false, asleep('2027-07-01')).length, 3);
   const w = repaired('roof', 'garden', 'bridge');
   for (let day = 0; day < 40; day++) assert.ok(!W.needs(w, none, { all: true, day, asleep: ['snow', 'tet'] }).some((n) => ['snow', 'tet'].includes(n.game)), `day ${day}`);
 });

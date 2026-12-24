@@ -22,20 +22,22 @@ test('season: the snow island is open from December until the mai tree comes', (
 });
 
 test('season: one of the two games sleeps, or both', () => {
-  assert.deepEqual(S.asleep('2026-12-24'), ['tet', 'hoa', 'tao']);
-  assert.deepEqual(S.asleep('2027-01-22'), ['snow', 'hoa', 'tao']);
-  assert.deepEqual(S.asleep('2027-01-23'), ['snow', 'tao']);
-  assert.deepEqual(S.asleep('2027-01-30'), ['snow']);
-  assert.deepEqual(S.asleep('2027-02-06'), ['snow', 'tao']);
-  assert.deepEqual(S.asleep('2027-07-01'), ['snow', 'tet', 'hoa', 'tao']);
+  assert.deepEqual(S.asleep('2026-12-24'), ['tet', 'hoa', 'tao', 'giaothua']);
+  assert.deepEqual(S.asleep('2027-01-22'), ['snow', 'hoa', 'tao', 'giaothua']);
+  assert.deepEqual(S.asleep('2027-01-23'), ['snow', 'tao', 'giaothua']);
+  assert.deepEqual(S.asleep('2027-01-30'), ['snow', 'giaothua']);
+  assert.deepEqual(S.asleep('2027-02-05'), ['snow']);
+  for (const day of ['2027-02-06', '2027-02-08']) assert.deepEqual(S.asleep(day), ['snow', 'tao']);
+  assert.deepEqual(S.asleep('2027-02-09'), ['snow', 'tao', 'giaothua']);
+  assert.deepEqual(S.asleep('2027-07-01'), [...S.SEASON_GAMES]);
 });
 
 test('season: the special days come one after the other, and each game is open on its day', () => {
   const days = [];
-  for (let at = '2026-12-24'; days.length < 12;) { const next = S.nextSpecial(at); days.push([next.day, next.id]); at = next.day; }
+  for (let at = '2026-12-24'; days.length < 14;) { const next = S.nextSpecial(at); days.push([next.day, next.id]); at = next.day; }
   assert.deepEqual(days, [
-    ['2027-01-22', 'mai'], ['2027-01-23', 'hoa'], ['2027-01-30', 'tao'], ['2027-02-06', 'tet'], ['2027-09-15', 'trungthu'], ['2027-12-01', 'snow'],
-    ['2028-01-11', 'mai'], ['2028-01-12', 'hoa'], ['2028-01-19', 'tao'], ['2028-01-26', 'tet'], ['2028-10-03', 'trungthu'], ['2028-12-01', 'snow'],
+    ['2027-01-22', 'mai'], ['2027-01-23', 'hoa'], ['2027-01-30', 'tao'], ['2027-02-05', 'giaothua'], ['2027-02-06', 'tet'], ['2027-09-15', 'trungthu'], ['2027-12-01', 'snow'],
+    ['2028-01-11', 'mai'], ['2028-01-12', 'hoa'], ['2028-01-19', 'tao'], ['2028-01-25', 'giaothua'], ['2028-01-26', 'tet'], ['2028-10-03', 'trungthu'], ['2028-12-01', 'snow'],
   ]);
   for (const [day] of days) { const { game } = S.specialOn(day); if (S.SEASON_GAMES.includes(game)) assert.ok(S.inSeason(game, day), day); }
   assert.deepEqual(S.nextSpecial('2027-01-22', -1), { day: '2026-12-01', id: 'snow', game: 'snow' });

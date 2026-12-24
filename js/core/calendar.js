@@ -20,10 +20,12 @@ import { treeOf } from '../logic/tet.js';
 import { addDays, inSeason, nextSpecial, onPages, runTo, specialOn, weekday } from '../logic/season.js';
 import { lunarOf, animalOf } from '../logic/lunar.js';
 
+/** The season games that show as a picture on their days. The newest game is the last one here, and its picture is the highest one. */
+const IN_BUBBLES = ['hoa', 'tao', 'giaothua'];
+/** The number of pictures that have room beside the tree. */
+const BUBBLES = 2;
 /** The picture of a special day. */
-/** The season games that show as a picture on their days. */
-const IN_BUBBLES = ['tao', 'hoa'];
-const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), hoa: gamePicture('hoa'), tao: gamePicture('tao'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
+const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), hoa: gamePicture('hoa'), tao: gamePicture('tao'), giaothua: gamePicture('giaothua'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
 /** A page turns when the finger goes this far (pixels). */
 const TURN = 42;
 /** Sỏi says the day when no page turns for this time. */
@@ -233,7 +235,7 @@ export function renderCalendar(container) {
       b.querySelector('.cal-when').textContent = `${d}/${m}`;
     }
     // The tree and the globe are in the yard. The other games of the season have no place there, so their pictures come on their days.
-    const shown = [...IN_BUBBLES.filter((g) => inSeason(g, day)).map((g) => ({ id: g, game: g })), ...(special?.game.includes('/') ? [special] : [])], key = shown.map((s) => s.id).join();
+    const shown = [...IN_BUBBLES.filter((g) => inSeason(g, day)).map((g) => ({ id: g, game: g })), ...(special?.game.includes('/') ? [special] : [])].slice(-BUBBLES), key = shown.map((s) => s.id).join();
     if (games.dataset.game !== key) {
       games.dataset.game = key;
       games.replaceChildren(...shown.map(({ id, game }) => bubble(el('img', { attrs: { src: PICTURE[id], alt: '' } }), t(id === game ? `game.${game}.name` : `cal.go.${id}`), (b) => play(game, b), 'w-game')));

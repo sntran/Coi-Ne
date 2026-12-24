@@ -1,9 +1,11 @@
 // Rules of the village (Làng của con): the places and their games, the repairs of the first day,
 // the gifts for the room, and the ways on the map. These functions do not use the DOM.
 
+import { SEASON_GAMES } from './season.js';
+
 /** The games at each place. Each game of the app is at one place. */
 export const PLACE_GAMES = {
-  home: ['coloring', 'sorting', 'snow', 'tet', 'feelings', 'memory', 'where', 'seek', 'spot'],
+  home: ['coloring', 'sorting', 'giaothua', 'snow', 'tet', 'feelings', 'memory', 'where', 'seek', 'spot'],
   garden: ['farm', 'patterns', 'fruit', 'stork'],
   bridge: ['tao', 'numbers', 'bubbles'],
   dinh: ['hoa', 'oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],
@@ -125,8 +127,8 @@ export function gamesAt(place, starsIn, all = false, asleep = []) {
   const games = PLACE_GAMES[place].filter((g) => !asleep.includes(g));
   if (all) return games;
   const stars = games.reduce((n, g) => n + starsIn(g), 0);
-  // A game that the child knows from the list is always there.
-  return games.filter((g, i) => i < firstCount(place) + stars || starsIn(g) > 0);
+  // A game that the child knows from the list is always there, and also a game of the season, because it stays only for some days.
+  return games.filter((g, i) => i < firstCount(place) + stars || starsIn(g) > 0 || SEASON_GAMES.includes(g));
 }
 
 export const NEEDS = 3;

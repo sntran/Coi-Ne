@@ -13,7 +13,7 @@ const NOT_SPOKEN = new Set([
   'spot.picture', 'seek.scene', 'seek.list', 'cards.deck', 'cards.pile', 'cards.card', 'fish.pond', 'fish.noButton',
   'lessons.replay', 'lessons.keys', 'lessons.notes', 'lessons.drum', 'lessons.key',
   'bubbles.jar', 'body.retry', 'body.touch', 'stork.bird', 'rope.jumpButton', 'rope.duckButton', 'train.left', 'train.right',
-  'drum.left', 'drum.right', 'drum.gongPad', 'fruit.left', 'fruit.right', 'kite.star', 'snow.library', 'snow.next', 'snow.throw', 'snow.build', 'snow.thing.gift', 'tet.calendar', 'tet.leaf', 'tet.flower', 'tet.jar', 'tao.again', 'tao.carp', 'tao.lantern', 'tao.star', 'hoa.place', 'hoa.light', 'hoa.lady', 'hoa.cut', 'cal.name', 'cal.turn', 'cal.back', 'cal.today', 'cau.kick', 'farm.bed', 'farm.cloud', 'farm.sunny', 'farm.scarecrow',
+  'drum.left', 'drum.right', 'drum.gongPad', 'fruit.left', 'fruit.right', 'kite.star', 'snow.library', 'snow.next', 'snow.throw', 'snow.build', 'snow.thing.gift', 'tet.calendar', 'tet.leaf', 'tet.flower', 'tet.jar', 'tao.again', 'tao.carp', 'tao.lantern', 'tao.star', 'hoa.place', 'hoa.light', 'hoa.lady', 'giaothua.logs', 'giaothua.pot', 'giaothua.sky', 'giaothua.again', 'hoa.cut', 'cal.name', 'cal.turn', 'cal.back', 'cal.today', 'cau.kick', 'farm.bed', 'farm.cloud', 'farm.sunny', 'farm.scarecrow',
 ]);
 const NOT_SPOKEN_PREFIXES = ['settings.', 'camera.', 'about.', 'app.', 'ui.', 'rec.', 'dedication.', 'music.chord.', 'music.pad.', 'music.labels.', 'music.letter.', 'chess.piece.', 'lessons.sym.', 'snow.view.', 'calPage.', 'cal.go.'];
 
