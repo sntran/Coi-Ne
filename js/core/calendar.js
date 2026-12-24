@@ -47,13 +47,14 @@ export function dayText(day) {
 }
 
 function page(day) {
+  const fit = (text) => el('span', { text, style: { '--n': String(text.length) } });
   const [y, m, d] = parts(day), l = lunarOf(day), special = specialOn(day), sunday = weekday(day) === 0;
   const lunarDay = l.day === 15 ? t('calPage.full') : t(l.day <= 10 ? 'calPage.first' : 'calPage.other', { n: l.day });
   return el('div', { class: `cal-page${sunday ? ' is-sunday' : ''}${special ? ` is-special is-${special.id}` : ''}`, dataset: { day }, attrs: { 'aria-hidden': 'true' } }, [
     el('div', { class: 'cal-head' }, [el('span', { text: t(`cal.month.${m}`) }), el('span', { text: String(y) })]),
     el('div', { class: 'cal-day', text: String(d) }),
     el('div', { class: 'cal-week', text: t(`cal.week.${weekday(day)}`) }),
-    el('div', { class: 'cal-moon' }, [el('span', { text: t('calPage.lunar', { d: lunarDay, m: t(`calPage.month.${l.month}`) }) }), el('small', { text: yearName(l.year) })]),
+    el('div', { class: 'cal-moon' }, [fit(t('calPage.lunar', { d: lunarDay, m: t(`calPage.month.${l.month}`) })), el('small', { text: yearName(l.year) })]),
     special && el('img', { class: 'cal-picture', attrs: { src: PICTURE[special.id], alt: '' } }),
   ]);
 }

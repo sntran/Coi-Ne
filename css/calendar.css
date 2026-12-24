@@ -25,6 +25,8 @@
 .cal-day { font-size: 27cqh; letter-spacing: -0.05em; margin-top: 2.4cqh; height: 20cqh; line-height: 21.5cqh; font-variant-numeric: tabular-nums; }
 .cal-week { font-size: 6.6cqh; margin-top: 1.4cqh; }
 .cal-moon { margin-top: auto; width: 100%; padding-top: 1.6cqh; border-top: 0.35cqh dashed rgb(120 90 60 / 0.5); display: grid; gap: 1cqh; justify-items: center; font-size: 4.5cqh; white-space: nowrap; color: #7a5a3c; }
+/* A long date, such as "Mùng 2 tháng Mười Một", gets smaller letters. --n is the number of letters. */
+.cal-moon span { font-size: min(4.5cqh, calc(119cqw / var(--n, 20))); }
 .cal-moon small { font-size: 3.8cqh; font-weight: 700; opacity: 0.85; }
 .cal-page.is-special { background: linear-gradient(rgb(120 80 30 / 0.16), transparent 7%), radial-gradient(90% 60% at 50% 38%, #fff3b8, #ffe9a8 45%, #fff3da 100%); box-shadow: inset 0 0 0 1.3cqw #f2b93c; }
 .cal-page.is-special .cal-day { font-size: 23cqh; width: 100%; padding-right: 25cqw; box-sizing: border-box; text-align: center; }
@@ -67,7 +69,7 @@
 }
 @media (orientation: landscape) and (max-height: 599px) { .world-calendar .bar-tools { padding-left: 52px; } }
 @media (orientation: landscape) and (min-height: 600px) {
-  .cal-stand { --high: min(76vh, 56vw); top: 14vh; left: 0; width: 52vw; }
+  .cal-stand { --high: min(76vh, 51vw); top: 14vh; left: 0; width: 52vw; }
 }
 
 /* The small calendar: on a post in the room, and on the map when the child is at a different day. */
