@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '69c008ebe479';
+const VERSION = '31c01e4fd52b';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-24';
 const CACHE = `coine-${VERSION}`;
@@ -28,6 +28,7 @@ const FILES = [
   './css/giaothua.css',
   './css/globe.css',
   './css/hoa.css',
+  './css/lan.css',
   './css/paper.css',
   './css/snow.css',
   './css/tao.css',
@@ -110,6 +111,7 @@ const FILES = [
   './js/games/go.js',
   './js/games/hoa.js',
   './js/games/kite.js',
+  './js/games/lan.js',
   './js/games/lessons.js',
   './js/games/letters.js',
   './js/games/loco.js',
@@ -167,6 +169,7 @@ const FILES = [
   './js/logic/go.js',
   './js/logic/hoa.js',
   './js/logic/kite.js',
+  './js/logic/lan.js',
   './js/logic/lessons.js',
   './js/logic/letters.js',
   './js/logic/loco.js',
@@ -491,6 +494,7 @@ const FILES = [
   './pictures/world/game-go.webp',
   './pictures/world/game-hoa.webp',
   './pictures/world/game-kite.webp',
+  './pictures/world/game-lan.webp',
   './pictures/world/game-lessons.webp',
   './pictures/world/game-letters.webp',
   './pictures/world/game-loco.webp',
@@ -573,6 +577,21 @@ const FILES = [
   './pictures/world/home-wide.webp',
   './pictures/world/kid-back.webp',
   './pictures/world/kid-front.webp',
+  './pictures/world/lan-dia-0.webp',
+  './pictures/world/lan-dia-1.webp',
+  './pictures/world/lan-dia-2.webp',
+  './pictures/world/lan-drum-0.webp',
+  './pictures/world/lan-drum-1.webp',
+  './pictures/world/lan-lion-0.webp',
+  './pictures/world/lan-lion-1.webp',
+  './pictures/world/lan-lion-2.webp',
+  './pictures/world/lan-lion-3.webp',
+  './pictures/world/lan-lion-4.webp',
+  './pictures/world/lan-lixi.webp',
+  './pictures/world/lan-luck-chu.webp',
+  './pictures/world/lan-luck-lixi.webp',
+  './pictures/world/lan-luck-rau.webp',
+  './pictures/world/lan-mo.webp',
   './pictures/world/map-tall-bridge.webp',
   './pictures/world/map-tall-clouds.webp',
   './pictures/world/map-tall-garden.webp',
