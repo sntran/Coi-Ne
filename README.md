@@ -259,6 +259,7 @@ two games do not:
 | Ban nhạc tí hon (The little band) | The child pretends to play, and the instrument makes real music. An instrument shows on the body of each child: a violin, a đàn cò, a t'rưng, a guitar, or two drums. For the violin and the đàn cò, one hand moves like a bow: a fast hand is loud, a slow hand is soft, and a hand that rests is silent. The other hand finds the note. On the violin and the guitar, a hand that goes up makes a high note. On the đàn cò, a hand that goes down makes a high note, as on a real one. The guitar sounds when a hand goes up or down in front of the tummy, and the t'rưng and the drums sound when a hand hits them. A child who moves the bow with the left hand gets a turned instrument. To change the instrument, hold a hand in the ring over the head. All the notes come from one five-note scale, so two or three children always sound good together. Each level has 2 steps. 1: play freely, and animals come to listen. 2: play fast like the rabbit or slowly like the turtle. 3: play high like the chick or low like the water buffalo. 4: two things at the same time, for example fast and low; in step 2 of this level, Sỏi only plays, and the children play the same by ear. |
 | Đảo tuyết (Snow island) | Each child has a snow island with cubes to build, and it stays from day to day. Below, "The snow island" tells how it works. It is open from 1 December until the mai tree comes. |
 | Cây mai Tết (The Tết mai tree) | Each child has a mai tree for Tết: take off its leaves, water it each day, and open its flowers on the first day of Tết. It is open near Tết. Below, "The Tết mai tree" tells how it works. |
+| Ông Táo về trời (The kitchen gods fly to the sky) | The child steers a carp with a kitchen god on it to the sky, and the carp becomes a dragon. It is open in the last week before Tết. Below, "The kitchen gods fly to the sky" tells how it works. |
 
 #### The snow island (Đảo tuyết)
 
@@ -354,20 +355,48 @@ The rules are in `js/logic/tet.js`. `js/core/tet-view.js` draws the tree, the an
 again only the parts where something moves. The styles are in `css/tet.css`. The pictures come from the models in `tools/world/tet-game.js`. `data/world.json` has the place of
 each twig on the picture of the tree.
 
+#### The kitchen gods fly to the sky (Ông Táo về trời)
+
+Three kitchen gods live in each Vietnamese kitchen. On the 23rd day of the last lunar month they ride on carps to the sky, and
+they tell Ngọc Hoàng, the Jade Emperor, about the year of the family. In this game, the child steers the carp. The game has no
+levels and no wrong answer, and one flight takes about two minutes.
+
+| Part | What the child does | In front of the camera | With touch |
+| --- | --- | --- | --- |
+| The river | The carps jump out of the water. | Put both arms up. | Tap the carp. |
+| The sky | The carp catches five sky lanterns. The day becomes the evening. | Hold the arms out as an airplane, and lean. | Tap a lantern, or move the finger. |
+| The gate of the sky | The carps jump through the gate and become dragons (cá chép hóa rồng). | Put both arms up. | Tap the gate. |
+| The stars | The dragon flies along ways of stars. Each star plays a note. | Lean to the stars. | The dragon flies by itself, or goes to the finger. |
+| The hall | The gods read their scroll, and Ngọc Hoàng laughs. | Look and listen. | Look and listen. |
+
+- **In each lantern is a good thing that the child really did in this app**: for example, the child fixed the roof of the house, learned letters,
+  or pulled the leaves off the mai tree. Sỏi says it, and it goes on the scroll. Each flight tells other things until all of them are told. For a
+  new child, the gods tell things that are always true, for example that the child played with Sỏi.
+- **Nothing gets lost.** A lantern that nobody catches comes again. After two such lanterns, the next one comes to the carp. A star that stays
+  behind does not matter.
+- **Two or three children fly together.** Each child has a carp with one god, there is a lantern for each child, and each carp
+  becomes its own dragon. When one child flies, the other two gods follow, and then all three ride on one large dragon.
+
+The rules are in `js/logic/tao.js`. `js/core/tao-view.js` draws the flight on a canvas: the body of a dragon is one straight picture that follows
+a soft curve, in three views (from the side, from above, and between them). The styles and the colors of the sky are in `css/tao.css`. The pictures come from the models in
+`tools/world/tet-tao.js`.
+
 #### The season games
 
-The snow island and the mai tree are large games for a season. The dates are in `js/logic/season.js`. It has a table of
+The snow island, the mai tree, and the flight of the kitchen gods are large games for a season. The dates are in `js/logic/season.js`. It has a table of
 the Tết days until 2050.
 
 | Game | Open |
 | --- | --- |
 | Snow island | From 1 December until the day before the mai tree comes |
 | Tết mai tree | From 15 days before Tết until the 15th day of the first lunar month |
+| The kitchen gods | From the 23rd day of the last lunar month until the day before Tết |
 
 - Out of its season, a game is not in the list. The snow globe is still at the house, but it is small and asleep: a
   tap shakes it and plays its music. The island waits in it with all the things that the child built.
 - In its season, the mai tree of the child stands at the house in the village, as it is on that day. When it waits for
   the child, golden petals come out of the house on the map.
+- The kitchen gods wait at the bridge in the village. Before the first flight of the year, golden stars come out of the river on the map.
 - With the calendar of the house, the child can play the games of a season on each day of the year.
 
 #### The calendar (Tờ lịch)
@@ -380,7 +409,7 @@ who touches it finds out that it is a time machine.
 - **The mai tree beside the calendar lives with the days.** It has green leaves in the year, then small buds, gold buds, and at Tết its
   flowers. In the winter, the snow globe is there too.
 - **The two round pictures** are the nearest special days: the snow island opens (1 December), the leaves go off the mai tree (the full
-  moon before Tết), the first day of Tết, and Trung Thu. A touch turns all the pages until that day.
+  moon before Tết), the kitchen gods fly to the sky (the 23rd day of the last lunar month), the first day of Tết, and Trung Thu. A touch turns all the pages until that day.
 - **On each day, its games are open.** The child taps the tree or the globe to play, or goes to the village. There, a small calendar
   shows the day, and a tap on it opens the calendar again.
 - **Nothing of the real year changes.** The trip has its own mai tree. The presents of the snow island come with the real days. The trip
@@ -416,7 +445,7 @@ How the camera works:
   one leg up, how much the child moves, a jump, a squat, a step of a run, and the players),
   `js/logic/bodyparts.js`, `js/logic/bubbles.js`, `js/logic/freeze.js`, `js/logic/stork.js`,
   `js/logic/rope.js`, `js/logic/train.js`, `js/logic/drum.js`, `js/logic/fruit.js`, `js/logic/kite.js`,
-  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, and `js/logic/tet.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
+  `js/logic/cau.js`, `js/logic/band.js`, `js/logic/snow.js`, `js/logic/tet.js`, and `js/logic/tao.js`. The camera is in `js/core/body.js`, the tracker is in `js/core/tracker.js` and
   `js/core/tracker-worker.js`, and the guide and the hand marks are in `js/core/bodystage.js`. The child that shows a shape is in `js/core/puppet.js`, and
   the dance music of the statue game is in `js/core/dance.js`.
 - With no camera, each move game works with touch. Head, shoulders, knees: tap the part on the picture.
@@ -851,12 +880,14 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
 - `tet-game.js` has the pictures of the Tết mai tree game: the bare tree with a list of its twigs (`mai:tree`), the leaves, buds, and
   flowers (`mai:parts`), the decorations (`mai:things`), the hands, the animals, the jar, the calendar, and the yard.
   `mai:wall` draws the large calendar with an empty page, and `data/world.json` has the place of that page. The pictures have about 0.8 MB.
-- `icons.js` has the 49 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
+- `tet-tao.js` has the kitchen gods, the carps, the dragons, the gate, the hall, and Ngọc Hoàng (`tao:sky`, `tao:carp:0`, `tao:dragon:0`,
+  `tao:gate`, `tao:king`, `tao:palace:tall`, `tao:start:tall`). A carp and the head of a dragon have pictures from the front to the right side; the app turns them over for the left side.
+- `icons.js` has the 50 toys of the game buttons, and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
 much for many phones, and it uses the battery. A picture of the map has about 0.4 MB, and it looks the same on each
-device. All the pictures of the village have about 7 MB, without the two season games. In a test with a processor that
+device. All the pictures of the village have about 7 MB, without the season games. In a test with a processor that
 is four times slower than a usual computer, the map moves with 59 frames each second, and the pictures of a screen use
 about 9 MB of memory.
 
