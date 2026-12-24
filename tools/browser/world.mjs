@@ -189,6 +189,18 @@ async function run(size) {
     await reachable('.star-village, .star-more', 'star card');
     await page.evaluate(() => { location.hash = '#/list'; });
     await page.waitForTimeout(400);
+
+    // The bubbles are at other places each day. No bubble covers the middle of a different place.
+    for (let day = 1; day <= 11; day++) {
+      await page.clock.setFixedTime(new Date(2027, 0, day, 10));
+      await page.evaluate(() => { location.hash = '#/'; });
+      await page.locator('.w-spot').first().waitFor();
+      await page.waitForTimeout(250);
+      const under = await page.evaluate(() => [...document.querySelectorAll('.w-spot')].filter((n) => { const r = n.getBoundingClientRect(); return !n.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }).map((n) => n.dataset.place));
+      if (under.length) bad(`day ${day}: a bubble covers ${under}`);
+      await page.evaluate(() => { location.hash = '#/list'; });
+      await page.waitForTimeout(120);
+    }
   } catch (e) {
     bad(e.message.split('\n').slice(0, 3).join(' '));
     await shot(page, `world-${size}-stop`);
