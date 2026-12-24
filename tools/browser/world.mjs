@@ -1,5 +1,5 @@
 // Plays the village like a child: the walk on the map, the three repairs of the first day, the clouds that go
-// away, the games at the places, and the room. Usage: npm run world [-- 390x844,844x390]
+// away, the games at the places, the snow globe, and the room. Usage: npm run world [-- 390x844,844x390]
 
 import { loadPlaywright, startServer, newContext, pool, shot } from './common.mjs';
 
@@ -152,6 +152,55 @@ async function run(size) {
       await shot(page, `world-${size}-${id}`);
       await reachable('.w-games .w-game', id);
     }
+
+    // A present waits on the snow island: snow comes out of the house on the map, and the globe has the present.
+    await page.evaluate(() => { location.hash = '#/'; });
+    await page.locator('.w-spot[data-place="home"] .w-need.is-call .w-snow i').first().waitFor();
+    await page.evaluate(() => { location.hash = '#/place/home'; });
+    await page.locator('.w-globe.has-present .sg-land.is-ready').waitFor();
+    await page.waitForTimeout(900);
+    await shot(page, `world-${size}-globe`);
+    // The way in, with no camera: the globe comes near, and the card has the button for touch. The way back: the globe is in the house.
+    const goes = (fn, what) => page.waitForFunction(fn, null, { polling: 'raf', timeout: 6000 }).then(() => true, () => { bad(what); return false; });
+    const journey = async (name, hurry) => {
+      const begin = Date.now();
+      await tap('.w-globe');
+      await goes(() => document.querySelector('.sg-way'), `${name}: no globe on the way`);
+      if (hurry) await page.touchscreen.tap(...size.split('x').map((v) => Number(v) / 2));
+      await goes(() => location.hash === '#/play/snow' && document.querySelector('.body-stage.has-glass') && !document.querySelector('.sg-way'), `${name}: the globe did not come to the camera screen`);
+      const time = Date.now() - begin;
+      await page.locator('.body-stage.is-error .body-touch').waitFor();
+      const covers = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect(), g = box('.body-stage .sg'), c = box('.body-card'), top = g.top + g.height * 0.03, out = [];
+        if (g.left + g.width * 0.1 < 0 || g.right - g.width * 0.1 > innerWidth || g.bottom > innerHeight + 2) out.push('the globe is not complete on the screen');
+        if (c.left < g.right - g.width * 0.1 && c.right > g.left + g.width * 0.1 && c.bottom > top + g.height * 0.1) out.push('the card covers the globe');
+        return out;
+      });
+      for (const c of covers) bad(`${name}: ${c}`);
+      await shot(page, `world-${size}-glass`);
+      await tap('.body-touch');
+      await goes(() => document.querySelector('.sn-scene')?.dataset.mode === 'touch' && !document.querySelector('.sg-white'), `${name}: the island did not come`);
+      await tap('.home-btn');
+      await goes(() => location.hash === '#/place/home' && document.querySelector('.w-globe') && !document.querySelector('.sg-way') && document.querySelector('.w-globe .sg').style.visibility !== 'hidden', `${name}: the globe is not in the house again`);
+      await page.waitForTimeout(700);
+      await reachable('.w-games .w-game', `home after ${name}`);
+      return time;
+    };
+    const times = [await journey('the first journey'), await journey('the second journey'), await journey('the journey with a tap', true)];
+    notes.push(`globe ${times.join(', ')} ms`);
+    if (times[1] > times[0]) bad(`the second journey is not shorter: ${times}`);
+    if (!(await world()).globe) bad('the village does not remember the globe');
+
+    // With all the places open, the house has all its games, and the globe is still the largest.
+    await page.evaluate(() => import('/js/core/state.js').then((m) => m.updateSettings({ allOpen: true })));
+    await page.evaluate(() => { location.hash = '#/'; });
+    await page.waitForTimeout(300);
+    await page.evaluate(() => { location.hash = '#/place/home'; });
+    await page.locator('.w-games .w-game').nth(8).waitFor();
+    await page.waitForTimeout(1000);
+    await shot(page, `world-${size}-home-all`);
+    await reachable('.w-games .w-game, .w-bar button', 'home with all the games');
+    await page.evaluate(() => import('/js/core/state.js').then((m) => m.updateSettings({ allOpen: false })));
 
     // The room: the gifts of the three repairs are in the box.
     await page.evaluate(() => { location.hash = '#/room'; });

@@ -232,6 +232,23 @@ const PLAYS = {
     if (!(await opens('#/'))) return 'B did not go back to the map';
     return null;
   },
+  // The snow globe in the house: A opens the snow island, A again makes the journey short, and B goes back to the house.
+  async globe(page, c) {
+    // On the first day the roof is broken, and the house shows no games.
+    await page.evaluate(() => import('/js/core/state.js').then((m) => m.updateSettings({ allOpen: true })));
+    await start(page, c, '#/place/home');
+    if (!(await c.goTo('.w-globe'))) return 'the finger cannot go to the globe';
+    await c.press(A);
+    if (!(await page.locator('.sg-way').waitFor({ timeout: 3000 }).then(() => true, () => false))) return 'A did not start the journey';
+    await c.press(A);
+    if (!(await page.waitForFunction(() => location.hash === '#/play/snow' && document.querySelector('.body-stage.has-glass') && !document.querySelector('.sg-way'), null, { timeout: 5000 }).then(() => true, () => false))) return 'the globe did not come to the camera screen';
+    await page.locator('.body-stage.is-error .body-touch').waitFor({ timeout: 6000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the button for touch';
+    await c.press(A);
+    await page.waitForFunction(() => document.querySelector('.sn-scene')?.dataset.mode === 'touch' && !document.querySelector('.sg-white'), null, { timeout: 6000 });
+    await c.press(B);
+    return (await page.waitForFunction(() => location.hash === '#/place/home' && document.querySelector('.w-globe') && !document.querySelector('.sg-way'), null, { timeout: 5000 }).then(() => true, () => false)) ? null : 'B did not go back to the house';
+  },
   // Phòng của con: A turns a thing of the room. Holding A and the D-pad moves it.
   async room(page, c) {
     await start(page, c, '#/room');

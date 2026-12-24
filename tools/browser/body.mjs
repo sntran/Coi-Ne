@@ -1180,6 +1180,41 @@ const CHECKS = {
     return { ok: started && both && back && s.things === 'rabbit rabbit' && !errors.length, info: `both=${both} back=${back} (${s.things}) ${errors.join(' | ')}` };
   },
 
+  // The snow globe: from the house into the glass, the child stands in the glass, white snow, the island, and back to the house.
+  // Then the same way on a device that asks for less movement.
+  async globe(size) {
+    const { ctx, page, errors } = await snowPage(size, rabbits(), 'fake'), out = [];
+    await page.evaluate(() => import('/js/core/state.js').then((m) => m.updateSettings({ allOpen: true })));
+    const toIsland = async (less) => {
+      await page.emulateMedia({ reducedMotion: less ? 'reduce' : 'no-preference' });
+      await setLook(page, { ...POSES.one, poses: [] });
+      await page.evaluate(() => { location.hash = '#/place/home'; });
+      await page.waitForSelector('.w-globe .sg-land.is-ready');
+      await page.waitForTimeout(900);
+      const t0 = Date.now();
+      await page.locator('.w-globe').tap({ force: true });
+      const came = await until(page, () => location.hash === '#/play/snow' && document.querySelector('.body-stage.has-glass') && !document.querySelector('.sg-way'), null, 6000), ms = Date.now() - t0;
+      await page.waitForTimeout(400);
+      // The outline of the child is in the glass.
+      const inside = await page.evaluate(() => {
+        const box = (s) => document.querySelector(s).getBoundingClientRect(), a = box('.body-outline'), b = box('.body-stage .sg-glass');
+        return a.width > 0 && a.left >= b.left - 2 && a.right <= b.right + 2 && a.top >= b.top - 2 && a.bottom <= b.bottom + 2;
+      });
+      if (!less) await shot(page, `globe-setup-${size}`);
+      await setLook(page, POSES.one);
+      const started = await pastSetup(page), clear = await until(page, () => document.querySelector('.sn-scene').dataset.mode === 'camera' && !document.querySelector('.sg-white'), null, 5000);
+      // The glass is away, and the hand works.
+      const hand = await until(page, () => document.querySelector('.sn-hand:not(.is-hidden)'), null, 4000), away = await page.evaluate(() => !document.querySelector('.body-stage .sg').offsetWidth);
+      await page.locator('.home-btn').tap({ force: true });
+      const back = await until(page, () => location.hash === '#/place/home' && document.querySelector('.w-globe') && !document.querySelector('.sg-way'), null, 5000);
+      out.push(`${less ? 'less movement: ' : ''}came=${came} (${ms} ms) inside=${inside} started=${started} clear=${clear} hand=${hand} away=${away} back=${back}`);
+      return came && inside && started && clear && hand && away && back && (!less || ms < 1500);
+    };
+    const ok = (await toIsland(false)) && (await toIsland(true));
+    await ctx.close();
+    return { ok: ok && !errors.length, info: `${out.join('; ')} ${errors.join(' | ')}` };
+  },
+
   // The guide asks the child to stand in front of the camera, then the game starts. Hands get rings.
   async setup(size) {
     const { ctx, page, errors } = await bodyPage(size, { game: 'body' });

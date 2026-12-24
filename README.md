@@ -263,6 +263,17 @@ two games do not:
 The snow island has no levels and no wrong answer. It is a world of cubes on a pink winter evening, with a wood
 house, a pond, a forest, and a large tree in the middle. The child builds and decorates it, and it stays in the browser of the device.
 
+**The way to the island is a magic snow globe.** It stands at the house of the child in the village, and it is larger than the other games. The
+island of the child is in the glass, with all the things that the child built.
+
+- When a present waits, snow comes out of the house on the map, and a bubble shows the globe. Sỏi says it one time.
+- A tap on the globe: it shakes, it comes near, and the evening of the island comes around it. The first journey takes about 3.5
+  seconds, and each later journey about 1.5 seconds. A tap or a button of a controller makes it shorter.
+- In front of the camera, the child sees the own picture in the glass, and steps back until the whole body is in it. Then
+  white snow fills the screen, and the island is there.
+- On the way back, the island gets small and goes into the globe at the house. The new things are in the glass.
+- When the device asks for less movement, the globe does not fly or shake.
+
 | The child wants to | In front of the camera | With touch |
 | --- | --- | --- |
 | Make a friend dance | Put one hand up. A mitten shows on the screen. Move it over a friend. | Tap the friend. |
@@ -306,6 +317,7 @@ house, a pond, a forest, and a large tree in the middle. The child builds and de
 
 The rules are in `js/logic/snow.js`: the island, the chain, the presents, the dances, the place of the hand, the edges, and
 the throw.
+`js/core/globe.js` and `css/globe.css` have the snow globe: the glass, the way in, and the way back.
 `js/core/snow-view.js` draws the island on a canvas. It draws again only the parts where something moves, so that the
 device has time for the camera. The snow in the air is in `js/core/snow-fx.js`, and the styles are in `css/snow.css`. The
 pictures come from the models in `tools/world/snow.js` (the friends and the things) and `tools/world/snow-land.js` (the
@@ -578,7 +590,7 @@ npx playwright install chromium
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
 | `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
-| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, and the room. |
+| `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), and the room. |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, and chooses there with A while one hand is in the air. |
 
 You can give sizes and other limits, for example:
@@ -756,7 +768,8 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
 - `snow.js` has the friends and the decorations of the snow island, and the snow globe of the game button. Each friend has
   three pictures: at rest, and two for its dance. `snow-land.js` has the ground, the blocks, the forest, the mittens, and the
   round stage of the presents. All the pictures of the island have about 2.1 MB. `node tools/world/make.mjs snow:elephant,cup`
-  draws only these friends.
+  draws only these friends. The scene `snow:globe-frame` draws the snow globe with an empty glass, because the app puts the
+  island or the picture of the camera into it. It also draws the snow in the air (`snow-flakes.webp`).
 - `icons.js` has the 48 toys of the game buttons. The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
