@@ -524,6 +524,30 @@ const PLAYS = {
     await c.press(A);
     return (await page.waitForFunction(() => Number(document.querySelector('.sn-scene').dataset.chain) > 0, null, { timeout: 4000 }).then(() => true, () => false)) ? null : 'the snowball did not hit';
   },
+  // Đêm giao thừa with no camera: A sends the wood to the fire and the cakes to the rack, and then the fireworks to the sky.
+  async giaothua(page, c) {
+    await start(page, c, '#/play/giaothua');
+    await page.locator('.body-touch').first().waitFor({ state: 'visible', timeout: 15000 });
+    if (!(await c.goTo('.body-touch'))) return 'the finger cannot go to the touch button';
+    await c.press(A);
+    const is = (key, n, timeout = 8000) => page.waitForFunction(([k, v]) => document.querySelector('.gt-scene').dataset[k] === String(v), [key, n], { timeout }).then(() => true, () => false);
+    for (const [key, data, most] of [['logs', 'logs', 3], ['cake', 'cakes', 4]]) {
+      for (let n = 1; n <= most; n++) {
+        await page.locator(`.gt-place[data-key="${key}"]`).waitFor({ timeout: 20000 });
+        if (!(await c.goTo(`.gt-place[data-key="${key}"]`))) return `the finger cannot go to ${key} ${n}`;
+        await c.press(A);
+        if (!(await is(data, n))) return `${key} ${n} does not come to its place`;
+      }
+    }
+    if (!(await is('phase', 'sky', 30000))) return 'the new year does not come';
+    await page.locator('.gt-place[data-key="sky-0"]').waitFor({ timeout: 15000 });
+    await quiet(page);
+    for (const n of [1, 2]) {
+      if (!(await c.goTo(`.gt-place[data-key="sky-${n + 1}"]`))) return 'the finger cannot go to the sky';
+      await c.press(A);
+      if (!(await is('fires', n))) return `firework ${n} does not fly`;
+    }
+  },
   // Đường hoa Tết with no camera: A sends each thing of the boat to the street. Then a thing dances, and the evening comes and goes.
   async hoa(page, c) {
     await start(page, c, '#/play/hoa');

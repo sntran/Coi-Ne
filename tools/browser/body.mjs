@@ -14,6 +14,7 @@ import { isPart } from '../../js/logic/cau.js';
 import { noteHeight, TRUNG, SWAP, KINDS } from '../../js/logic/band.js';
 import { newSnow, put, toScreen, pointers } from '../../js/logic/snow.js';
 import { ORDER, SPOTS, GIFTS, newTree, pull, toHang, hang } from '../../js/logic/tet.js';
+import { keepNight, newNight } from '../../js/logic/giaothua.js';
 import { BOATS, cut, freeFor, keepStreet, newStreet, normalizeHoa, put as putThing } from '../../js/logic/hoa.js';
 
 // The test data keeps each point as [x, y, visibility]. The tracker gives {x, y, visibility}.
@@ -1107,7 +1108,78 @@ const thingsAre = (page, n, timeout = 6000) => until(page, (k) => Number(documen
 /** The boat is at the landing, with its things. */
 const boatHere = (page) => until(page, () => document.querySelector('.ho-place[data-key^="cargo-"]'), null, 14000);
 
+const NIGHT = '2027-02-05';
+const nightPage = async (size, night, { camera = 'fake', look = POSES.one } = {}) => {
+  const p = await bodyPage(size, { game: 'giaothua', camera, day: NIGHT, data: { nights: keepNight({}, NIGHT, night) } });
+  if (camera === 'fake') await setLook(p.page, look); else await p.page.locator('.body-touch').first().click({ force: true });
+  return p;
+};
+const nightReady = async (page) => (await pastSetup(page)) && until(page, () => document.querySelector('.gt-scene.is-on')?.dataset.mode === 'camera', null, 12000);
+const nightState = (page) => page.evaluate(() => ({ ...document.querySelector('.gt-scene').dataset }));
+const nightNode = (page, key) => middle(page, `.gt-place[data-key="${key}"]`);
+const nightIs = (page, key, n, timeout = 8000) => until(page, ([k, v]) => document.querySelector('.gt-scene').dataset[k] === String(v), [key, n], timeout);
+/** The family counts, and then the sky waits for the child. */
+const skyOpen = async (page) => (await nightIs(page, 'phase', 'sky', 40000)) && nightIs(page, 'story', false, 12000);
+
 const CHECKS = {
+  // Đêm giao thừa: a hand brings the wood to the fire and the cakes to the rack. The family counts, and the hand throws a firework.
+  giaothua: [
+    async (size) => {
+      const { ctx, page, errors } = await nightPage(size, newNight()), started = await nightReady(page), hand = tetHands(page, POSES.one);
+      for (const n of [1, 2, 3]) {
+        await until(page, () => document.querySelector('.gt-place[data-key="logs"]'));
+        await hand.goTo(0, 'right', await nightNode(page, 'logs'), 900);
+        await hand.goTo(0, 'right', await nightNode(page, 'fire'), 900);
+        if (!(await nightIs(page, 'logs', n, 3000))) break;
+      }
+      const boils = await until(page, () => document.querySelector('.gt-place[data-key="cake"]'), null, 15000);
+      for (const n of [1, 2, 3, 4]) {
+        await until(page, () => document.querySelector('.gt-place[data-key="cake"]'));
+        await hand.goTo(0, 'right', await nightNode(page, 'cake'), 900);
+        await hand.goTo(0, 'right', await nightNode(page, 'hook'), 1000);
+        if (n === 2) await shot(page, `giaothua-cakes-${size}`);
+        if (!(await nightIs(page, 'cakes', n, 3000))) break;
+      }
+      await hand.rest(0, 'right');
+      const sky = await skyOpen(page), size0 = page.viewportSize();
+      await hand.goTo(0, 'right', { x: size0.width * 0.6, y: size0.height * 0.25 }, 1200);
+      await shot(page, `giaothua-throw-${size}`);
+      const s = await nightState(page);
+      await ctx.close();
+      return { ok: started && boils && s.cakes === '4' && sky && Number(s.fires) > 0 && !errors.length, info: `logs=${s.logs} cakes=${s.cakes} sky=${sky} fires=${s.fires} ${errors.join(' | ')}` };
+    },
+    // No camera: tap the wood, the cakes, and the sky. After twelve fireworks the finale comes, and then a new pot.
+    async (size) => {
+      const { ctx, page, errors } = await nightPage(size, newNight(), { camera: 'none' });
+      const tapOn = async (key) => { await until(page, (k) => document.querySelector(`.gt-place[data-key="${k}"]`), key, 15000); const p = await nightNode(page, key); if (p) await page.touchscreen.tap(p.x, p.y); };
+      for (const n of [1, 2, 3]) { await tapOn('logs'); await nightIs(page, 'logs', n, 3000); }
+      for (const n of [1, 2, 3, 4]) { await tapOn('cake'); await nightIs(page, 'cakes', n, 3000); }
+      const sky = await skyOpen(page), { width, height } = page.viewportSize();
+      for (let n = 0; n < 12; n++) { await page.touchscreen.tap(width * (0.25 + 0.25 * (n % 3)), height * (0.2 + 0.1 * (n % 2))); await page.waitForTimeout(350); }
+      const fires = (await nightState(page)).fires, again = await until(page, () => document.querySelector('.gt-again:not(.is-hidden)'), null, 30000), stars = await score(page, 'giaothua');
+      await page.locator('.gt-again').click({ force: true });
+      const fresh = await nightIs(page, 'phase', 'fire', 6000), kept = await page.evaluate(() => JSON.parse(localStorage.getItem('coine.nights'))[2027]);
+      await ctx.close();
+      return { ok: sky && fires === '12' && again && stars > 0 && fresh && kept.fires === 12 && kept.logs === 0 && !errors.length, info: `sky=${sky} fires=${fires} again=${again} score=${stars} fresh=${fresh} ${errors.join(' | ')}` };
+    },
+  ],
+  // Two children throw fireworks at the same time. The pot is ready, so the family counts at once.
+  async giaothuas(size) {
+    const { ctx, page, errors } = await nightPage(size, { logs: 3, cakes: 4, fires: 0 }, { look: POSES.two }), started = await nightReady(page), hand = tetHands(page, POSES.two);
+    const sky = await skyOpen(page), { width, height } = page.viewportSize();
+    await Promise.all([0, 1].map((i) => hand.rest(i, 'right')));
+    await page.waitForTimeout(600);
+    const before = Number((await nightState(page)).fires);
+    for (let n = 0; n < 2; n++) {
+      await Promise.all([0, 1].map((i) => hand.goTo(i, 'right', { x: width * (0.3 + 0.4 * i), y: height * 0.22 }, 1000)));
+      if (n === 1) await shot(page, `giaothua-two-${size}`);
+      await Promise.all([0, 1].map((i) => hand.rest(i, 'right')));
+      await page.waitForTimeout(900);
+    }
+    const fires = Number((await nightState(page)).fires) - before;
+    await ctx.close();
+    return { ok: started && sky && fires >= 4 && !errors.length, info: `sky=${sky} fires=${fires} ${errors.join(' | ')}` };
+  },
   // Đường hoa Tết: a hand takes the two things of a boat and puts them at a place. The evening comes with the lights.
   hoa: [
     async (size) => {
