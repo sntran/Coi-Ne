@@ -21,7 +21,9 @@ import { addDays, inSeason, nextSpecial, onPages, runTo, specialOn, weekday } fr
 import { lunarOf, animalOf } from '../logic/lunar.js';
 
 /** The picture of a special day. */
-const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), tao: gamePicture('tao'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
+/** The season games that show as a picture on their days. */
+const IN_BUBBLES = ['tao', 'hoa'];
+const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), hoa: gamePicture('hoa'), tao: gamePicture('tao'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
 /** A page turns when the finger goes this far (pixels). */
 const TURN = 42;
 /** Sỏi says the day when no page turns for this time. */
@@ -230,11 +232,11 @@ export function renderCalendar(container) {
       b.querySelector('img').src = PICTURE[next.id];
       b.querySelector('.cal-when').textContent = `${d}/${m}`;
     }
-    // The kitchen gods and Trung Thu have no place in the yard, so their picture comes on their days.
-    const shown = inSeason('tao', day) ? { id: 'tao', game: 'tao' } : special, game = shown && !['snow', 'tet'].includes(shown.game) ? shown.game : null;
-    if (games.dataset.game !== String(game)) {
-      games.dataset.game = String(game);
-      games.replaceChildren(...(game ? [bubble(el('img', { attrs: { src: PICTURE[shown.id], alt: '' } }), t(shown.id === game ? `game.${game}.name` : `cal.go.${shown.id}`), (b) => play(game, b), 'w-game')] : []));
+    // The tree and the globe are in the yard. The other games of the season have no place there, so their pictures come on their days.
+    const shown = [...IN_BUBBLES.filter((g) => inSeason(g, day)).map((g) => ({ id: g, game: g })), ...(special?.game.includes('/') ? [special] : [])], key = shown.map((s) => s.id).join();
+    if (games.dataset.game !== key) {
+      games.dataset.game = key;
+      games.replaceChildren(...shown.map(({ id, game }) => bubble(el('img', { attrs: { src: PICTURE[id], alt: '' } }), t(id === game ? `game.${game}.name` : `cal.go.${id}`), (b) => play(game, b), 'w-game')));
     }
   }
   function play(game, button) {

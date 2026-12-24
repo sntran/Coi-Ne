@@ -60,6 +60,7 @@ export const MAX_LEVELS = Object.freeze({
   snow: 1,
   tet: 1,
   tao: 1,
+  hoa: 1,
   build: 4,
   farm: 4,
 });

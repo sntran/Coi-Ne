@@ -60,7 +60,7 @@ test('the bridge opens the far places, and a parent can open all of them', () =>
 test('a place shows some games, and each star shows one more', () => {
   assert.deepEqual(W.gamesAt('dinh', none), W.PLACE_GAMES.dinh.slice(0, 3));
   assert.equal(W.gamesAt('dinh', (g) => (g === 'oanquan' ? 2 : 0)).length, 5);
-  assert.equal(W.gamesAt('dinh', none, true).length, 9);
+  assert.equal(W.gamesAt('dinh', none, true).length, 10);
   assert.ok(W.gamesAt('home', (g) => (g === 'spot' ? 1 : 0)).includes('spot'), 'a game with a star stays');
   const open = W.PLACES.filter((p) => W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none));
   assert.ok(open.length <= 14, `${open.length} games on the first day`);

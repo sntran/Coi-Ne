@@ -6,7 +6,7 @@ export const PLACE_GAMES = {
   home: ['coloring', 'sorting', 'snow', 'tet', 'feelings', 'memory', 'where', 'seek', 'spot'],
   garden: ['farm', 'patterns', 'fruit', 'stork'],
   bridge: ['tao', 'numbers', 'bubbles'],
-  dinh: ['oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],
+  dinh: ['hoa', 'oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],
   banyan: ['cards', 'go', 'fish', 'chess'],
   market: ['market', 'share'],
   school: ['letters', 'shapes', 'trace', 'tones', 'dots'],

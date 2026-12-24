@@ -56,7 +56,9 @@
 .cal-globe { position: absolute; z-index: 3; left: calc(10px + var(--safe-left)); bottom: calc(12px + var(--safe-bottom)); width: clamp(120px, 34vw, 220px); padding: 0; border: 0; background: none; transition: opacity 0.6s ease; }
 .cal-globe .sg { width: 100%; }
 .cal-games { position: absolute; z-index: 4; right: calc(14px + var(--safe-right)); bottom: calc(16px + var(--safe-bottom)); }
+.cal-games { display: flex; flex-direction: column-reverse; align-items: flex-end; gap: 10px; }
 .cal-games .w-game { width: clamp(110px, 32vw, 180px); }
+.cal-games:has(.w-game:nth-child(2)) .w-game { width: clamp(84px, min(22vw, 24vh), 140px); }
 
 @media (orientation: landscape) {
   .cal-stand { --high: calc(100vh - 28px); right: auto; left: calc(84px + var(--safe-left)); top: 14px; width: 48vw; }

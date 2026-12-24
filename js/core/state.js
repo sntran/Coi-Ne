@@ -12,7 +12,8 @@ import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
 import { normalizeSnow, gameDone } from '../logic/snow.js';
 import { normalizeTet, treeCalls } from '../logic/tet.js';
 import { normalizeTao, taoCalls } from '../logic/tao.js';
-import { asleep } from '../logic/season.js';
+import { normalizeHoa, streetCalls } from '../logic/hoa.js';
+import { asleep, daysToTet } from '../logic/season.js';
 import { today, travels } from './clock.js';
 
 function browserStorage() {
@@ -36,6 +37,7 @@ let world = normalizeWorld(store.read('world', null));
 let snow = normalizeSnow(store.read('snow', null));
 let tet = normalizeTet(store.read('tet', null));
 let tao = normalizeTao(store.read('tao', null));
+let hoa = normalizeHoa(store.read('hoa', null));
 
 export function getSettings() {
   return settings;
@@ -180,6 +182,19 @@ export function saveTao(next) {
 }
 /** The kitchen gods wait for the child at the river. */
 export const taoWaits = () => taoCalls(tao, today(), travels());
+
+/** The flower streets of the child, one for each year (see js/logic/hoa.js). */
+export function getHoa() {
+  return hoa;
+}
+
+export function saveHoa(next) {
+  hoa = next;
+  store.write('hoa', hoa);
+  return hoa;
+}
+/** A flower boat waits for the child at the landing. */
+export const boatWaits = () => streetCalls(hoa, today(), daysToTet(today()), travels());
 
 /** The games of another season. They sleep today. */
 export const sleepingGames = () => asleep(today());
