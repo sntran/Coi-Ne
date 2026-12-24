@@ -11,7 +11,7 @@ import { things, FLOOR, WALL, ROOM, FREE_WALL, PLINTH, emptyRoom } from './room.
 import { ICONS, TURN } from './icons.js';
 import { TET_THINGS, tetGroups, TET_SHOTS, SIZES } from './tet-village.js';
 import { villagers, setFine, scaleOf } from './figures.js';
-import { TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
+import { WALL_CALENDAR, wallCalendar, TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -354,6 +354,12 @@ export const scenes = {
       const { data } = picture, high0 = C('#a9d8ee'), low0 = C('#fbeed2'), sky = [0, 1, 2].map((k) => (row) => { const t = clamp(row / (height * 0.5)) ** 1.2, c = high0.clone().lerp(low0, t).convertLinearToSRGB(); return [c.r, c.g, c.b][k] * 255; });
       for (let i = 0; i < data.length; i += 4) { const a = data[i + 3] / 255; if (a < 1) { const row = Math.floor(i / 4 / width); for (let k = 0; k < 3; k++) data[i + k] = data[i + k] * a + sky[k](row) * (1 - a); data[i + 3] = 255; } }
       return { pictures: [[`tet-yard-${layout}`, picture, 0.8]], data: { size: [width, height], unit: Math.round(10000 / high) / 100, foot: [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)] } };
+    }
+    if (what === 'wall') {
+      // The large calendar. The data tell where its empty page is, in percent of the picture.
+      const { w, h, page } = WALL_CALENDAR, high = h + 0.24, wide = w + 0.24, width = Math.round(760 * quality.scale), height = Math.round((width * high) / wide), cam = lens({ at: [0, h / 2 + 0.02, 0], high, aspect: wide / high, up: 0.0, around: 0 });
+      const at = (x, y) => { const p = V(x, y, 0.19).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; }, [x0, y0] = at(page.x - page.w / 2, page.y + page.h / 2 - 0.055), [x1, y1] = at(page.x + page.w / 2, page.y - page.h / 2);
+      return { pictures: [['tet-wall', thing(model(wallCalendar, 4).mesh(rich()), { width, height, cam, frames: quality.frames, light: { ...MORNING, center: [0, 1.1, 0], reach: 2.4, size: 4096 } }), 0.88]], data: { size: [width, height], page: [x0, y0, Math.round((x1 - x0) * 100) / 100, Math.round((y1 - y0) * 100) / 100] } };
     }
     const flat = ([fn, n, high, y], id, size) => Array.from({ length: n }, (_, k) => [`tet-${id}${n > 1 ? `-${k + 1}` : ''}`, draw({ cam: lens({ at: [0, y, 0], high, aspect: 1, up: 0.09, around: 0 }), width: size, height: size, frames: quality.frames * 2, light: { ...MORNING, center: [0, y, 0], reach: high, size: 2048, soft: 0.2, fill: 1.5 }, show: [model((b) => fn(b, k), 5 + k * 7).mesh(rich())] })]);
     const px = (n) => Math.round(n * quality.scale);

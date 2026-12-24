@@ -201,6 +201,35 @@ export function calendar(b) {
 }
 const DEEP_RED = '#b3201b';
 
+/** The size of the large calendar: the board, and the paper block on it (the middle, the width, and the height). */
+export const WALL_CALENDAR = { w: 1.5, h: 2.3, page: { x: 0, y: 0.86, w: 1.22, h: 1.4 } };
+/** The large wall calendar of the calendar screen (js/core/calendar.js). The app writes the date on the empty page. */
+export function wallCalendar(b) {
+  const { w, h, page } = WALL_CALENDAR, z = 0.03;
+  // The board: thick red card with a round gold frame, and with a gold moon at the top.
+  b.glossy(0.5, () => b.box(w, h, 0.06, (x, y) => C('#c9211b').lerp(C('#e8402e'), smooth(0.2, 1, y / h) * 0.7), [0, h / 2, 0], { round: 0.09, vary: 0 }));
+  b.glossy(1.6, () => {
+    for (const [i, t] of [[0.05, 0.016], [0.085, 0.006]]) for (const [W, H, x, y] of [[w - i * 2, t, 0, h - i], [w - i * 2, t, 0, i], [t, h - i * 2, i - w / 2, h / 2], [t, h - i * 2, w / 2 - i, h / 2]]) b.box(W, H, 0.02, GOLD, [x, y, z], { round: t * 0.35, vary: 0 });
+    b.at(0, 1.93, z + 0.012, 0, 1, () => b.cyl(0.3, 0.3, 0.016, (x, y, q) => C('#f2bd3a').lerp(C('#ffe9a0'), smooth(0.34, 0, len(x + 0.08, q + 0.1))), [0, 0, 0], { seg: 60, vary: 0 }), FLAT);
+    b.ring(0.31, 0.012, '#f3b52a', [0, 1.93, z + 0.02], { seg: 60, vary: 0 });
+    b.ring(0.055, 0.013, GOLD, [0, h + 0.035, 0], { seg: 30, vary: 0 });
+  });
+  // A branch of mai goes over the moon.
+  const lift = h - 2.06; b.at(0, lift, 0, 0, 1, () => {
+  const branch = [[-0.62, 1.44, z + 0.03], [-0.36, 1.56, z + 0.05], [-0.1, 1.62, z + 0.06], [0.16, 1.74, z + 0.06], [0.42, 1.8, z + 0.05], [0.6, 1.92, z + 0.04]];
+  b.tube(branch, (t) => 0.026 * (1.1 - 0.75 * t), TWIG, { n: 50, seg: 12 });
+  for (const [from, mid, to] of [[[-0.36, 1.56], [-0.42, 1.7], [-0.52, 1.8]], [[-0.1, 1.62], [-0.12, 1.78], [-0.22, 1.9]], [[0.16, 1.74], [0.3, 1.66], [0.46, 1.6]], [[0.42, 1.8], [0.5, 1.72], [0.62, 1.7]]]) b.tube([from, mid, to].map(([x, y]) => [x, y, z + 0.05]), (t) => 0.014 * (1.1 - 0.6 * t), TWIG, { n: 20, seg: 9 });
+  const flowers = [[-0.5, 1.52, 0.1], [-0.3, 1.66, 0.125], [-0.06, 1.7, 0.145], [0.17, 1.62, 0.12], [0.3, 1.82, 0.13], [0.52, 1.86, 0.1], [-0.2, 1.87, 0.085], [0.47, 1.6, 0.085], [-0.5, 1.8, 0.075]];
+  flowers.forEach(([x, y, r], i) => b.at(x, y, z + 0.085, 0, 1, () => b.at(0, 0, 0, 0, 1, () => blossom(b, r, '#ffd016', { open: 0.4 }), 0.12 * Math.sin(i * 2), i * 0.8)));
+  for (const [x, y, r] of [[-0.6, 1.66, 0.4], [0.07, 1.86, -0.2], [0.61, 1.72, -0.9], [0.62, 1.97, -0.4], [-0.4, 1.89, 0.3], [0.4, 1.95, 0.1]]) b.at(x, y, z + 0.06, 0, 1.0, () => up(b, [0, 0, 0], [Math.sin(-r), Math.cos(r), 0.25], 0, () => { b.tube([[0, -0.04, 0], [0, 0.02, 0]], 0.007, '#87a04a', { n: 3, seg: 7 }); bud(b, 0.042, 0.95); }));
+  });
+  // The paper block: many thin pages, a cloth band with a gold cord, and two gold pins.
+  const top = page.y + page.h / 2;
+  for (let k = 0; k < 16; k++) b.box(page.w - rr(0, 0.006), page.h, 0.009, k % 2 ? '#fffdf6' : '#c9b893', [rr(-0.003, 0.003), page.y - (15 - k) * 0.0042, z + 0.008 + k * 0.0095], { round: 0.003, vary: 0.015 });
+  b.glossy(0.35, () => b.box(page.w + 0.03, 0.12, 0.19, DEEP_RED, [0, top + 0.005, z + 0.085], { round: 0.02, vary: 0 }));
+  b.glossy(1.6, () => { for (const q of [-1, 1]) { b.box(page.w + 0.035, 0.009, 0.012, GOLD, [0, top + 0.005 + q * 0.042, z + 0.18], { round: 0.003, vary: 0 }); b.ball(0.03, GOLD, [q * 0.36, top + 0.005, z + 0.18], { s: [1, 1, 0.5], seg: 20, rows: 14, vary: 0 }); } });
+}
+
 // ---- The visitors ----
 
 const eyeOf = (b, p, r) => b.glossy(0.95, () => { b.ball(r, INK, p, { seg: 20, rows: 14, vary: 0 }); b.ball(r * 0.34, '#ffffff', [p[0] + r * 0.3, p[1] + r * 0.42, p[2] + r * 0.72], { seg: 10, rows: 8, vary: 0 }); });
