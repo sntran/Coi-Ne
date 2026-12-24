@@ -130,12 +130,15 @@ export function tetGroups(village) {
   pair('tetLawn', null, () => {
     const col = ['#7db24f', '#94c25f', '#aad070', '#6aa246'].map((q) => C(q)), light = C('#d2e08a');
     const inHouse = (u, v) => Math.abs(u - 6.4) < 3.5 && Math.abs(v + 3) < 3.9;
-    for (let k = 0; k < 108000; k++) {
-      const u = rr(-3.4, 12.5), v = rr(-7.5, 10.5); if ((path(u, v) < 1.02 + rr(-0.12, 0.12) && !(village.night && u < 1.05)) || shore(u, v) < 0.7 || (u > 11.7 && v < 1) || (village.night && inHouse(u, v))) continue;
+    const blades = (n, low, high) => { for (let k = 0; k < n; k++) {
+      const u = rr(low, high), v = rr(-7.5, 10.5); if ((path(u, v) < 1.02 + rr(-0.12, 0.12) && !(village.night && u < 1.05)) || shore(u, v) < 0.7 || (u > 11.7 && v < 1) || (village.night && inHouse(u, v))) continue;
       const [x, , z] = at(u, v), y = height(u, v) - 0.01, h = rr(0.07, 0.17), a = rr(0, 6.28), w = rr(0.008, 0.014), bx = rr(-0.06, 0.06), bz = rr(-0.06, 0.06), c = pickOf(col), cx = Math.cos(a) * w, cz = Math.sin(a) * w;
       for (const [px, py, pz, t] of [[x - cx, y, z - cz, 0], [x + cx, y, z + cz, 0], [x + bx * 0.4 + cx * 0.7, y + h * 0.6, z + bz * 0.4 + cz * 0.7, 0.6], [x - cx, y, z - cz, 0], [x + bx * 0.4 + cx * 0.7, y + h * 0.6, z + bz * 0.4 + cz * 0.7, 0.6], [x + bx, y + h, z + bz, 1]]) { B.p.push(px, py, pz); B.n.push(bx * 2, 0.96, bz * 2 + 0.12); const q = 0.78 + 0.3 * t, m = t * 0.25; B.c.push(mix(c.r, light.r, m) * q, mix(c.g, light.g, m) * q, mix(c.b, light.b, m) * q); }
-    }
+    } };
+    blades(108000, -3.4, 12.5);
     for (let k = 0; k < 110; k++) { const u = rr(-1, 12), v = rr(-7, 10); if (path(u, v) < 1.2 || (u > 11.7 && v < 1) || (village.night && inHouse(u, v))) continue; const p = at(u, v), h = rr(0.12, 0.2); B.cyl(0.006, 0.006, h, '#6f9f42', [p[0], p[1] + h / 2, p[2]], { seg: 5 }); B.at(p[0], p[1] + h, p[2], rr(0, 6), 1, () => { const c = pickOf(['#ffffff', '#ffe04a', '#ff9ec0', '#ffffff']); for (let q = 0; q < 6; q++) B.ball(0.017, c, [Math.cos(q * 1.047) * 0.024, 0, Math.sin(q * 1.047) * 0.024], { s: [1, 0.45, 1], seg: 7, rows: 5 }); B.ball(0.013, '#f5b52a', [0, 0.006, 0], { seg: 7, rows: 5 }); }); }
+    // The picture of the evening shows more ground in front of the family.
+    if (village.night) blades(42000, -8.4, -3.3);
   }, 381);
   // The path of the street has red bricks.
   pair('tetBricks', null, () => {
