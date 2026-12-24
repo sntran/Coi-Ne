@@ -13,14 +13,21 @@ export const boy = (top, o = {}) => (b) => F.person(b, { cloth: silk(top), hair:
 export const girl = (top, style, o = {}) => (b) => F.person(b, { cloth: silk(top), hair: { style, flower: true, ribbon: '#f0b42c' }, mood: 'laugh', ...o });
 export const grandpa = (o = {}) => (b) => { F.person(b, { who: 'elder', cloth: { top: '#4a3a32', low: '#3a2e28', trim: '#c9a45c', kind: 'baba', print: false }, hair: { style: 'thin', color: '#e9e4da' }, mood: 'joy', beard: true, hands: [[-0.42, 1.02, 0.18], [0.36, 1.15, 0.3]], ...o }); F.scarf(b, 1.69 - (o.sit ? 0.89 : 0)); };
 export const grandma = (o = {}) => (b) => F.person(b, { who: 'elder', cloth: { top: '#7a3f74', low: '#2a2326', kind: 'baba', print: false, trim: '#5a2c55' }, hair: { style: 'knot', color: '#8d857e' }, mood: 'joy', hands: [[-0.14, 1.12, 0.36], [0.14, 1.12, 0.36]], ...o });
-const drummer = (b) => { M.drum(b, 0, 0, 0.58, 0, 0.78); F.person(b, { cloth: { top: '#d42a22', low: '#f0a52a', kind: 'baba', print: false }, hair: { style: 'short' }, mood: 'laugh', hands: [[-0.34, 1.2, 0.24], [0.2, 0.98, 0.36]] }); for (const [p, q] of [[[-0.34, 1.22, 0.26], [-0.22, 1.5, 0.56]], [[0.2, 0.99, 0.38], [0.12, 0.9, 0.76]]]) b.tube([p, q], 0.02, '#e9d2a0', { n: 3, seg: 10 }); };
+/** The boy at the drum. k: which stick is up. */
+export const drummer = (k = 0) => (b) => {
+  M.drum(b, 0, 0, 0.58, 0, 0.78);
+  const high = [-0.34, 1.2, 0.24], low = [0.2, 0.98, 0.36], flip = ([x, y, z]) => [-x, y, z], hands = k ? [flip(low), flip(high)] : [high, low];
+  F.person(b, { cloth: { top: '#d42a22', low: '#f0a52a', kind: 'baba', print: false }, hair: { style: 'short' }, mood: 'laugh', hands });
+  const sticks = [[[-0.34, 1.22, 0.26], [-0.22, 1.5, 0.56]], [[0.2, 0.99, 0.38], [0.12, 0.9, 0.76]]];
+  for (const [p, q] of k ? sticks.map((l) => l.map(flip)) : sticks) b.tube([p, q], 0.02, '#e9d2a0', { n: 3, seg: 10 });
+};
 export const WHITE = ['#f3ead9', '#fffaf0', '#8a6a52'], BLACK = ['#4a3830', '#f3e6d0', '#221814'];
 
 /** Things and figures for a picture of one thing: [function, the height of the view, the middle of the view, the angle]. */
 export const TET_THINGS = {
   boy: [boy('#2563a8', { hands: [[-0.42, 1.22, 0.12], [0.3, 0.6, 0.08]] }), 2.05, 0.9, 0.2], girl: [girl('#d42a22', 'buns', { mood: 'smile', hands: [[-0.09, 0.78, 0.26], [0.09, 0.78, 0.26]] }), 2.05, 0.95, -0.2], braids: [girl('#1f9a82', 'braids', { hands: [[-0.36, 1.25, 0.1], [0.36, 1.25, 0.1]] }), 2.05, 0.9, 0.1],
   goat: [(b) => F.goat(b, { flower: true, turn: 0.35 }), 1.6, 0.68, 0.75], kid: [(b) => F.goat(b, { young: true, leap: 1, bell: false, coat: WHITE }), 1.5, 0.65, 0.7], soi: [(b) => F.puppy(b, { pose: 'run' }), 1.25, 0.5, 0.45], sit: [(b) => F.puppy(b, { pose: 'sit' }), 1.25, 0.5, -0.3],
-  lion: [(b) => F.lion(b, { up: 0.15, step: 0.3, bend: 0.25, turn: 0.1 }), 4.0, 1.4, 0.6], ongdia: [(b) => F.ongDia(b), 2.9, 1.3, 0.15], grandpa: [grandpa(), 2.8, 1.25, 0.15], grandma: [grandma({ sit: true, hands: [[-0.3, 0.42, 0.34], [0.26, 0.4, 0.36]] }), 1.9, 0.75, -0.2], drummer: [drummer, 2.4, 0.85, 0.5],
+  lion: [(b) => F.lion(b, { up: 0.15, step: 0.3, bend: 0.25, turn: 0.1 }), 4.0, 1.4, 0.6], ongdia: [(b) => F.ongDia(b), 2.9, 1.3, 0.15], grandpa: [grandpa(), 2.8, 1.25, 0.15], grandma: [grandma({ sit: true, hands: [[-0.3, 0.42, 0.34], [0.26, 0.4, 0.36]] }), 1.9, 0.75, -0.2], drummer: [drummer(), 2.4, 0.85, 0.5],
   rooster: [(b) => F.rooster(b, {}), 1.35, 0.55, 0.9], buffalo: [(b) => F.buffalo(b, { turn: 0.3 }), 2.8, 1.0, 0.8],
   mai: [(b) => M.mai(b, 0, 0, 0, 1, { gifts: 6 }), 3.5, 1.4], marigold: [(b) => M.marigold(b, 0, 0, 0), 1.25, 0.45], mum: [(b) => M.mum(b, 0, 0, 0), 1.4, 0.55], kumquat: [(b) => M.kumquat(b, 0, 0, 0), 2.6, 1.05], paperflower: [(b) => M.paperflower(b, 0, 0, 0), 3.3, 1.35],
   melons: [(b) => M.melons(b, 0, 0, 0), 1.8, 0.62], gate: [(b) => M.gate(b, b, 0, 0, 0, 0), 5.6, 2.2, 0.2], kettle: [(b) => M.kettle(b, b, 0, 0, 0), 2.4, 0.75], rack: [(b) => M.rack(b, 0, 0, 0, 0), 2.6, 0.9], lantern: [(b) => M.lantern(b, b, 0, 0.6, 0), 1.3, 0.55],
@@ -101,7 +108,7 @@ export function tetGroups(village) {
   // The pot of bánh tét in front of the house.
   pair('tetMap', null, () => { M.kettle(B, B, ...at(1.2, -4.6), S.kettle); M.rack(B, ...at(1.4, -7.0), 0.2, S.rack); }, 331);
   cast('map', [
-    ['lion', 13.9, -3.5, 0.5, (b) => F.lion(b, { up: 0.25, step: 0.3 })], ['dancer', 12.6, -1.8, -0.5, (b) => F.ongDia(b)], ['child', 15.0, -6.4, 0.6, drummer],
+    ['lion', 13.9, -3.5, 0.5, (b) => F.lion(b, { up: 0.25, step: 0.3 })], ['dancer', 12.6, -1.8, -0.5, (b) => F.ongDia(b)], ['child', 15.0, -6.4, 0.6, drummer()],
     ['child', 12.4, -5.8, 1.0, girl('#1f9a82', 'braids', { hands: [[-0.36, 1.25, 0.1], [0.36, 1.25, 0.1]] })], ['child', 11.9, -4.6, 2.6, boy('#2563a8')], ['child', 13.7, -0.7, -1.1, girl('#e8477a', 'buns', { hands: [[-0.3, 0.6, 0.1], [0.36, 1.25, 0.1]] })],
     ['goat', 1.5, 6.4, -0.5, (b) => F.goat(b, { flower: true, turn: 0.3 })], ['kid', 0.4, 5.6, -0.2, (b) => F.goat(b, { young: true, leap: 1, bell: false, coat: WHITE })], ['goat', 31.2, 4.0, -0.8, (b) => F.goat(b, { coat: BLACK })],
     ['child', 1.5, 1.6, 0.3, boy('#f0a52a', { hair: { wrap: '#d42a22' }, hands: [[-0.3, 0.6, 0.08], [0.4, 1.24, 0.12]] })], ['dog', 1.2, 2.7, -0.1, (b) => F.puppy(b, { pose: 'stand' })], ['rooster', 2.2, -8.6, 0.7, (b) => F.rooster(b, {})],
@@ -122,7 +129,7 @@ export function tetGroups(village) {
   cast('street', [
     ['lion', 7.6, 2.05, -0.12, (b) => F.lion(b, { up: 0.3, step: 0.3, bend: 0.16, turn: 0.06 })], ['dancer', 6.9, 0.66, 0.35, (b) => F.ongDia(b, { feet: [[-0.2, 0, 0.05], [0.24, 0.22, 0.16]] })],
     ['goat', 5.9, 4.0, -0.75, (b) => F.goat(b, { flower: true, turn: 0.35 })], ['kid', 5.0, 2.95, -0.45, (b) => F.goat(b, { young: true, leap: 1, bell: false, coat: WHITE, turn: 0.25 }), 0.12], ['dog', 4.7, 1.45, 0.25, (b) => F.puppy(b, { pose: 'run', turn: -0.1 })],
-    ['child', 7.7, -0.5, 0.5, drummer], ['child', 8.3, -1.65, 0.55, boy('#2563a8', { hands: [[-0.36, 0.62, 0.1], [0.42, 1.22, 0.12]] })],
+    ['child', 7.7, -0.5, 0.5, drummer()], ['child', 8.3, -1.65, 0.55, boy('#2563a8', { hands: [[-0.36, 0.62, 0.1], [0.42, 1.22, 0.12]] })],
     ['child', 7.4, 4.95, -0.5, girl('#1f9a82', 'braids', { hands: [[-0.36, 1.25, 0.1], [0.36, 1.25, 0.1]] })], ['small', 6.5, 5.1, -0.55, girl('#e8477a', 'buns', { mood: 'joy', hands: [[-0.08, 0.82, 0.27], [0.08, 0.82, 0.27]] })], ['elder', 8.6, 5.55, -0.5, grandma()], ['elder', 9.0, 6.55, -0.5, grandpa()], ['rooster', 6.2, -1.85, 0.7, (b) => F.rooster(b, { turn: 0.2 })],
   ]);
 

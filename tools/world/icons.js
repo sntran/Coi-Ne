@@ -8,6 +8,7 @@ import { things } from './room.js';
 import { snowGlobe } from './snow.js';
 import { mai, gate, marigold, mum, kettle, cakePair, firework } from './tet.js';
 import { carp } from './tet-tao.js';
+import { lion } from './figures.js';
 
 const PI = Math.PI;
 const RED = '#e2503c', YELLOW = '#f9cf4e', BLUE = '#4f93c9', GREEN = '#7db356', TEAL = '#5aa7a0', CREAM = '#fff6e0', WOOD = '#c98f5c', DARK = '#4a2f28', PINK = '#ea8fa8', PURPLE = '#a57fc0', SKIN = '#f0bf95', ORANGE = '#f29a3c';
@@ -103,6 +104,8 @@ export const ICONS = {
   tao(b) { b.at(-0.12, 0.6, 0, 0.95, 0.72, () => carp(b, 0, 0), -0.2); },
   /** The pot of bánh tét on the fire, with a firework over it. */
   giaothua(b) { b.at(0, 0, 0.1, 0, 0.84, () => { kettle(b, b, 0, 0, 0, 1, { lid: false }); for (const q of [-1, 0, 1]) b.at(q * 0.3, 1.7 - Math.abs(q) * 0.06, 0.05, 0, 1.1, () => cakePair(b), 0, q * -0.16); }); firework(b, 0, 1.6, -0.6, 0.74, '#ffa800', '#f0447a', 64); firework(b, 0, 1.6, -0.6, 0.42, '#f0447a', '#ffa800', 30); },
+  /** The lion of the first days of the year. */
+  lan(b) { b.at(-0.06, 0.02, 0.3, 0.42, 0.62, () => lion(b, { up: 0.16, step: 0.24, bend: 0.2, turn: 0.1 })); },
   hoa(b) { b.at(0, 0.02, -0.2, -0.3, 0.42, () => gate(b, b, 0, 0, 0, 0, 1, 3.0)); marigold(b, -0.5, 0, 0.42, 0.62); mum(b, 0.52, 0, 0.36, 0.56, ['#b5304f', '#ff86a6']); marigold(b, 0.08, 0, 0.6, 0.5, ['#ffcf14', '#ffdc3c']); },
   festival(b) { b.at(0, 1.12, 0, 0, 1.32, () => things.star(b)); },
   band(b) { b.at(-0.02, 0.56, 0, 0, 0.94, () => { b.ball(0.42, '#d98a3f', [0, 0, 0], { s: [1, 0.92, 0.34], seg: 34, rows: 22 }); b.ball(0.32, '#d98a3f', [0, 0.46, 0], { s: [1, 0.92, 0.42], seg: 34, rows: 22 }); b.cyl(0.14, 0.14, 0.04, DARK, [0, 0.12, 0.135], { r: [PI / 2, 0, 0], seg: 26 }); b.box(0.32, 0.05, 0.05, '#6b3f26', [0, -0.2, 0.14], { round: 0.02 }); b.box(0.15, 0.85, 0.08, '#8a5a3a', [0, 1.0, 0.1], { round: 0.02 }); b.box(0.24, 0.28, 0.09, '#6b3f26', [0, 1.5, 0.08], { round: 0.03 }); for (const q of [-1, 0, 1]) b.cyl(0.009, 0.009, 1.6, '#fffdf2', [q * 0.04, 0.6, 0.165], { seg: 5 }); for (const q of [-1, 1]) for (const y of [1.43, 1.57]) b.ball(0.045, CREAM, [q * 0.16, y, 0.08]); }, 0, -0.35); note(b, -0.85, 1.35, 0, 0.75, TEAL); },

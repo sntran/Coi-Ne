@@ -12,6 +12,7 @@ import { ICONS, DEED_ICONS, TURN } from './icons.js';
 import { TET_THINGS, tetGroups, TET_SHOTS, SIZES, EVENING_PLACES } from './tet-village.js';
 import { HOOKS } from './tet.js';
 import { FAMILY, NIGHT_THINGS, NIGHT_UNIT } from './tet-night.js';
+import { LION_THINGS } from './tet-lion.js';
 import { villagers, setFine, scaleOf } from './figures.js';
 import { WALL_CALENDAR, wallCalendar, TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
 import { YAWS, TEAMS, DRAGON, god, carp, dragonHead, dragonBody, skyLantern, CLOUDS, cloud, star, stork, scroll, skyGate, king, palace } from './tet-tao.js';
@@ -445,6 +446,15 @@ export const scenes = {
     if (what === 'boat') return { pictures: [one('boat', [6.2, 3.5, 1.0], 130, cargoBoat, { shadow: 0 }), one('hull', [6.2, 3.5, 1.0], 130, cargoHull, { shadow: 0 })] };
     if (what === 'people') return { pictures: only(Object.keys(VISITORS)).flatMap((id) => { const [size, fn] = VISITORS[id], k = scaleOf(size); return [0, 1, 2].map((s) => one(`${id}-${s}`, VISITOR_VIEW[size], ['kid', 'dog'].includes(size) ? 170 : 135, (b) => b.at(0, 0, 0, ['goat', 'kid', 'dog'].includes(size) ? 0.35 : 0, k, () => fn(s)(b)))); }) };
     return { pictures: only(Object.keys(STREET_THINGS)).map((id) => { const [kind, fn] = STREET_THINGS[id]; return one(id, VIEW_OF[kind], kind === 'over' ? 122 : 130, fn, { fine: 0.8 }); }) };
+  },
+
+  /** The game "Múa lân": the lion, Ông Địa, the drum, the luck, and the envelopes, or some of them ('lan:lion-0,lion-1'). The camera is the camera of the street. */
+  async lan(what = 'things') {
+    const px = (n) => Math.round(n * quality.scale), ids = what === 'things' ? Object.keys(LION_THINGS) : what.split(',');
+    return { pictures: ids.map((id) => {
+      const [[w, h, y], unit, fn, shadow] = LION_THINGS[id]; setFine(id.startsWith('lion') ? 0.62 : 0.75);
+      return [`lan-${id}`, thing(model(fn).mesh(rich()), { width: px(w * unit), height: px(h * unit), cam: lens({ at: [0, y, 0], high: h, aspect: w / h, up: 0.36, around: 0 }), frames: quality.frames + 8, light: { ...MORNING, sun: [-0.7, 1.05, 0.85], center: [0, y, 0], reach: h, size: 2048, soft: 0.16 }, shadow, fade: 0.1 }), 0.86];
+    }) };
   },
 
   /**

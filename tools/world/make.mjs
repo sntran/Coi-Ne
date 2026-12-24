@@ -22,6 +22,7 @@ const ALL = [
   'tao:carp:0', 'tao:carp:1', 'tao:carp:2', 'tao:dragon:0', 'tao:dragon:1', 'tao:dragon:2', 'tao:sky', 'tao:gate', 'tao:king', 'tao:palace:tall', 'tao:palace:wide', 'tao:start:tall', 'tao:start:wide',
   'hoa:street:tall', 'hoa:street:wide', 'hoa:boat', 'hoa:things:vantho,cuc,cuctim,maoga', 'hoa:things:huongduong,dongtien,chongchong,du', 'hoa:things:mai,tac,dua', 'hoa:things:giay,xuong,goat,banh', 'hoa:things:cong,long', 'hoa:things:co,nonla', 'hoa:people:be,chi', 'hoa:people:ong,ba', 'hoa:people:de,decon,soi',
   'dem:land:tall', 'dem:land:wide', 'dem:things', 'dem:people:ong,ba', 'dem:people:be,chi', 'dem:people:soi,de,decon',
+  'lan:lion-0,lion-1', 'lan:lion-2,lion-3', 'lan:lion-4', 'lan:dia-0,dia-1,dia-2', 'lan:drum-0,drum-1', 'lan:luck-rau,luck-lixi,luck-chu,lixi,mo',
 ];
 const wanted = process.argv.slice(2);
 const jobs = (wanted.length ? wanted : ALL).map((x) => x.split(':'));

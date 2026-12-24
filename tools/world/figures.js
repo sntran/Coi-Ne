@@ -344,7 +344,7 @@ const pompom = (b, p, r, color, n = 1500) => trim(b, [[...p, r * 0.62], [p[0], p
  * The lion (lân) with two dancers. The head has painted lacquer, gold, large eyes, and fur. The cloth of the body has gold scales.
  * up: how high the first dancer holds the head. bend: how much the body goes to a side. It looks to +z.
  */
-export function lion(b, { up = 0, turn = 0, nod = 0, bend = 0.2, step = 0.2, fur1 = '#fff6e4', fur2 = '#ffc22e', main = RED, seed = 61 } = {}) {
+export function lion(b, { up = 0, turn = 0, nod = 0, bend = 0.2, step = 0.2, lift = 0, fur1 = '#fff6e4', fur2 = '#ffc22e', main = RED, seed = 61 } = {}) {
   reseed(seed); const red = C(main), gold = C(GOLD), green = C('#13806a'), white = C('#fff7e8'), Hy = 1.92 + up, Hz = 0.72;
   const spine = (t) => [bend * Math.sin(t * PI * 1.15) * 1.2, mix(1.98 + up * 0.75, 1.62, smooth(0, 0.5, t)) - 0.12 * smooth(0.55, 1, t) + 0.05 * Math.sin(t * 9), 0.32 - t * 2.75];
   const wide = (t) => 0.5 + 0.1 * Math.sin(PI * clamp(t * 1.05)) - 0.12 * smooth(0.82, 1, t), hang = (t) => 0.62 + 0.05 * Math.sin(t * 26);
@@ -363,7 +363,8 @@ export function lion(b, { up = 0, turn = 0, nod = 0, bend = 0.2, step = 0.2, fur
   const e = spine(1); trim(b, [[e[0], e[1] - 0.1, e[2] + 0.05, 0.11], [e[0], e[1] + 0.12, e[2] - 0.22, 0.1], [e[0] + 0.05, e[1] + 0.42, e[2] - 0.28, 0.09]], main, { n: 5200, long: 0.09, flow: () => [0, 1, -0.3] }); pompom(b, [e[0] + 0.07, e[1] + 0.62, e[2] - 0.27], 0.24, fur1, 4200);
   // The dancers: we see their legs, with rings of fur, and their shoes.
   const leg = (hip, foot, bendZ) => { const c = new Clay(), k = [mix(hip[0], foot[0], 0.5) + Math.sign(foot[0] - hip[0] || 1) * 0.03, mix(hip[1], foot[1], 0.5), mix(hip[2], foot[2], 0.5) + bendZ]; c.limb([[...hip, 0.17], [...k, 0.145], [foot[0], foot[1] + 0.13, foot[2], 0.1]], (x, y) => (Math.sin((y - foot[1]) * 24) > 0 ? white : red), { k: 0.05, edge: 0.03 }); const m = c.mesh(cell(0.02), (p, n, o) => { o.hair = Math.sin((p[1] - foot[1]) * 24) > -0.1 ? 1 : 0; }); stamp(b, m); fur(b, m, { n: hairs(6500), long: 0.085, wide: 0.0115, flow: () => [0, -1, 0], stand: 0.3, mess: 0.25 }); const s = new Clay(); s.ball([foot[0], foot[1] + 0.07, foot[2] + 0.06], [0.095, 0.075, 0.16], (x, y) => (y < foot[1] + 0.03 ? white : C('#e0a21e')), { gloss: 0.4 }); stamp(b, s.mesh(cell(0.016))); };
-  leg([-0.13, 1.05, 0.3], [-0.24, step > 0.25 ? 0.2 : 0, 0.32 + step], 0.16); leg([0.13, 1.05, 0.3], [0.24, 0, 0.32 - step], 0.12); const m2 = spine(0.78); leg([m2[0] - 0.13, 0.95, -1.75], [m2[0] - 0.25, 0, -1.72 - step], 0.16); leg([m2[0] + 0.13, 0.95, -1.75], [m2[0] + 0.25, 0, -1.72 + step], 0.14);
+  // lift: the first dancer stands on the legs of the second one.
+  leg([-0.13, 1.05 + lift, 0.3], [-0.24, (step > 0.25 ? 0.2 : 0) + lift, 0.32 + step], 0.16); leg([0.13, 1.05 + lift, 0.3], [0.24, lift * 0.8, 0.32 - step], 0.12); const m2 = spine(0.78); leg([m2[0] - 0.13, 0.95, -1.75], [m2[0] - 0.25, 0, -1.72 - step], 0.16); leg([m2[0] + 0.13, 0.95, -1.75], [m2[0] + 0.25, 0, -1.72 + step], 0.14);
   // The arms of the first dancer hold the head.
   b.at(0, Hy, Hz, turn, 1, () => lionHead(b, { red, gold, green, white, fur1, fur2, main }), nod);
 }
