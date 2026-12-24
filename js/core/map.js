@@ -6,7 +6,7 @@ import { sfx } from './sound.js';
 import { el, onTap, wait, iconButton } from './ui.js';
 import { gamePicture } from './game-icons.js';
 import { settingsButton } from './settings.js';
-import { getWorld, saveWorld, getSettings, gameStars, treeWaits, sleepingGames } from './state.js';
+import { getWorld, saveWorld, getSettings, gameStars, treeWaits, taoWaits, sleepingGames } from './state.js';
 import { presentWaits } from './globe.js';
 import { calendarButton } from './calendar.js';
 import { travels } from './clock.js';
@@ -128,7 +128,7 @@ export function renderMap(container) {
     location.hash = hash;
   };
 
-  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: treeWaits() ? 'tet' : presentWaits() ? 'snow' : null, asleep: sleepingGames() });
+  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: [taoWaits() && 'tao', treeWaits() && 'tet', presentWaits() && 'snow'].filter(Boolean), asleep: sleepingGames() });
   // On a small screen the places are near to each other. A tap goes to the nearest one, and a tap on a bubble goes to
   // the place of the bubble.
   const spots = [];
@@ -178,7 +178,7 @@ export function renderMap(container) {
   // The child is at a different day of the calendar: the calendar shows it here, and a tap goes back to its pages.
   if (travels()) screen.root.append(calendarButton('cal-trip'));
 
-  const hello = asks.some((n) => n.repair) ? 'world.first' : asks.some((n) => n.calls) ? (treeWaits() ? 'world.tet' : 'world.snow') : 'world.hello';
+  const call = asks.find((n) => n.calls)?.game, hello = asks.some((n) => n.repair) ? 'world.first' : call ? `world.${call}` : 'world.hello';
   if (bridgeIsNew && farIsOpen) {
     bridgeIsNew = false;
     ready.then(() => wait(500)).then(() => {

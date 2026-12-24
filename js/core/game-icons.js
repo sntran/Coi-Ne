@@ -13,7 +13,7 @@ export const EXPLORE_GAMES = ['market', 'music', 'festival'];
 export const EXPLORE_APPS = ['flock', 'smash'];
 export const THINKING_GAMES = ['go', 'chess', 'cards', 'fish'];
 // Games with the whole body, in front of the camera (Trò chơi vận động).
-export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum', 'fruit', 'kite', 'cau', 'band', 'snow', 'tet'];
+export const MOVE_GAMES = ['body', 'bubbles', 'freeze', 'stork', 'rope', 'train', 'drum', 'fruit', 'kite', 'cau', 'band', 'snow', 'tet', 'tao'];
 // Games that build the village of the child. The houses and the farm stay from day to day (see js/logic/village.js).
 export const VILLAGE_GAMES = ['build', 'farm'];
 export const ALL_GAMES = [...VILLAGE_GAMES, ...LEARNING_GAMES, ...MOVE_GAMES, ...FOLK_GAMES, ...THINKING_GAMES, ...EXPLORE_GAMES];

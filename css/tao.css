@@ -1,0 +1,48 @@
+/* Ông Táo về trời (js/games/tao.js): the canvas with the sky (js/core/tao-view.js), and the scroll with the good things. */
+
+.ta-scene { position: absolute; inset: 0; overflow: clip; touch-action: none; cursor: pointer; background: #7fc4e8;
+  /* The sky on the way up, from the river to the hall: the color at the top, and the color at the lower edge (SKY_STEPS in tao-view.js). */
+  --ta-sky-0: #7fc4e8 #d8f0f4; --ta-sky-1: #6aa6e0 #ffdcae; --ta-sky-2: #5d63b8 #ff9f7a; --ta-sky-3: #3b3a8c #d9749a; --ta-sky-4: #171b4d #4a3f96; --ta-sky-5: #1d1a54 #7a4699;
+  --ta-light: #fff3c4; --ta-gold: #ffd34d; --ta-water: #d9f4ff; --ta-moon: #fff6d8; --ta-pink: #ffb3c9; --ta-paper: #fff8e4; --ta-red: #c8281f; }
+.body-stage:is(.is-setup, .is-error) .ta-scene, .ta-scene:not(.is-on) { visibility: hidden; }
+.game-tao .stage { background: #7fc4e8; }
+/* The sky fills the screen, also behind the Home button and the speaker button. */
+.game-tao:has(.body-stage:not(.is-setup, .is-error)) .stage { position: absolute; inset: 0; }
+.game-tao .game-bar { position: relative; z-index: 5; pointer-events: none; }
+.game-tao .game-bar .icon-btn { pointer-events: auto; }
+.ta-sky { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ta-scene .is-hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+
+/* The scroll (tờ sớ) opens at the top. Its two ends keep their shape. */
+.ta-report { --slot: clamp(38px, 10.5vmin, 74px); position: absolute; z-index: 3; left: 50%; top: calc(10px + var(--safe-top)); translate: -50% 0; display: flex; gap: calc(var(--slot) * 0.12); padding: calc(var(--slot) * 0.36) calc(var(--slot) * 0.06);
+  border: 0 solid transparent; border-width: 0 calc(var(--slot) * 0.5); border-image: url('../pictures/world/tao-scroll.webp') 0 14% fill stretch; pointer-events: none; transition: opacity 0.5s ease, visibility 0.5s; filter: drop-shadow(0 6px 8px rgb(40 20 40 / 0.35)); }
+.ta-slot { width: var(--slot); height: var(--slot); border-radius: 50%; box-shadow: inset 0 0 0 3px rgb(160 110 50 / 0.45); display: grid; place-items: center; transition: box-shadow 0.4s ease; }
+.ta-slot img { width: 100%; height: 100%; border-radius: 50%; object-fit: contain; background: var(--ta-paper); animation: ta-in 0.5s cubic-bezier(0.2, 1.8, 0.4, 1) both; }
+.ta-slot.is-told { box-shadow: 0 0 0 4px var(--ta-gold), 0 0 18px 8px rgb(255 220 120 / 0.9); }
+.ta-slot.is-told img { animation: ta-told 0.6s ease-in-out both; }
+@keyframes ta-in { from { transform: scale(0.2); } }
+@keyframes ta-told { 40% { transform: scale(1.28) rotate(-6deg); } }
+/* On a phone, the scroll is under the Home button and the speaker button. */
+@media (orientation: portrait) and (max-width: 700px) { .ta-report { top: calc(var(--bar-y, 90px) + 4px); } }
+
+/* The thing that the child must touch now: only a controller and the keyboard see it. */
+.ta-target { position: absolute; z-index: 2; left: 0; top: 0; width: 110px; height: 110px; border-radius: 50%; }
+.ta-target:focus-visible { outline: 5px solid var(--ta-gold); outline-offset: 2px; }
+
+/* One more flight. */
+.ta-again { position: absolute; z-index: 4; left: 50%; bottom: calc(100px + var(--safe-bottom)); translate: -50% 0; width: clamp(104px, 24vmin, 180px); aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; transition: opacity 0.4s ease;
+  background: radial-gradient(circle at 36% 28%, #fffdf4 0 24%, #fff3cf 68%, #ffe19a 100%); box-shadow: 0 0 0 6px var(--ta-gold), 0 0 30px 10px rgb(255 226 130 / 0.7), 0 10px 18px rgb(40 20 40 / 0.4); animation: breathe 2.2s ease-in-out infinite; }
+.ta-again img { width: 94%; height: 94%; pointer-events: none; }
+.ta-again.is-pressed { transform: scale(0.95); }
+
+@media (orientation: landscape) { .ta-again { left: auto; right: calc(20px + var(--safe-right)); bottom: calc(20px + var(--safe-bottom)); translate: none; } .game-tao .is-small-camera .ta-again { bottom: calc(24% + 30px); } }
+
+/* The small camera picture has a gold frame with a star on it (the place and the size are in css/snow.css). */
+.game-tao .body-stage.is-small-camera .body-video { box-shadow: 0 0 0 26px #ffe3a0, 0 24px 40px 20px rgb(40 20 60 / 0.4); }
+.game-tao .body-stage.is-small-camera::after { background-image: url('../pictures/world/tao-star.webp'); width: 74px; height: 74px; }
+
+/* On the map: gold stars come out of the river. */
+.w-need.is-tao { box-shadow: inset 0 -5px 8px rgb(var(--w-shade) / 0.14), 0 0 0 5px #ff9d3c, 0 0 22px 8px rgb(255 226 150 / 0.85); }
+.w-need.is-tao .w-snow i { background: #ffd34d; box-shadow: 0 0 6px 2px rgb(255 190 60 / 0.8); }
+
+@media (prefers-reduced-motion: reduce) { .ta-again, .ta-slot img, .ta-slot.is-told img { animation: none; } }

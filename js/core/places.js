@@ -7,9 +7,9 @@ import { speak } from './speech.js';
 import { el, wait, onTap } from './ui.js';
 import { gamePicture } from './game-icons.js';
 import { openGame } from './home.js';
-import { getWorld, getSettings, gameStars, getTet, treeWaits, sleepingGames } from './state.js';
+import { getWorld, getSettings, gameStars, getTet, treeWaits, taoWaits, sleepingGames } from './state.js';
 import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, bubble, worldFile } from './scene.js';
-import { gamesAt, repairNow } from '../logic/world.js';
+import { gamesAt, placeOf, repairNow } from '../logic/world.js';
 import { snowGlobe, presentWaits, comesBack } from './globe.js';
 import { treePicture } from './tet-view.js';
 import { today, travels } from './clock.js';
@@ -71,7 +71,7 @@ export function renderPlace(container, id) {
     if (globe) games.splice(Math.floor((games.length - 1) / 2), 0, ...games.splice(games.indexOf(globe), 1));
     const panel = el('div', { class: `w-games${globe ? ' has-globe' : ''}`, style: { '--count': String(games.length + (globe ? 0.8 : 0)) } }, games);
     screen.root.append(panel);
-    screen.say(globe && tetNow && treeWaits() ? 'tet.waits' : globe && comesBack() ? 'globe.back' : globe && presentWaits() ? ['globe.present', `place.${id}.say`] : `place.${id}.say`);
+    screen.say(id === placeOf('tao') && taoWaits() ? 'tao.waits' : globe && tetNow && treeWaits() ? 'tet.waits' : globe && comesBack() ? 'globe.back' : globe && presentWaits() ? ['globe.present', `place.${id}.say`] : `place.${id}.say`);
   };
 
   let stopRepair = null;

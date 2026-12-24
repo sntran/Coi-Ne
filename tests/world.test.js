@@ -80,9 +80,9 @@ test('the bubbles: the repairs first, never more than 3, and each at another pla
 });
 
 test('a game that calls gets a bubble at its place, after the repairs', () => {
-  assert.ok(!W.needs(W.emptyWorld(), none, { call: 'snow' }).some((n) => n.calls), 'the roof is broken');
+  assert.ok(!W.needs(W.emptyWorld(), none, { call: ['snow'] }).some((n) => n.calls), 'the roof is broken');
   for (const w of [repaired('roof'), repaired('roof', 'garden'), repaired('roof', 'garden', 'bridge')]) for (let day = 0; day < 20; day++) {
-    const list = W.needs(w, none, { day, call: 'snow' });
+    const list = W.needs(w, none, { day, call: ['snow'] });
     assert.equal(list.length, 3);
     assert.equal(new Set(list.map((n) => n.place)).size, 3);
     assert.deepEqual(list.filter((n) => n.calls), [{ place: 'home', game: 'snow', calls: true }]);

@@ -21,7 +21,10 @@ export const AFTER_TET = 14;
 /** The first day of the snow island. It stays open until the mai tree comes. */
 const SNOW_FROM = '12-01';
 
-export const SEASON_GAMES = Object.freeze(['snow', 'tet']);
+/** The kitchen gods go to the sky on this day of the last lunar month (ông Táo về trời). They come back in the last night of the year. */
+const TAO_DAY = 23;
+
+export const SEASON_GAMES = Object.freeze(['snow', 'tet', 'tao']);
 
 const number = (day) => { const [y, m, d] = day.split('-').map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); };
 /** The days from one day to another day. */
@@ -40,6 +43,8 @@ export const daysToTet = (day) => { const tet = tetFor(day); return tet ? daysBe
 export function inSeason(game, day) {
   const left = daysToTet(day);
   if (game === 'tet') return left !== null && left <= BEFORE_TET;
+  // The last lunar month has 29 or 30 days.
+  if (game === 'tao') return left > 0 && left < 9 && lunarOf(day).day >= TAO_DAY;
   if (game === 'snow') return day.slice(5) >= SNOW_FROM || (left !== null && left > BEFORE_TET && tetFor(day).slice(0, 4) === day.slice(0, 4));
   return true;
 }
@@ -52,6 +57,7 @@ export const asleep = (day) => SEASON_GAMES.filter((g) => !inSeason(g, day));
 export function specialOn(day) {
   const left = daysToTet(day);
   if (left === BEFORE_TET) return { id: 'mai', game: 'tet' };
+  if (inSeason('tao', day) && lunarOf(day).day === TAO_DAY) return { id: 'tao', game: 'tao' };
   if (left === 0) return { id: 'tet', game: 'tet' };
   if (day.endsWith(`-${SNOW_FROM}`)) return { id: 'snow', game: 'snow' };
   // Trung Thu is on the 15th day of the lunar month 8. That is always in September or October.

@@ -11,6 +11,7 @@ import { normalizeBook } from '../logic/stickers.js';
 import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
 import { normalizeSnow, gameDone } from '../logic/snow.js';
 import { normalizeTet, treeCalls } from '../logic/tet.js';
+import { normalizeTao, taoCalls } from '../logic/tao.js';
 import { asleep } from '../logic/season.js';
 import { today, travels } from './clock.js';
 
@@ -34,6 +35,7 @@ let stickerBook = normalizeBook(store.read('stickers', null));
 let world = normalizeWorld(store.read('world', null));
 let snow = normalizeSnow(store.read('snow', null));
 let tet = normalizeTet(store.read('tet', null));
+let tao = normalizeTao(store.read('tao', null));
 
 export function getSettings() {
   return settings;
@@ -165,6 +167,19 @@ export function saveTet(next) {
 }
 /** The mai tree waits for the child today. */
 export const treeWaits = () => treeCalls(tet, today(), travels());
+
+/** The flights of the kitchen gods in each year (see js/logic/tao.js). */
+export function getTao() {
+  return tao;
+}
+
+export function saveTao(next) {
+  tao = next;
+  store.write('tao', tao);
+  return tao;
+}
+/** The kitchen gods wait for the child at the river. */
+export const taoWaits = () => taoCalls(tao, today(), travels());
 
 /** The games of another season. They sleep today. */
 export const sleepingGames = () => asleep(today());

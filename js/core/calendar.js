@@ -21,7 +21,7 @@ import { addDays, inSeason, nextSpecial, onPages, runTo, specialOn, weekday } fr
 import { lunarOf, animalOf } from '../logic/lunar.js';
 
 /** The picture of a special day. */
-const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
+const PICTURE = { snow: gamePicture('snow'), mai: worldFile('tet-leaf-1'), tao: gamePicture('tao'), tet: worldFile('tet-flower'), trungthu: gamePicture('festival') };
 /** A page turns when the finger goes this far (pixels). */
 const TURN = 42;
 /** Sỏi says the day when no page turns for this time. */
@@ -230,11 +230,11 @@ export function renderCalendar(container) {
       b.querySelector('img').src = PICTURE[next.id];
       b.querySelector('.cal-when').textContent = `${d}/${m}`;
     }
-    // Trung Thu has no place in the yard, so its picture comes on its day.
-    const game = special && !['snow', 'tet'].includes(special.game) ? special.game : null;
+    // The kitchen gods and Trung Thu have no place in the yard, so their picture comes on their days.
+    const shown = inSeason('tao', day) ? { id: 'tao', game: 'tao' } : special, game = shown && !['snow', 'tet'].includes(shown.game) ? shown.game : null;
     if (games.dataset.game !== String(game)) {
       games.dataset.game = String(game);
-      games.replaceChildren(...(game ? [bubble(el('img', { attrs: { src: PICTURE[special.id], alt: '' } }), t(`cal.go.${special.id}`), (b) => play(game, b), 'w-game')] : []));
+      games.replaceChildren(...(game ? [bubble(el('img', { attrs: { src: PICTURE[shown.id], alt: '' } }), t(shown.id === game ? `game.${game}.name` : `cal.go.${shown.id}`), (b) => play(game, b), 'w-game')] : []));
     }
   }
   function play(game, button) {
