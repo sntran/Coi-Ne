@@ -21,8 +21,8 @@ export async function openGame(id, button) {
   sfx.tap();
   // The way to the snow island goes through the snow globe.
   if (id === 'snow') {
-    await goIn(button, () => { location.hash = `#/play/${id}`; });
-    opening = false;
+    // Also after an error on the way, the next tap must work.
+    try { await goIn(button, () => { location.hash = `#/play/${id}`; }); } finally { opening = false; }
     return;
   }
   button.classList.add('is-chosen');

@@ -89,6 +89,8 @@
   .body-stage.has-glass:is(.is-setup, .is-error) .body-card { left: auto; right: calc(10px + var(--safe-right)); top: 12px; transform: none; width: var(--card); }
   .body-stage.has-glass .body-card:has(.camera-btn) .body-soi { display: none; }
 }
+/* On a very small phone on its side, the button needs the full width of the card. */
+@media (orientation: landscape) and (max-width: 720px) { .body-stage.has-glass .body-soi { display: none; } }
 
 @media (prefers-reduced-motion: reduce) {
   .sg-snow, .w-globe, .w-globe *, .w-globe::after, .w-snow i { animation: none; }
