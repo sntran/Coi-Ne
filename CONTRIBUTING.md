@@ -20,7 +20,8 @@ Do not put text in the HTML or the JavaScript. Each key must be in both files.
 ## Rules for the games
 
 - The child must be able to play without reading. Speak each instruction.
-- Make all touch targets at least 80 px.
+- Make all touch targets at least 80 px. The numbers of a clock and the places on a round way are nearer to each other. There, a touch
+  goes to the nearest place, and a wrong place costs nothing (`near` in `js/logic/devices-older.js`).
 - Make each control work with a game controller. Use `onTap` and `draggable` from `js/core/`: they mark
   the control for the D-pad. A different element that takes a touch (a key, a string, a part of a picture)
   gets the attribute `data-pad`. Then run `npm run pad`.

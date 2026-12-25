@@ -23,14 +23,19 @@ import { FRUITS as CATCH } from '../../js/logic/fruit.js';
 import { FRIENDS } from '../../js/logic/train.js';
 import { STAR_COLORS } from '../../js/logic/kite.js';
 import { FRIENDS as HELPED } from '../../js/logic/farm.js';
+import { OLDER_BOOKS } from '../../js/logic/books.js';
+import { valuesOfBooks } from './books.mjs';
 
 const texts = JSON.parse(readFileSync(join(ROOT, 'lang/vi.json'), 'utf8'));
 // The parents read these texts. The games do not speak them.
 // The words on the pages of the calendar (calPage) are only to read.
-const SILENT = /^(settings|about|rec|dedication|camera|app|calPage|bookLabel)\./;
+// The cards on the title screen (loading, a new version) are for them too.
+const SILENT = /^(settings|about|rec|dedication|camera|app|calPage|bookLabel)\.|^start\.(saving|loading|voice|ready|kept|updated)$/;
 const ALSO = ['settings.holdHint', 'settings.rateSample', 'settings.speakerSample'];
 // More letters than this for all the clips of one part: use the short pieces. (500 letters are about 40 seconds.)
 const MAX_LETTERS = 500;
+// A product ("bảy nhân ba bằng hai mươi mốt") is the lesson, so it gets natural clips up to this number of letters.
+const FACT = /nhân .* bằng/, MAX_FACTS = 1600;
 // A value with this many different texts or fewer keeps the words around it: "cho ba bạn nha".
 const FEW = 12;
 
@@ -89,6 +94,9 @@ const VALUES = {
   farm: { n: count(1, 8), c: under('farm.crop.', '.n'), f: pics(HELPED) },
 };
 
+// The problems of the books for older children: the values that come together, from the rules of the problems.
+const REAL = Object.fromEntries(Object.entries(valuesOfBooks(OLDER_BOOKS)).map(([key, list]) => [key, list.map((some) => Object.fromEntries(Object.entries(some).map(([v, x]) => [v, typeof x === 'number' ? numberWords(x) : texts[x.key]])))]));
+
 // Words from other languages. The voice says them as a Vietnamese person does.
 const SOUNDS_LIKE = { 'yo-yo': 'dô dô', tulip: 'tu líp', "t'rưng": 'tơ rưng' };
 const spoken = (text) => Object.entries(SOUNDS_LIKE).reduce((all, [word, sound]) => all.replaceAll(word, sound), text);
@@ -98,6 +106,16 @@ function add(say, group) {
   const clean = say.replace(/\s+/g, ' ').trim();
   const name = clipName(clean);
   if (name && !list.has(name)) list.set(name, { name, say: spoken(clean), group });
+}
+
+/** A text with real values: natural clips for each part that has few of them, and the words around the numbers for the other parts. */
+function addReal(key, text, group) {
+  for (const [, part, mark] of text.matchAll(/([^.,:;!?]+)([.,:;!?]*)/g)) {
+    if (!part.includes('{')) { add(part + (mark[0] || ''), group); continue; }
+    const all = [...new Set(REAL[key].map((some) => part.replace(/\{(\w+)\}/g, (m, v) => some[v])))];
+    if (all.join('').length <= (FACT.test(part) ? MAX_FACTS : MAX_LETTERS)) for (const x of all) add(x + (mark[0] || ''), group);
+    else for (const words of part.split(/\{\w+\}/)) if (words.trim()) add(words, group);
+  }
 }
 
 const open = [];
@@ -112,6 +130,7 @@ for (const word of songWords(under('dongdao.nuna.'))) add(word, 'nunaWords');
 for (let n = 0; n <= 100; n++) add(numberWords(n), 'num');
 
 for (const [key, text, group] of open) {
+  if (REAL[key]) { addReal(key, text, group); continue; }
   const values = VALUES[key] || VALUES[group];
   for (const [, part, mark] of text.matchAll(/([^.,:;!?]+)([.,:;!?]*)/g)) {
     const names = [...part.matchAll(/\{(\w+)\}/g)].map((m) => m[1]);
@@ -150,6 +169,7 @@ export const VOICE_TEXTS = [...list.values()];
 /** Each spoken text with a variable, with some of its values, to test that the clips can join. */
 export function sentences(perText = 40) {
   return open.flatMap(([key, text, group]) => {
+    if (REAL[key]) return REAL[key].map((some) => text.replace(/\{(\w+)\}/g, (m, v) => some[v]));
     const values = VALUES[key] || VALUES[group];
     return Array.from({ length: perText }, (_, i) => text.replace(/\{(\w+)\}/g, (m, v) => values[v][(i * 7 + v.charCodeAt(0) + (v.charCodeAt(1) || 0) * 3) % values[v].length]));
   });

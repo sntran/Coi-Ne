@@ -172,7 +172,7 @@ Hold the gear button on the map for 3 seconds. The settings let you change:
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
 Mỹ Duyên and Thục Đoan are Southern Vietnamese voices that are in the app (see "Voices of the app"). They work
-the same on each device, also with no internet connection. The app downloads only the voice that you choose (26 to 31 MB).
+the same on each device, also with no internet connection. The app downloads only the voice that you choose (32 to 37 MB).
 On mobile data, it downloads only the parts that the games need, until there is Wi-Fi. The settings show the state of the
 download.
 
@@ -187,6 +187,13 @@ Languages → Text-to-speech output**, tap the gear of **Speech Services by Goog
 data**, and download Vietnamese.
 
 ## The games
+
+### The title screen
+
+The name of the app is there in letters of clay. Each letter jumps and plays a note. Sỏi says hello, laughs, waves, or turns around when a
+child touches Sỏi. Sometimes a butterfly, a sparrow, or a rooster with chicks comes to visit. There is only one of these at a time, so the
+red Play button stays the main thing. When the device asks for less motion, nothing moves alone. The first picture of the screen is in
+`index.html`, so the child sees Sỏi while the app loads.
 
 ### The village (Làng của con)
 
@@ -204,7 +211,7 @@ On the first day, three things are broken. A bubble on the map shows each of the
 - A wrong piece goes back, and Sỏi says "Thử lại nha". After two mistakes, the right hole or plank shows itself. A repair
   that is not complete stays as it is for the next time.
 - A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
-  53 games at one time. The button with three points shows all the games of the place. A game that the child played before is always
+  61 games at one time. The button with three points shows all the games of the place. A game that the child played before is always
   there. The list always has all the games, and a parent can open all the places in the settings.
 - After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
 - **The room** (Phòng của con) is the inside of the house, with the same posts, bricks, and shutters. The village is
@@ -243,10 +250,23 @@ solves the problem with the hands, and then the story goes on. Each page stands 
 
 | Book | What the child does | What the child learns |
 | --- | --- | --- |
-| Cây tre trăm đốt (The bamboo with one hundred joints) | Says "Khắc nhập!" with Bụt, and ten pieces come together. Hangs bamboo on the two sides of a pole. Joins bamboo to get over a stream. Says "Khắc xuất!". | Counting by tens to 100 and back. Equal weights. Adding lengths. |
+| Cây tre trăm đốt (The bamboo with one hundred joints) | Touches the pieces for the magic of Bụt ("Khắc nhập!"), and ten pieces come together. Hangs bamboo on the two sides of a pole. Joins bamboo to get over a stream. Takes the bamboo apart again ("Khắc xuất!"). | Counting by tens to 100 and back. Equal weights. Adding lengths. |
 | Sơn Tinh, Thủy Tinh | Gives each animal its nine tusks, spurs, and manes. Puts earth on the hill while the water comes up. Closes the dike with sacks. Makes rain from the sea. | The parts of nine. Higher and lower. Lengths that fit. The way of the water. |
 | Con quạ và bình nước (The crow and the jar) | Tries which things go under water. Puts stones into the jar until the crow can drink. Shares water into three cups. | What floats. Why water rises. The same amount in a thin cup and in a wide cup. |
 | Cây khế (The star fruit tree) | Finds what a tree needs. Measures the cloth for a bag of three hands. Puts gold on the two sides of the bird. Takes gold away until the bird can fly. | Growing. Measuring. Equal weights. Too heavy. |
+
+Four books are for older children, from about 6 years. They have the mark **6+** on the shelf, and the map does not call a small child
+to them:
+
+| Book | What the child does | What the child learns |
+| --- | --- | --- |
+| Trạng Lường cân voi (The scholar who weighed an elephant) | Floats a pomelo out of a deep hole. Uses a boat and stones to weigh an elephant. Weighs all the baskets of stones. Finds how thick one sheet of paper is. | Water lifts light things. The same weight. Multiplication (up to 8 × 8). Division. |
+| Bánh chưng, bánh giầy (The square cake and the round cake) | Sets the clock for the pot. Puts the cakes of the king in equal rows. Shares cakes on plates. Cuts a cake with strings. | Hours on a clock. Times tables (up to 9 × 7). Division with a rest. Halves, quarters, sixths, eighths, and ninths. |
+| Vừa gà vừa chó (Hens and dogs) | Puts enough coops for the hens. Chooses the jump of a dog over a pond with frogs. Finds how many hens and how many dogs there are from the heads and the legs. | Division, and what to do with the rest. Multiples. The old riddle "36 animals, 100 legs". |
+| Chú Cuội cung trăng (Cuội on the moon) | Moves the sun so that the shadow of the tree covers Cuội. Turns the Earth. Moves the moon around the Earth. | Shadows. Day and night. Why the shape of the moon changes. |
+
+In these books, the child thinks first, and then the world gives the answer: the hens run into the coops, the dog jumps, or the
+clock turns. A product has the group first, as in the schools of Vietnam: 7 × 3 is seven, three times.
 
 - **There is no answer to choose.** The idea is the only way to the goal. The hill must be higher than the water, or the water
   comes over it. The child tries, sees at once what happens, and tries again. Each thing can go back at no cost.
@@ -843,7 +863,9 @@ This writes the list of files and a new version into `sw.js`, with the date of t
 How a new version gets to the tablet:
 
 - The app opens with the saved copy and asks for a new version in the background, also each time it comes back on the screen.
-- On the Play screen, a small green ring at the top left fills while the new version downloads. Then Sỏi jumps and the app reloads.
+- On the title screen, a card at the top shows what the app does: the first download for the play with no network, a new version, or the voice
+  files. It has a picture of Sỏi, a bar, and the per cent. When a new version is ready, Sỏi jumps, and the app reloads. After that, a card
+  tells that the app is new (`js/core/update.js`).
 - While a child plays, the new version waits until a break of 15 minutes or more. The parent settings show the version, its date, and **Update now** when a new version waits.
 - When Chrome can install the app, an **Install** button shows on the Play screen and in the parent settings. On an iPad, the settings show the steps (Share, then Add to Home Screen).
 
@@ -900,12 +922,25 @@ A book is a list of pages, not code. The problems are **devices** that all the b
 | `magic` | touches the pieces, or moves two hands in front of the camera: ten more, or ten fewer | tens | `nhap`, `xuat` |
 | `lift` | takes weights away | too heavy | `bird` |
 | `span` | puts one hand after the other | measuring | `bag` |
+| `rows` | puts equal rows on a shelf | multiplication | `cake` |
+| `share` | gives each place the same number, again and again | division, and the rest | `cake`, `paper` |
+| `cut` | puts strings over a cake | equal parts of a whole | `cake` |
+| `clock` | chooses an hour | adding hours, also after 12 | `pot` |
+| `boat` | uses the water line as a mark | the same weight | `voi` |
+| `coops` | says how many groups there are, and then the hens go in | division, and what the rest needs | `ga` |
+| `jump` | chooses the length of a jump | multiples | `ao` |
+| `legs` | changes hens and dogs | heads and legs | `ganso` |
+| `shade` | moves the sun | shadows | `cay` |
+| `spin` | turns the Earth | day and night | `dat` |
+| `moon` | moves the moon around the Earth | the shapes of the moon | `trang` |
+
+The devices from `rows` to `moon` are for older children. They are in `js/logic/devices-older.js`.
 
 1. Find the problems in the story. A good problem has one idea, and the story needs it: without the idea, the person in the story
    cannot go on. Three or four problems are right for a book of 7 to 9 pages.
 2. Write the pages in `BOOKS` in `js/logic/books.js`. The top of the file tells what a page has: the ground, the things at the back,
    the people, who speaks, and the device with its skin.
-3. Is there no device for the idea? Write a new one in `js/logic/devices.js`. It has the same functions as the others (see the top
+3. Is there no device for the idea? Write a new one in `js/logic/devices.js` (or in `js/logic/devices-older.js`). It has the same functions as the others (see the top
    of the file), so the reader, the help, the controller, the camera, and the tests work with it at once. For a new look of an old device,
    add only a skin.
 4. Draw the pictures. `ls pictures/world/book-*` shows the pictures that you can use again: people, animals, houses, hills, trees, and
@@ -917,6 +952,10 @@ A book is a list of pages, not code. The problems are **devices** that all the b
    skin, `book.<device>.<skin>.<note>`. Speak with the child in short sentences, and write numbers as words.
    Do not ask the child to say or to call a word, because the app cannot hear. When a device has `how: true`, its `tip` tells what the
    hands do, and the child hears it immediately after the story.
+   A problem with numbers has the function `ask`: Sỏi says the numbers after the story, and the speaker button says them again.
+   A device with `how: 'say'` has no things to take. Its places can be near each other (`near`), and a touch goes to the nearest one.
+   A move can have `steps`: the states that show one after the other, for example each jump.
+   For a book for older children, add its id to `OLDER_BOOKS`.
 7. Run `npm test`. It plays each problem to its end at each step, and with many other moves. It also finds texts and pictures that
    are missing. Then run `npm run play -- 412x750 <id>`, and look at each page.
    This check also touches the pictures and the free paper of each problem: each touch must do something that the child can see.
@@ -963,7 +1002,7 @@ the app or of the device, because the sentence changes. The recorder does not sh
 `voices/my-duyen/` and `voices/thuc-doan/` have the sounds of the two voices. Nobody recorded them: the open voice model
 [VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) made them.
 
-- Each voice has about 3,600 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
+- Each voice has about 4,200 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
   `data/voices/my-duyen.json` tells where each clip is.
 - The name of a clip is its text, not its key. So texts with the same words use the same clip. When you change a text,
   the old clip does not speak the new text. The voice of the device speaks it until you make the new clip.
@@ -986,6 +1025,7 @@ To make the clips of new texts, you need Python 3.13, Node.js, and ffmpeg. The m
 6. Do steps 3 to 5 again for `thuc-doan`. Then run `node tools/build-sw.js`, `npm test`, and `npm run voice`.
 
 If you add a text with a new number or name, add its values to `VALUES` in `tools/voices/texts.mjs`. A test tells you.
+For the books for older children this is not necessary: `tools/voices/books.mjs` plays the problems, and finds the numbers that come together.
 If a voice does not say a word from another language as a Vietnamese person does, add the word to `SOUNDS_LIKE`.
 
 ## Southern Vietnamese
