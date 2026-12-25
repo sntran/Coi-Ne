@@ -86,7 +86,7 @@ async function run(size) {
     await page.locator('.w-games .w-game').first().waitFor({ timeout: 15000 });
     await page.waitForTimeout(900);
     await shot(page, `world-${size}-home`);
-    if (await page.locator('.w-games .w-game').count() !== 4) bad('the home must show the room and 3 games');
+    if (await page.locator('.w-games .w-game:not(.w-more)').count() !== 4) bad('the home must show the room and 3 games');
     await reachable('.w-games .w-game', 'home');
 
     // The garden.
@@ -147,6 +147,18 @@ async function run(size) {
     await hash('#/play/letters');
     await page.locator('.home-btn').tap({ force: true });
     await hash('#/place/school');
+    // The yard has the game that its picture shows. The button with three points shows all the games of the yard.
+    await page.evaluate(() => { location.hash = '#/place/dinh'; });
+    await page.locator('.world-place[data-place="dinh"] .w-game-rongran').waitFor();
+    await page.waitForTimeout(700);
+    await shot(page, `world-${size}-yard`);
+    await reachable('.w-games button', 'the yard');
+    await tap('.w-more');
+    await page.locator('.w-game-bitmat').waitFor();
+    await page.waitForTimeout(700);
+    await shot(page, `world-${size}-yard-all`);
+    if (await page.locator('.w-games .w-game').count() < 9 || await page.locator('.w-more').count()) bad('the yard does not show all its games');
+    await reachable('.w-games button', 'all the games of the yard');
     for (const id of ['library', 'dinh', 'banyan', 'market', 'workshop', 'car', 'rong', 'field', 'garden', 'bridge']) {
       await page.evaluate((x) => { location.hash = `#/place/${x}`; }, id);
       await page.locator(`.world-place[data-place="${id}"] .w-scene.is-ready`).waitFor();

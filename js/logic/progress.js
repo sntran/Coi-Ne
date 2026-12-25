@@ -174,6 +174,12 @@ function gameState(progress, game) {
   return progress.games[game] || { level: 1, streak: 0, stars: 0, step: 1, up: 0, down: 0, auto: false };
 }
 
+/** Did the child play a round of the game before? */
+export function hasPlayed(progress, game) {
+  const { level, step, streak, stars, up, down } = gameState(progress, game);
+  return level > 1 || step > 1 || streak + stars + up + down > 0;
+}
+
 export function getLevel(progress, game) {
   return clampLevel(game, gameState(progress, game).level);
 }

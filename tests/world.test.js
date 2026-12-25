@@ -63,6 +63,9 @@ test('a place shows some games, and each star shows one more', () => {
   assert.equal(W.gamesAt('dinh', (g) => (g === 'oanquan' ? 2 : 0)).length, 5);
   assert.equal(W.gamesAt('dinh', none, true).length, 11);
   assert.ok(W.gamesAt('home', (g) => (g === 'spot' ? 1 : 0)).includes('spot'), 'a game with a star stays');
+  assert.ok(W.gamesAt('dinh', none, false, [], (g) => g === 'bitmat').includes('bitmat'), 'a game that the child played stays');
+  // The picture of the yard shows this game.
+  assert.ok(W.gamesAt('dinh', none, false, asleep('2026-07-01')).slice(0, 1).includes('rongran'));
   // Four season games are open on one day at most. The four books are together in the library.
   for (const [day, most] of [['2026-07-01', 18], ['2026-12-24', 18], ['2027-02-05', 20], ['2027-02-06', 20]]) {
     const open = W.PLACES.filter((p) => W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none, false, asleep(day)));

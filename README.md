@@ -191,7 +191,8 @@ On the first day, three things are broken. A bubble on the map shows each of the
 - A wrong piece goes back, and Sỏi says "Thử lại nha". After two mistakes, the right hole or plank shows itself. A repair
   that is not complete stays as it is for the next time.
 - A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
-  53 games at one time. The list always has all of them, and a parent can open all the places in the settings.
+  53 games at one time. The button with three points shows all the games of the place. A game that the child played before is always
+  there. The list always has all the games, and a parent can open all the places in the settings.
 - After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
 - **The room** (Phòng của con) is the inside of the house, with the same posts, bricks, and shutters. The village is
   around it. Each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16 things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows

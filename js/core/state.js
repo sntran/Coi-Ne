@@ -5,8 +5,7 @@ import {
   createStore, loadSettings, saveSettings, loadGallery, saveToGallery, removeFromGallery,
 } from '../logic/save.js';
 import {
-  normalizeProgress, getLevel, setLevel, recordAnswer, getStep, moveStep, stepsIn,
-} from '../logic/progress.js';
+  normalizeProgress, getLevel, setLevel, recordAnswer, getStep, moveStep, stepsIn, hasPlayed } from '../logic/progress.js';
 import { normalizeBook } from '../logic/stickers.js';
 import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
 import { normalizeSnow, gameDone } from '../logic/snow.js';
@@ -100,6 +99,8 @@ export function rampStep(game, good) {
 export function gameStars(game) {
   return progress.games[game]?.stars || 0;
 }
+
+export const gamePlayed = (game) => hasPlayed(progress, game);
 
 export function record(game, correct) {
   const result = recordAnswer(progress, game, correct);

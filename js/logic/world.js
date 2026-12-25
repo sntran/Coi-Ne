@@ -10,7 +10,8 @@ export const PLACE_GAMES = {
   garden: ['farm', 'patterns', 'fruit', 'stork'],
   bridge: ['tao', 'numbers', 'bubbles'],
   library: [...BOOK_IDS],
-  dinh: ['hoa', 'lan', 'oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],
+  // The picture of the yard shows children who play Rồng rắn lên mây. So this game is there from the first day.
+  dinh: ['hoa', 'lan', 'rongran', 'oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat'],
   banyan: ['cards', 'go', 'fish', 'chess'],
   market: ['market', 'share'],
   school: ['letters', 'shapes', 'trace', 'tones', 'dots'],
@@ -121,16 +122,18 @@ export function repairNow(world, place, all = false) {
 }
 
 /**
- * The games that the place shows now. More stars at the place give more games.
+ * The games that the place shows now. More stars at the place give more games. A button at the place shows all of them (js/core/places.js).
  * @param {(game: string) => number} starsIn the stars of a game
  * @param {string[]} [asleep] the games of another season (js/logic/season.js)
+ * @param {(game: string) => boolean} [played] did the child play the game before?
  */
-export function gamesAt(place, starsIn, all = false, asleep = []) {
+export function gamesAt(place, starsIn, all = false, asleep = [], played = () => false) {
   const games = PLACE_GAMES[place].filter((g) => !asleep.includes(g));
   if (all) return games;
   const stars = games.reduce((n, g) => n + starsIn(g), 0);
-  // A game that the child knows from the list is always there, and also a game of the season, because it stays only for some days.
-  return games.filter((g, i) => i < firstCount(place) + stars || starsIn(g) > 0 || SEASON_GAMES.includes(g));
+  // A game that the child played before is always there, so that the child finds it again. A game of the season is there too, because it
+  // stays only for some days.
+  return games.filter((g, i) => i < firstCount(place) + stars || starsIn(g) > 0 || played(g) || SEASON_GAMES.includes(g));
 }
 
 export const NEEDS = 3;

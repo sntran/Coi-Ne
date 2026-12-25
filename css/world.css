@@ -85,6 +85,11 @@ body:has(.world-screen) .scenery { display: none; }
 @keyframes w-in { from { transform: scale(0.2); opacity: 0; } }
 .w-game > img { width: 78%; height: 78%; object-fit: contain; }
 .w-game.is-chosen { animation: pop 0.5s ease; }
+/* The button for all the games of the place. It is smaller than a game. */
+@media (orientation: portrait) { .w-more { scale: 0.84; } }
+.w-more-dots { display: flex; gap: clamp(6px, 1.6vmin, 12px); }
+.w-more-dots i { width: clamp(13px, 3.6vmin, 24px); aspect-ratio: 1; border-radius: 50%; background: var(--p-orange); }
+.w-more-dots i:nth-child(2) { background: var(--p-green); } .w-more-dots i:nth-child(3) { background: var(--p-blue); }
 @media (orientation: landscape) {
   .world-place .w-scene { --part: 0.6; }
   .w-game { width: clamp(84px, min(21vh, calc((100vw - 60px) / var(--count) - 14px)), 168px); }

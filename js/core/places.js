@@ -3,11 +3,11 @@
 
 import { t } from './i18n.js';
 import { sfx, instruments, SCALE } from './sound.js';
-import { speak } from './speech.js';
+import { speak, stopSpeech } from './speech.js';
 import { el, wait, onTap } from './ui.js';
 import { gamePicture } from './game-icons.js';
 import { openGame } from './home.js';
-import { getWorld, getSettings, gameStars, getTet, treeWaits, taoWaits, boatWaits, nightWaits, lionWaits, sleepingGames } from './state.js';
+import { getWorld, getSettings, gamePlayed, gameStars, getTet, treeWaits, taoWaits, boatWaits, nightWaits, lionWaits, sleepingGames } from './state.js';
 import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, bubble, worldFile } from './scene.js';
 import { gamesAt, placeOf, repairNow } from '../logic/world.js';
 import { snowGlobe, presentWaits, comesBack } from './globe.js';
@@ -53,9 +53,10 @@ export function renderPlace(container, id) {
   screen.root.dataset.place = id;
   screen.root.prepend(scene);
 
-  const showGames = () => {
+  /** The bubbles of the games. With every, all the games of the place show, also the ones that wait for more stars. */
+  const showGames = (every = all) => {
     const asleep = sleepingGames(), tetNow = asleep.includes('snow') && !asleep.includes('tet');
-    const games = gamesAt(id, gameStars, all, asleep).map((game) => (game === 'snow' ? globeButton() : game === 'tet' && tetNow ? treeButton() : bubble(el('img', { attrs: { src: gamePicture(game), alt: '' } }), t(`game.${game}.name`), (b) => openGame(game, b), `w-game w-game-${game}`)));
+    const here = gamesAt(id, gameStars, every, asleep, gamePlayed), games = here.map((game) => (game === 'snow' ? globeButton() : game === 'tet' && tetNow ? treeButton() : bubble(el('img', { attrs: { src: gamePicture(game), alt: '' } }), t(`game.${game}.name`), (b) => openGame(game, b), `w-game w-game-${game}`)));
     // The door of the house goes to the room of the child.
     if (id === 'home') {
       games.unshift(bubble(el('img', { attrs: { src: worldFile('room-bed-a'), alt: '' } }), t('room.name'), async (b) => {
@@ -69,13 +70,22 @@ export function renderPlace(container, id) {
     // The globe or the tree is in the middle of its row.
     const globe = games.find((b) => b.classList.contains('w-globe'));
     if (globe) games.splice(Math.floor((games.length - 1) / 2), 0, ...games.splice(games.indexOf(globe), 1));
+    // Three points: there are more games here. A child who looks for a game finds it with one tap.
+    if (here.length < gamesAt(id, gameStars, true, asleep).length) {
+      games.push(bubble(el('span', { class: 'w-more-dots', html: '<i></i><i></i><i></i>' }), t('world.all'), () => {
+        sfx.pop();
+        stopSpeech();
+        panel.remove();
+        showGames(true);
+      }, 'w-game w-more'));
+    }
     const panel = el('div', { class: `w-games${globe ? ' has-globe' : ''}`, style: { '--count': String(games.length + (globe ? 0.8 : 0)) } }, games);
     screen.root.append(panel);
-    screen.say(id === placeOf('lan') && lionWaits() ? 'lan.waits' : id === placeOf('giaothua') && nightWaits() ? 'giaothua.waits' : id === placeOf('tao') && taoWaits() ? 'tao.waits' : id === placeOf('hoa') && boatWaits() ? 'hoa.waits' : globe && tetNow && treeWaits() ? 'tet.waits' : globe && comesBack() ? 'globe.back' : globe && presentWaits() ? ['globe.present', `place.${id}.say`] : `place.${id}.say`);
+    screen.say(every && !all ? 'world.all' : id === placeOf('lan') && lionWaits() ? 'lan.waits' : id === placeOf('giaothua') && nightWaits() ? 'giaothua.waits' : id === placeOf('tao') && taoWaits() ? 'tao.waits' : id === placeOf('hoa') && boatWaits() ? 'hoa.waits' : globe && tetNow && treeWaits() ? 'tet.waits' : globe && comesBack() ? 'globe.back' : globe && presentWaits() ? ['globe.present', `place.${id}.say`] : `place.${id}.say`);
   };
 
   let stopRepair = null;
-  if (repair) stopRepair = startRepair({ id: repair, screen, scene, first, view, layout, ready, onDone: showGames });
+  if (repair) stopRepair = startRepair({ id: repair, screen, scene, first, view, layout, ready, onDone: () => showGames() });
   else showGames();
 
   let inner = null;
