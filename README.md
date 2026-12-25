@@ -30,6 +30,7 @@ no scores that go down, and no "game over" screen. A wrong answer gets a kind "T
    there. Each place has some games.
    The button with four squares, or the signpost near the house, opens the list of all the games.
    The first group of the list has the games that build something that stays: the houses and the farm.
+   After it are the books of the library: stories that stop at a problem, and the child solves it.
    Then come the learning games, and the move games (Trò chơi vận động):
    the child stands in front of the camera and plays with the body. After them are the folk games (Trò chơi dân gian).
    The next group has the thinking games (Trò chơi trí tuệ): Go and chess puzzles, and two card games.
@@ -176,8 +177,8 @@ data**, and download Vietnamese.
 
 ### The village (Làng của con)
 
-The child lives in a small village of the South: a house, a garden, the yard of the đình, a banyan tree, and a floating
-market on the canal. On the other side of the canal are a school, a workshop, a nhà rông, a field, and a car.
+The child lives in a small village of the South: a house, a garden, a library, the yard of the đình, a banyan tree, and a
+floating market on the canal. On the other side of the canal are a school, a workshop, a nhà rông, a field, and a car.
 
 On the first day, three things are broken. A bubble on the map shows each of them:
 
@@ -190,7 +191,7 @@ On the first day, three things are broken. A bubble on the map shows each of the
 - A wrong piece goes back, and Sỏi says "Thử lại nha". After two mistakes, the right hole or plank shows itself. A repair
   that is not complete stays as it is for the next time.
 - A place shows only 2 or 3 games at first. Each star from these games shows one more. So a small child does not see
-  49 games at one time. The list always has all of them, and a parent can open all the places in the settings.
+  53 games at one time. The list always has all of them, and a parent can open all the places in the settings.
 - After the repairs, the bubbles show games at three places. The places change each day. There are never more than 3 bubbles.
 - **The room** (Phòng của con) is the inside of the house, with the same posts, bricks, and shutters. The village is
   around it. Each repair and each star gives a thing, for example a lamp, a cat, or a fishbowl (16 things). The child drags the things into the room, moves them, and turns them with a tap. The frame on the wall shows
@@ -220,6 +221,30 @@ two games do not:
 - There are no coins, no shop, and no messages.
 - The village stays when a level changes. Only the browser data has it: when a parent deletes the data of the site,
   the village goes away.
+
+### The library (Thư viện)
+
+The library is next to the garden. It has books, and a book here is a story that stops when somebody has a problem. The child
+solves the problem with the hands, and then the story goes on. Each page stands up from the paper as a small world.
+
+| Book | What the child does | What the child learns |
+| --- | --- | --- |
+| Cây tre trăm đốt (The bamboo with one hundred joints) | Says "Khắc nhập!" with Bụt, and ten pieces come together. Hangs bamboo on the two sides of a pole. Joins bamboo to get over a stream. Says "Khắc xuất!". | Counting by tens to 100 and back. Equal weights. Adding lengths. |
+| Sơn Tinh, Thủy Tinh | Gives each animal its nine tusks, spurs, and manes. Puts earth on the hill while the water comes up. Closes the dike with sacks. Makes rain from the sea. | The parts of nine. Higher and lower. Lengths that fit. The way of the water. |
+| Con quạ và bình nước (The crow and the jar) | Tries which things go under water. Puts stones into the jar until the crow can drink. Shares water into three cups. | What floats. Why water rises. The same amount in a thin cup and in a wide cup. |
+| Cây khế (The star fruit tree) | Finds what a tree needs. Measures the cloth for a bag of three hands. Puts gold on the two sides of the bird. Takes gold away until the bird can fly. | Growing. Measuring. Equal weights. Too heavy. |
+
+- **There is no answer to choose.** The idea is the only way to the goal. The hill must be higher than the water, or the water
+  comes over it. The child tries, sees at once what happens, and tries again. Each thing can go back at no cost.
+- The first try belongs to the child. When nothing happens for a time, or after some moves that did not help, Sỏi gives the
+  idea in other words. After that, a hand shows a good move.
+- The numbers grow in 3 steps. A book with all its problems solved gives a star.
+- The book remembers its page. The arrow stays closed until the problem is solved. After the first time, all the pages are open.
+- With **touch**, the child drags a thing, or taps it. With a **game controller**, A does the same. The **camera** button at the top
+  starts the camera: the child holds a hand on a thing to take it, and on a place to put it. For the magic of Bụt, the two hands
+  come together ("Khắc nhập!") or go apart ("Khắc xuất!").
+
+The stories are old folk tales, and the texts are new. To make a new book, see "How to add a book" below.
 
 ### Learning games
 
@@ -755,7 +780,7 @@ npx playwright install chromium
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
-| `npm run body` | Plays the move games with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
+| `npm run body` | Plays the move games, and some pages of the books, with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
 | `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), the room, and the calendar (its pages, the special days, and the way back to today). |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, puts flowers in the street, and chooses on the island with A while one hand is in the air. |
 
@@ -841,6 +866,41 @@ The games show the paper pictures in `pictures/cut/`. A tool makes them, so do n
 3. Add an entry to `credits.json` for the file.
 4. Run `node tools/paper-pictures.mjs`, and look at the new file.
 5. Run `node tools/build-sw.js` and `npm test`.
+
+## How to add a book
+
+A book is a list of pages, not code. The problems are **devices** that all the books can use:
+
+| Device | The child | The idea | Skins now |
+| --- | --- | --- | --- |
+| `join` | puts pieces in a line until they fit | adding lengths | `stream`, `dike` |
+| `stack` | makes a hill higher than the water | higher and lower | `hill` |
+| `jar` | drops things into water | what floats, and why water rises | `sink`, `fill` |
+| `pour` | shares scoops into cups with different shapes | the same amount | `birds` |
+| `balance` | puts weights on two sides | equal | `ganh`, `bird` |
+| `make` | gives each animal parts until there are nine | the parts of a number | `gifts` |
+| `chain` | puts things in their order, and the world changes | cause and effect | `rain`, `tree` |
+| `magic` | says a spell: ten more, or ten fewer | tens | `nhap`, `xuat` |
+| `lift` | takes weights away | too heavy | `bird` |
+| `span` | puts one hand after the other | measuring | `bag` |
+
+1. Find the problems in the story. A good problem has one idea, and the story needs it: without the idea, the person in the story
+   cannot go on. Three or four problems are right for a book of 7 to 9 pages.
+2. Write the pages in `BOOKS` in `js/logic/books.js`. The top of the file tells what a page has: the ground, the things at the back,
+   the people, who speaks, and the device with its skin.
+3. Is there no device for the idea? Write a new one in `js/logic/devices.js`. It has the same functions as the others (see the top
+   of the file), so the reader, the help, the controller, the camera, and the tests work with it at once. For a new look of an old device,
+   add only a skin.
+4. Draw the pictures. `ls pictures/world/book-*` shows the pictures that you can use again: people, animals, houses, hills, trees, and
+   grounds. A new model goes to `tools/world/books.js`, and `node tools/world/make.mjs book:<name>` draws it. The icon of the book goes to
+   `BOOK_ICONS` in the same file (`node tools/world/make.mjs games:<id>`).
+5. Make the file of the game, `js/games/<id>.js`, with one line: `export const mount = readBook('<id>');` and the import of `readBook`
+   from `../core/book.js`. The map, the list, the levels, and the star use the ids in `BOOKS`.
+6. Write the texts in both language files: `book.<id>.<page>.<line>` for the sentences, `game.<id>.name`, `settings.levels.<id>`, and, for a new
+   skin, `book.<device>.<skin>.<note>`. Speak with the child in short sentences, and write numbers as words.
+7. Run `npm test`. It plays each problem to its end at each step, and with many other moves. It also finds texts and pictures that
+   are missing. Then run `npm run play -- 412x750 <id>`, and look at each page.
+8. Make the voice clips (see "Voices of the app"), and run `node tools/build-sw.js`.
 
 ## Add your recorded voice
 
@@ -961,7 +1021,9 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
 - `tet-night.js` has the last evening of the year: the village at night (`dem:land:tall`, `dem:land:wide`), the pot, the flames, the wood, and the
   cakes (`dem:things`), and the family at the fire (`dem:people`). Each person has two pictures: one at the fire, and one that looks at the sky.
 - `tet-lion.js` has the lion dance (`lan`): the lion, Ông Địa, the boy at the drum, the luck, and the red envelopes.
-- `icons.js` has the 53 toys of the game buttons, and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
+- `books.js` has the library: the house on the map, the open book, and the people, the animals, and the things of all the books
+  (`book:khoai`, `book:mountain`). All these pictures have one camera, so the app can put each of them at each place of a page.
+- `icons.js` has the toys of the game buttons (the four books come from `books.js`), and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
 Why pictures, and not live 3D? The model of the village has about 1.2 million triangles and soft shadows. That is too
