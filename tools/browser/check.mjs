@@ -57,12 +57,13 @@ export const layoutCheck = ({ route, mayScroll }) => {
           continue;
         }
         // The leaves and the flowers of the mai tree are near to each other. A tap goes to the nearest one (see js/games/tet.js).
+        // The same is true for the family in the last evening (see js/games/giaothua.js).
         // The part that takes the touch must be 80 px or more, and its middle must be free.
-        if (c.matches('.tt-place')) {
+        if (c.matches('.tt-place, .gt-place')) {
           const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y);
           if (r.width < 79 || r.height < 79) res.push(`small ${name(c)} ${c.dataset.key}`);
           if (x < 0 || y < 0 || x > innerWidth || y > innerHeight) res.push(`outside ${name(c)} ${c.dataset.key}`);
-          else if (!hit?.closest('.tt-place')) res.push(`covered ${name(c)} ${c.dataset.key} by ${name(hit)}`);
+          else if (!hit?.closest('.tt-place, .gt-place')) res.push(`covered ${name(c)} ${c.dataset.key} by ${name(hit)}`);
           continue;
         }
         const badge = c.classList.contains('lang-badge');
@@ -106,7 +107,7 @@ export const layoutCheck = ({ route, mayScroll }) => {
       // Geometric overlap, whatever is on top.
       const inter = (a, b) => Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top));
       const area = (r) => Math.max(0, r.right - r.left) * Math.max(0, r.bottom - r.top);
-      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing, .tt-place, .bp-hit, .cal-tree')).map((c) => ({ c, r: c.getBoundingClientRect() }));
+      const boxes = controls.filter((c) => !c.matches('.lang-badge, .w-spot, .w-thing, .sn-thing, .tt-place, .gt-place, .bp-hit, .cal-tree')).map((c) => ({ c, r: c.getBoundingClientRect() }));
       for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
         const a = boxes[i]; const bb = boxes[j];
         if (a.c.contains(bb.c) || bb.c.contains(a.c)) continue;
