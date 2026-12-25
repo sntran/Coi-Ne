@@ -15,6 +15,7 @@
 //   from           a point [x, y] on the stage, in pixels: a new thing starts there
 //   tap            true when a tap on it does something
 //   talk           true while this one speaks
+//   call           a number: the thing moves a little to call the child, each one a moment after the one before
 
 import { el } from './ui.js';
 import { worldData, worldFile } from './scene.js';
@@ -95,6 +96,8 @@ export function popupStage({ onTap = () => {} } = {}) {
     node.box.style.opacity = String(q.alpha ?? 1);
     node.body.classList.toggle('is-ghost', Boolean(q.ghost));
     node.body.classList.toggle('is-talking', Boolean(q.talk));
+    node.body.classList.toggle('is-calling', q.call != null);
+    if (q.call != null) node.body.style.setProperty('--call', `${q.call * 0.16}s`);
     node.tap = Boolean(q.tap);
     node.body.classList.toggle('can-tap', node.tap);
     if (q.text != null && node.text !== q.text) {

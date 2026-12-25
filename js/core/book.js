@@ -77,7 +77,7 @@ export const readBook = (id) => (screen) => {
     line.textContent = '';
     next.classList.remove('is-calling');
     things = pageThings(page);
-    if (page.device) desk = bookDesk({ device: page.device, step: gameStep(id), pop, root, tray, changed: () => drawAll(), say: tell, solved: (r) => solved(n, r), byHand: () => mode === 'camera' });
+    if (page.device) desk = bookDesk({ device: page.device, step: gameStep(id), pop, root, tray, area, changed: () => drawAll(), say: tell, solved: (r) => solved(n, r), byHand: () => mode === 'camera' });
     const pics = new Set([...things.map((q) => q.pic), ...(page.end || []).map((q) => q[0]), ...(desk ? desk.pics() : []), 'open', `ground-${page.ground}`]);
     if (way) { sfx.flip(); await pop.turnPage(way); } else pop.show([]);
     await loadPictures(pics);
@@ -154,8 +154,8 @@ export const readBook = (id) => (screen) => {
       talk(null);
       if (!ok || desk?.done()) return;
     }
-    desk?.awake();
     if (!page.device || isOpen(n)) next.classList.add('is-calling');
+    desk?.invite();
   }
 
   /** What the world shows, in words. */
@@ -168,7 +168,8 @@ export const readBook = (id) => (screen) => {
 
   function tapFigure(q) {
     const it = things.find((k) => k.id === q.id);
-    if (!it?.name) return;
+    // A fast child still taps when the problem is solved. The words of the end stay.
+    if (!it?.name || root.classList.contains('is-solved')) return;
     pop.act(q.id, 'hop');
     sfx.pop();
     if (desk && !desk.done()) desk.awake();

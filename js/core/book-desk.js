@@ -3,6 +3,8 @@
 //
 // Touch: drag a thing to its place. A tap also puts it there. With more than one place, a tap takes the thing, and the next tap on
 //        a place puts it. A tap on a place with an empty hand takes the last thing back.
+//        No tap is without an answer. A tap beside the places goes to the nearest place when the child holds a thing. If not, the
+//        things of the tray jump, and after some such taps Sỏi helps.
 // Controller: the same taps.
 // Camera: hold a hand on a thing to take it, and on a place to put it. For the magic, the two hands come together or go apart.
 //
@@ -22,6 +24,8 @@ const HOLD = { take: 0.8, put: 0.45, tap: 1.0 };
 const FLASH_MS = 1300;
 /** A drop is good also when it is not far from the place. */
 const NEAR_PX = 44;
+/** After this number of taps that do nothing, Sỏi helps. */
+const LOST_TAPS = 3;
 
 /**
  * @param {object} o
@@ -30,18 +34,19 @@ const NEAR_PX = 44;
  * @param {object} o.pop the pop-up stage
  * @param {HTMLElement} o.root the book: the layer for the places and the hand
  * @param {HTMLElement} o.tray the place for the things
+ * @param {HTMLElement} o.area the free part of the screen for the page
  * @param {() => void} o.changed the list of the pictures changed
  * @param {(notes: object[]) => Promise} o.say show and speak texts: [{ key, params }]
  * @param {(result: {asked: number, misses: number, note: object}) => void} o.solved
  * @param {() => boolean} o.byHand the child plays in front of the camera
  */
-export function bookDesk({ device, step, pop, root, tray, changed, say, solved, byHand }) {
+export function bookDesk({ device, step, pop, root, tray, area, changed, say, solved, byHand }) {
   const [name, skin, opts] = device, D = DEVICES[name], task = D.task(step, Math.random, { skin, ...opts });
   const spotLayer = el('div', { class: 'bk-spots' }), ghost = el('div', { class: 'bk-ghost', attrs: { 'aria-hidden': 'true' } });
   root.append(spotLayer, ghost);
   root.dataset.device = name;
   let state = D.start(task), flash = null, busy = false, over = false, taken = null, carry = null;
-  let lastAt = performance.now(), asked = 0, misses = 0, dropAt = null;
+  let lastAt = performance.now(), asked = 0, misses = 0, lost = 0, dropAt = null;
   const things = new Map(), spots = new Map();
   const key = (note) => noteKey(device, note);
   /** The idea in other words. In front of the camera, the magic needs the two hands. */
@@ -116,19 +121,37 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
     const u = pop.unit(), at = pop.toStage(x, y), W = Math.max(84, w * u), H = Math.max(84, h * u);
     return { x: at.x - W / 2, y: at.y - H, w: W, h: H };
   }
+  /** The part of the screen for the page: all of it above the text, and beside the tray. */
+  function pageRect() {
+    const a = area.getBoundingClientRect(), b = root.getBoundingClientRect();
+    return { x: 0, y: 0, w: a.right - b.left, h: a.bottom - b.top };
+  }
+  /** On a wide spot, the thing goes at once when the finger comes down. So it also goes when the child tries to pull it. */
+  function touchAll(node, id) {
+    node.classList.add('is-wide');
+    node.dataset.pad = '';
+    node.addEventListener('pointerdown', (e) => { if (!(e.button > 0)) tapSpot(id, nearestItem(inRoot(e.clientX, e.clientY))); });
+    node.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tapSpot(id); } });
+  }
+  const itemAt = (q) => pop.toStage(q.x || 0, q.y || 0, q.z || 0);
+  function nearestItem(p) {
+    const away = (q) => { const at = itemAt(q); return Math.hypot(at.x - p.x, at.y - p.y); };
+    return D.look(task, state).filter((q) => q.touch).sort((a, b) => away(a) - away(b))[0]?.id;
+  }
   function drawSpots() {
     const end = over || D.done(task, state), list = end ? [] : D.spots(task, state), good = end ? null : D.next(task, state);
     for (const s of list) {
       let it = spots.get(s.id);
       if (!it) {
         const node = el('button', { class: 'bk-spot', dataset: { spot: s.id }, attrs: { type: 'button', 'aria-label': t('bookLabel.spot') } });
-        onTap(node, () => tapSpot(s.id));
+        if (s.wide) touchAll(node, s.id); else onTap(node, () => tapSpot(s.id));
         spotLayer.append(node);
         spots.set(s.id, it = { node });
       }
       it.s = s;
       it.rect = rectOf(s.box);
-      Object.assign(it.node.style, { left: `${it.rect.x}px`, top: `${it.rect.y}px`, width: `${it.rect.w}px`, height: `${it.rect.h}px` });
+      const r = s.wide ? pageRect() : it.rect;
+      Object.assign(it.node.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
       const live = s.only === 'tap' || s.tap || taken !== null;
       it.node.classList.toggle('is-open', taken !== null && s.only !== 'tap');
       it.node.classList.toggle('is-tap', s.only === 'tap');
@@ -143,10 +166,10 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
 
   // ---- The moves ----
 
-  function tapSpot(id) {
+  function tapSpot(id, item) {
     if (busy || over) return;
     if (taken !== null) { const thing = taken; taken = null; put(thing, id); return; }
-    const r = D.tap(task, state, id);
+    const r = D.tap(task, state, id, item);
     if (r) after(r, id);
   }
   function put(thing, spot) {
@@ -156,6 +179,7 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
 
   async function after(r, spot) {
     busy = true;
+    lost = 0;
     awake();
     const { note } = r, old = state;
     if (note?.miss) { misses++; sfx.pebble(); } else if (name === 'magic' || name === 'lift') instruments.trung?.(SCALE[Math.min(SCALE.length - 1, note?.params?.n ? Math.round((state.n ?? 0) * (name === 'magic' ? 10 / (task.times || 10) : 1)) : 0)]);
@@ -234,6 +258,39 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
     });
   }
 
+  // A tap on the page that no place and no figure takes.
+  const ears = new AbortController();
+  let down = null;
+  root.addEventListener('pointerdown', (e) => { down = { id: e.pointerId, x: e.clientX, y: e.clientY }; }, { capture: true, signal: ears.signal });
+  root.addEventListener('pointerup', (e) => {
+    const s = down;
+    down = null;
+    if (!s || s.id !== e.pointerId || Math.hypot(e.clientX - s.x, e.clientY - s.y) > 30) return;
+    if (busy || over || root.classList.contains('is-turning') || e.target.closest('button, .bk-row, .bk-tray')) return;
+    if (taken !== null) {
+      e.stopPropagation();
+      const p = inRoot(e.clientX, e.clientY), thing = taken;
+      taken = null;
+      put(thing, spotAt(p, Infinity));
+    } else if (!e.target.closest('.can-tap')) nudge();
+  }, { capture: true, signal: ears.signal });
+  function nudge() {
+    sfx.tap();
+    hopTray();
+    // The story goes on when a child taps while Sỏi reads.
+    if (document.documentElement.hasAttribute('data-speaking')) return;
+    if (++lost >= LOST_TAPS) { lost = 0; help(); }
+  }
+  /** The things of the tray jump one after the other: these are the things to take. */
+  function hopTray() {
+    [...things.values()].filter((it) => !it.node.disabled).forEach((it, i) => {
+      it.node.classList.remove('is-hint');
+      void it.node.offsetWidth;
+      it.node.style.setProperty('--wait', `${i * 0.14}s`);
+      it.node.classList.add('is-hint');
+    });
+  }
+
   // ---- The camera: what a hand can choose now. js/core/book.js moves the hand. ----
 
   let held = null;
@@ -258,7 +315,8 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
     const good = D.next(task, state), mid = (r) => [r.x + r.w / 2, r.y + r.h / 2], hand = () => el('img', { class: 'bk-ghost-hand', attrs: { src: bookFile('palm'), alt: '' } });
     const spot = spots.get(good.tap || good.spot);
     if (!spot) return;
-    const to = mid(spot.rect), at = ([x, y], more = '') => `translate(${x}px, ${y}px) ${more}`;
+    const item = good.item && D.look(task, state).find((q) => q.id === good.item), on = item && itemAt(item);
+    const to = on ? [on.x, on.y] : mid(spot.rect), at = ([x, y], more = '') => `translate(${x}px, ${y}px) ${more}`;
     if (good.tap) {
       ghost.replaceChildren(hand());
       ghostRun = ghost.animate([{ transform: at(to, 'scale(1.15)'), opacity: 0 }, { transform: at(to, 'scale(1.15)'), opacity: 1, offset: 0.25 }, { transform: at(to, 'scale(0.86)'), opacity: 1, offset: 0.5 }, { transform: at(to, 'scale(1.15)'), opacity: 1, offset: 0.75 }, { transform: at(to, 'scale(1.15)'), opacity: 0 }], { duration: 1500, iterations: 3 });
@@ -273,14 +331,22 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
     if (over) return;
     asked++;
     lastAt = performance.now();
-    if (helpLevel(asked) > 1) showNext();
+    if (D.how || helpLevel(asked) > 1) showNext();
     await say([{ key: tip() }]);
     lastAt = performance.now();
+  }
+  /** After the story: the child sees at once what to touch. This is not the help, and it does not show the answer. */
+  function invite() {
+    if (busy || over) return;
+    awake();
+    if (!D.how) { hopTray(); return; }
+    showNext();
+    say([{ key: tip() }]);
   }
   const clock = setInterval(() => {
     // Sỏi does not help while a text plays, or while the child holds a thing.
     if (busy || over || carry || document.documentElement.hasAttribute('data-speaking')) { lastAt = Math.max(lastAt, performance.now() - HELP_MS / 2); return; }
-    if (performance.now() - lastAt > HELP_MS) help();
+    if (performance.now() - lastAt > (D.how ? HELP_MS / 2 : HELP_MS)) help();
   }, 500);
 
   return {
@@ -295,12 +361,14 @@ export function bookDesk({ device, step, pop, root, tray, changed, say, solved, 
     tip,
     clap: () => tapSpot('hands'),
     awake,
+    invite,
     done: () => over,
     /** The pictures that this page needs. */
     pics: () => [...D.look(task, state).map((q) => q.pic), ...D.tray(task, state).map((q) => q.pic), 'palm'].filter(Boolean),
     stop() {
       over = true;
       clearInterval(clock);
+      ears.abort();
       hideGhost();
       carry?.remove();
       spotLayer.remove();

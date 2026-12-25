@@ -9,10 +9,13 @@
 //                           left: how many the child can still take. dots: the child must see this number.
 //   spots(task, state)      the places for the things: [{ id, box: [x, y, w, h], tap }]. x is the middle and y is the lower edge, in units of
 //                           the book. A thing with one tap goes to the first spot. tap: a tap on the spot does something.
+//                           wide: the finger can touch all of the page for it, not only the box.
 //   put(task, state, thing, spot)   put a thing. Returns { state, note, flash }.
-//   tap(task, state, spot)          tap a spot with an empty hand. The same result, or null.
+//   tap(task, state, spot, item)    tap a spot with an empty hand. The same result, or null. item: on a wide spot, the picture with
+//                           `touch` that is the nearest to the finger.
 //   done(task, state)
-//   next(task, state)       a good next move: { thing, spot } or { tap: spot }. The help shows it, and the tests play with it.
+//   how                     true when the text `tip` tells how to play, and not how to think. Then the child hears it at the start.
+//   next(task, state)       a good next move: { thing, spot } or { tap: spot, item }. The help shows it, and the tests play with it.
 //   look(task, state)       the pictures of the state (see js/core/popup.js)
 //
 // The rules of a device:
@@ -420,30 +423,38 @@ export const chain = {
 // ---- Magic: the words of ông Bụt join and separate the tens ----
 
 /** Where the parts lie on the ground: [x, z]. The middle is free for the pole. */
-const LYING = [[-2.3, 0.5], [-1.4, 0.5], [1.3, 0.5], [2.1, 0.5], [-2.4, 2.1], [-1.5, 2.1], [-0.6, 2.1], [0.3, 2.1], [1.2, 2.1], [2.1, 2.1]];
+const LYING = [[-2.3, 0.95], [-1.0, 0.95], [1.0, 0.95], [-3.9, 2.05], [-2.6, 2.05], [-1.3, 2.05], [0, 2.05], [1.3, 2.05], [2.6, 2.05], [3.9, 2.05]];
+/** A part on the ground is large, so that the child sees it as a thing to touch. */
+const LYING_SIZE = 1.5;
 export const magic = {
+  how: true,
   task: (step, rand, { skin, way = 1, times = 10, each = 10 }) => ({ skin, step, way, times, each }),
-  start: () => ({ n: 0 }),
+  /** on: the parts in the pole, from the lowest to the highest. */
+  start: (t) => ({ n: 0, on: t.way > 0 ? [] : Array.from({ length: (t.times * t.each) / 10 }, (_, i) => i) }),
   tray: () => [],
-  spots: () => [{ id: 'hands', box: [0, 0, 6.4, 3.4], tap: true }],
+  spots: () => [{ id: 'hands', box: [0, 0, 6.4, 3.4], tap: true, wide: true }],
   put: (t, s) => ({ state: s, note: null }),
-  tap(t, s) {
-    const n = s.n + 1, now = t.way > 0 ? n * t.each : (t.times - n) * t.each;
-    return { state: { n }, note: { key: n === t.times ? 'done' : 'count', params: { n: now } } };
+  /** The part that the child touches goes up. With no part (the hands in front of the camera), the next one goes. */
+  tap(t, s, spot, item) {
+    const n = s.n + 1, now = t.way > 0 ? n * t.each : (t.times - n) * t.each, many = t.each / 10;
+    let on = s.on.slice(0, t.way > 0 ? s.on.length : -many);
+    if (t.way > 0) {
+      const free = this.lying(t, s), first = free.find((i) => `ten${i}` === item) ?? free[0];
+      on = [...s.on, ...[first, ...free.filter((i) => i !== first)].slice(0, many)];
+    }
+    return { state: { n, on }, note: { key: n === t.times ? 'done' : 'count', params: { n: now } } };
   },
   done: (t, s) => s.n >= t.times,
-  next: () => ({ tap: 'hands' }),
-  /** tens: how many parts of ten joints are in the pole now. */
-  tens: (t, s) => ((t.way > 0 ? s.n : t.times - s.n) * t.each) / 10,
+  next(t, s) { return { tap: 'hands', item: `ten${t.way > 0 ? this.lying(t, s)[0] : s.on.at(-1)}` }; },
+  /** The parts that are not in the pole. */
+  lying: (t, s) => Array.from({ length: (t.times * t.each) / 10 }, (_, i) => i).filter((i) => !s.on.includes(i)),
   look(t, s) {
-    const all = (t.times * t.each) / 10, up = this.tens(t, s), list = [];
-    for (let i = 0; i < all; i++) {
-      const on = i < up, [px, pz] = LYING[i % LYING.length];
-      list.push(on
-        ? { id: `ten${i}`, pic: i % 2 ? 'ten-b' : 'ten-a', x: 0, y: round(i * TEN), z: 0, order: i }
-        : { id: `ten${i}`, pic: i % 2 ? 'ten-b' : 'ten-a', x: px, y: 0.05, z: pz, turn: 90 });
-    }
-    list.push({ id: 'count', kind: 'number', x: 3.5, y: 3.9, z: 1, w: 1.5, h: 1.3, text: String(up * 10) });
+    const list = [...s.on, ...this.lying(t, s)].sort((a, b) => a - b).map((i) => {
+      const at = s.on.indexOf(i), [x, z] = LYING[i % LYING.length], pic = i % 2 ? 'ten-b' : 'ten-a';
+      if (at >= 0) return { id: `ten${i}`, pic, x: 0, y: round(at * TEN), z: 0, order: at };
+      return { id: `ten${i}`, pic, x, y: 0.05, z, turn: 90, s: LYING_SIZE, ...(t.way > 0 && { touch: true, call: i }) };
+    });
+    list.push({ id: 'count', kind: 'number', x: 3.5, y: 3.9, z: 1, w: 1.5, h: 1.3, text: String(s.on.length * 10) });
     return list;
   },
 };
@@ -453,10 +464,11 @@ export const TEN = 0.54;
 // ---- Lift: a load that is too heavy ----
 
 export const lift = {
+  how: true,
   task: (step, rand, { skin, strong = 3 }) => ({ skin, step, strong, gold: strong + [3, 4, 5][step - 1] }),
   start: (t) => ({ gold: t.gold }),
   tray: () => [],
-  spots: () => [{ id: 'bag', box: [0, 0.4, 4.6, 4.2], tap: true }],
+  spots: () => [{ id: 'bag', box: [0, 0.4, 4.6, 4.2], tap: true, wide: true }],
   put: (t, s) => ({ state: s, note: null }),
   tap(t, s) {
     const gold = s.gold - 1;
@@ -479,12 +491,13 @@ export const lift = {
 /** The length of one span of the hand (gang tay). */
 export const SPAN = 1.16;
 export const span = {
+  how: true,
   task: (step, rand, { skin }) => ({ skin, step, most: 6, goals: [[3], [3, 5], [3, 4]][step - 1] }),
   start: () => ({ round: 0, n: 0 }),
   tray: (t, s) => [{ id: 'hand', pic: 'span', n: 1, left: t.most - s.n }],
   spots: (t, s) => [
     { id: 'cloth', box: [-0.2, 0.2, 7.6, 1.9], tap: s.n > 0 },
-    ...(s.n ? [{ id: 'cut', box: [round(-3.48 + s.n * SPAN), 2.1, 1.9, 1.9], tap: true, only: 'tap' }] : []),
+    ...(s.n ? [{ id: 'cut', box: [round(-3.48 + s.n * SPAN), 0.9, 1.9, 3.1], tap: true, only: 'tap' }] : []),
   ],
   put(t, s) {
     const n = s.n + 1;

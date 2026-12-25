@@ -820,6 +820,31 @@ async function playOne(size, run) {
       await go(`#/play/${game}`);
       const last = BOOKS[game].length, page = () => pg.evaluate(() => Number(document.querySelector('.bk')?.dataset.page || 0));
       const here = (n) => pg.waitForFunction((k) => { const b = document.querySelector('.bk'); return b?.dataset.page === String(k) && !b.classList.contains('is-turning'); }, n, { timeout: 10000 });
+      // A child touches what is on the page, not the place that the rules know. Each touch must do something that the child can see.
+      const seen = () => pg.evaluate(() => {
+        const book = document.querySelector('.bk');
+        if (!window.bookMoves) {
+          window.bookMoves = 0;
+          new MutationObserver((list) => { window.bookMoves += list.filter((m) => /is-(hint|hop|shake)/.test(m.target.className) && !/is-(hint|hop|shake)/.test(m.oldValue || '')).length; }).observe(book, { subtree: true, attributeFilter: ['class'], attributeOldValue: true });
+        }
+        return `${window.bookMoves} ${[...book.querySelectorAll('.pu-item:not(.is-going)')].map((i) => i.dataset.id + i.style.transform).join()}`;
+      });
+      const touchAll = async (n) => {
+        const box = await pg.evaluate(() => { const a = document.querySelector('.bk-area').getBoundingClientRect(), b = document.querySelector('.bk-row').getBoundingClientRect(); return { x: a.left, y: a.top, r: a.right, b: Math.min(a.bottom, b.top) }; });
+        const things = await pg.evaluate(() => [...document.querySelectorAll('.pu-item[data-id^="d-"]')].map((i) => { const r = i.querySelector('.pu-pic').getBoundingClientRect(); return { id: i.dataset.id, x: r.left + r.width / 2, y: r.top + r.height / 2, call: Boolean(i.querySelector('.is-calling')) }; }));
+        const calls = things.filter((q) => q.call).slice(-3).reverse(), others = things.filter((q) => !q.call), some = [0, 0.5, 0.99].map((k) => others[Math.floor(k * others.length)]);
+        const points = [...calls, ...some, { id: 'the free paper', x: box.x + (box.r - box.x) * 0.5, y: box.y + 6 }].filter((q) => q && q.x > box.x && q.x < box.r && q.y > box.y && q.y < box.b);
+        for (const q of points) {
+          if (await pg.locator('.bk-next:not(.is-off)').count()) return;
+          const before = await seen();
+          await tapXY(q.x, q.y);
+          await wait(420);
+          const after = await seen();
+          if (after === before) throw new Error(`page ${n}: a touch on ${q.id} does nothing`);
+          // The thing that calls the child is the thing that goes.
+          if (q.call) { const at = (text) => text.split(q.id + 'translate')[1]?.split(')')[0]; if (at(before) === at(after)) throw new Error(`page ${n}: ${q.id} does not move when the child touches it`); }
+        }
+      };
       let moves = 0, solved = 0;
       for (let n = 1; n <= last; n++) {
         await here(n);
@@ -828,6 +853,7 @@ async function playOne(size, run) {
         const arrow = pg.locator('.bk-next:not(.is-off)');
         if (BOOKS[game][n - 1].device) {
           if (await arrow.count()) throw new Error(`page ${n} is open before the problem is solved`);
+          await touchAll(n);
           for (let k = 0; k < 60 && !(await arrow.count()); k++) {
             const thing = pg.locator('.bk-tray [data-next]:not(:disabled)').first(), spot = pg.locator('.bk-spot[data-next]').first();
             if (await thing.count()) {

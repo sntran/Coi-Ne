@@ -881,7 +881,7 @@ A book is a list of pages, not code. The problems are **devices** that all the b
 | `balance` | puts weights on two sides | equal | `ganh`, `bird` |
 | `make` | gives each animal parts until there are nine | the parts of a number | `gifts` |
 | `chain` | puts things in their order, and the world changes | cause and effect | `rain`, `tree` |
-| `magic` | says a spell: ten more, or ten fewer | tens | `nhap`, `xuat` |
+| `magic` | touches the pieces, or moves two hands in front of the camera: ten more, or ten fewer | tens | `nhap`, `xuat` |
 | `lift` | takes weights away | too heavy | `bird` |
 | `span` | puts one hand after the other | measuring | `bag` |
 
@@ -899,8 +899,11 @@ A book is a list of pages, not code. The problems are **devices** that all the b
    from `../core/book.js`. The map, the list, the levels, and the star use the ids in `BOOKS`.
 6. Write the texts in both language files: `book.<id>.<page>.<line>` for the sentences, `game.<id>.name`, `settings.levels.<id>`, and, for a new
    skin, `book.<device>.<skin>.<note>`. Speak with the child in short sentences, and write numbers as words.
+   Do not ask the child to say or to call a word, because the app cannot hear. When a device has `how: true`, its `tip` tells what the
+   hands do, and the child hears it immediately after the story.
 7. Run `npm test`. It plays each problem to its end at each step, and with many other moves. It also finds texts and pictures that
    are missing. Then run `npm run play -- 412x750 <id>`, and look at each page.
+   This check also touches the pictures and the free paper of each problem: each touch must do something that the child can see.
 8. Make the voice clips (see "Voices of the app"), and run `node tools/build-sw.js`.
 
 ## Add your recorded voice

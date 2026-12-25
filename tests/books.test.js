@@ -157,6 +157,35 @@ test('magic counts by tens to one hundred, and back to zero', () => {
   assert.deepEqual(run(down), [80, 60, 40, 20, 0]);
 });
 
+test('magic: the piece that the child touches is the piece that goes, in each order', () => {
+  const { magic } = DEVICES, t = magic.task(1, null, { skin: 'nhap' });
+  for (const order of [[9, 8, 7, 6, 5, 4, 3, 2, 1, 0], [4, 0, 9, 2, 7, 1, 8, 3, 6, 5]]) {
+    let s = magic.start(t);
+    for (const [k, i] of order.entries()) {
+      assert.ok(magic.look(t, s).find((q) => q.id === `ten${i}`).touch, `piece ${i} can take a touch`);
+      s = magic.tap(t, s, 'hands', `ten${i}`).state;
+      const now = magic.look(t, s).find((q) => q.id === `ten${i}`);
+      assert.deepEqual([now.x, now.order, now.touch], [0, k, undefined]);
+    }
+    assert.ok(magic.done(t, s));
+  }
+  // A touch on a piece that is in the pole sends the next piece.
+  const one = magic.tap(t, magic.start(t), 'hands', 'ten5').state;
+  assert.deepEqual(magic.tap(t, one, 'hands', 'ten5').state.on, [5, 0]);
+});
+
+test('a problem with no things in the tray takes a touch on all of the page, and it tells how to play at the start', () => {
+  for (const p of problems(1)) if (!p.d.tray(p.task, p.d.start(p.task)).length) {
+    assert.ok(p.d.spots(p.task, p.d.start(p.task))[0].wide, label(p));
+    assert.ok(p.d.how, label(p));
+  }
+});
+
+test('no text of a book asks the child to say or to call words: the app cannot hear', () => {
+  const texts = JSON.parse(fs.readFileSync(new URL('../lang/vi.json', import.meta.url)));
+  for (const [key, text] of Object.entries(texts)) if (key.startsWith('book.')) assert.doesNotMatch(text, /(^|\s)con (hãy )?(hô|nói|kêu|la|đọc)(?!\S)|rồi hô/iu, key);
+});
+
 test('span: three hands and then the cut, and a wrong length costs nothing', () => {
   const { span } = DEVICES, t = { skin: 'bag', step: 1, most: 6, goals: [3] };
   const short = span.tap(t, { round: 0, n: 2 }, 'cut'), long = span.tap(t, { round: 0, n: 4 }, 'cut');

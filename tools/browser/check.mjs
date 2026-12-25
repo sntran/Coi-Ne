@@ -21,7 +21,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
         if (r.left < edge.left + 1 || r.right > edge.right - 1) res.push(`cut text "${n.textContent}"`);
       }
       const name = (n) => (n.className && typeof n.className === 'string' ? n.className.split(' ').filter(Boolean).slice(0, 2).join('.') : n.tagName.toLowerCase()) || n.tagName.toLowerCase();
-      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled)
+      // The touch area of a full book page is under the round buttons, on purpose.
+      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled && !n.matches('.bk-spot.is-wide'))
         // A row of cards that scrolls: the check looks at the cards that the row shows completely.
         .filter((n) => {
           const row = n.closest('.sn-cards')?.getBoundingClientRect(), r = n.getBoundingClientRect();
