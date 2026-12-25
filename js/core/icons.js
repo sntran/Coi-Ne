@@ -11,6 +11,7 @@ const sign = (d, w = 6, color = 'ink') => strip(d, color, w, { flat: true, rough
 
 export const icons = {
   install: s(`${cut('M26 6 H38 V28 H50 L32 47 L14 28 H26 Z', 'sea')}${sign('M11 44 V55 H53 V44', 6)}`),
+  camera: s(`${cut('M8 20 H20 L25 12 H39 L44 20 H56 V52 H8 Z', 'sea')}${disc(32, 35, 12, 'white', FLAT)}${disc(32, 35, 6.5, 'ink', FLAT)}${disc(50, 26, 2.6, 'yellow', FLAT)}`),
   home: s(`${cut('M14 30 H50 V56 H14 Z', 'straw')}${cut('M4 33 L32 8 L60 33 L53 39 L32 21 L11 39 Z', 'red')}${cut('M26 56 V41 C26 35 38 35 38 41 V56 Z', 'brown')}`),
   speaker: s(`${cut('M7 24 H20 L35 10 V54 L20 40 H7 Z', 'sea')}${crayon('M42 23 Q48 32 42 41 M49 15 Q61 32 49 49', 'sea', 4.6)}`),
   gear: s(`<g transform="translate(32 32)">${cut(`${[0, 45, 90, 135].map((a) => {

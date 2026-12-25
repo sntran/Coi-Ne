@@ -1,0 +1,169 @@
+/* The books of the library (js/core/book.js, js/core/popup.js, js/core/book-desk.js). The lengths on the page are in units of the
+   book: --u is one unit in pixels, and (--mx, --my) is the middle of the open book on the stage. */
+
+.game-screen.is-book .stage { padding: 0; position: relative; overflow: hidden; }
+/* The text is under the book. A caption shows the same words again. */
+body:has(.is-book) .caption { display: none; }
+/* The room goes on behind the bar. Only while the camera starts, the bar has its own place. */
+.game-screen.is-book { --bar-h: 88px; --bar-w: 0px; }
+.game-screen.is-book .game-bar { position: relative; z-index: 8; }
+.game-screen.is-book:is(:not(.is-body), .is-hand) .game-bar { position: absolute; left: 0; top: 0; right: 0; pointer-events: none; }
+.game-screen.is-book .game-bar button { pointer-events: auto; }
+.game-screen.is-book.is-body:not(.is-hand) { --bar-h: 0px; --bar-w: 0px; }
+
+.bk { position: absolute; inset: 0; overflow: hidden; display: grid; box-sizing: border-box; padding: calc(var(--bar-h) + var(--safe-top)) 0 0 var(--bar-w); grid-template: 'area' minmax(0, 1fr) 'tray' auto 'row' auto / minmax(0, 1fr); user-select: none; -webkit-user-select: none; --u: 40px; --mx: 50%; --my: 50%; }
+/* The picture of the room is 26 x 24 units, and the book lies at (13, 13) (see book:room in tools/world/scenes.js). On a high
+   screen there is one more picture above it: the shelves repeat after 6.58 units. */
+.bk-room { position: absolute; inset: 0; --at-x: calc(var(--mx) - 13 * var(--u)); --size: calc(26 * var(--u)) calc(24 * var(--u));
+  background: url('../pictures/world/book-room.webp') var(--at-x) calc(var(--my) - 13 * var(--u)) / var(--size) no-repeat, url('../pictures/world/book-room.webp') var(--at-x) calc(var(--my) - 19.58 * var(--u)) / var(--size) no-repeat #a9713f; }
+.game-screen.is-book { background: #8a5a36; }
+.bk-area { grid-area: area; pointer-events: none; }
+
+/* The stage ---------------------------------------------------------------------------------------- */
+
+.pu { position: absolute; inset: 0; z-index: 1; isolation: isolate; pointer-events: none; }
+.pu-base, .pu-item { position: absolute; left: 0; top: 0; }
+.pu-base { z-index: 0; }
+.pu-base img { position: absolute; max-width: none; }
+.pu-paper:not(.pu-paper-open) { animation: pu-ground 0.45s ease-out backwards; transform-origin: 50% 100%; }
+@keyframes pu-ground { from { opacity: 0; transform: scaleY(0.2); } }
+.pu-item { width: 0; height: 0; transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.35, 1.08), opacity 0.35s ease; }
+.pu-turn { transform-origin: 0 0; transition: transform 0.55s cubic-bezier(0.3, 0.9, 0.35, 1.08); width: 0; height: 0; }
+.pu-fold { width: 0; height: 0; transform-origin: 0 0; }
+.pu.is-still :is(.pu-item, .pu-turn, .pu-pic), .pu-item.is-still, .pu-item.is-still * { transition: none !important; }
+.pu-pic { position: absolute; max-width: none; -webkit-user-drag: none; box-sizing: border-box; }
+.pu-pic.can-tap { pointer-events: auto; cursor: pointer; }
+.pu-pic.is-ghost { filter: brightness(0); opacity: 0.17; }
+/* A thing stands up from the paper, and it lies down before the page turns. */
+.pu-fold.is-up { animation: pu-up 0.62s cubic-bezier(0.3, 0.9, 0.4, 1) var(--wait, 0ms) backwards; }
+@keyframes pu-up { from { transform: perspective(900px) rotateX(-88deg); opacity: 0.2; } 60% { transform: perspective(900px) rotateX(9deg); opacity: 1; } 82% { transform: perspective(900px) rotateX(-4deg); } to { transform: none; } }
+.pu-item.is-down .pu-fold { transform: perspective(900px) rotateX(-88deg); transition: transform 0.26s ease-in; }
+.pu-item.is-down { opacity: 0.4; }
+.pu-item.is-coming { animation: pu-in 0.3s ease-out; }
+@keyframes pu-in { from { opacity: 0; } }
+.pu-item.is-going { opacity: 0 !important; transition: opacity 0.28s ease; }
+/* The sheet of paper that turns. */
+.pu-leaf { position: absolute; z-index: 1; opacity: 0; transform-origin: 0 100%; background: linear-gradient(90deg, #d9c8a0, #fffaec 14%, #fbf1d8); border-radius: 0 6px 6px 0; }
+.pu-leaf.is-next { animation: pu-leaf 0.5s ease-in-out; }
+.pu-leaf.is-back { animation: pu-leaf 0.5s ease-in-out reverse; }
+@keyframes pu-leaf { 0% { opacity: 1; transform: scaleX(1); } 50% { opacity: 1; transform: scaleX(0.04) skewY(-34deg) scaleY(1.7); } 100% { opacity: 1; transform: scaleX(-1); } }
+/* One thing moves for a moment. */
+.pu-pic.is-hop { animation: pu-hop 0.55s ease; }
+@keyframes pu-hop { 30% { transform: translateY(calc(var(--u) * -0.34)); } 55% { transform: none; } 72% { transform: translateY(calc(var(--u) * -0.12)); } }
+.pu-pic.is-shake { animation: pu-shake 0.5s ease; }
+@keyframes pu-shake { 20% { transform: translateX(-5px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+.pu-pic.is-talking { animation: pu-talk 0.62s ease-in-out infinite; transform-origin: 40% 96%; }
+@keyframes pu-talk { 50% { transform: translateY(-3%) rotate(1.4deg); } }
+
+/* The simple things --------------------------------------------------------------------------------- */
+
+.pu-joint { border: 3px dashed rgb(255 255 255 / 0.95); border-radius: 26%; background: rgb(60 110 40 / 0.28); }
+.pu-rule { border: 1.5px solid #7a4d31; border-radius: 3px; background: #fff3d2; color: #5a3a24; font-weight: 800; display: grid; place-items: center; line-height: 1; }
+.pu-rule[data-tone='1'] { background: #f0a83a; }
+.pu-mark { overflow: visible; background: none; }
+.pu-mark::before { content: ''; position: absolute; inset: -5px 0; background: radial-gradient(circle at 9px -1px, transparent 8px, #1f78b8 8.5px 12.5px, transparent 13px) 0 50% / 18px 12px repeat-x; }
+.pu-water { --edge: calc(var(--flat) / 2); border-radius: 50% / var(--edge); background: linear-gradient(90deg, #3a9ccb, #64c1e2 32%, #4fb1d8 70%, #3a94c4); opacity: 0.9; transition: height 0.6s ease-out, top 0.6s ease-out; }
+/* The corners have the shape of the round glass: only the lower half of the ellipse. */
+.pu-water::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: var(--flat); border-radius: 50%; background: radial-gradient(60% 60% at 40% 38%, #d8f4fb, #97dcef); }
+.pu-goal { border-radius: 50%; border: 4px dashed #e8622c; clip-path: inset(50% -6px -6px -6px); filter: drop-shadow(0 1px 0 rgb(255 255 255 / 0.8)); }
+.pu-dot { border-radius: 0 50% 50% 50%; rotate: 45deg; background: radial-gradient(circle at 60% 60%, #bdeaf8, #3f9fd0); box-shadow: 0 0 0 2px #fff; }
+.pu-number { display: grid; place-items: center; font-weight: 800; line-height: 1; color: #7a3a1c; background: #fff6dc; border-radius: 22% 26% 24% 28%; border: 3px solid #e8a83c; box-shadow: 0 3px 0 rgb(80 50 20 / 0.35); }
+.pu-number.is-new { animation: pu-number 0.35s ease; }
+@keyframes pu-number { 40% { transform: scale(1.22); } }
+.pu-flood-back { background: linear-gradient(#4aa6d3, #7fcbe6); opacity: 0.94; transition: top 0.9s ease-in-out; border-radius: 10px 10px 0 0; }
+.pu-flood { transition: top 0.9s ease-in-out, height 0.9s ease-in-out; border-radius: 0 0 12px 12px; opacity: 0.8;
+  background: linear-gradient(#8fd4ea, #5ab4da calc(var(--u) * 0.77), #cdeef8 calc(var(--u) * 0.77), #2f8cc0 calc(var(--u) * 0.9), #1f6fa6);
+  -webkit-mask: radial-gradient(calc(var(--u) * 1.62) calc(var(--u) * 0.47) at 50% 0, transparent 97%, #000 100%); mask: radial-gradient(calc(var(--u) * 1.62) calc(var(--u) * 0.47) at 50% 0, transparent 97%, #000 100%); }
+.pu-steam { background: radial-gradient(closest-side, rgb(255 255 255 / 0.95), transparent) 50% 0 / 100% 34% repeat-y; animation: pu-steam 1.3s linear infinite; border-radius: 40%; }
+@keyframes pu-steam { to { background-position-y: calc(var(--u) * -0.7); } }
+.pu-rain { background: repeating-linear-gradient(100deg, transparent 0 9px, rgb(60 140 200 / 0.85) 9px 12px); -webkit-mask: repeating-linear-gradient(#000 0 14px, transparent 14px 24px); mask: repeating-linear-gradient(#000 0 14px, transparent 14px 24px); animation: pu-rain 0.5s linear infinite; }
+@keyframes pu-rain { from { -webkit-mask-position-y: 0; mask-position-y: 0; } to { -webkit-mask-position-y: 24px; mask-position-y: 24px; } }
+.pu-cloth { border-radius: 4px; background: radial-gradient(circle, #f3c04c 18%, transparent 21%) 0 0 / calc(var(--u) * 0.4) calc(var(--u) * 0.4), #b8432a; box-shadow: 0 3px 0 #7f2a18, inset 0 0 0 3px #d86a3e; transition: width 0.3s ease, left 0.3s ease; }
+
+/* The desk ------------------------------------------------------------------------------------------ */
+
+.bk-tray { grid-area: tray; position: relative; z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 8px; padding: 0 8px; }
+.bk-tray:not(:empty) { padding: 6px 8px 4px; }
+.bk-thing { position: relative; min-width: 80px; min-height: 84px; padding: 4px 9px; border: 0; border-radius: var(--cut-b); background: var(--paper); box-shadow: 0 4px 0 #c99a5c, 0 8px 12px rgb(50 25 10 / 0.35); display: grid; place-items: center; touch-action: none; cursor: grab; transition: transform 0.18s ease, opacity 0.2s ease; }
+.bk-thing.is-taken { transform: translateY(-10px); outline: 4px solid var(--p-orange); }
+.bk-thing:disabled { opacity: 0.38; cursor: default; }
+.bk-thing.is-out .bk-pics { opacity: 0.25; }
+.bk-tray.is-off .bk-thing { opacity: 0; pointer-events: none; }
+.bk-pics { display: flex; align-items: center; justify-content: center; pointer-events: none; }
+.bk-pics.is-column { flex-direction: column; }
+.bk-pics img { max-width: none; flex: none; -webkit-user-drag: none; }
+.bk-dots { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; justify-content: center; gap: 3px; pointer-events: none; }
+.bk-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--p-orange); }
+.bk-thing:has(i) .bk-pics { margin-bottom: 10px; }
+
+.bk-spots { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.bk-spot { position: absolute; box-sizing: border-box; border: 0; padding: 0; background: none; border-radius: 26px; pointer-events: none; }
+.bk-spot.is-live { pointer-events: auto; cursor: pointer; }
+.bk-spot.is-open { border: 4px dashed rgb(255 255 255 / 0.95); background: rgb(255 244 190 / 0.26); animation: bk-open 1.1s ease-in-out infinite; }
+@keyframes bk-open { 50% { background: rgb(255 244 190 / 0.5); } }
+.bk-carry { position: absolute; left: 0; top: 0; z-index: 6; width: 0; height: 0; pointer-events: none; }
+.bk-carry .bk-pics { position: absolute; transform: translate(-50%, -62%) scale(1.08); filter: drop-shadow(0 12px 8px rgb(50 25 10 / 0.35)); width: max-content; }
+.bk-ghost { position: absolute; left: 0; top: 0; z-index: 5; width: 0; height: 0; pointer-events: none; }
+.bk-ghost:empty { display: none; }
+.bk-ghost .bk-pics { position: absolute; transform: translate(-50%, -50%); width: max-content; opacity: 0.85; }
+.bk-ghost-hand { position: absolute; left: -16px; top: 0; width: 54px; max-width: none; filter: drop-shadow(0 3px 4px rgb(50 25 10 / 0.4)); }
+
+/* The text and the arrows ----------------------------------------------------------------------------- */
+
+.bk-row { grid-area: row; position: relative; z-index: 3; display: grid; grid-template-columns: 80px minmax(0, 1fr) 80px; align-items: center; gap: 8px; padding: 6px calc(8px + var(--safe-right)) calc(10px + var(--safe-bottom)) calc(8px + var(--safe-left)); }
+.bk-line { margin: 0; min-height: 80px; display: grid; place-items: center; text-align: center; padding: 6px 12px; box-sizing: border-box; background: var(--paper); border-radius: var(--cut-a); box-shadow: 0 3px 0 rgb(80 45 20 / 0.35); font-weight: 700; font-size: clamp(17px, 4.6vmin, 27px); line-height: 1.28; color: var(--p-ink); text-wrap: balance; }
+.bk-line.is-long { font-size: clamp(15px, 3.9vmin, 24px); }
+.bk-line:empty { opacity: 0; }
+.bk-arrow { width: 80px; height: 80px; min-width: 80px; transition: opacity 0.25s ease, transform 0.25s ease; }
+.bk-arrow.is-off { opacity: 0; pointer-events: none; visibility: hidden; }
+.bk-next.is-calling { animation: bk-call 1.1s ease-in-out infinite; }
+@keyframes bk-call { 50% { transform: translateX(6px) scale(1.08); } }
+.bk-next.is-end { background: var(--grain), var(--bamboo, #3f8f6b); }
+/* The pages of the book: a dot for each page, and a star for each page with a problem. */
+.bk-pages { display: none; justify-content: center; align-items: center; flex-wrap: wrap; gap: 7px; }
+.bk-pages i { width: 12px; height: 12px; border-radius: 50%; background: rgb(255 246 220 / 0.55); }
+.bk-pages i.is-problem { width: 17px; height: 17px; border-radius: 5px; rotate: 45deg; scale: 0.82; }
+.bk-pages i.is-past { background: #ffd75e; }
+.bk-pages i.is-here { background: #fff; box-shadow: 0 0 0 4px var(--p-orange); }
+.bk-camera.is-on { outline: 4px solid var(--p-orange); }
+
+/* The hand in front of the camera. */
+.bk-cursor { position: absolute; left: 0; top: 0; z-index: 7; width: 0; height: 0; pointer-events: none; opacity: 0; transition: opacity 0.2s ease; }
+.bk-cursor.is-on { opacity: 1; }
+.bk-cursor img { position: absolute; width: 58px; max-width: none; left: -29px; top: -36px; filter: drop-shadow(0 4px 5px rgb(50 25 10 / 0.45)); }
+.bk-ring { position: absolute; width: 92px; height: 92px; left: -46px; top: -46px; transform: rotate(-90deg); }
+.bk-ring circle { fill: none; stroke: var(--p-orange); stroke-width: 4; stroke-linecap: round; stroke-dasharray: calc(var(--p, 0) * 1) 100; }
+.bk-cursor:not([style*='--p']) .bk-ring, .bk-cursor[style*='--p: 0'] .bk-ring { opacity: 0; }
+.body-stage:has(.bk):not(.is-setup) .body-marks { display: none; }
+
+/* A high screen: the text has the full width, and the dots of the pages are between the arrows. */
+@media (orientation: portrait) and (min-height: 660px) {
+  .bk-row { grid-template: 'line line line' auto 'back pages next' auto / 80px minmax(0, 1fr) 80px; gap: 10px 8px; }
+  .bk-line { grid-area: line; font-size: clamp(20px, 5.4vmin, 32px); }
+  .bk-line.is-long { font-size: clamp(18px, 4.8vmin, 29px); }
+  .bk-back { grid-area: back; }
+  .bk-next { grid-area: next; }
+  .bk-pages { grid-area: pages; display: flex; }
+}
+/* A wide screen: the things are at the right side. */
+@media (orientation: landscape) {
+  .bk { grid-template: 'area tray' minmax(0, 1fr) 'row row' auto / minmax(0, 1fr) auto; }
+  .bk-tray, .bk-tray:not(:empty) { flex-direction: column; flex-wrap: wrap; align-content: center; padding: 8px 10px 0 4px; }
+  .bk-tray:empty { padding: 0; }
+  .bk-thing { min-width: 104px; }
+}
+@media (orientation: landscape) and (max-height: 560px) {
+  /* The bar is at the left side. */
+  .game-screen.is-book { --bar-h: 0px; --bar-w: calc(84px + var(--safe-left)); }
+  .game-screen.is-book:is(:not(.is-body), .is-hand) .game-bar { right: auto; bottom: 0; }
+  .bk-line { min-height: 48px; font-size: 17px; padding: 3px 12px; }
+  .bk-line.is-long { font-size: 15px; }
+  .bk-row { align-items: end; padding-top: 0; padding-bottom: calc(6px + var(--safe-bottom)); margin-top: -40px; pointer-events: none; }
+  .bk-row .bk-arrow:not(.is-off) { pointer-events: auto; }
+  .bk-tray, .bk-tray:not(:empty) { margin-bottom: 40px; padding-top: 4px; gap: 6px; }
+  .bk-thing { min-height: 80px; box-shadow: 0 3px 0 #c99a5c, 0 5px 8px rgb(50 25 10 / 0.35); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pu-item, .pu-turn { transition-duration: 0.01s; }
+  .pu-fold.is-up, .pu-leaf, .pu-pic.is-talking, .bk-next.is-calling { animation: none; }
+}
