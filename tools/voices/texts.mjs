@@ -27,7 +27,7 @@ import { FRIENDS as HELPED } from '../../js/logic/farm.js';
 const texts = JSON.parse(readFileSync(join(ROOT, 'lang/vi.json'), 'utf8'));
 // The parents read these texts. The games do not speak them.
 // The words on the pages of the calendar (calPage) are only to read.
-const SILENT = /^(settings|about|rec|dedication|camera|app|calPage)\./;
+const SILENT = /^(settings|about|rec|dedication|camera|app|calPage|bookLabel)\./;
 const ALSO = ['settings.holdHint', 'settings.rateSample', 'settings.speakerSample'];
 // More letters than this for all the clips of one part: use the short pieces. (500 letters are about 40 seconds.)
 const MAX_LETTERS = 500;
@@ -42,6 +42,9 @@ const shared = [...SHARED, 'seedling'].map((id) => texts[`share.thing.${id}.n`])
 const market = Object.keys(MARKET).map((id) => texts[`market.fruit.${id}.n`]);
 const cardFruits = CARD_FRUITS.map((id) => texts[`cards.fruit.${id}.n`]);
 const sizes = [...under('color.'), ...under('shape.'), ...under('size.')].map((x) => x.split('.')[0]);
+const tens = (step) => Array.from({ length: 100 / step }, (_, i) => numberWords((i + 1) * step));
+const gifts = (...ids) => ids.map((id) => texts[`book.make.gifts.${id}`]);
+const birds = ['wide', 'mid', 'tall'].map((id) => texts[`book.pour.birds.${id}`]);
 
 // The values of each text with a variable. A text that is not here uses the values of its group.
 const VALUES = {
@@ -79,6 +82,10 @@ const VALUES = {
   snow: { n: count(3, 20) },
   tet: { n: count(2, 15) },
   cal: { n: count(1, 31) },
+  'book.magic.nhap.count': { n: tens(10) }, 'book.magic.nhap.done': { n: [numberWords(100)] }, 'book.magic.xuat.count': { n: tens(20) },
+  'book.jar.sink.sink': { t: under('book.thing.') }, 'book.jar.sink.float': { t: under('book.thing.') },
+  'book.pour.birds.few': { n: count(1, 3), who: birds }, 'book.pour.birds.none': { who: birds }, 'book.span.bag.have': { n: count(1, 6) },
+  book: { n: count(1, 12), g: count(3, 5), a: gifts('elephant', 'rooster', 'horse'), p: gifts('tusk', 'spur', 'mane') },
   farm: { n: count(1, 8), c: under('farm.crop.', '.n'), f: pics(HELPED) },
 };
 

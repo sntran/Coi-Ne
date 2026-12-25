@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readJson, readText, listFiles } from './helpers.js';
 import { MAX_LEVELS } from '../js/logic/progress.js';
+import { PLACES } from '../js/logic/world.js';
 import { PALETTE } from '../js/logic/colors.js';
 import { THINGS } from '../js/logic/numbers.js';
 import { COLORS, SHAPES, SIZES } from '../js/logic/patterns.js';
@@ -41,7 +42,7 @@ const PREFIXES = [
   'numbers', 'patterns', 'shapes', 'sorting', 'letters', 'memory', 'oanquan', 'taptamvong', 'oantuti',
   'choichuyen', 'story', 'dongdao', 'pic', 'abc', 'app', 'rec', 'tones', 'trace', 'dots', 'where', 'feel', 'market',
   'music', 'fest', 'stickers', 'rest', 'share', 'dedication', 'go', 'chess', 'spot', 'seek', 'cards', 'fish', 'lessons',
-  'build', 'farm', 'tet', 'tao', 'hoa', 'giaothua', 'lan', 'cal', 'calPage',
+  'build', 'farm', 'tet', 'tao', 'hoa', 'giaothua', 'lan', 'cal', 'calPage', 'book', 'bookLabel',
 ];
 
 test('each text key in the JavaScript files is in the language files', () => {
@@ -76,6 +77,7 @@ test('the keys that the games make from data are in the language files', () => {
   const letters = readJson('data/letters.json');
   for (const lang of ['vi', 'en']) for (const l of letters[lang]) need.push(`abc.${lang}.${l.id}.sound`, `abc.${lang}.${l.id}.word`);
   for (let i = 1; i <= 28; i++) need.push(`dongdao.choichuyen.${String(i).padStart(2, '0')}`);
+  for (const p of PLACES) need.push(`place.${p}.name`, `place.${p}.say`);
   const missing = need.filter((k) => !(k in vi));
   assert.deepEqual(missing, []);
 });
