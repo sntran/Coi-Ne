@@ -11,7 +11,7 @@
 //   turn, flip     degrees, and true for a mirror picture
 //   alpha, ghost   how clear it is. ghost: only a dark shape, for a place that is still empty
 //   order          the order of things with the same z
-//   text, tone     for the kinds number and rule
+//   text, tone     for the kinds with a text, for example number, sum, and rule
 //   from           a point [x, y] on the stage, in pixels: a new thing starts there
 //   tap            true when a tap on it does something
 //   talk           true while this one speaks
@@ -83,8 +83,10 @@ export function popupStage({ onTap = () => {} } = {}) {
     // The top of the flood goes over the full page, from z -2.3 to 2.3. The z of these two things is only for the order.
     else if (q.kind === 'flood-back') put(-w / 2, -up - (2.3 + q.z) * SIN * U, w, 2.3 * SIN * U);
     else if (q.kind === 'flood') put(-w / 2, -up - q.z * SIN * U, w, up + 2.3 * SIN * U);
+    // A string and the middle of a circle: the point is the middle of the thing, and not its foot.
+    else if (q.kind === 'string') put(-w / 2, -(q.h * U) / 2, w, q.h * U);
     else put(-w / 2, -up, w, up);
-    s.fontSize = `${Math.min(q.h * 0.74, (q.w * 1.3) / (q.text?.length || 1)) * U}px`;
+    s.fontSize = `${Math.min(q.h * 0.74, (q.w * 1.45) / (q.text?.length || 1)) * U}px`;
     s.setProperty('--u', `${U}px`);
   }
 

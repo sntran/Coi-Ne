@@ -4,7 +4,7 @@
 // A page:
 //   lines   how many sentences Sỏi reads. The texts are book.<book>.<page>.1, .2, and so on. The number of the page starts at 1.
 //   back    the pictures at the back, that stand on the far edge of the paper: [picture, x, more]
-//   ground  the ground on the paper: 'grass', 'yard', 'sand', 'water' (between two banks), 'sea', or 'coast' (sea and land)
+//   ground  the ground on the paper: 'grass', 'yard', 'sand', 'water' (between two banks), 'sea', 'coast' (sea and land), or 'moon'
 //   things  the people and the things: [picture, x, z, more]. x goes to the right (-5 to 5), and z comes to the child (-2.4 to 2.4).
 //           more: { y, s, flip, turn, name, id }. name: the word that Sỏi says at a tap: book.who.<name>. The default is the picture.
 //           name: '' is for a thing that does not answer to a tap.
@@ -62,7 +62,54 @@ export const BOOKS = Object.freeze({
     { lines: 1, ground: 'sea', back: [['clouds', -2.6, { y: 3 }], ['isle', 3.4]], things: [], device: ['lift', 'bird'] },
     { lines: 2, ground: 'grass', back: [['hut', -3.4, { z: -1.4 }]], things: [['khe-3', -0.6, 0, { name: 'khe' }], ['em-joy', -2.2, 1.4, { name: 'em' }], ['anh-wet', 1.4, 1.3, { flip: true, name: 'anh' }], ['phoenix', 3.4, 0.7, { flip: true }]], on: ['anh-wet', 'em-joy'] },
   ],
+  // ---- For older children (OLDER_BOOKS) ----
+  // Trạng Lường: how water lifts a thing, the same weight, multiplication, and division.
+  trangluong: [
+    { lines: 2, ground: 'grass', back: [['hills', -1.6], ['hut', 3.4, { z: -1.4 }]], things: [['vinh', -1.7, 1.2], ['buoi', 0.2, 1.4, { s: 0.7 }], ['ban', 2, 1.1, { flip: true }]], on: ['vinh', 'ban'] },
+    { lines: 1, ground: 'grass', back: [], things: [['vinh', -3.6, 1.0], ['ban', 3.9, 1.0, { flip: true }]], device: ['chain', 'hole'], end: [['vinh-vui', -3.6, 1.0, { id: 'vinh', name: 'vinh' }]] },
+    { lines: 3, ground: 'grass', back: [['hills', 0]], things: [['vinh-lon', -2.9, 1.2, { name: 'trang' }], ['elephant', 0.4, 0.3, { s: 0.72 }], ['su', 3.3, 1.2, { flip: true }]], on: ['vinh-lon', 'su', 'vinh-lon'] },
+    { lines: 2, ground: 'water', back: [['hills', 0]], things: [], device: ['boat', 'voi'] },
+    { lines: 1, ground: 'grass', back: [], things: [], device: ['balance', 'can'] },
+    { lines: 2, ground: 'yard', back: [['palace', 0]], things: [['su', 1.9, 1.2, { flip: true }], ['vinh-lon', -1.7, 1.2, { name: 'trang' }]], on: ['su', 'vinh-lon'] },
+    { lines: 1, ground: 'yard', back: [], things: [], device: ['share', 'paper'] },
+    { lines: 2, ground: 'yard', back: [['palace', 0]], things: [['su-phuc', 2, 1.2, { flip: true, name: 'su' }], ['vinh-lon-vui', -1.6, 1.2, { name: 'trang' }]], on: ['su-phuc', 'vinh-lon-vui'] },
+  ],
+  // Bánh chưng, bánh giầy: hours, equal rows, a division with a rest, and parts of a whole.
+  langlieu: [
+    { lines: 2, ground: 'yard', back: [['palace', 0]], things: [['king', -1.4, 0.5], ['lieu', 1.6, 1.2, { flip: true }]], on: ['king', 'lieu'] },
+    { lines: 3, ground: 'grass', back: [['hut', -3, { z: -1.4 }], ['rice', 2.6]], things: [['lieu-ngoi', -1, 1.4, { name: 'lieu' }], ['but', 1.5, 0.6, { flip: true, name: 'than' }]], on: ['lieu-ngoi', 'but', 'but'] },
+    { lines: 1, ground: 'grass', back: [], things: [], device: ['clock', 'pot'] },
+    { lines: 1, ground: 'yard', back: [], things: [], device: ['rows', 'cake'] },
+    { lines: 2, ground: 'yard', back: [['palace', 0]], things: [['king', -1.9, 0.5], ['mam', 0.1, 1.2, { s: 0.85 }], ['lieu', 2.1, 1.1, { flip: true }]], on: ['lieu', 'king'] },
+    { lines: 1, ground: 'yard', back: [], things: [], device: ['share', 'cake'] },
+    { lines: 1, ground: 'yard', back: [], things: [], device: ['cut', 'cake'] },
+    { lines: 2, ground: 'yard', back: [['palace', 0]], things: [['king', -2, 0.4], ['lieu-vui', 0.2, 1.0, { name: 'lieu' }], ['mam', 2.5, 1.2, { s: 0.8 }]], on: ['king', 'lieu-vui'] },
+  ],
+  // Vừa gà vừa chó: groups with a rest, multiples, and the old riddle of the heads and the legs.
+  gacho: [
+    { lines: 2, ground: 'grass', back: [['hut', -3, { z: -1.4 }], ['hills', 2]], things: [['ba', -1, 1.0], ['ti', 0.9, 1.4, { flip: true }], ['ga', 2.9, 1.7, { s: 0.7 }], ['cho', -3.2, 1.8, { s: 0.75 }]], on: ['ti', 'ba'] },
+    { lines: 1, ground: 'grass', back: [], things: [], device: ['coops', 'ga'] },
+    { lines: 2, ground: 'grass', back: [['hills', 0]], things: [['ti-nghi', -3, 1.0, { name: 'ti' }], ['cho', -0.6, 1.4], ['gacon', 3.4, -0.6, { flip: true, s: 0.7 }]], on: ['gacon', 'cho'] },
+    { lines: 1, ground: 'grass', back: [], things: [], device: ['jump', 'ao'] },
+    { lines: 1, ground: 'grass', back: [['hut', -3, { z: -1.4 }], ['moon', 2.6, { y: 4, s: 1.6 }]], things: [['ba', -0.8, 1.0], ['ti-nghi', 1.4, 1.3, { flip: true, name: 'ti' }]], on: ['ba'] },
+    { lines: 1, ground: 'grass', back: [], things: [], device: ['legs', 'ganso'] },
+    { lines: 3, ground: 'grass', back: [['hut', -3, { z: -1.4 }], ['moon', 2.6, { y: 4, s: 1.6 }]], things: [['ba', -1.4, 1.0], ['ti-vui', 0.2, 1.4, { name: 'ti' }], ['ga', 1.9, 1.7, { s: 0.7 }], ['cho-vui', 3.5, 1.2, { s: 0.75, flip: true, name: 'cho' }]], on: ['ba', 'ba', 'ti-vui'] },
+  ],
+  // Chú Cuội: how a shadow moves, day and night, and the shapes of the moon.
+  cuoi: [
+    { lines: 2, ground: 'grass', back: [['hills', -1.6], ['hut', 3.2, { z: -1.4 }]], things: [['da', 0.4, -0.6, { s: 0.8 }], ['cuoi', -2.5, 1.2]], on: ['cuoi', 'da'] },
+    { lines: 1, ground: 'grass', back: [], things: [], device: ['shade', 'cay'] },
+    { lines: 3, ground: 'grass', back: [['clouds', -2.8, { y: 3.4 }], ['hut', 3.4, { z: -1.4 }]], things: [['da-bay', -1, -0.2, { y: 0.7, s: 0.82 }], ['vo', 2.6, 1.3, { flip: true }]], on: ['da-bay', 'vo', 'da-bay'] },
+    { lines: 1, ground: 'moon', back: [], things: [['da', -2.2, -0.6, { s: 0.8 }], ['cuoi-ngoi', 0.4, 1.1, { name: 'cuoi' }], ['dat', 3.2, -1.6, { y: 4, s: 0.6 }]], on: ['cuoi-ngoi'] },
+    { lines: 1, ground: 'moon', back: [], things: [], device: ['spin', 'dat'] },
+    { lines: 1, ground: 'grass', back: [['hills', -1.4], ['moon', 2.4, { y: 4, s: 1.6 }]], things: [['be-nhin', -0.9, 1.2, { name: 'be' }], ['ti-nghi', 1, 1.4, { name: 'ti' }]], on: ['be-nhin'] },
+    { lines: 1, ground: 'moon', back: [], things: [], device: ['moon', 'trang'] },
+    { lines: 2, ground: 'yard', back: [['hills', -1.4], ['trang', 2, { y: 4.4, s: 2.2, name: 'moon' }]], things: [['be-den', -1.9, 1.2, { name: 'be' }], ['ti-vui', 0.4, 1.4, { name: 'ti' }], ['ba', 2.4, 0.9, { flip: true }]], on: ['be-den', 'ba'] },
+  ],
 });
+/** These books are for older children, from about 6 years. They have a mark on the shelf. */
+export const OLDER_BOOKS = Object.freeze(['trangluong', 'langlieu', 'gacho', 'cuoi']);
+export const isOlder = (id) => OLDER_BOOKS.includes(id);
 export const BOOK_IDS = Object.freeze(Object.keys(BOOKS));
 export const isBook = (id) => Object.hasOwn(BOOKS, id);
 /** The number of problems in a book. A child who solves all of them gets a star (see starAfter in progress.js). */

@@ -28,6 +28,8 @@ const ALL = [
   'book:crow,crow-tired,crow-joy,crow-perch,crow-drink,sparrow,duck,stork', 'book:phoenix,phoenix-fly,phoenix-front', 'book:elephant,tusk,rooster,spur,horse,mane',
   'book:bam-1,bam-2,bam-3,bam-4,bam-5,ten-a,ten-b,pole-100,palm,sticks-1,sticks-2,sticks-3,sticks-4,sticks-5,pole', 'book:rock-1,rock-2,rock-3,stilt,basket,pouch-hang,pouch,big-bag,gold-1,gold-2,gold-3',
   'book:jar-back,jar-front,jar-low,cup-wide,cup-mid,cup-tall,cup-wide-back,cup-mid-back,cup-tall-back,stone-1,stone-2,stone-3,shell,leaf,feather,stick,ladle', 'book:khe-0,khe-1,khe-2,khe-3', 'book:sun,moon,bee,candy,wind,cold,cloud,cloud-rain,river,span,scissors',
+  'book:vinh,ban,vinh-vui,vinh-lon,vinh-lon-vui,su,su-phuc', 'book:buoi,ho,thung-nuoc,thung-cat,sao,thuyen,thung-1,thung-2,thung-3,thung-5,can-1,can-2,can-5,can-10,to', 'book:lieu,lieu-vui,lieu-ngoi,mam,chung,chung-big,dia,noi,noi-xong,clock,hand-long,hand-short',
+  'book:ba,ti,ti-vui,ti-nghi,ga,gacon,cho,cho-vui,chuong,mo,ech,chan', 'book:da,da-bay,cuoi,cuoi-nong,cuoi-ngu,cuoi-ngoi,vo,be-den,be-nhin', 'book:ground-moon,dat,trang,phase-0,phase-1,phase-2,phase-3,phase-4,phase-5,phase-6,phase-7',
 ];
 const wanted = process.argv.slice(2);
 const jobs = (wanted.length ? wanted : ALL).map((x) => x.split(':'));

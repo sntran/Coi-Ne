@@ -4,6 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs, { existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { BOOK_IDS, OLDER_BOOKS } from '../js/logic/books.js';
 import * as W from '../js/logic/world.js';
 import { ALL_GAMES, EXPLORE_APPS, gamePicture } from '../js/core/game-icons.js';
 import { ROOT, readJson } from './helpers.js';
@@ -66,9 +67,10 @@ test('a place shows some games, and each star shows one more', () => {
   assert.ok(W.gamesAt('dinh', none, false, [], (g) => g === 'bitmat').includes('bitmat'), 'a game that the child played stays');
   // The picture of the yard shows this game.
   assert.ok(W.gamesAt('dinh', none, false, asleep('2026-07-01')).slice(0, 1).includes('rongran'));
-  // Four season games are open on one day at most. The four books are together in the library.
-  for (const [day, most] of [['2026-07-01', 18], ['2026-12-24', 18], ['2027-02-05', 20], ['2027-02-06', 20]]) {
-    const open = W.PLACES.filter((p) => W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none, false, asleep(day)));
+  // Four season games are open on one day at most. The books are all together in the library.
+  assert.deepEqual(W.gamesAt('library', none), BOOK_IDS);
+  for (const [day, most] of [['2026-07-01', 14], ['2026-12-24', 14], ['2027-02-05', 16], ['2027-02-06', 16]]) {
+    const open = W.PLACES.filter((p) => p !== 'library' && W.isOpen(W.emptyWorld(), p)).flatMap((p) => W.gamesAt(p, none, false, asleep(day)));
     assert.ok(open.length <= most, `${open.length} games on the first day, ${day}`);
   }
 });
@@ -84,6 +86,13 @@ test('the bubbles: the repairs first, never more than 3, and each at another pla
       if (n.game) assert.ok(W.gamesAt(n.place, none).includes(n.game));
     }
   }
+});
+
+test('a book for older children does not call a child who did not finish one', () => {
+  const w = repaired('roof', 'garden', 'bridge'), call = (stars) => new Set(Array.from({ length: 20 }, (_, day) => W.needs(w, stars, { day }).find((n) => n.place === 'library')?.game).filter(Boolean));
+  const young = (g) => (BOOK_IDS.includes(g) && !OLDER_BOOKS.includes(g) ? 3 : 0);
+  for (const g of call(young)) assert.ok(!OLDER_BOOKS.includes(g), g);
+  assert.ok([...call((g) => young(g) + (g === 'cuoi' ? 1 : 0))].some((g) => OLDER_BOOKS.includes(g)));
 });
 
 test('a game that calls gets a bubble at its place, after the repairs', () => {

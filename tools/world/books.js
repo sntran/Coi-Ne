@@ -12,6 +12,7 @@ import * as K from './people.js';
 import * as H from './houses.js';
 import { basket } from './tet.js';
 import { cloud } from './tet-tao.js';
+import { olderIcons, olderPictures } from './books-older.js';
 import { BOOK_UP, LAYER, JOINT, SPAN, TEN, CUPS, HANG } from '../../js/logic/devices.js';
 
 const PI = Math.PI, FLAT = PI / 2, len = Math.hypot;
@@ -47,6 +48,7 @@ const ground = (kind) => (b) => {
   const [w, d] = GROUND;
   if (kind === 'grass') { plate(b, w, d, 0.13, SOIL, grassAt, { y0: -0.13 }); tufts(b, w - 0.6, d - 0.5, 0, 150); return; }
   if (kind === 'sand') { plate(b, w, d, 0.13, '#c99a58', (x, z) => C('#efc987').lerp(C('#f9e2ae'), clamp(fbm(x * 1.2, z * 1.6) * 1.2 + 0.12 * Math.sin(z * 9 + 2 * Math.sin(x * 1.3)))), { y0: -0.13 }); reseed(5); for (let i = 0; i < 26; i++) b.ball(rr(0.04, 0.1), pickOf(['#d9b27a', '#c9a06a', '#e8d2a4']), [rr(-5, 5), 0.02, rr(-2, 2)], { s: [1, 0.6, 1], seg: 9, rows: 7 }); return; }
+  if (kind === 'moon') { reseed(12); const pits = Array.from({ length: 13 }, () => [rr(-5, 5), rr(-2, 2), rr(0.22, 0.6)]); plate(b, w, d, 0.13, '#b89a58', (x, z) => { let k = 0, e = 0; for (const [a, c, r] of pits) { const q = len(x - a, (z - c) * 1.15) / r; k = Math.max(k, smooth(1, 0.8, q)); e = Math.max(e, smooth(1.25, 1.05, q) * smooth(0.9, 1.05, q)); } return C('#f0dc9c').lerp(C('#fff3c4'), fbm(x * 1.4, z * 1.6)).lerp(C('#cdb06a'), k * 0.8).lerp(C('#fffbe2'), e * 0.8); }, { y0: -0.13 }); return; }
   if (kind === 'yard') { plate(b, w, d, 0.13, '#b06a48', (x, z) => { const row = Math.floor(z / 0.34), off = row % 2 ? 0.33 : 0, u = (x + off) / 0.66, i = Math.floor(u), fx = u - i, fz = z / 0.34 - row, gap = Math.min(fx * 0.66, (1 - fx) * 0.66, fz * 0.34, (1 - fz) * 0.34); return C(['#d98d62', '#cf7f55', '#e29c70'][Math.abs((i * 7 + row * 3) % 3)]).lerp(C('#f0cfa2'), smooth(0.03, 0.012, gap)); }, { y0: -0.13 }); return; }
   const wave = (x, z) => { const k = 0.5 + 0.5 * Math.sin(z * 7 + 1.6 * Math.sin(x * 1.1 + z)) * Math.sin(x * 2.1 + z * 1.7); return C('#2f93c4').lerp(C('#7fd0e6'), clamp(k * 0.75 + 0.2 * fbm(x, z))); };
   if (kind === 'coast') { const shore = (z) => 0.55 + 0.4 * Math.sin(z * 1.4 + 0.6); plate(b, w, d, 0.13, '#2a7fae', (x, z) => { const q = x - shore(z); return q < 0 ? wave(x, z).lerp(C('#e6f8fa'), smooth(-0.3, -0.05, q) * 0.8) : q < 0.35 ? C('#f3d79c') : grassAt(x, z); }, { y0: -0.13, wave: 1 }); return; }
@@ -331,7 +333,7 @@ const air = (fn, w = 1.8, h = 1.8) => [[w, h, 0], 150, fn, 0];
 const flat = (fn, w = 12.8, h = 4.2, y = 0) => [[w, h, y], 130, fn, 0];
 export const BOOK_PICTURES = {
   open: [[13.4, 3.6, -0.15], 130, openBook, 0.8],
-  'ground-grass': flat(ground('grass')), 'ground-sand': flat(ground('sand')), 'ground-yard': flat(ground('yard')), 'ground-sea': flat(ground('sea')), 'ground-coast': flat(ground('coast')), 'ground-water': flat(ground('water')),
+  'ground-grass': flat(ground('grass')), 'ground-sand': flat(ground('sand')), 'ground-yard': flat(ground('yard')), 'ground-sea': flat(ground('sea')), 'ground-coast': flat(ground('coast')), 'ground-water': flat(ground('water')), 'ground-moon': flat(ground('moon')),
   bank: [[5.6, 2.6, 0.2], 130, bank, 0], dike: [[5.6, 2.4, 0.5], 130, dike, 0.5], flow: [[3.4, 2.4, 0.3], 130, flow, 0],
   hills: big(9.4, 4, 1.2, hills), mountain: big(6.2, 6, 2.1, mountain), grove: big(6.4, 7.4, 2.9, grove), hut: big(4, 3.8, 1.2, hut), 'house-rich': big(6.4, 5, 1.6, richHouse), palace: big(7.6, 6.6, 2.4, palaceBack), 'tree-dry': big(4, 5.4, 2.1, dryTree), 'sun-big': [[3.6, 3.6, 0], 125, sun(0.95, 14), 0], clouds: [[5, 2.4, 0.2], 125, clouds('#ffffff'), 0], 'clouds-dark': [[6.4, 2.6, 3.4], 125, (b) => b.at(0, 3.4, 0, 0, 1.1, () => clouds('#8f9cb8', 2)(b)), 0], isle: big(4, 4.2, 1.3, isle, 0), 'gold-hill': big(4, 3.2, 0.9, goldHill), rice: big(3.4, 1.8, 0.4, (b) => { reseed(5); for (let i = 0; i < 7; i++) for (let j = 0; j < 4; j++) for (let k = 0; k < 7; k++) { const a = rr(0, 6.28), l = rr(0.15, 0.3); b.tube([[i * 0.4 - 1.2, 0, j * 0.34 - 0.5], [i * 0.4 - 1.2 + Math.cos(a) * l * 0.5, 0.32, j * 0.34 - 0.5 + Math.sin(a) * l * 0.4], [i * 0.4 - 1.2 + Math.cos(a) * l, 0.42, j * 0.34 - 0.5 + Math.sin(a) * l]], (t) => 0.026 * (1.1 - t), pickOf(['#8fbf45', '#b9d65a', '#dcc552']), { n: 6, seg: 5 }); } }, 0.5),
   // People
@@ -354,3 +356,5 @@ export const BOOK_PICTURES = {
   ...Object.fromEntries([0, 1, 2, 3].map((k) => [`khe-${k}`, big(4.6, 5.6, 2.2, khe(k))])), sun: air(sun(0.42, 12)), moon: air(moon, 1.4, 1.4), bee: air(bee, 1.5, 1.4), candy: air(candy, 1.6, 1.2), wind: air((b) => swirl(b, '#ffffff', '#9fd0ea'), 2.8, 1.8), cold: air(cold, 2.8, 2), cloud: air((b) => b.at(0, 0, 0, 0, 1.25, () => cloud(b, 0)), 3.4, 2.4), 'cloud-rain': air((b) => b.at(0, 0, 0, 0, 1.25, () => cloud(b, 0, '#9aa8c4')), 3.4, 2.4), river: [[5, 2, 0], 130, river, 0],
   span: small(spanHand, 1.6, 1.8, 0.6), scissors: small(scissors, 1.2, 1.7, 0.6),
 };
+Object.assign(BOOK_PICTURES, olderPictures({ grown, bird, big, man, small, air, plate, grassAt, tufts, shapeOf, crown }));
+Object.assign(BOOK_ICONS, olderIcons(bookIcon, BOOK_PICTURES));

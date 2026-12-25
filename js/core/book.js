@@ -128,7 +128,8 @@ export const readBook = (id) => (screen) => {
   // ---- The voice and the text ----
 
   function show(text) {
-    line.textContent = text;
+    // A sentence can start with a number word: "ba nhân bốn bằng mười hai".
+    line.textContent = text.charAt(0).toUpperCase() + text.slice(1);
     line.classList.toggle('is-long', text.length > 70);
   }
   function talk(pic) {
@@ -155,6 +156,8 @@ export const readBook = (id) => (screen) => {
       if (!ok || desk?.done()) return;
     }
     if (!page.device || isOpen(n)) next.classList.add('is-calling');
+    // After the story, the speaker button says the problem with its numbers.
+    screen.setInstruction(() => { const q = desk?.ask(); return q ? [inWords({ key: desk.tip() }), inWords(q)] : keys; });
     desk?.invite();
   }
 
@@ -249,7 +252,7 @@ export const readBook = (id) => (screen) => {
       const q = followHand(hand.side === side && hand.at ? { x: hand.at.x / W, y: hand.at.y / W } : null, { x: (m + h.u * (W - 2 * m)) / W, y: (m + h.v * (H - 2 * m)) / W }, f.dt);
       const pos = { x: q.x * W, y: q.y * W };
       const arrows = desk?.holds() ? [] : [back, next].filter((b) => !b.classList.contains('is-off')).map((b) => { const a = b.getBoundingClientRect(), c = root.getBoundingClientRect(); return { key: b.className, rect: { x: a.left - c.left, y: a.top - c.top, w: a.width, h: a.height }, need: HOLD_NAV, node: b, go: () => go(at + (b === next ? 1 : -1)) }; });
-      const hit = [...arrows, ...(desk?.targets() || [])].find(({ rect: r }) => pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h);
+      const hit = [...arrows, ...(desk?.targets() || [])].find(({ rect: r, on }) => pos.x >= r.x && pos.x <= r.x + r.w && pos.y >= r.y && pos.y <= r.y + r.h && (!on || on(pos)));
       const hold = holdOn(hand.hold, hit?.key || null, f.dt, hit?.need || Infinity);
       hand = { side, at: pos, hold };
       cursor.style.transform = `translate(${pos.x.toFixed(1)}px, ${pos.y.toFixed(1)}px)`;

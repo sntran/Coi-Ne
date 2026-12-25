@@ -3,8 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { seeded } from '../js/logic/random.js';
 import { clapStep, NEAR, FAR } from '../js/logic/books.js';
+import { OLDER, PHASES, JUMPS, partsOf, STRINGS } from '../js/logic/devices-older.js';
 import { DEVICES, NINE, pieces, tiltOf } from '../js/logic/devices.js';
-import { BOOKS, BOOK_IDS, linesOf, nameOf, normalizeShelf, noteKey, placeIn, problemsIn, readTo, timesRead } from '../js/logic/books.js';
+import { BOOKS, BOOK_IDS, OLDER_BOOKS, linesOf, nameOf, normalizeShelf, noteKey, placeIn, problemsIn, readTo, timesRead } from '../js/logic/books.js';
 
 const STEPS = [1, 2, 3];
 /** Each problem of each book, at each step, with some different numbers. */
@@ -176,7 +177,7 @@ test('magic: the piece that the child touches is the piece that goes, in each or
 
 test('a problem with no things in the tray takes a touch on all of the page, and it tells how to play at the start', () => {
   for (const p of problems(1)) if (!p.d.tray(p.task, p.d.start(p.task)).length) {
-    assert.ok(p.d.spots(p.task, p.d.start(p.task))[0].wide, label(p));
+    assert.ok(p.d.spots(p.task, p.d.start(p.task)).some((s) => s.near || s.wide), label(p));
     assert.ok(p.d.how, label(p));
   }
 });
@@ -215,9 +216,11 @@ test('each text of the books is in the language files', () => {
     if (page.device?.[0] === 'magic') need.add(noteKey(page.device, 'tip.body'));
   });
   // Any moves: each thing to each place, and taps. So all the notes come.
-  for (const { d, task, name, skin, seed } of problems(20)) {
+  const noteOf = (name, skin, note) => { need.add(`book.${name}.${skin}.${note.key}`); for (const v of Object.values(note.params || {})) need.add(typeof v === 'number' ? `num.${v}` : v.key); };
+  for (const { d, task, name, skin, seed } of problems(40)) {
     const rand = seeded(seed + 77);
     let s = d.start(task);
+    if (d.ask) { const q = d.ask(task, s); if (q) noteOf(name, skin, q); }
     for (let i = 0; i < 40 && !d.done(task, s); i++) {
       const things = d.tray(task, s), free = things.filter((q) => q.left > 0), spots = d.spots(task, s);
       for (const q of things) need.add(`bookLabel.${q.pic}`);
@@ -225,12 +228,18 @@ test('each text of the books is in the language files', () => {
       const r = way < 0.35 ? (good.tap ? d.tap(task, s, good.tap) : d.put(task, s, good.thing, good.spot)) : way < 0.75 && free.length && spot.only !== 'tap' ? d.put(task, s, free[Math.floor(rand() * free.length)].id, spot.id) : spot.tap ? d.tap(task, s, spot.id) : null;
       if (!r) continue;
       s = r.state;
-      if (r.note) { need.add(`book.${name}.${skin}.${r.note.key}`); for (const v of Object.values(r.note.params || {})) need.add(typeof v === 'number' ? `num.${v}` : v.key); }
+      if (r.note) noteOf(name, skin, r.note);
+      if (r.note?.then) noteOf(name, skin, r.note.then);
     }
+  }
+  // The same thing again and again: a shelf that is full.
+  for (const { d, task, name, skin } of problems(40)) for (const thing of d.tray(task, d.start(task))) {
+    let s = d.start(task);
+    for (let i = 0; i < 12 && !d.done(task, s) && d.tray(task, s).find((q) => q.id === thing.id)?.left > 0; i++) { const r = d.put(task, s, thing.id, d.spots(task, s)[0].id); s = r.state; if (r.note) noteOf(name, skin, r.note); }
   }
   assert.deepEqual([...need].filter((k) => !(k in texts)), []);
   // No text of a device is left over: each note can come.
-  const unused = Object.keys(texts).filter((k) => /^book\.(join|stack|jar|pour|balance|make|chain|magic|lift|span)\./.test(k) && !need.has(k));
+  const unused = Object.keys(texts).filter((k) => new RegExp(`^book\\.(${Object.keys(DEVICES).join('|')})\\.`).test(k) && !need.has(k));
   assert.deepEqual(unused, []);
 });
 
@@ -242,4 +251,115 @@ test('the magic in front of the camera: the hands go apart and come together for
   assert.deepEqual(r, { ready: true, hit: false });
   r = clapStep(r.ready, FAR + 0.1, -1);
   assert.deepEqual(r, { ready: false, hit: true });
+});
+
+// ---- The devices for older children ----
+
+test('the books for older children are books, and each new device is in one of them', () => {
+  for (const id of OLDER_BOOKS) assert.ok(BOOK_IDS.includes(id), id);
+  const used = new Set(BOOK_IDS.flatMap((id) => BOOKS[id].filter((p) => p.device).map((p) => p.device[0])));
+  for (const name of Object.keys(OLDER)) assert.ok(used.has(name), name);
+});
+
+test('each move that shows its way has states that can be drawn, and it ends', () => {
+  for (const p of problems(8)) {
+    if (!(p.name in OLDER)) continue;
+    const { d, task } = p, s = d.start(task);
+    const moves = [...d.tray(task, s).filter((q) => q.left > 0).map((q) => d.put(task, s, q.id, d.spots(task, s)[0].id)), ...d.spots(task, s).filter((q) => q.tap).map((q) => d.tap(task, s, q.id))];
+    for (const r of moves) for (const now of [...(r.steps || []), r.flash].filter(Boolean)) {
+      const list = d.look(task, now);
+      assert.equal(new Set(ids(list)).size, list.length, label(p));
+      for (const q of list) assert.ok([q.x ?? 0, q.y ?? 0, q.z ?? 0].every(Number.isFinite), `${label(p)}: ${q.id}`);
+    }
+  }
+});
+
+test('rows: a row of another length falls, too many falls, and only some rows get to the number', () => {
+  const { rows } = DEVICES, t = { skin: 'cake', step: 2, racks: 6, goal: 24, sizes: [5, 6, 7] }, one = rows.put(t, rows.start(t), '6').state;
+  assert.equal(rows.put(t, one, '5').note.key, 'odd');
+  assert.deepEqual(rows.put(t, one, '6').note, { key: 'have', params: { c: 6, r: 2, n: 12 } });
+  let s = rows.start(t);
+  for (let i = 0; i < 4; i++) s = rows.put(t, s, '5').state;
+  assert.equal(rows.put(t, s, '5').note.key, 'over');
+  // In each problem one row is right, and one or more rows are not.
+  for (const p of problems(30)) if (p.name === 'rows') { const good = p.task.sizes.filter((n) => p.d.fits(p.task, n)).length; assert.ok(good >= 1 && good < p.task.sizes.length, label(p)); }
+});
+
+test('share: all the places get the same, and the rest is less than the number of the places', () => {
+  for (const p of problems(20)) if (p.name === 'share') {
+    const { task, d } = p;
+    let s = d.start(task);
+    while (!d.done(task, s)) s = d.put(task, s, d.next(task, s).thing).state;
+    assert.equal(s.each.reduce((a, b) => a + b, 0), task.q, label(p));
+    assert.equal(d.left(task, s), task.r);
+    // No sheet or cake gets lost: the number of the pictures stays the same.
+    const pics = (state) => d.look(task, state).filter((q) => /^t\d+$/.test(q.id)).length;
+    assert.equal(pics(d.start(task)), task.n);
+    assert.equal(pics(s), task.n);
+  }
+});
+
+test('cut: the strings make equal parts, or parts that are not equal', () => {
+  const sizes = (list) => partsOf(list).map((q) => Math.round(q.size * 1000) / 1000).sort();
+  assert.deepEqual(sizes(['v2', 'h2']), [0.25, 0.25, 0.25, 0.25]);
+  assert.deepEqual(sizes(['v2', 'h2', 'd1', 'd2']), Array(8).fill(0.125));
+  assert.deepEqual(sizes(['v1', 'v3', 'h1', 'h3']), Array(9).fill(0.111));
+  assert.deepEqual(sizes(['v1']), [0.333, 0.667]);
+  assert.ok(Math.abs(partsOf(Object.keys(STRINGS)).reduce((n, q) => n + q.size, 0) - 1) < 1e-9);
+});
+
+test('clock: after 12 comes 1, and the hand goes hour by hour', () => {
+  const { clock } = DEVICES, t = { skin: 'pot', step: 2, jobs: [{ from: 9, need: 5 }] }, s = clock.start(t), good = clock.tap(t, s, 'h2');
+  assert.equal(good.note.key, 'done');
+  assert.equal(good.steps.length, 5);
+  assert.deepEqual(clock.tap(t, s, 'h12').note, { key: 'early', params: { n: 3 }, miss: true });
+  assert.equal(clock.tap(t, s, 'h12').state, s, 'the hand goes back');
+});
+
+test('boat: first the elephant makes the mark, and then the stones go to the same mark', () => {
+  const { boat } = DEVICES, t = { skin: 'voi', step: 1, sizes: [{ n: 1 }, { n: 2 }], weight: 4 }, s = boat.start(t), low = (state) => boat.look(t, state).find((q) => q.id === 'boat').y;
+  assert.equal(boat.put(t, s, '2').note.key, 'first');
+  const on = boat.put(t, s, 'voi'), two = boat.put(t, on.state, '2').state, four = boat.put(t, two, '2');
+  assert.ok(low(on.flash) < low(two) && low(two) < low(on.state));
+  assert.equal(low(four.state), low(on.flash));
+  assert.equal(four.note.key, 'done');
+});
+
+test('coops: the hens that are left need a coop too', () => {
+  const { coops } = DEVICES, t = { skin: 'ga', step: 2, m: 5, n: 17, need: 4, q: 3, r: 2 };
+  assert.deepEqual(coops.tap(t, { k: 3, shut: false }, 'mo').note, { key: 'few', params: { n: 2 }, miss: true });
+  assert.equal(coops.tap(t, { k: 4, shut: false }, 'mo').note.key, 'rest');
+  assert.equal(coops.tap(t, { k: 5, shut: false }, 'mo').note.key, 'many');
+});
+
+test('jump: in each problem one jump is good, and the others go too far or land on a frog', () => {
+  const { jump } = DEVICES;
+  for (const [i, list] of JUMPS.entries()) for (const [end, frogs, sizes] of list) {
+    const t = { step: i + 1, end, frogs, sizes }, keys = sizes.map((n) => jump.put(t, jump.start(t), String(n)).note.key);
+    assert.equal(keys.filter((k) => k === 'done').length, 1, `${end}: ${keys}`);
+    assert.ok(end <= 30);
+  }
+});
+
+test('legs: the riddle of the old people has the answer of the book', () => {
+  const { legs } = DEVICES, t = { h: 36, legs: 100, step: 3 };
+  let s = legs.start(t);
+  assert.equal(legs.tap(t, s, 'ba').note.key, 'few');
+  while (!legs.done(t, s)) s = legs.tap(t, s, legs.next(t, s).tap).state;
+  assert.deepEqual([36 - s.dogs.length, s.dogs.length], [22, 14]);
+});
+
+test('shade: the shadow is on the other side of the sun, and a low sun makes a long shadow', () => {
+  const { shade } = DEVICES, t = { step: 1, beds: [1, 5] }, s = shade.start(t), at = (sun) => { const l = shade.look(t, { round: 0, sun }); return [l.find((q) => q.id === 'sun').x, l.find((q) => q.id === 'crown').x]; };
+  for (const sun of [0, 1, 2, 4, 5, 6]) { const [x, tip] = at(sun); assert.ok(x * tip < 0); }
+  assert.ok(Math.abs(at(0)[1]) > Math.abs(at(1)[1]) && Math.abs(at(1)[1]) > Math.abs(at(2)[1]) && at(3)[1] === 0);
+  assert.deepEqual(['s1', 's0', 's2', 's3', 's5'].map((id) => shade.tap(t, s, id).note.key), ['good', 'long', 'short', 'noon', 'side']);
+});
+
+test('spin and moon: noon is at the side of the sun, and the full moon is on the other side of the Earth', () => {
+  const { spin, moon } = DEVICES, t = spin.task(1, seeded(1), { skin: 'dat' }), x = (at) => spin.look(t, { round: 0, at }).find((q) => q.id === 'house').x, earth = spin.look(t, spin.start(t)).find((q) => q.id === 'earth').x;
+  assert.ok(x(4) < earth && x(0) > earth, 'the sun is at the left');
+  assert.equal(PHASES[4], 'full');
+  const m = moon.task(1, seeded(1), { skin: 'trang' }), look = (at) => moon.look(m, { round: 0, at }), pos = (at, id) => look(at).find((q) => q.id === id).x;
+  assert.ok(pos(4, 'moon') > pos(4, 'earth') && pos(0, 'moon') < pos(0, 'earth'));
 });

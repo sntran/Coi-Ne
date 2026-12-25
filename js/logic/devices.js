@@ -14,6 +14,7 @@
 //   tap(task, state, spot, item)    tap a spot with an empty hand. The same result, or null. item: on a wide spot, the picture with
 //                           `touch` that is the nearest to the finger.
 //   done(task, state)
+// The devices for older children are in js/logic/devices-older.js. They have some more functions.
 //   how                     true when the text `tip` tells how to play, and not how to think. Then the child hears it at the start.
 //   next(task, state)       a good next move: { thing, spot } or { tap: spot, item }. The help shows it, and the tests play with it.
 //   look(task, state)       the pictures of the state (see js/core/popup.js)
@@ -26,27 +27,13 @@
 // flash: a state that shows for a moment only, for example a piece that is too long and falls down.
 
 import { pick, randInt, shuffle } from './random.js';
+import { clamp, pieces, round, sizeTray, sum, used } from './device-kit.js';
+import { OLDER } from './devices-older.js';
+
+export { pieces };
 
 /** How far the camera of all the book pictures looks down, in radians. */
 export const BOOK_UP = 0.35;
-
-const sum = (list) => list.reduce((a, b) => a + b, 0);
-const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-const round = (v) => Math.round(v * 1000) / 1000;
-/** How many of a size are in use. */
-const used = (list, n) => list.filter((q) => q === n).length;
-const sizeTray = (sizes, put, pic) => sizes.map(({ n, max = Infinity }) => ({ id: String(n), pic: pic(n), n, left: max - used(put, n), dots: Number.isFinite(max) }));
-
-/** A list of sizes with the sum `need`, or null. Large pieces come first. */
-export function pieces(sizes, need) {
-  if (need === 0) return [];
-  for (const { n, max = Infinity } of [...sizes].sort((a, b) => b.n - a.n)) {
-    if (n > need || max < 1) continue;
-    const rest = pieces(sizes.map((s) => (s.n === n ? { ...s, max: max - 1 } : s)), need - n);
-    if (rest) return [n, ...rest];
-  }
-  return null;
-}
 
 // ---- Join: pieces go end to end, and the length must fit ----
 
@@ -267,6 +254,9 @@ const BALANCE = [
   { a: [[5, 7], 2], sizes: [{ n: 1, max: 1 }, { n: 2 }, { n: 3 }] },
   { a: [[7, 9], 2], sizes: [{ n: 1, max: 2 }, { n: 2, max: 2 }, { n: 3, max: 2 }] },
 ];
+/** The skin 'can': so many baskets of stones, and each has the same weight. The weights of iron are tens, fives, twos, and ones. */
+const CAN = [{ k: [3, 5], m: [2, 5] }, { k: [3, 6], m: [3, 4] }, { k: [6, 8], m: [6, 7, 8] }];
+const IRON = [{ n: 5, max: 1 }, { n: 2, max: 2 }, { n: 1, max: 1 }];
 /** The same pieces go to both sides, and all of them must go. */
 const LOADS = [[1, 1, 2, 2], [1, 2, 3, 3, 3], [1, 1, 2, 3, 3, 2]];
 export const SIDE_X = 2.5;
@@ -276,6 +266,7 @@ export const HANG = 2.1;
 export const tiltOf = (s) => clamp((sum(s.b) - sum(s.a)) * 4, -15, 15);
 export const balance = {
   task(step, rand, { skin, both = false }) {
+    if (skin === 'can') { const { k: [lo, hi], m } = CAN[step - 1], k = randInt(rand, lo, hi), each = pick(rand, m); return { skin, step, both, k, each, a: Array(k).fill(each), sizes: [{ n: 10, max: Math.floor((k * each) / 10) + 1 }, ...IRON], all: 0 }; }
     if (both) { const all = LOADS[step - 1]; return { skin, step, both, a: [], sizes: [...new Set(all)].map((n) => ({ n, max: used(all, n) })), all: sum(all) }; }
     const { a: [[lo, hi], many], sizes } = BALANCE[step - 1], good = [];
     for (let n = lo; n <= hi; n++) if (pieces(sizes, n)) good.push(n);
@@ -283,14 +274,15 @@ export const balance = {
     return { skin, step, both, a: many === 1 ? [weight] : [first, weight - first], sizes, all: 0 };
   },
   start: (t) => ({ a: [...t.a], b: [] }),
-  tray: (t, s) => sizeTray(t.sizes, t.both ? [...s.a, ...s.b] : s.b, (n) => (t.skin === 'bird' ? `gold-${n}` : `sticks-${n}`)),
+  ask: (t) => (t.skin === 'can' ? { key: 'ask', params: { k: t.k, m: t.each } } : null),
+  tray: (t, s) => sizeTray(t.sizes, t.both ? [...s.a, ...s.b] : s.b, (n) => (t.skin === 'bird' ? `gold-${n}` : t.skin === 'can' ? `can-${n}` : `sticks-${n}`)).map((q) => (t.skin === 'can' ? { ...q, num: q.n } : q)),
   spots(t, s) {
     const side = (id, q) => ({ id, box: [q * SIDE_X, 0, 2.7, 4.4], tap: t.both ? s[id].length > 0 : id === 'b' && s.b.length > 0 });
     return t.both ? [side('a', -1), side('b', 1)] : [side('b', 1)];
   },
   put(t, s, thing, spot) {
     const state = { ...s, [spot]: [...s[spot], Number(thing)] }, a = sum(state.a), b = sum(state.b), left = t.both ? t.all - a - b : 0;
-    if (this.done(t, state)) return { state, note: { key: 'done', params: { n: a } } };
+    if (this.done(t, state)) return { state, note: { key: 'done', params: t.skin === 'can' ? { m: t.each, k: t.k, n: a } : { n: a } } };
     if (left) return { state, note: a === b ? { key: 'even' } : { key: 'more' } };
     const late = t.both || b > a;
     return { state, note: { key: b > a ? 'right' : 'left', params: { n: Math.abs(a - b) }, miss: late } };
@@ -324,10 +316,17 @@ export const balance = {
       s[id].forEach((n, i) => {
         const w = WEIGHT_W[n];
         if (px + w > 0.78) { px = -0.62 + (i % 2) * 0.1; py += high * 0.72; high = 0; }
+        if (t.skin === 'can') {
+          // The baskets are all the same, so the child sees the groups. The weights show their number.
+          const load = id === 'a', cols = load ? 4 : 3, wide = load ? 0.44 : 0.56, tall = load ? 0.4 : 0.5, q0 = { x: round(x + ((i % cols) - (cols - 1) / 2) * wide), y: round(y + 0.34 + Math.floor(i / cols) * tall), z: 0.5 - i * 0.005 };
+          list.push({ id: `${id}${i}`, pic: load ? 'thung-1' : `can-${n}`, ...q0, s: load ? 0.72 : 0.7, from: String(n) }, { id: `${id}${i}-n`, kind: 'tag', x: q0.x, y: round(q0.y + 0.03), z: q0.z + 0.002, w: 0.42, h: 0.3, text: String(n), tone: load ? 0 : 1 });
+          return;
+        }
         list.push({ id: `${id}${i}`, pic: `${bird ? 'gold' : 'sticks'}-${n}`, x: round(x + px + w / 2), y: round(y + py), z: 0.5 - i * 0.005, from: String(n) });
         px += w; high = Math.max(high, 0.4 + n * 0.05);
       });
     }
+    if (t.skin === 'can') list.push({ id: 'sum', kind: 'sum', x: 0, y: 4.9, z: 1.2, w: 4.6, h: 0.82, text: `${t.each} × ${t.k} = ${this.done(t, s) ? sum(s.a) : '?'}` });
     return list;
   },
 };
@@ -388,19 +387,23 @@ export const make = {
 export const CHAINS = {
   tree: { needs: ['ladle', 'sun', 'bee'], extra: ['candy', 'moon'] },
   rain: { needs: ['sun', 'wind', 'cold'], extra: ['moon', 'candy'] },
+  // A ball of fruit is in a deep hole. Only water lifts it. more: this problem has a wrong thing also at the first step.
+  hole: { needs: ['thung-nuoc', 'thung-nuoc', 'thung-nuoc'], extra: ['sao', 'thung-cat'], more: 1 },
 };
+/** The hole: its place, how deep it is, and how high one bucket lifts the water. */
+export const HOLE = { x: 0.2, y: 0.35, bucket: 1.05 };
 export const chain = {
   task(step, rand, { skin }) {
-    const { needs, extra } = CHAINS[skin];
-    return { skin, step, needs, things: shuffle(rand, [...needs, ...extra.slice(0, step - 1)]) };
+    const { needs, extra, more = 0 } = CHAINS[skin];
+    return { skin, step, needs, things: shuffle(rand, [...new Set(needs), ...extra.slice(0, step - 1 + more)]) };
   },
   start: () => ({ at: 0 }),
   tray: (t) => t.things.map((id) => ({ id, pic: id, n: 0, left: Infinity })),
-  spots: (t) => [{ id: 'scene', box: t.skin === 'tree' ? [0, 0, 4.4, 4.8] : [0, 0, 8.4, 4.4], tap: false }],
+  spots: (t) => [{ id: 'scene', box: { tree: [0, 0, 4.4, 4.8], rain: [0, 0, 8.4, 4.4], hole: [HOLE.x, 0, 5, 5.2] }[t.skin], tap: false }],
   put(t, s, thing) {
     if (thing !== t.needs[s.at]) return { state: s, flash: { ...s, use: thing }, note: { key: s.at && t.needs.indexOf(thing) >= 0 && t.needs.indexOf(thing) < s.at ? 'again' : `no.${thing}`, miss: true } };
     const at = s.at + 1;
-    return { state: { at }, flash: { ...s, use: thing }, note: { key: `yes.${thing}` } };
+    return { state: { at }, flash: { ...s, use: thing }, note: { key: t.skin === 'hole' && at === t.needs.length ? 'done' : `yes.${thing}` } };
   },
   tap: () => null,
   done: (t, s) => s.at >= t.needs.length,
@@ -410,6 +413,12 @@ export const chain = {
     if (t.skin === 'tree') {
       list.push({ id: `tree${s.at}`, pic: `khe-${s.at}`, z: 0 });
       if (s.use) list.push({ id: 'use', pic: s.use, x: s.use === 'ladle' ? -1.5 : 0.4, y: s.use === 'ladle' ? 0.9 : 3.9, z: 1, from: s.use });
+    } else if (t.skin === 'hole') {
+      const up = s.at * HOLE.bucket;
+      list.push({ id: 'hole', pic: 'ho', x: HOLE.x, y: 0, z: 0 });
+      if (up) list.push({ id: 'water', kind: 'well', x: HOLE.x, y: HOLE.y, z: 0.1, w: 1.36, h: round(up) });
+      list.push({ id: 'fruit', pic: 'buoi', x: HOLE.x, y: round(HOLE.y + Math.max(0, up - 0.35)), z: 0.12, s: 0.62 });
+      if (s.use) list.push({ id: 'use', pic: s.use, x: HOLE.x + (s.use === 'sao' ? 0.3 : 0.9), y: s.use === 'sao' ? 2.2 : 3.9, z: 1, turn: s.use === 'sao' ? 0 : -48, from: s.use });
     } else {
       list.push({ id: 'cloud', pic: s.at > 2 ? 'cloud-rain' : 'cloud', x: s.at < 2 ? -2.3 : 2.35, y: 3.7, z: 0.3, s: s.at ? 1 : 0.01, alpha: s.at ? 1 : 0 });
       if (s.at === 1) for (let i = 0; i < 3; i++) list.push({ id: `steam${i}`, kind: 'steam', x: -3 + i * 0.8, y: 0.7, z: 0.8, w: 0.3, h: 2.2 });
@@ -528,4 +537,4 @@ export const span = {
   },
 };
 
-export const DEVICES = Object.freeze({ join, stack, jar, pour, balance, make, chain, magic, lift, span });
+export const DEVICES = Object.freeze({ join, stack, jar, pour, balance, make, chain, magic, lift, span, ...OLDER });

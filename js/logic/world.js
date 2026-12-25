@@ -2,7 +2,7 @@
 // the gifts for the room, and the ways on the map. These functions do not use the DOM.
 
 import { SEASON_GAMES } from './season.js';
-import { BOOK_IDS } from './books.js';
+import { BOOK_IDS, OLDER_BOOKS, isOlder } from './books.js';
 
 /** The games at each place. Each game of the app is at one place. */
 export const PLACE_GAMES = {
@@ -23,7 +23,7 @@ export const PLACE_GAMES = {
 export const PLACES = Object.keys(PLACE_GAMES);
 
 /** The number of games that a place shows at first. Each star from its games shows one more. */
-const FIRST = { home: 3, garden: 2, library: 4, dinh: 3 };
+const FIRST = { home: 3, garden: 2, library: BOOK_IDS.length, dinh: 3 };
 const firstCount = (place) => FIRST[place] || 2;
 
 /** The places on the other side of the canal. The child sees them when the bridge is good again. */
@@ -153,7 +153,9 @@ export function needs(world, starsIn, { all = false, day = 0, call = [], asleep 
   for (let i = 0; i < free.length && list.length < NEEDS; i++) {
     const place = free[(i * 3 + day) % free.length];
     if (list.some((n) => n.place === place)) continue;
-    const game = gamesAt(place, starsIn, all, asleep).reduce((a, b) => (starsIn(b) < starsIn(a) ? b : a));
+    // A book for older children calls only a child who finished one of them.
+    const older = OLDER_BOOKS.some((g) => starsIn(g) > 0);
+    const game = gamesAt(place, starsIn, all, asleep).filter((g) => older || !isOlder(g)).reduce((a, b) => (starsIn(b) < starsIn(a) ? b : a));
     list.push({ place, game });
   }
   return list;

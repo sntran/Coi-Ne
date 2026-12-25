@@ -5,6 +5,7 @@
 //        a place puts it. A tap on a place with an empty hand takes the last thing back.
 //        No tap is without an answer. A tap beside the places goes to the nearest place when the child holds a thing. If not, the
 //        things of the tray jump, and after some such taps Sỏi helps.
+//        Places that are near each other (near, in js/logic/devices-older.js) share the page: a tap goes to the nearest one.
 // Controller: the same taps.
 // Camera: hold a hand on a thing to take it, and on a place to put it. For the magic, the two hands come together or go apart.
 //
@@ -49,6 +50,10 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
   let lastAt = performance.now(), asked = 0, misses = 0, lost = 0, dropAt = null;
   const things = new Map(), spots = new Map();
   const key = (note) => noteKey(device, note);
+  /** The problem with its numbers, or null. Sỏi says it after the story, and the speaker button says it again. */
+  const ask = () => { const q = over || D.done(task, state) ? null : D.ask?.(task, state); return q ? { key: key(q.key), params: q.params } : null; };
+  /** The sign for a division is not the same in each language. */
+  const sign = (q) => (typeof q.text === 'string' && q.text.includes('÷') ? { ...q, text: q.text.replaceAll('÷', t('bookLabel.divide')) } : q);
   /** The idea in other words. In front of the camera, the magic needs the two hands. */
   const tip = () => key(byHand() && name === 'magic' ? 'tip.body' : 'tip');
 
@@ -62,7 +67,7 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     const a = node.getBoundingClientRect(), b = root.getBoundingClientRect();
     return [a.left - b.left + a.width / 2, a.top - b.top + a.height * 0.7];
   }
-  const look = () => D.look(task, flash || state).map((q) => ({ ...q, id: `d-${q.id}`, from: q.from && startOf(q.from) }));
+  const look = () => D.look(task, flash || state).map((q) => ({ ...sign(q), id: `d-${q.id}`, from: q.from && startOf(q.from) }));
 
   function draw() {
     changed();
@@ -86,6 +91,8 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
   function scales(list) {
     const sizes = list.map(sizeOf), wide = innerWidth > innerHeight, room = wide ? 98 : (tray.clientWidth || innerWidth) - 16, high = wide ? 78 : 80;
     if (name === 'chain') return sizes.map(([w, h]) => Math.min(74 / w, 66 / h));
+    // The elephant and a basket of stones cannot have the same scale here. A thing with own fills its button alone.
+    if (list.some((q) => q.own)) { const rest = scales(list.filter((q) => !q.own)); return list.map((q, i) => (q.own ? Math.min(84 / sizes[i][0], 72 / sizes[i][1]) : rest.shift())); }
     let u = Math.min(name === 'join' ? 60 : 78, high / Math.max(...sizes.map((q) => q[1])), (wide ? 98 : 190) / Math.max(...sizes.map((q) => q[0])));
     if (!wide) while (u > 12 && sizes.reduce((sum, [w]) => sum + Math.max(80, w * u + 18) + 8, 0) > room && sizes.some(([w]) => w * u + 18 > 80)) u *= 0.95;
     return sizes.map(() => u);
@@ -98,7 +105,7 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
       const u = scales(list);
       tray.replaceChildren(...list.map((q, i) => {
         const dots = el('span', { class: 'bk-dots' });
-        const node = el('button', { class: 'bk-thing', dataset: { thing: q.id }, attrs: { type: 'button', 'aria-label': t(`bookLabel.${q.pic}`) } }, [pictures(q, u[i]), dots]);
+        const node = el('button', { class: 'bk-thing', dataset: { thing: q.id }, attrs: { type: 'button', 'aria-label': t(`bookLabel.${q.pic}`) } }, [pictures(q, u[i]), q.num != null && el('b', { class: 'bk-num', text: String(q.num) }), dots]);
         things.set(q.id, { node, dots, q, u: u[i] });
         grab(node, q.id);
         return node;
@@ -117,8 +124,9 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
   // ---- The places ----
 
   const placesFor = () => D.spots(task, state).filter((s) => s.only !== 'tap');
-  function rectOf([x, y, w, h]) {
+  function rectOf([x, y, w, h], near = false) {
     const u = pop.unit(), at = pop.toStage(x, y), W = Math.max(84, w * u), H = Math.max(84, h * u);
+    if (near) { const mid = pop.toStage(x, y + h / 2); return { x: mid.x - W / 2, y: mid.y - H / 2, w: W, h: H }; }
     return { x: at.x - W / 2, y: at.y - H, w: W, h: H };
   }
   /** The part of the screen for the page: all of it above the text, and beside the tray. */
@@ -138,18 +146,25 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     const away = (q) => { const at = itemAt(q); return Math.hypot(at.x - p.x, at.y - p.y); };
     return D.look(task, state).filter((q) => q.touch).sort((a, b) => away(a) - away(b))[0]?.id;
   }
+  /** Of the places that share the page, the one whose middle is the nearest to a point. */
+  function nearestSpot(p) {
+    const away = ({ rect: r }) => Math.hypot(r.x + r.w / 2 - p.x, r.y + r.h / 2 - p.y);
+    return [...spots.values()].filter((it) => it.s.near).sort((a, b) => away(a) - away(b))[0]?.s.id ?? null;
+  }
   function drawSpots() {
     const end = over || D.done(task, state), list = end ? [] : D.spots(task, state), good = end ? null : D.next(task, state);
     for (const s of list) {
       let it = spots.get(s.id);
       if (!it) {
         const node = el('button', { class: 'bk-spot', dataset: { spot: s.id }, attrs: { type: 'button', 'aria-label': t('bookLabel.spot') } });
-        if (s.wide) touchAll(node, s.id); else onTap(node, () => tapSpot(s.id));
+        if (s.wide) touchAll(node, s.id);
+        else onTap(node, (e) => tapSpot(s.near && e.clientX != null ? nearestSpot(inRoot(e.clientX, e.clientY)) : s.id));
         spotLayer.append(node);
         spots.set(s.id, it = { node });
       }
       it.s = s;
-      it.rect = rectOf(s.box);
+      it.rect = rectOf(s.box, s.near);
+      it.node.classList.toggle('is-near', Boolean(s.near));
       const r = s.wide ? pageRect() : it.rect;
       Object.assign(it.node.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
       const live = s.only === 'tap' || s.tap || taken !== null;
@@ -177,8 +192,21 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     after(D.put(task, state, thing, spot), spot);
   }
 
+  // A touch while the page shows a result makes it go faster: the child does not wait, and each touch has an answer.
+  let quick = false, wake = null;
+  /** Wait, or stop sooner when the child touches. A result stays for some time (least), so that the child sees it. */
+  async function show(ms, least = 0) {
+    const from = performance.now();
+    if (!quick) await Promise.race([wait(ms), new Promise((ok) => { wake = ok; })]);
+    wake = null;
+    if (quick) await wait(Math.max(0, Math.min(ms, least) - (performance.now() - from)));
+  }
+  function hurry() { quick = true; wake?.(); }
+
   async function after(r, spot) {
     busy = true;
+    root.classList.add('is-busy');
+    quick = false;
     lost = 0;
     awake();
     const { note } = r, old = state;
@@ -186,18 +214,29 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     else if (note?.key === 'back') sfx.flip();
     else sfx.snap();
     const done = D.done(task, r.state);
-    if (note && !done) say([{ key: key(note.key), params: note.params }]);
+    // Some moves show their way: jump after jump, or hour after hour. Then the words come.
+    for (const now of r.steps || []) {
+      flash = now;
+      draw();
+      if (now !== r.steps[0]) sfx.tap();
+      await show(r.ms, 70);
+      if (over) return;
+    }
+    const words = note && [note, note.then].filter(Boolean).map((q) => ({ key: key(q.key), params: q.params }));
+    if (words && !done) say(words);
     if (r.flash) {
       flash = r.flash;
       draw();
-      await wait(FLASH_MS);
-      flash = null;
+      quick = false;
+      await show(FLASH_MS, 650);
       if (over) return;
     }
+    flash = null;
     state = r.state;
     draw();
     if (note?.miss) pop.act(`d-${{ jar: 'jar-front' }[name] || spot}`, 'shake');
     busy = false;
+    root.classList.remove('is-busy');
     if (done) {
       over = true;
       taken = null;
@@ -213,7 +252,7 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
   const inRoot = (x, y) => { const b = root.getBoundingClientRect(); return { x: x - b.left, y: y - b.top }; };
   /** The place under a point. When there is one place only, all the page is good. */
   function spotAt(p, far = NEAR_PX) {
-    const list = placesFor().map((s) => ({ id: s.id, r: rectOf(s.box) }));
+    const list = placesFor().map((s) => ({ id: s.id, r: rectOf(s.box, s.near) }));
     const away = ({ r }) => Math.hypot(Math.max(r.x - p.x, 0, p.x - r.x - r.w), Math.max(r.y - p.y, 0, p.y - r.y - r.h));
     const best = list.sort((a, b) => away(a) - away(b))[0];
     if (!best) return null;
@@ -262,7 +301,7 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
   root.dataset.own = '';
   const ears = new AbortController();
   let down = null;
-  root.addEventListener('pointerdown', (e) => { down = { id: e.pointerId, x: e.clientX, y: e.clientY }; }, { capture: true, signal: ears.signal });
+  root.addEventListener('pointerdown', (e) => { down = { id: e.pointerId, x: e.clientX, y: e.clientY }; if (busy) hurry(); }, { capture: true, signal: ears.signal });
   root.addEventListener('pointerup', (e) => {
     const s = down;
     down = null;
@@ -273,7 +312,8 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
       const p = inRoot(e.clientX, e.clientY), thing = taken;
       taken = null;
       put(thing, spotAt(p, Infinity));
-    } else if (!e.target.closest('.can-tap')) nudge();
+    } else if (e.target.closest('.can-tap')) return;
+    else { const p = inRoot(e.clientX, e.clientY), page = pageRect(), id = p.x < page.w && p.y < page.h ? nearestSpot(p) : null; if (id) tapSpot(id); else nudge(); }
   }, { capture: true, signal: ears.signal });
   function nudge() {
     sfx.tap();
@@ -282,9 +322,10 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     if (document.documentElement.hasAttribute('data-speaking')) return;
     if (++lost >= LOST_TAPS) { lost = 0; help(); }
   }
-  /** The things of the tray jump one after the other: these are the things to take. */
+  /** The things of the tray jump one after the other: these are the things to take. With no tray, the places shine. */
   function hopTray() {
-    [...things.values()].filter((it) => !it.node.disabled).forEach((it, i) => {
+    const list = things.size ? [...things.values()].filter((it) => !it.node.disabled) : [...spots.values()];
+    list.forEach((it, i) => {
       it.node.classList.remove('is-hint');
       void it.node.offsetWidth;
       it.node.style.setProperty('--wait', `${i * 0.14}s`);
@@ -301,7 +342,7 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     if (held !== null) return placesFor().map((s) => ({ key: `put ${s.id}`, rect: rectOf(s.box), need: HOLD.put, node: spots.get(s.id)?.node, go: (p) => { const thing = held; held = null; drop(); dropAt = [p.x, p.y]; put(thing, s.id); } }));
     const list = [...things].filter(([, it]) => !it.node.disabled).map(([id, it]) => ({ key: `take ${id}`, rect: box(it.node), need: HOLD.take, node: it.node, go: () => { held = id; sfx.tap(); awake(); lift(id); } }));
     // For the magic, the two hands do it (clap). A hand that rests must not do it too.
-    if (name !== 'magic') for (const it of [...spots.values()].reverse()) if (it.s.tap) list.push({ key: `tap ${it.s.id}`, rect: it.rect, need: HOLD.tap, node: it.node, go: () => tapSpot(it.s.id) });
+    if (name !== 'magic') for (const it of [...spots.values()].reverse()) if (it.s.tap) list.push({ key: `tap ${it.s.id}`, rect: it.rect, need: HOLD.tap, node: it.node, go: () => tapSpot(it.s.id), on: it.s.near ? (p) => nearestSpot(p) === it.s.id : null });
     return list;
   }
   /** The hand is away: the thing goes back to the tray. */
@@ -332,22 +373,23 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     if (over) return;
     asked++;
     lastAt = performance.now();
-    if (D.how || helpLevel(asked) > 1) showNext();
-    await say([{ key: tip() }]);
+    if (D.how === true || helpLevel(asked) > 1) showNext();
+    await say([{ key: tip() }, ask()].filter(Boolean));
     lastAt = performance.now();
   }
   /** After the story: the child sees at once what to touch. This is not the help, and it does not show the answer. */
   function invite() {
     if (busy || over) return;
     awake();
-    if (!D.how) { hopTray(); return; }
-    showNext();
-    say([{ key: tip() }]);
+    if (D.how === true) { showNext(); say([{ key: tip() }]); return; }
+    hopTray();
+    const words = [D.how && { key: tip() }, ask()].filter(Boolean);
+    if (words.length) say(words);
   }
   const clock = setInterval(() => {
     // Sỏi does not help while a text plays, or while the child holds a thing.
     if (busy || over || carry || document.documentElement.hasAttribute('data-speaking')) { lastAt = Math.max(lastAt, performance.now() - HELP_MS / 2); return; }
-    if (performance.now() - lastAt > (D.how ? HELP_MS / 2 : HELP_MS)) help();
+    if (performance.now() - lastAt > (D.how === true ? HELP_MS / 2 : HELP_MS)) help();
   }, 500);
 
   return {
@@ -363,10 +405,12 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     clap: () => tapSpot('hands'),
     awake,
     invite,
+    ask,
     done: () => over,
     /** The pictures that this page needs. */
     pics: () => [...D.look(task, state).map((q) => q.pic), ...D.tray(task, state).map((q) => q.pic), 'palm'].filter(Boolean),
     stop() {
+      root.classList.remove('is-busy');
       over = true;
       clearInterval(clock);
       ears.abort();

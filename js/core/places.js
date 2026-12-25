@@ -10,12 +10,20 @@ import { openGame } from './home.js';
 import { getWorld, getSettings, gamePlayed, gameStars, getTet, treeWaits, taoWaits, boatWaits, nightWaits, lionWaits, sleepingGames } from './state.js';
 import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, bubble, worldFile } from './scene.js';
 import { gamesAt, placeOf, repairNow } from '../logic/world.js';
+import { isOlder } from '../logic/books.js';
 import { snowGlobe, presentWaits, comesBack } from './globe.js';
 import { treePicture } from './tet-view.js';
 import { today, travels } from './clock.js';
 import { snowFile } from '../logic/snow.js';
 import { treeOf } from '../logic/tet.js';
 import { startRepair } from './repair.js';
+
+/** The bubble of a game. A book for older children has a small mark. */
+function gameBubble(game) {
+  const b = bubble(el('img', { attrs: { src: gamePicture(game), alt: '' } }), t(`game.${game}.name`), (it) => openGame(game, it), `w-game w-game-${game}`);
+  if (isOlder(game)) b.append(el('span', { class: 'w-older', text: t('app.older'), attrs: { 'aria-hidden': 'true' } }));
+  return b;
+}
 
 /** The magic snow globe of the house. It is larger than the bubbles of the games. When a present waits on the island, the globe shows it. */
 function globeButton() {
@@ -56,7 +64,7 @@ export function renderPlace(container, id) {
   /** The bubbles of the games. With every, all the games of the place show, also the ones that wait for more stars. */
   const showGames = (every = all) => {
     const asleep = sleepingGames(), tetNow = asleep.includes('snow') && !asleep.includes('tet');
-    const here = gamesAt(id, gameStars, every, asleep, gamePlayed), games = here.map((game) => (game === 'snow' ? globeButton() : game === 'tet' && tetNow ? treeButton() : bubble(el('img', { attrs: { src: gamePicture(game), alt: '' } }), t(`game.${game}.name`), (b) => openGame(game, b), `w-game w-game-${game}`)));
+    const here = gamesAt(id, gameStars, every, asleep, gamePlayed), games = here.map((game) => (game === 'snow' ? globeButton() : game === 'tet' && tetNow ? treeButton() : gameBubble(game)));
     // The door of the house goes to the room of the child.
     if (id === 'home') {
       games.unshift(bubble(el('img', { attrs: { src: worldFile('room-bed-a'), alt: '' } }), t('room.name'), async (b) => {

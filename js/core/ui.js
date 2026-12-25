@@ -142,7 +142,7 @@ export function gameScreen(container, game) {
     stopSpeech();
     location.hash = backScreen;
   }, 'home-btn');
-  const again = () => { if (instruction.length) speakAll(instruction); };
+  const again = () => { const now = typeof instruction === 'function' ? instruction() : instruction; if (now.length) speakAll(now); };
   const speaker = iconButton('speaker', 'ui.repeat', again, 'speaker-btn');
   const tools = el('div', { class: 'bar-tools' });
   const bar = el('div', { class: 'game-bar' }, [home, tools, speaker]);
@@ -157,9 +157,9 @@ export function gameScreen(container, game) {
     stage,
     bar,
     tools,
-    /** Set the instruction that the speaker button speaks again. */
+    /** Set the instruction that the speaker button speaks again: keys, or a function that gives them. */
     setInstruction(items) {
-      instruction = Array.isArray(items) ? items : [items];
+      instruction = Array.isArray(items) || typeof items === 'function' ? items : [items];
     },
     /** Set the instruction and speak it now. */
     say(items) {
