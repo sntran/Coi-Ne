@@ -9,7 +9,11 @@
 // If the child came to a level this way and its first step is too hard (DOWN_AFTER + 1 hard answers
 // in a row), the game goes back to the last step of the level before.
 
+import { BOOK_IDS, isBook, problemsIn } from './books.js';
+
 export const STREAK_FOR_STAR = 5;
+/** A book of the library gives its star after all its problems, because one problem takes more time than one answer. */
+export const starAfter = (game) => (isBook(game) ? problemsIn(game) : STREAK_FOR_STAR);
 export const UP_AFTER = 3;
 export const DOWN_AFTER = 2;
 
@@ -65,6 +69,8 @@ export const MAX_LEVELS = Object.freeze({
   lan: 1,
   build: 4,
   farm: 4,
+  // The books of the library: the numbers get larger with the steps (js/logic/devices.js).
+  ...Object.fromEntries(BOOK_IDS.map((id) => [id, 1])),
 });
 
 // The number of steps in each level. A game that is not in this list has 1 step in each level.
@@ -111,6 +117,7 @@ export const STEPS = Object.freeze({
   // BUILD_STEPS in build.js and FARM_STEPS in farm.js.
   build: [2, 2, 2, 2],
   farm: [2, 2, 2, 2],
+  ...Object.fromEntries(BOOK_IDS.map((id) => [id, [3]])),
 });
 
 // In these games the next level is another kind of play, not a harder one. For example, Cảm xúc
@@ -234,7 +241,7 @@ export function moveStep(progress, game, good) {
 /**
  * Record one answer.
  * A wrong answer sets the streak to 0. It does not take away stars.
- * After STREAK_FOR_STAR correct answers in a row, the child gets a star.
+ * After STREAK_FOR_STAR correct answers in a row (see starAfter), the child gets a star.
  * suggestNext is true when the star comes at the last step of a level that is not the last level.
  * Then the game goes to the next level.
  * @returns {{progress: object, star: boolean, suggestNext: boolean}}
@@ -244,7 +251,7 @@ export function recordAnswer(progress, game, correct) {
   let streak = correct ? g.streak + 1 : 0;
   let stars = g.stars;
   let star = false;
-  if (streak >= STREAK_FOR_STAR) {
+  if (streak >= starAfter(game)) {
     star = true;
     stars += 1;
     streak = 0;

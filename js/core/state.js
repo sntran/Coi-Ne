@@ -12,6 +12,7 @@ import { normalizeWorld, isRepaired, REPAIR_IDS } from '../logic/world.js';
 import { normalizeSnow, gameDone } from '../logic/snow.js';
 import { normalizeTet, treeCalls } from '../logic/tet.js';
 import { normalizeTao, taoCalls } from '../logic/tao.js';
+import { normalizeShelf } from '../logic/books.js';
 import { normalizeHoa, streetCalls } from '../logic/hoa.js';
 import { normalizeNights, nightCalls } from '../logic/giaothua.js';
 import { normalizeLan, lionCalls } from '../logic/lan.js';
@@ -39,6 +40,7 @@ let world = normalizeWorld(store.read('world', null));
 let snow = normalizeSnow(store.read('snow', null));
 let tet = normalizeTet(store.read('tet', null));
 let tao = normalizeTao(store.read('tao', null));
+let shelf = normalizeShelf(store.read('shelf', null));
 let hoa = normalizeHoa(store.read('hoa', null));
 let lan = normalizeLan(store.read('lan', null));
 let nights = normalizeNights(store.read('nights', null));
@@ -173,6 +175,17 @@ export function saveTet(next) {
 }
 /** The mai tree waits for the child today. */
 export const treeWaits = () => treeCalls(tet, today(), travels());
+
+/** The books of the library: the page where the child stopped, and how many times the child read it (see js/logic/books.js). */
+export function getShelf() {
+  return shelf;
+}
+
+export function saveShelf(next) {
+  shelf = next;
+  store.write('shelf', shelf);
+  return shelf;
+}
 
 /** The flights of the kitchen gods in each year (see js/logic/tao.js). */
 export function getTao() {

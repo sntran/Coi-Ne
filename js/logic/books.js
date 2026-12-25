@@ -4,7 +4,7 @@
 // A page:
 //   lines   how many sentences Sỏi reads. The texts are book.<book>.<page>.1, .2, and so on. The number of the page starts at 1.
 //   back    the pictures at the back, that stand on the far edge of the paper: [picture, x, more]
-//   ground  the ground on the paper: 'grass', 'yard', 'sea', or 'sand'
+//   ground  the ground on the paper: 'grass', 'yard', 'sand', 'water' (between two banks), 'sea', or 'coast' (sea and land)
 //   things  the people and the things: [picture, x, z, more]. x goes to the right (-5 to 5), and z comes to the child (-2.4 to 2.4).
 //           more: { y, s, flip, turn, name, id }. name: the word that Sỏi says at a tap: book.who.<name>. The default is the picture.
 //           name: '' is for a thing that does not answer to a tap.
@@ -34,10 +34,10 @@ export const BOOKS = Object.freeze({
     { lines: 2, ground: 'yard', back: [['palace', 0]], things: [['king', 0, 0.4], ['elephant', -3.1, 0.9, { s: 0.62 }], ['rooster', 1.7, 1.6, { s: 0.42 }], ['horse', 3.6, 0.7, { s: 0.6 }]], on: ['king', 'king'] },
     { lines: 1, ground: 'yard', back: [], things: [['sontinh', -3.7, 1.0]], device: ['make', 'gifts'] },
     { lines: 3, ground: 'grass', back: [['mountain', -2.4], ['clouds-dark', 2.6]], things: [['sontinh', -2.9, 1.0], ['minuong', -1.6, 1.0], ['thuytinh-angry', 2.7, 1.1, { flip: true, name: 'thuytinh' }]], on: ['sontinh', 'thuytinh-angry', 'thuytinh-angry'] },
-    { lines: 2, ground: 'grass', back: [['clouds-dark', 2.6]], things: [['sontinh', -3.9, 1.5]], device: ['stack', 'hill'] },
+    { lines: 2, ground: 'grass', back: [['clouds-dark', 2.6]], things: [], device: ['stack', 'hill'] },
     { lines: 1, ground: 'grass', back: [['hills', -1.6], ['clouds-dark', 2.6]], things: [['hut', -3.2, 1.7, { s: 0.62, name: '' }], ['hut', 3.3, 1.7, { s: 0.62, name: '', id: 'hut2' }]], device: ['join', 'dike'] },
     { lines: 2, ground: 'grass', back: [['mountain', -2.4], ['hills', 2.4]], things: [['sontinh', -1.5, 1.1], ['thuytinh', 2.5, 1.2, { flip: true }]], on: ['thuytinh', 'thuytinh'] },
-    { lines: 1, ground: 'sea', back: [['mountain', 2.7]], things: [], device: ['chain', 'rain'] },
+    { lines: 1, ground: 'coast', back: [['mountain', 2.7]], things: [], device: ['chain', 'rain'] },
     { lines: 2, ground: 'grass', back: [['mountain', -2.4], ['hut', 3.2, { z: -1.4 }]], things: [['sontinh', -1.4, 1.0], ['minuong', 0, 1.0], ['elephant', 2.6, 1.0, { s: 0.55, flip: true }]], on: ['sontinh', 'minuong'] },
   ],
   // Con quạ và bình nước: what goes under water, how water rises, and the same water in other cups.
@@ -55,7 +55,7 @@ export const BOOKS = Object.freeze({
     { lines: 2, ground: 'grass', back: [['house-rich', 2.9, { z: -1.2 }], ['hut', -3.2, { z: -1.4 }]], things: [['khe-0', -1.4, 0.2, { name: 'khe', s: 0.8 }], ['em', -2.5, 1.3], ['anh', 2.4, 1.2, { flip: true }]], on: ['anh', 'em'] },
     { lines: 1, ground: 'grass', back: [['hut', -3.4, { z: -1.4 }]], things: [['em', -2.7, 1.2]], device: ['chain', 'tree'] },
     { lines: 3, ground: 'grass', back: [['hut', -3.4, { z: -1.4 }]], things: [['khe-3', -0.8, 0, { name: 'khe' }], ['phoenix', 2.2, 0.9, { flip: true }], ['em', -2.8, 1.3]], on: ['phoenix', 'phoenix', 'phoenix'] },
-    { lines: 2, ground: 'grass', back: [['hut', -3.4, { z: -1.4 }]], things: [], device: ['span', 'bag'] },
+    { lines: 2, ground: 'grass', back: [['hut', -3.4, { z: -1.4 }]], things: [['em', 4.2, -0.3, { flip: true }]], device: ['span', 'bag'] },
     { lines: 2, ground: 'sea', back: [['clouds', -2.4, { y: 2.4 }], ['isle', 3]], things: [['phoenix-fly', -0.9, 0.4, { y: 1.9, name: 'phoenix' }], ['em-ride', -1, 0.5, { y: 2.92, name: 'em' }]], on: ['phoenix-fly', 'em-ride'] },
     { lines: 2, ground: 'sand', back: [['gold-hill', -2.9], ['gold-hill', 3, { flip: true }]], things: [['em', -0.1, 2.0]], device: ['balance', 'bird', { both: true }] },
     { lines: 3, ground: 'grass', back: [['house-rich', 2.9, { z: -1.2 }]], things: [['khe-3', -1.8, 0, { name: 'khe', s: 0.9 }], ['anh-bag', 1.5, 1.2, { flip: true, name: 'anh' }], ['em', -3.7, 1.3]], on: ['em', 'anh-bag', 'anh-bag'] },
@@ -107,3 +107,22 @@ export const HELP_MISSES = 2;
 export const helpLevel = (asked) => Math.min(2, asked);
 /** A good round for the steps of the game: the child did it alone, or almost alone. */
 export const goodRound = (asked, misses) => asked < 2 && misses < 4;
+
+// ---- The magic with two hands, in front of the camera ----
+
+/** The hands are together when they are nearer than NEAR, and apart when they are farther than FAR (in body sizes). */
+export const NEAR = 0.55;
+export const FAR = 1.15;
+/**
+ * "Khắc nhập": the hands come together. "Khắc xuất": the hands go apart. Between two of these moves the hands must go back.
+ * @param {boolean} ready the hands were at the start of the move
+ * @param {number|null} gap how far the hands are from each other, or null when the camera does not see both
+ * @param {number} way 1: together, -1: apart
+ * @returns {{ready: boolean, hit: boolean}}
+ */
+export function clapStep(ready, gap, way) {
+  if (gap === null) return { ready, hit: false };
+  const near = gap < NEAR, far = gap > FAR, [first, last] = way > 0 ? [far, near] : [near, far];
+  if (ready && last) return { ready: false, hit: true };
+  return { ready: ready || first, hit: false };
+}

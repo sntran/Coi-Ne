@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { seeded } from '../js/logic/random.js';
+import { clapStep, NEAR, FAR } from '../js/logic/books.js';
 import { DEVICES, NINE, pieces, tiltOf } from '../js/logic/devices.js';
 import { BOOKS, BOOK_IDS, linesOf, nameOf, normalizeShelf, noteKey, placeIn, problemsIn, readTo, timesRead } from '../js/logic/books.js';
 
@@ -174,4 +175,42 @@ test('the app remembers the page, and a book that ends starts again', () => {
   assert.equal(placeIn(shelf, 'tretram'), 0);
   assert.equal(timesRead(shelf, 'tretram'), 1);
   assert.deepEqual(normalizeShelf({ tretram: { page: 99, read: -2 }, other: { page: 1 } }), { tretram: { page: 0, read: 0 } });
+});
+
+test('each text of the books is in the language files', () => {
+  const texts = JSON.parse(fs.readFileSync('lang/vi.json', 'utf8')), need = new Set(['book.intro', 'book.more', 'book.end', 'book.hand']);
+  for (const id of BOOK_IDS) BOOKS[id].forEach((page, n) => {
+    for (const key of linesOf(id, n)) need.add(key);
+    for (const q of [...page.back, ...page.things, ...(page.end || [])]) if (nameOf(q)) need.add(nameOf(q));
+    if (page.device) need.add(noteKey(page.device, 'tip'));
+    if (page.device?.[0] === 'magic') need.add(noteKey(page.device, 'tip.body'));
+  });
+  // Any moves: each thing to each place, and taps. So all the notes come.
+  for (const { d, task, name, skin, seed } of problems(20)) {
+    const rand = seeded(seed + 77);
+    let s = d.start(task);
+    for (let i = 0; i < 40 && !d.done(task, s); i++) {
+      const things = d.tray(task, s), free = things.filter((q) => q.left > 0), spots = d.spots(task, s);
+      for (const q of things) need.add(`bookLabel.${q.pic}`);
+      const spot = spots[Math.floor(rand() * spots.length)], good = d.next(task, s), way = rand();
+      const r = way < 0.35 ? (good.tap ? d.tap(task, s, good.tap) : d.put(task, s, good.thing, good.spot)) : way < 0.75 && free.length && spot.only !== 'tap' ? d.put(task, s, free[Math.floor(rand() * free.length)].id, spot.id) : spot.tap ? d.tap(task, s, spot.id) : null;
+      if (!r) continue;
+      s = r.state;
+      if (r.note) { need.add(`book.${name}.${skin}.${r.note.key}`); for (const v of Object.values(r.note.params || {})) need.add(typeof v === 'number' ? `num.${v}` : v.key); }
+    }
+  }
+  assert.deepEqual([...need].filter((k) => !(k in texts)), []);
+  // No text of a device is left over: each note can come.
+  const unused = Object.keys(texts).filter((k) => /^book\.(join|stack|jar|pour|balance|make|chain|magic|lift|span)\./.test(k) && !need.has(k));
+  assert.deepEqual(unused, []);
+});
+
+test('the magic in front of the camera: the hands go apart and come together for each call', () => {
+  let ready = false, hits = 0;
+  for (const gap of [0.8, 0.4, 1.3, 0.9, 0.4, 0.4, 0.9, 0.4, null, 1.4, null, 0.3]) { const r = clapStep(ready, gap, 1); ready = r.ready; hits += r.hit; }
+  assert.equal(hits, 2, 'hands that stay together, or that go only a little apart, do not call again');
+  let r = clapStep(false, NEAR - 0.1, -1);
+  assert.deepEqual(r, { ready: true, hit: false });
+  r = clapStep(r.ready, FAR + 0.1, -1);
+  assert.deepEqual(r, { ready: false, hit: true });
 });

@@ -5,7 +5,8 @@
 // All the devices have the same functions:
 //   task(step, rand, opts)  the numbers of a new problem. opts come from the book.
 //   start(task)             the state at the start
-//   tray(task, state)       the things that the child can take: [{ id, pic, n, count, left }]. count: how many pictures show.
+//   tray(task, state)       the things that the child can take: [{ id, pic, n, count, left, dots }]. count: how many pictures show.
+//                           left: how many the child can still take. dots: the child must see this number.
 //   spots(task, state)      the places for the things: [{ id, box: [x, y, w, h], tap }]. x is the middle and y is the lower edge, in units of
 //                           the book. A thing with one tap goes to the first spot. tap: a tap on the spot does something.
 //   put(task, state, thing, spot)   put a thing. Returns { state, note, flash }.
@@ -23,12 +24,15 @@
 
 import { pick, randInt, shuffle } from './random.js';
 
+/** How far the camera of all the book pictures looks down, in radians. */
+export const BOOK_UP = 0.35;
+
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const round = (v) => Math.round(v * 1000) / 1000;
 /** How many of a size are in use. */
 const used = (list, n) => list.filter((q) => q === n).length;
-const sizeTray = (sizes, put, pic) => sizes.map(({ n, max = Infinity }) => ({ id: String(n), pic: pic(n), n, left: max - used(put, n) }));
+const sizeTray = (sizes, put, pic) => sizes.map(({ n, max = Infinity }) => ({ id: String(n), pic: pic(n), n, left: max - used(put, n), dots: Number.isFinite(max) }));
 
 /** A list of sizes with the sum `need`, or null. Large pieces come first. */
 export function pieces(sizes, need) {
@@ -125,12 +129,13 @@ export const stack = {
     const list = [], water = s.wave ? t.waves[s.wave - 1] : 0, mark = t.waves[s.wave];
     let y = 0;
     s.put.forEach((n, i) => { list.push({ id: `rock${i}`, pic: `rock-${n}`, y: round(y), z: 0, order: i, from: String(n) }); y += n * LAYER; });
-    list.push({ id: 'house', pic: 'stilt', y: round(y), z: 0, order: 20 });
+    list.push({ id: 'house', pic: 'stilt', x: -0.45, y: round(y), z: 0, order: 20 }, { id: 'lord', pic: 'sontinh', x: 0.95, y: round(y), z: 0.02, s: 0.72, order: 21 });
     // The ruler: the child sees the height of the hill and of the water, and can count the layers.
     const most = Math.max(...t.waves) + 2;
     for (let i = 1; i <= most; i++) list.push({ id: `rule${i}`, kind: 'rule', x: 3.35, y: round((i - 1) * LAYER), z: 0, w: 0.3, h: LAYER, tone: i % 2, text: t.step === 1 || i % 2 ? '' : String(i) });
     if (mark) list.push({ id: 'mark', kind: 'mark', x: 0, y: round(mark * LAYER), z: -0.9, w: 7.4, h: 0.1 });
-    if (water) list.push({ id: 'flood', kind: 'flood', y: 0, w: 10.6, h: round(water * LAYER), z: 0 });
+    // The water lies behind the hill and in front of it.
+    for (const [id, z] of [['flood-back', -1.3], ['flood', 1.5]]) list.push({ id, kind: id, w: 10.6, h: round(water * LAYER), z, alpha: water ? 1 : 0 });
     return list;
   },
 };
@@ -161,7 +166,7 @@ export const jar = {
     return { skin, step, water, goal, things: shuffle(rand, things), max };
   },
   start: () => ({ put: [] }),
-  tray: (t, s) => t.things.map((id) => ({ id, pic: id, n: DROPS[id], left: (t.max[id] ?? (DROPS[id] ? 8 : 2)) - s.put.filter((q) => q === id).length })),
+  tray: (t, s) => t.things.map((id) => ({ id, pic: id, n: DROPS[id], dots: id in t.max, left: (t.max[id] ?? (DROPS[id] ? 8 : 2)) - s.put.filter((q) => q === id).length })),
   spots: (t, s) => [{ id: 'jar', box: [JAR_X, 0, 3, 4.6], tap: s.put.length > 0 }],
   put(t, s, thing) {
     const state = { put: [...s.put, thing] }, level = levelOf(t, state);
@@ -206,7 +211,10 @@ const SIZE_OF = { 'stone-1': 0.27, 'stone-2': 0.38, 'stone-3': 0.47, shell: 0.27
 // ---- Pour: the same amount of water in cups with different shapes ----
 
 /** The widths of the cups. One scoop makes the water high in a thin cup, and low in a wide cup. */
-export const CUPS = [{ id: 'wide', w: 2.3, x: -3.1 }, { id: 'mid', w: 1.45, x: -0.2 }, { id: 'tall', w: 0.95, x: 2.9 }];
+export const CUPS = [{ id: 'wide', w: 2.3, bird: 'duck', far: 1.85 }, { id: 'mid', w: 1.45, bird: 'sparrow', far: 1.3 }, { id: 'tall', w: 0.95, bird: 'stork', far: 1.4 }];
+/** The places of two cups or of three cups. The bird of a cup stands at the right side of the cup, and it looks at the cup. */
+const CUP_X = { 2: [-3, 1.5], 3: [-3.7, -0.15, 2.55] };
+const cupsOf = (t) => t.cups.map((id, i) => ({ ...CUPS.find((q) => q.id === id), x: CUP_X[t.cups.length][i] }));
 const SCOOP = 0.92;
 export const pour = {
   task(step, rand, { skin }) {
@@ -215,8 +223,8 @@ export const pour = {
     return { skin, step, cups: cups.map((c) => c.id), each, all: n * each };
   },
   start: (t) => ({ cups: t.cups.map(() => 0) }),
-  tray: (t, s) => [{ id: 'scoop', pic: 'ladle', n: 1, left: t.all - sum(s.cups) }],
-  spots: (t, s) => t.cups.map((id, i) => { const c = CUPS.find((q) => q.id === id); return { id, box: [c.x, 0, Math.max(2.1, c.w), 3.4], tap: s.cups[i] > 0 }; }),
+  tray: (t, s) => [{ id: 'scoop', pic: 'ladle', n: 1, dots: true, left: t.all - sum(s.cups) }],
+  spots: (t, s) => cupsOf(t).map((c, i) => { const wide = c.w / 2 + c.far + 0.55; return { id: c.id, box: [round(c.x - c.w / 2 + wide / 2), 0, round(wide), 3.4], tap: s.cups[i] > 0 }; }),
   put(t, s, thing, spot) {
     const i = t.cups.indexOf(spot);
     if (s.cups[i] > t.each) return { state: s, note: { key: 'full', miss: true } };
@@ -224,7 +232,7 @@ export const pour = {
     if (left) return { state, note: { key: 'have', params: { n: cups[i] } } };
     if (cups.every((n) => n === t.each)) return { state, note: { key: 'done' } };
     const few = cups.indexOf(Math.min(...cups));
-    return { state, note: { key: 'few', params: { who: { key: `book.pour.${t.skin}.${t.cups[few]}` }, n: cups[few] }, miss: true } };
+    return { state, note: { key: cups[few] ? 'few' : 'none', params: { who: { key: `book.pour.${t.skin}.${t.cups[few]}` }, n: cups[few] }, miss: true } };
   },
   tap(t, s, spot) {
     const i = t.cups.indexOf(spot);
@@ -236,9 +244,11 @@ export const pour = {
     if (many >= 0) return { tap: t.cups[many] };
     return { thing: 'scoop', spot: t.cups[s.cups.findIndex((n) => n < t.each)] };
   },
-  look: (t, s) => t.cups.flatMap((id, i) => {
-    const c = CUPS.find((q) => q.id === id), h = round((s.cups[i] * SCOOP) / c.w);
+  look: (t, s) => cupsOf(t).flatMap((c, i) => {
+    const { id } = c, h = round((s.cups[i] * SCOOP) / c.w);
     return [
+      { id: `${id}-bird`, pic: c.bird, x: round(c.x + c.far), z: 0.7, s: 0.72, flip: true },
+      { id: `${id}-back`, pic: `cup-${id}-back`, x: c.x, z: 0.8 },
       { id: `${id}-water`, kind: 'water', x: c.x, y: 0.1, z: 0.9, w: round(c.w - 0.14), h },
       { id: `${id}-cup`, pic: `cup-${id}`, x: c.x, z: 1 },
       // One point for each scoop: the child can count what the eye does not see. At the last step the child counts alone.
@@ -257,6 +267,8 @@ const BALANCE = [
 /** The same pieces go to both sides, and all of them must go. */
 const LOADS = [[1, 1, 2, 2], [1, 2, 3, 3, 3], [1, 1, 2, 3, 3, 2]];
 export const SIDE_X = 2.5;
+/** The length of the ropes under the bar. */
+export const HANG = 2.1;
 /** How far the bar turns, in degrees. A larger difference turns it more. */
 export const tiltOf = (s) => clamp((sum(s.b) - sum(s.a)) * 4, -15, 15);
 export const balance = {
@@ -302,20 +314,21 @@ export const balance = {
     const flap = bird ? { x: 0, y: y0, z: 0 } : { x: 0, y: y0, z: 0.35 };
     list.push({ id: 'bar', pic: bird ? 'phoenix-front' : 'pole', ...flap, turn });
     for (const [id, q] of [['a', -1], ['b', 1]]) {
-      const x = round(q * SIDE_X * Math.cos(rad)), y = round(y0 - q * SIDE_X * Math.sin(rad) - 2.1);
-      list.push({ id: `${id}-pan`, pic: bird ? 'pouch' : 'basket', x, y, z: 0.4 });
-      let px = -0.62, py = 0.34, high = 0;
+      const x = round(q * SIDE_X * Math.cos(rad)), y = round(y0 - q * SIDE_X * Math.sin(rad) - HANG);
+      list.push({ id: `${id}-pan`, pic: bird ? 'pouch-hang' : 'basket', x, y, z: 0.4 });
+      // The camera looks into the basket: the things show over its inner side.
+      let px = -0.62, py = 0.36, high = 0;
       s[id].forEach((n, i) => {
         const w = WEIGHT_W[n];
         if (px + w > 0.78) { px = -0.62 + (i % 2) * 0.1; py += high * 0.72; high = 0; }
-        list.push({ id: `${id}${i}`, pic: `${bird ? 'gold' : 'sticks'}-${n > 3 ? 'many' : n}`, x: round(x + px + w / 2), y: round(y + py), z: 0.36 - i * 0.01, from: String(n), ...(n > 3 ? { text: String(n) } : {}) });
+        list.push({ id: `${id}${i}`, pic: `${bird ? 'gold' : 'sticks'}-${n}`, x: round(x + px + w / 2), y: round(y + py), z: 0.5 - i * 0.005, from: String(n) });
         px += w; high = Math.max(high, 0.4 + n * 0.05);
       });
     }
     return list;
   },
 };
-const WEIGHT_W = { 1: 0.42, 2: 0.56, 3: 0.7, 4: 0.8, 5: 0.8, 6: 0.8, 7: 0.8 };
+const WEIGHT_W = { 1: 0.42, 2: 0.56, 3: 0.7, 4: 0.72, 5: 0.82 };
 
 // ---- Make: put parts until there are nine ----
 
@@ -406,6 +419,8 @@ export const chain = {
 
 // ---- Magic: the words of ông Bụt join and separate the tens ----
 
+/** Where the parts lie on the ground: [x, z]. The middle is free for the pole. */
+const LYING = [[-2.3, 0.5], [-1.4, 0.5], [1.3, 0.5], [2.1, 0.5], [-2.4, 2.1], [-1.5, 2.1], [-0.6, 2.1], [0.3, 2.1], [1.2, 2.1], [2.1, 2.1]];
 export const magic = {
   task: (step, rand, { skin, way = 1, times = 10, each = 10 }) => ({ skin, step, way, times, each }),
   start: () => ({ n: 0 }),
@@ -423,10 +438,10 @@ export const magic = {
   look(t, s) {
     const all = (t.times * t.each) / 10, up = this.tens(t, s), list = [];
     for (let i = 0; i < all; i++) {
-      const on = i < up, k = i % 5, row = Math.floor(i / 5);
+      const on = i < up, [px, pz] = LYING[i % LYING.length];
       list.push(on
         ? { id: `ten${i}`, pic: i % 2 ? 'ten-b' : 'ten-a', x: 0, y: round(i * TEN), z: 0, order: i }
-        : { id: `ten${i}`, pic: i % 2 ? 'ten-b' : 'ten-a', x: round(-2 + k * 1), y: 0.05, z: round(1.5 + row * 0.75), turn: 90 });
+        : { id: `ten${i}`, pic: i % 2 ? 'ten-b' : 'ten-a', x: px, y: 0.05, z: pz, turn: 90 });
     }
     list.push({ id: 'count', kind: 'number', x: 3.5, y: 3.9, z: 1, w: 1.5, h: 1.3, text: String(up * 10) });
     return list;
@@ -453,7 +468,7 @@ export const lift = {
     const y = round(2.7 - ((s.gold - t.strong) / (t.gold - t.strong)) * 1.75), list = [{ id: 'bird', pic: 'phoenix-fly', y, z: 0 }, { id: 'rider', pic: 'anh-ride', x: -0.1, y: round(y + 1.02), z: 0.05 }, { id: 'sack', pic: 'big-bag', x: -1.55, y: round(y + 0.5), z: 0.1 }];
     for (let i = 0; i < t.gold; i++) {
       const on = i < s.gold;
-      list.push(on ? { id: `gold${i}`, pic: 'gold-1', x: round(-2.1 + (i % 4) * 0.37), y: round(y + 1.5 + Math.floor(i / 4) * 0.28), z: 0.08 - Math.floor(i / 4) * 0.01 } : { id: `gold${i}`, pic: 'gold-1', x: round(-2.4 + (i - t.strong) * 0.7), y: -0.5, z: 1.4, alpha: 0 });
+      list.push(on ? { id: `gold${i}`, pic: 'gold-1', x: round(-2.1 + (i % 4) * 0.37), y: round(y + 2.0 + Math.floor(i / 4) * 0.3), z: 0.12 - Math.floor(i / 4) * 0.01 } : { id: `gold${i}`, pic: 'gold-1', x: round(-2.4 + (i - t.strong) * 0.7), y: -0.5, z: 1.4, alpha: 0 });
     }
     return list;
   },

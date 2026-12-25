@@ -2,12 +2,14 @@
 // the gifts for the room, and the ways on the map. These functions do not use the DOM.
 
 import { SEASON_GAMES } from './season.js';
+import { BOOK_IDS } from './books.js';
 
 /** The games at each place. Each game of the app is at one place. */
 export const PLACE_GAMES = {
   home: ['coloring', 'sorting', 'giaothua', 'snow', 'tet', 'feelings', 'memory', 'where', 'seek', 'spot'],
   garden: ['farm', 'patterns', 'fruit', 'stork'],
   bridge: ['tao', 'numbers', 'bubbles'],
+  library: [...BOOK_IDS],
   dinh: ['hoa', 'lan', 'oanquan', 'taptamvong', 'nuna', 'oantuti', 'choichuyen', 'chichi', 'loco', 'bitmat', 'rongran'],
   banyan: ['cards', 'go', 'fish', 'chess'],
   market: ['market', 'share'],
@@ -20,7 +22,7 @@ export const PLACE_GAMES = {
 export const PLACES = Object.keys(PLACE_GAMES);
 
 /** The number of games that a place shows at first. Each star from its games shows one more. */
-const FIRST = { home: 3, garden: 2, dinh: 3 };
+const FIRST = { home: 3, garden: 2, library: 4, dinh: 3 };
 const firstCount = (place) => FIRST[place] || 2;
 
 /** The places on the other side of the canal. The child sees them when the bridge is good again. */
