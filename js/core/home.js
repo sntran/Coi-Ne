@@ -6,7 +6,7 @@ import { speak, stopSpeech } from './speech.js';
 import { sfx } from './sound.js';
 import { el, onTap, wait, iconButton } from './ui.js';
 import { mascot, setExpression } from './mascot.js';
-import { gamePicture, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, VILLAGE_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
+import { gamePicture, LEARNING_GAMES, MOVE_GAMES, FOLK_GAMES, THINKING_GAMES, EXPLORE_GAMES, VILLAGE_GAMES, BOOK_GAMES, EXPLORE_APPS, APP_LINKS } from './game-icons.js';
 import { settingsButton } from './settings.js';
 import { homeLand } from './scenery.js';
 import { crayon } from './paper.js';
@@ -85,6 +85,7 @@ export function renderList(container) {
     header,
     el('div', { class: 'home-groups' }, [
       group('home.village', VILLAGE_GAMES, 'group-village', 'leaf'),
+      group('place.library.name', BOOK_GAMES, 'group-books', 'blue'),
       group('home.learning', LEARNING_GAMES, 'group-learning', 'red'),
       group('home.move', MOVE_GAMES, 'group-move', 'orange'),
       group('home.folk', FOLK_GAMES, 'group-folk', 'green'),

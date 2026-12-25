@@ -2,7 +2,7 @@
 
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import fs, { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import * as W from '../js/logic/world.js';
 import { ALL_GAMES, EXPLORE_APPS, gamePicture } from '../js/core/game-icons.js';
@@ -198,4 +198,11 @@ test('each picture of the village is in the repository, with its place in data/w
   }
   for (const id of W.THINGS) for (const turn of W.WALL_THINGS.includes(id) ? ['back', 'left'] : ['a', 'b']) { need(`room-${id}-${turn}`); isBox(data.things[`${id}-${turn}`], `${id} ${turn}`); }
   for (const name of ['room', 'room-out-tall', 'room-out-wide']) need(name);
+});
+
+test('the list of all the games has each group', () => {
+  const home = fs.readFileSync('js/core/home.js', 'utf8'), icons = fs.readFileSync('js/core/game-icons.js', 'utf8');
+  const groups = [...icons.match(/export const ALL_GAMES = \[(.*)\]/)[1].matchAll(/\.\.\.(\w+)/g)].map((m) => m[1]);
+  assert.ok(groups.length >= 7);
+  for (const g of groups) assert.match(home, new RegExp(`group\\([^\\n]*\\b${g}\\b`), g);
 });
