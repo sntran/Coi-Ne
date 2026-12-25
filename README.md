@@ -159,7 +159,7 @@ Hold the gear button on the map for 3 seconds. The settings let you change:
 - The **About** page: the goal of Coi Nè, and the source and license of each picture.
 
 Mỹ Duyên and Thục Đoan are Southern Vietnamese voices that are in the app (see "Voices of the app"). They work
-the same on each device, also with no internet connection. The app downloads only the voice that you choose (20 to 24 MB).
+the same on each device, also with no internet connection. The app downloads only the voice that you choose (26 to 31 MB).
 On mobile data, it downloads only the parts that the games need, until there is Wi-Fi. The settings show the state of the
 download.
 
@@ -944,7 +944,7 @@ the app or of the device, because the sentence changes. The recorder does not sh
 `voices/my-duyen/` and `voices/thuc-doan/` have the sounds of the two voices. Nobody recorded them: the open voice model
 [VieNeu-TTS v3 Turbo](https://github.com/pnnbao97/VieNeu-TTS) made them.
 
-- Each voice has about 2,900 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
+- Each voice has about 3,600 clips. The clips of one kind of text are one MP3 file, for example `market.mp3`.
   `data/voices/my-duyen.json` tells where each clip is.
 - The name of a clip is its text, not its key. So texts with the same words use the same clip. When you change a text,
   the old clip does not speak the new text. The voice of the device speaks it until you make the new clip.
@@ -1024,6 +1024,7 @@ OUT=/tmp/try FAST=1 node tools/world/make.mjs map:tall   # a small quick picture
 - `tet-lion.js` has the lion dance (`lan`): the lion, Ông Địa, the boy at the drum, the luck, and the red envelopes.
 - `books.js` has the library: the house on the map, the open book, and the people, the animals, and the things of all the books
   (`book:khoai`, `book:mountain`). All these pictures have one camera, so the app can put each of them at each place of a page.
+  They have about 2 MB.
 - `icons.js` has the toys of the game buttons (the four books come from `books.js`), and four toys for the good things that the kitchen gods tell (`deeds`). The scene `icon` draws the icon of the app in `icons/`.
 - After a change, run `node tools/build-sw.js`, `npm test`, and `npm run world`.
 
