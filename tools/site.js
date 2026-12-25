@@ -7,12 +7,19 @@ import { fileURLToPath } from 'node:url';
 
 export const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
+/** The address of the site. Only the og: tags in index.html need it, because Facebook does not take a relative path. */
+export const SITE_URL = 'https://sntran.github.io/Coi-Ne/';
+
+/** The picture of a link to the site (tools/browser/card.mjs makes it). The app does not use it, so the service worker does not keep it. */
+export const CARD = { file: 'card.jpg', width: 1200, height: 630 };
+
 // Files and folders that go to GitHub Pages. Tests, tools, and workflow files do not go.
 export const SITE_ITEMS = [
   'index.html',
   'manifest.webmanifest',
   'sw.js',
   'credits.json',
+  'card.jpg',
   'css',
   'js',
   'lang',
@@ -98,9 +105,9 @@ export function lazyVersion(root = ROOT) {
   return hash.digest('hex').slice(0, 12);
 }
 
-/** The files that the service worker keeps. sw.js itself is not in the list. */
+/** The files that the service worker keeps. sw.js itself and the picture of the link are not in the list. */
 export function cachedFiles(root = ROOT) {
-  return siteFiles(root).filter((f) => f !== 'sw.js');
+  return siteFiles(root).filter((f) => f !== 'sw.js' && f !== CARD.file);
 }
 
 /** A short hash of the content of all the cached files. It changes when a file changes. */

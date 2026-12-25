@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ROOT, readJson, readText } from './helpers.js';
-import { siteFiles, cachedFiles, contentVersion, TAILWIND_URL } from '../tools/site.js';
+import { siteFiles, cachedFiles, contentVersion, TAILWIND_URL, SITE_URL, CARD } from '../tools/site.js';
 
 test('the service worker keeps all the files of the site', () => {
   const sw = readText('sw.js');
@@ -41,10 +41,30 @@ test('the site uses only relative paths', () => {
 
 test('the site sends no requests to other sites, except the Tailwind script', () => {
   for (const f of siteFiles().filter((x) => /\.(html|css|js|webmanifest)$/.test(x))) {
-    const urls = readText(f).match(/https?:\/\/[^\s'"`)]+/g) || [];
+    // The og: tags have the address of this site. The browser does not open it.
+    const urls = readText(f).replace(/<meta property="og:[^>]*>/g, '').match(/https?:\/\/[^\s'"`)]+/g) || [];
     const other = urls.filter((u) => u !== TAILWIND_URL && !u.startsWith('http://www.w3.org/'));
     assert.deepEqual(other, [], f);
   }
+});
+
+test('a link to the site has a card with a title, a text, and a picture', () => {
+  const tags = Object.fromEntries([...readText('index.html').matchAll(/<meta property="(og:[^"]+)" content="([^"]*)">/g)].map((m) => [m[1], m[2]]));
+  assert.equal(tags['og:url'], SITE_URL);
+  assert.ok(tags['og:title'].startsWith(readJson('lang/vi.json')['app.name']));
+  assert.ok(tags['og:description'].length > 40 && tags['og:description'].length < 160);
+  assert.equal(tags['og:image'], SITE_URL + CARD.file);
+  assert.equal(tags['og:image:width'], String(CARD.width));
+  assert.equal(tags['og:image:height'], String(CARD.height));
+  // The size in the JPEG file: the marker C0 or C2, then the height and the width.
+  const jpeg = readFileSync(join(ROOT, CARD.file));
+  let at = 2;
+  while (![0xc0, 0xc2].includes(jpeg[at + 1])) at += 2 + jpeg.readUInt16BE(at + 2);
+  assert.deepEqual([jpeg.readUInt16BE(at + 7), jpeg.readUInt16BE(at + 5)], [CARD.width, CARD.height]);
+  assert.ok(jpeg.length < 300 * 1024, 'the card has 300 KB or less, so that chat apps take it');
+  // The card goes to the site, but the app does not keep it.
+  assert.ok(siteFiles().includes(CARD.file));
+  assert.ok(!cachedFiles().includes(CARD.file));
 });
 
 test('the web app manifest and its icons exist', () => {

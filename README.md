@@ -759,6 +759,10 @@ npx playwright install chromium
 | `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), the room, and the calendar (its pages, the special days, and the way back to today). |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, puts flowers in the street, and chooses on the island with A while one hand is in the air. |
 
+`node tools/browser/card.mjs` is not a check. It draws `card.jpg`, the picture that Facebook and chat apps show for a link to the
+site. The title and the text of the card are in the `og:` tags in `index.html`, because these apps do not run the JavaScript.
+Look at the new picture before you commit it: the fireworks are not always at the same moment.
+
 You can give sizes and other limits, for example:
 
 ```sh
@@ -1125,5 +1129,6 @@ To add a pose, add it to `POSES`. To add a movement, add its poses and their tim
 | `audio/` | Recorded voice files. |
 | `voices/`, `data/voices/` | The two voices of the app, and the lists of their clips. |
 | `sw.js`, `manifest.webmanifest`, `icons/` | The PWA files. |
+| `card.jpg` | The picture for a link to the site. The app does not use it, and does not keep it. |
 | `tests/` | The unit tests. |
 | `tools/` | Tools for the parent. They are not part of the site. `tools/browser/` has the browser checks, `tools/voices/` makes the voices, and `tools/world/` draws the pictures of the village. |
