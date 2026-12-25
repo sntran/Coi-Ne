@@ -200,6 +200,37 @@ const score = (page, g) => page.evaluate((g) => {
   return (x.streak || 0) + (x.stars || 0) * 100;
 }, g);
 
+// A page with a problem of a book: with one place, A sends a thing there. With more places, A takes the thing, and A puts it down.
+// Two pages of one book are not next to each other in a list, because the address must change.
+const bookPages = (list) => async (page, c) => {
+  for (const [book, at] of list) {
+    await page.evaluate(async ([b, n]) => { const { saveShelf } = await import(new URL('js/core/state.js', location.href).href); saveShelf({ [b]: { page: n - 1, read: 0 } }); }, [book, at]);
+    await start(page, c, `#/play/${book}`);
+    await page.waitForFunction((n) => { const b = document.querySelector('.bk'); return b?.dataset.page === String(n) && !b.classList.contains('is-turning'); }, at, { timeout: 15000 }).catch(() => { throw new Error(`${book}: page ${at} does not open`); });
+    const open = page.locator('.bk-next:not(.is-off)');
+    for (let k = 0; k < 40 && !(await open.count()); k++) {
+      const thing = '.bk-tray [data-next]:not(:disabled)', spot = '.bk-spot[data-next]';
+      if (await page.locator(thing).count()) {
+        if (!(await c.goTo(thing))) return `${book}: the finger cannot go to the thing`;
+        await c.press(A);
+        if (await page.locator('.bk-spot.is-open[data-next]').count()) {
+          if (!(await c.goTo(spot))) return `${book}: the finger cannot go to the place`;
+          await c.press(A);
+        }
+      } else if (await page.locator(spot).count()) {
+        if (!(await c.goTo(spot))) return `${book}: the finger cannot go to the place of the tap`;
+        await c.press(A);
+      }
+      await c.wait(700);
+    }
+    if (!(await open.count())) return `${book}: the problem of page ${at} is not solved`;
+    await quiet(page);
+    if (!(await c.goTo('.bk-next'))) return `${book}: the finger cannot go to the arrow`;
+    await c.press(A);
+    if (!(await page.waitForFunction((n) => document.querySelector('.bk')?.dataset.page === String(n), at + 1, { timeout: 8000 }).then(() => true, () => false))) return `${book}: the next page does not open`;
+  }
+};
+
 const PLAYS = {
   // A shows the finger, A again taps the play button. The D-pad goes to the banyan tree on the map and then to a game,
   // and A opens it. B goes back to the tree, and B again goes back to the map.
@@ -568,35 +599,10 @@ const PLAYS = {
       if (!(await is('fires', n))) return `firework ${n} does not fly`;
     }
   },
-  // A page with a problem of a book: with one place, A sends a thing there. With more places, A takes the thing, and A puts it down.
-  async book(page, c) {
-    for (const [book, at] of [['quakhat', 4], ['sontinh', 8], ['tretram', 4]]) {
-      await page.evaluate(async ([b, n]) => { const { saveShelf } = await import(new URL('js/core/state.js', location.href).href); saveShelf({ [b]: { page: n - 1, read: 0 } }); }, [book, at]);
-      await start(page, c, `#/play/${book}`);
-      await page.waitForFunction((n) => { const b = document.querySelector('.bk'); return b?.dataset.page === String(n) && !b.classList.contains('is-turning'); }, at, { timeout: 15000 });
-      const open = page.locator('.bk-next:not(.is-off)');
-      for (let k = 0; k < 40 && !(await open.count()); k++) {
-        const thing = '.bk-tray [data-next]:not(:disabled)', spot = '.bk-spot[data-next]';
-        if (await page.locator(thing).count()) {
-          if (!(await c.goTo(thing))) return `${book}: the finger cannot go to the thing`;
-          await c.press(A);
-          if (await page.locator('.bk-spot.is-open[data-next]').count()) {
-            if (!(await c.goTo(spot))) return `${book}: the finger cannot go to the place`;
-            await c.press(A);
-          }
-        } else if (await page.locator(spot).count()) {
-          if (!(await c.goTo(spot))) return `${book}: the finger cannot go to the place of the tap`;
-          await c.press(A);
-        }
-        await c.wait(700);
-      }
-      if (!(await open.count())) return `${book}: the problem of page ${at} is not solved`;
-      await quiet(page);
-      if (!(await c.goTo('.bk-next'))) return `${book}: the finger cannot go to the arrow`;
-      await c.press(A);
-      if (!(await page.waitForFunction((n) => document.querySelector('.bk')?.dataset.page === String(n), at + 1, { timeout: 8000 }).then(() => true, () => false))) return `${book}: the next page does not open`;
-    }
-  },
+  book: bookPages([['quakhat', 4], ['sontinh', 8], ['tretram', 4]]),
+  // The books for older children: hours, strings, coops, animals, and the Earth. Many places are near each other.
+  older1: bookPages([['langlieu', 3], ['gacho', 2], ['langlieu', 7]]),
+  older2: bookPages([['gacho', 6], ['cuoi', 5], ['trangluong', 4]]),
   // Đường hoa Tết with no camera: A sends each thing of the boat to the street. Then a thing dances, and the evening comes and goes.
   async hoa(page, c) {
     await start(page, c, '#/play/hoa');

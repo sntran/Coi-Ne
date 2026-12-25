@@ -22,12 +22,19 @@ export const layoutCheck = ({ route, mayScroll }) => {
       }
       const name = (n) => (n.className && typeof n.className === 'string' ? n.className.split(' ').filter(Boolean).slice(0, 2).join('.') : n.tagName.toLowerCase()) || n.tagName.toLowerCase();
       // The touch area of a full book page is under the round buttons, on purpose.
-      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled && !n.matches('.bk-spot.is-wide'))
+      const controls = [...document.querySelectorAll('button, [role=button], a[href]')].filter(shown).filter((n) => !n.closest('.overlay') && !n.disabled && !n.matches('.bk-spot.is-wide, .bk-spot.is-near'))
         // A row of cards that scrolls: the check looks at the cards that the row shows completely.
         .filter((n) => {
           const row = n.closest('.sn-cards')?.getBoundingClientRect(), r = n.getBoundingClientRect();
           return !row || (r.left > row.left - 2 && r.right < row.right + 2);
         });
+      // The near places of a book (the hours of a clock) share the page: a touch goes to the nearest middle. So the middles must be on the
+      // screen, and the finger must have room between them.
+      const middles = [...document.querySelectorAll('.bk-spot.is-near')].map((n) => { const r = n.getBoundingClientRect(); return { id: n.dataset.spot, x: r.left + r.width / 2, y: r.top + r.height / 2 }; });
+      middles.forEach((a, i) => {
+        if (a.x < 12 || a.x > innerWidth - 12 || a.y < 12 || a.y > innerHeight - 12) res.push(`outside place ${a.id}`);
+        for (const b of middles.slice(i + 1)) if (Math.hypot(a.x - b.x, a.y - b.y) < 42) res.push(`places ${a.id} and ${b.id} are only ${Math.round(Math.hypot(a.x - b.x, a.y - b.y))} px apart`);
+      });
       const isControl = (n) => n && n.closest && n.closest('button, [role=button], a[href]');
       for (const c of controls) {
         const r = c.getBoundingClientRect();

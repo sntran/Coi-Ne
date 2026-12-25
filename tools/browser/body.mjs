@@ -1194,6 +1194,14 @@ const CHECKS = {
       await ctx.close();
       return { ok: started && solved && next && !errors.length, info: `moves=${moves} solved=${solved} next=${next} ${errors.join(' | ')}` };
     },
+    // A book for older children: no things to take, and the places are near each other. The hand chooses the hour on the clock.
+    async (size) => {
+      const { ctx, page, errors } = await bookPage(size, 'langlieu', 3), started = await bookReady(page), hand = tetHands(page, POSES.one);
+      const moves = await bookByHand(page, hand), solved = Boolean(await bookOpen(page));
+      await shot(page, `book-clock-${size}`);
+      await ctx.close();
+      return { ok: started && solved && !errors.length, info: `moves=${moves} solved=${solved} ${errors.join(' | ')}` };
+    },
     // Two places: a hand puts gold on the two sides of the pole.
     async (size) => {
       const { ctx, page, errors } = await bookPage(size, 'caykhe', 6), started = await bookReady(page), hand = tetHands(page, POSES.one);

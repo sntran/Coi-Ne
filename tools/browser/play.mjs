@@ -23,6 +23,7 @@ const RUNS = [
   'lessons:1', 'lessons:1.2', 'lessons:2.3', 'lessons:3.1', 'lessons:5.3.1', 'lessons:6.2.2', 'lessons:7.5',
   'market:1', 'market:3', 'market:4', 'market:4.3', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
   'tretram', 'sontinh', 'quakhat', 'caykhe', 'tretram:1.3', 'quakhat:1.3',
+  'trangluong', 'langlieu', 'gacho', 'cuoi', 'trangluong:1.3', 'langlieu:1.3', 'gacho:1.3', 'cuoi:1.3',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
 
@@ -827,7 +828,7 @@ async function playOne(size, run) {
           window.bookMoves = 0;
           new MutationObserver((list) => { window.bookMoves += list.filter((m) => /is-(hint|hop|shake)/.test(m.target.className) && !/is-(hint|hop|shake)/.test(m.oldValue || '')).length; }).observe(book, { subtree: true, attributeFilter: ['class'], attributeOldValue: true });
         }
-        return `${window.bookMoves} ${[...book.querySelectorAll('.pu-item:not(.is-going)')].map((i) => i.dataset.id + i.style.transform).join()}`;
+        return `${window.bookMoves} ${[...book.querySelectorAll('.pu-item:not(.is-going)')].map((i) => i.dataset.id + i.style.transform + (i.querySelector('.pu-turn')?.style.transform || '')).join()}`;
       });
       const touchAll = async (n) => {
         const box = await pg.evaluate(() => { const a = document.querySelector('.bk-area').getBoundingClientRect(), b = document.querySelector('.bk-row').getBoundingClientRect(); return { x: a.left, y: a.top, r: a.right, b: Math.min(a.bottom, b.top) }; });
@@ -836,6 +837,7 @@ async function playOne(size, run) {
         const points = [...calls, ...some, { id: 'the free paper', x: box.x + (box.r - box.x) * 0.5, y: box.y + 6 }].filter((q) => q && q.x > box.x && q.x < box.r && q.y > box.y && q.y < box.b);
         for (const q of points) {
           if (await pg.locator('.bk-next:not(.is-off)').count()) return;
+          await pg.waitForFunction(() => !document.querySelector('.bk.is-busy'), null, { timeout: 8000 });
           const before = await seen();
           await tapXY(q.x, q.y);
           await wait(420);
