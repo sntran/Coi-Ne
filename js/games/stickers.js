@@ -50,7 +50,8 @@ export function mount(screen) {
         onTap: () => speak(`pic.${p.id}`),
         onStart: (x, y) => { start = { x, y }; },
         onMove: (x, y) => { node.style.transform = `translate(calc(-50% + ${x - start.x}px), calc(-50% + ${y - start.y}px))`; },
-        onEnd: (x, y) => {
+        onEnd: (x, y, e, cancelled) => {
+          if (cancelled) { node.style.transform = ''; return; }
           const r = relative(x, y);
           saveStickerBook(r.inside ? moveSticker(getStickerBook(), scene, p.key, r.x, r.y) : removeSticker(getStickerBook(), scene, p.key));
           sfx.snap();
@@ -77,9 +78,10 @@ export function mount(screen) {
           ghost.style.left = `${x}px`;
           ghost.style.top = `${y}px`;
         },
-        onEnd: (x, y) => {
+        onEnd: (x, y, e, cancelled) => {
           ghost?.remove();
           ghost = null;
+          if (cancelled) return;
           const r = relative(x, y);
           if (!r.inside) return;
           saveStickerBook(placeSticker(getStickerBook(), scene, id, r.x, r.y));

@@ -362,6 +362,7 @@ export function mount(screen) {
   }
   const inStage = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
   let finger = null;
+  scene.dataset.own = '';
   scene.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || mode === 'setup' || !size || e.target.closest('.ta-again')) return;
     e.preventDefault();

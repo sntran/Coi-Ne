@@ -30,6 +30,7 @@ export function mount(screen) {
   let joined = 0;
   let age = 1;
   let busy = false;
+  let waiting = [];
 
   const yard = el('div', { class: 'rr-yard' });
   const head = el('div', { class: 'rr-member rr-head', html: mascotMarkup('happy') });
@@ -81,6 +82,7 @@ export function mount(screen) {
     joined = 0;
     age = 1;
     busy = false;
+    waiting = [];
     const { w, h } = size();
     friends.forEach((f, i) => {
       f.classList.remove('is-joined');
@@ -91,13 +93,25 @@ export function mount(screen) {
     bubble.classList.remove('is-on');
     timeBar.classList.remove('is-on');
     yard.classList.remove('is-chase');
+    delete yard.dataset.own;
     lineUp();
     screen.say(['rongran.join']);
   }
 
-  friends.forEach((f) => onTap(f, async () => {
-    if (phase !== 'song' || busy || f.classList.contains('is-joined')) return;
+  // A friend that the child touches while the dragon sings waits, and joins after this line.
+  friends.forEach((f) => onTap(f, () => {
+    if (phase !== 'song' || f.classList.contains('is-joined') || waiting.includes(f)) return;
+    if (!busy) {
+      join(f);
+      return;
+    }
+    sfx.tap();
+    waiting.push(f);
+    f.classList.add('is-waiting');
+  }));
+  async function join(f) {
     busy = true;
+    f.classList.remove('is-waiting');
     // The friend moves to the end of the line. The order of the friends does not matter.
     const i = friends.indexOf(f);
     const j = joined;
@@ -111,7 +125,8 @@ export function mount(screen) {
     if (!alive) return;
     busy = false;
     if (joined === SONG_LINES) talk();
-  }));
+    else if (waiting.length) join(waiting.shift());
+  }
 
   async function talk() {
     phase = 'talk';
@@ -186,6 +201,8 @@ export function mount(screen) {
     lineUp();
     target = { ...chain[0] };
     screen.say(['rongran.chase']);
+    // In the chase, the finger can be at each place of the yard.
+    yard.dataset.own = '';
     const total = chaseTime(level);
     const speed = doctorSpeed(level, gameStep('rongran'));
     timeBar.classList.add('is-on');

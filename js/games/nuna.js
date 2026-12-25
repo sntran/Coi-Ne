@@ -4,7 +4,7 @@
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, wait, reloadGame } from '../core/ui.js';
 import { playStory } from '../core/story.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { childHead, LOOKS } from '../core/puppet.js';
@@ -81,7 +81,12 @@ export function mount(screen) {
         legs.push(leg);
         return leg;
       });
-      return el('div', { class: 'nuna-kid' }, [el('div', { class: 'nuna-body', html: bodyMarkup(kid) }), el('div', { class: 'nuna-legs' }, pair)]);
+      // A touch on the child is a touch on a leg of this child: the next one of the song, if it is here.
+      const body = alsoTap(el('div', { class: 'nuna-body', html: bodyMarkup(kid) }), () => {
+        const mine = [k * 2, k * 2 + 1];
+        tap(mine.find((i) => i === state.next) ?? mine.find((i) => state.out[i]) ?? mine[0]);
+      });
+      return el('div', { class: 'nuna-kid' }, [body, el('div', { class: 'nuna-legs' }, pair)]);
     }));
     showLine(0);
     markNext();

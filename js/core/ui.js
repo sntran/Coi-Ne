@@ -12,6 +12,8 @@ import { picture } from './images.js';
 import { newSticker } from '../logic/stickers.js';
 import { ASK_NEXT } from '../logic/progress.js';
 import { newThing, thingFile } from '../logic/world.js';
+import { isTap, isTextHigh } from '../logic/lost.js';
+import { watchStage, wobble } from './lost.js';
 
 /**
  * Make an element.
@@ -33,6 +35,8 @@ export function el(tag, props = {}, children = []) {
   for (const c of children) if (c) node.append(c);
   return node;
 }
+
+export { wobble };
 
 export const SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -61,8 +65,8 @@ export function onTap(node, fn) {
     const s = start;
     end();
     if (!s || s.id !== e.pointerId) return;
-    if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 30) return;
-    fn(e);
+    // The finger of a child slides: it is a tap as long as it stays on the thing.
+    if (isTap(s, { x: e.clientX, y: e.clientY }, node.getBoundingClientRect())) fn(e);
   });
   node.addEventListener('pointercancel', end);
   node.addEventListener('pointerleave', end);
@@ -72,6 +76,17 @@ export function onTap(node, fn) {
       fn(e);
     }
   });
+  return node;
+}
+
+/**
+ * A picture that does the same as a control near it, or that tells something. A finger can use it. The D-pad of a controller
+ * does not stop there, so the way through the controls stays short.
+ */
+export function alsoTap(node, fn) {
+  onTap(node, fn);
+  delete node.dataset.pad;
+  node.dataset.own = 'tap';
   return node;
 }
 
@@ -127,15 +142,17 @@ export function gameScreen(container, game) {
     stopSpeech();
     location.hash = backScreen;
   }, 'home-btn');
-  const speaker = iconButton('speaker', 'ui.repeat', () => {
-    if (instruction.length) speakAll(instruction);
-  }, 'speaker-btn');
+  const again = () => { if (instruction.length) speakAll(instruction); };
+  const speaker = iconButton('speaker', 'ui.repeat', again, 'speaker-btn');
   const tools = el('div', { class: 'bar-tools' });
   const bar = el('div', { class: 'game-bar' }, [home, tools, speaker]);
   const stage = el('main', { class: 'stage', attrs: { 'aria-label': t(`game.${game}.name`) } });
   const root = el('div', { class: `screen game-screen game-${game}` }, [bar, stage]);
   container.replaceChildren(root);
+  const miss = watchStage(stage, again);
   return {
+    /** The answer to a touch that did nothing, for a game with its own code for touches (see js/core/lost.js). */
+    miss,
     root,
     stage,
     bar,
@@ -366,6 +383,11 @@ export function showCaption(text, lang) {
     document.body.append(box);
   }
   box.replaceChildren(el('span', { class: 'caption-icon', html: icons.speaker }), el('span', { text, attrs: { lang } }));
+  // The text must not cover the buttons that it talks about.
+  const things = [...document.querySelectorAll('.stage :is([data-pad], button)')].filter((n) => n.checkVisibility?.({ visibilityProperty: true }) !== false).map((n) => n.getBoundingClientRect());
+  const { offsetLeft, offsetWidth: w, offsetHeight: h } = box, left = offsetLeft - w / 2, bar = document.querySelector('.game-bar')?.getBoundingClientRect();
+  const top = bar && bar.width > bar.height ? bar.bottom : 8, at = (y) => ({ left, right: left + w, top: y, bottom: y + h });
+  box.classList.toggle('is-high', isTextHigh(at(innerHeight - 16 - h), at(top), things));
   box.classList.add('is-open');
   clearTimeout(captionTimer);
   captionTimer = setTimeout(() => box.classList.remove('is-open'), Math.min(6000, 1500 + text.length * 60));

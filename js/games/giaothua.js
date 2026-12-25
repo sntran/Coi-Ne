@@ -348,6 +348,7 @@ export function mount(screen) {
   }
 
   const inStage = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
+  scene.dataset.own = '';
   scene.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || mode === 'setup' || !size || !view || e.target.closest('.gt-again')) return;
     e.preventDefault();
@@ -356,6 +357,7 @@ export function mount(screen) {
     grips.set(`finger-${e.pointerId}`, k);
     if (phaseNow() === 'sky') { shoot(p.x, p.y); return; }
     act(k);
+    k.miss = !k.over && !k.carry;
   });
   scene.addEventListener('pointermove', (e) => {
     const k = grips.get(`finger-${e.pointerId}`);
@@ -372,6 +374,7 @@ export function mount(screen) {
     const p = inStage(e);
     if (phaseNow() === 'sky' && k.moved && far(k.from, p) > size.W * 0.15) shoot(p.x, p.y);
     release(k, p, !k.moved);
+    if (k.miss && !k.moved && phaseNow() !== 'sky' && e.type === 'pointerup') screen.miss(e);
   };
   scene.addEventListener('pointerup', lift);
   scene.addEventListener('pointercancel', lift);

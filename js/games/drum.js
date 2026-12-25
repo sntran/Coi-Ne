@@ -7,7 +7,7 @@
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
-import { el, answer, burst, wait, onTap } from '../core/ui.js';
+import { el, answer, burst, wait, onTap, alsoTap } from '../core/ui.js';
 import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
@@ -46,6 +46,13 @@ export function mount(screen) {
   const marks = el('div', { class: 'mv-marks', attrs: { 'aria-hidden': 'true' } });
   scene.append(top, kits, pads);
   stage.layer.append(scene, marks);
+  // The lion likes a touch: it shakes its head.
+  alsoTap(head, () => {
+    sfx.flip();
+    lion.classList.remove('is-left', 'is-right', 'is-gong');
+    void lion.offsetWidth;
+    lion.classList.add('is-gong');
+  });
 
   let alive = true;
   let mode = 'setup';
@@ -187,10 +194,18 @@ export function mount(screen) {
     if (!round.beat.length) {
       const say = mode === 'touch' ? 'drum.freeTouch' : 'drum.free';
       screen.setInstruction([say]);
+      // A child that plays with touch does not wait for the end of the words.
+      const my = round;
+      lastHit = Infinity;
+      if (mode === 'touch') {
+        phase = 'play';
+        listening = true;
+      }
       await speakAll([...items, say]);
-      if (!alive) return;
-      phase = 'play';
+      if (!alive || my !== round) return;
       lastHit = performance.now();
+      if (mode === 'touch') return;
+      phase = 'play';
       listening = true;
       return;
     }
@@ -214,7 +229,11 @@ export function mount(screen) {
 
   /** A child hits a pad. */
   function hit(k, pad, node) {
-    if (!listening || phase !== 'play') return;
+    if (!listening || phase !== 'play') {
+      // A drum always sounds under a finger, also when it does not count: a drum with no sound looks broken.
+      if (mode === 'touch') sound(pad, [node]);
+      return;
+    }
     if (pad === 'gong' && !round.gong) return;
     const now = performance.now();
     lastHit = now;

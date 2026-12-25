@@ -314,20 +314,24 @@ export function mount(screen) {
     return best?.place || null;
   }
   /** A tap, or a button of the controller. */
+  /** Returns false when nothing at this point takes the touch. */
   function touch(p, key = null) {
-    if (phase === 'wish') { const a = elderAt(0), b = elderAt(1); if (key || (Math.abs(p.x - (a.x + b.x) / 2) < a.unit * 1.8 && p.y < a.y + 20 && p.y > a.y - a.unit * 2.6)) wish(); return; }
-    if (story) return;
-    if (key === 'luck' || (taken < LUCK.length && near(p, luckAt(taken), Math.max(48, luckAt(taken).unit)))) { goal = taken; busy(); return; }
+    if (phase === 'wish') { const a = elderAt(0), b = elderAt(1), on = Boolean(key) || (Math.abs(p.x - (a.x + b.x) / 2) < a.unit * 1.8 && p.y < a.y + 20 && p.y > a.y - a.unit * 2.6); if (on) wish(); return on; }
+    if (story) return true;
+    if (key === 'luck' || (taken < LUCK.length && near(p, luckAt(taken), Math.max(48, luckAt(taken).unit)))) { goal = taken; busy(); return true; }
     const d = drumAt();
-    if (key === 'drum' || near(p, { x: d.x, y: d.y - d.unit * 0.8 }, Math.max(44, d.unit * 1.1))) { drumRoll(); return; }
-    for (const n of [0, 1]) { const e = elderAt(n); if (Math.abs(p.x - e.x) < e.unit * 0.55 && p.y < e.y + 8 && p.y > e.y - e.unit * 2.1) { elderJoy = now(); busy(); tell(n ? 'lan.guest.ba' : 'lan.guest.ong'); return; } }
+    if (key === 'drum' || near(p, { x: d.x, y: d.y - d.unit * 0.8 }, Math.max(44, d.unit * 1.1))) { drumRoll(); return true; }
+    for (const n of [0, 1]) { const e = elderAt(n); if (Math.abs(p.x - e.x) < e.unit * 0.55 && p.y < e.y + 8 && p.y > e.y - e.unit * 2.1) { elderJoy = now(); busy(); tell(n ? 'lan.guest.ba' : 'lan.guest.ong'); return true; } }
     const l = view.wayAt(lion.t, lion.side);
-    if (!key && Math.abs(p.x - l.x) < l.unit * 1.2 && p.y < l.y && p.y > l.y - l.unit * 2.6) { stand(); return; }
+    if (!key && Math.abs(p.x - l.x) < l.unit * 1.2 && p.y < l.y && p.y > l.y - l.unit * 2.6) { stand(); return true; }
     const place = key?.startsWith('thing-') ? key.slice(6) : thingUnder(p);
     if (place) play(place, true);
     if (key && place) grips.set('pad', { at: view.points[place], until: now() + 1600 });
+    // In the dance, the lion comes to the finger.
+    return true;
   }
   const inStage = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
+  scene.dataset.own = '';
   scene.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || mode === 'setup' || !size || !view) return;
     e.preventDefault();
@@ -336,7 +340,7 @@ export function mount(screen) {
     goal = null;
     grips.delete('pad');
     grips.set(`finger-${e.pointerId}`, { at: p, from: p });
-    touch(p);
+    if (!touch(p)) screen.miss(e);
     busy();
   });
   scene.addEventListener('pointermove', (e) => {

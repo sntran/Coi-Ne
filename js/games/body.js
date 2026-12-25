@@ -5,7 +5,8 @@
 import { t, getLang, otherLang } from '../core/i18n.js';
 import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, burst, wait } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, burst, wait, wobble } from '../core/ui.js';
+import { ringAt } from '../core/lost.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { puppet, KIDS, SPOT_NAMES } from '../core/puppet.js';
@@ -44,8 +45,10 @@ function partPicture(part, { hits = null, number = 0, look = 'ti' } = {}) {
         return { p, c, far: Math.hypot(x, y) - r.width / 2 };
       }).sort((a, b) => a.far - b.far)[0];
       if (at?.far < TAP_FAR) hits(at.p, at.c);
+      else { ringAt(e); wobble(child.node); }
     });
     delete child.node.dataset.pad;
+    child.node.dataset.own = '';
   }
   const card = el('div', { class: 'bp-card', dataset: { part } }, [child.node]);
   card.child = child;
@@ -79,16 +82,23 @@ export function mount(screen) {
 
   function instruction() {
     const say = { lang: round.other ? otherLang(lang) : lang };
-    const p = round.parts;
-    if (p.length === 1) return [{ key: `body.say.${p[0]}`, ...say }];
+    const p = round.parts, touch = mode === 'touch' ? 'Touch' : '';
+    // With touch, the child touches the child on the picture, and not the own body.
+    if (p.length === 1) return [touch ? { key: 'body.say.oneTouch', params: { a: partKey(p[0]) }, ...say } : { key: `body.say.${p[0]}`, ...say }];
     const params = { a: partKey(p[0]), b: partKey(p[1]) };
     if (p.length === 3) params.c = partKey(p[2]);
-    return [{ key: p.length === 3 ? 'body.say.three' : 'body.say.two', params, ...say }];
+    return [{ key: `body.say.${p.length === 3 ? 'three' : 'two'}${touch}`, params, ...say }];
   }
 
   /** The cards of the parts at the top of the screen. In the touch mode, one big picture to tap. */
   function drawCards(showNow) {
     cards.replaceChildren(...round.parts.map((p, i) => partPicture(p, { number: round.parts.length > 1 ? i + 1 : 0, look: KIDS[i % KIDS.length] })));
+    // A touch on a small picture: Sỏi says the part, and the child on the big picture shows it.
+    [...cards.children].forEach((card, i) => alsoTap(card, () => {
+      const p = round.parts[i];
+      speakAll([{ key: `body.part.${p}`, lang: round.other ? otherLang(lang) : lang }]);
+      big.firstElementChild?.child.play(p);
+    }));
     cards.classList.toggle('is-hidden', !showNow);
     big.replaceChildren();
     if (mode === 'touch') big.append(partPicture(round.parts[touchIndex] || round.parts[0], { hits: tapPart }));
@@ -198,7 +208,12 @@ export function mount(screen) {
 
   // With no camera: tap the parts on the picture, in order.
   async function tapPart(part, node) {
-    if (!listening) return;
+    if (!listening) {
+      // Sỏi speaks: the child on the picture feels the touch, but it is no answer.
+      sfx.tap();
+      big.firstElementChild?.child.play(part);
+      return;
+    }
     const want = round.parts[touchIndex];
     if (part !== want) {
       touchWrongs++;

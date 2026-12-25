@@ -165,7 +165,7 @@ export function mount(screen) {
     if (missRow >= TIP_TURNS && now - tipAt > TIP_GAP_MS) {
       tipAt = now;
       helped = true;
-      speak(j.kind === 'high' ? 'rope.tipHigh' : mode === 'touch' ? 'rope.tipTouch' : 'rope.tip');
+      speak(`rope.tip${j.kind === 'high' ? 'High' : ''}${mode === 'touch' ? 'Touch' : ''}`);
     } else if (round.kinds !== 'low') speak(kind === 'low' ? 'rope.jump' : 'rope.duck');
   }
 
@@ -196,14 +196,18 @@ export function mount(screen) {
     const items = [];
     if (!saidIntro) {
       saidIntro = true;
-      items.push('rope.intro', { pause: 300 });
+      items.push(mode === 'touch' ? 'rope.introTouch' : 'rope.intro', { pause: 300 });
     }
     items.push(...instruction());
     if (round.kinds !== 'low') items.push({ pause: 300 }, kind === 'low' ? 'rope.jump' : 'rope.duck');
+    // With touch, and with a rope that waits, the child does not wait for the end of the words.
+    const my = round, early = mode === 'touch' && !round.turnMs;
+    talkAt = Infinity;
+    if (early) listening = true;
     await speakAll(items);
-    if (!alive) return;
+    if (!alive || my !== round) return;
     talkAt = performance.now();
-    listening = true;
+    if (!early) listening = true;
   }
 
   async function endRound(isGood) {
@@ -219,12 +223,12 @@ export function mount(screen) {
   }
 
   function touchJump() {
+    // With touch, the child on the screen jumps or sits, also while Sỏi speaks.
+    child.play('jump');
+    sfx.up();
     if (!listening) return;
     const k = kidOf(0);
     k.lastUp = performance.now() + TOUCH_AIR_MS;
-    // With touch, the child on the screen jumps or sits.
-    child.play('jump');
-    sfx.up();
     if (!round.turnMs) {
       flipLeft = FLIP_MS;
       good(k);
@@ -232,11 +236,16 @@ export function mount(screen) {
   }
 
   function touchDuck() {
-    if (!listening) return;
-    kidOf(0).lastDown = performance.now() + TOUCH_DOWN_MS;
     child.play('duck');
     sfx.down();
+    if (listening) kidOf(0).lastDown = performance.now() + TOUCH_DOWN_MS;
   }
+
+  // The jumper, the rope, the post, and the tree: a touch beside the buttons is a jump too.
+  scene.addEventListener('pointerdown', (e) => {
+    if (mode !== 'touch' || !round || e.button > 0 || e.target.closest('button')) return;
+    touchJump();
+  });
 
   function touchButtons() {
     if (mode !== 'touch' || !round) return [];
@@ -355,6 +364,7 @@ export function mount(screen) {
     if (!alive) return;
     mode = m;
     scene.classList.toggle('is-touch', mode === 'touch');
+    if (mode === 'touch') scene.dataset.own = '';
     newRound();
   });
 

@@ -6,6 +6,7 @@
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, answer, wait, iconButton } from '../core/ui.js';
+import { ringAt } from '../core/lost.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { paperPicture, fruitAt, MONKEY, BASKET, LEAVES, ARROW_ICON } from '../core/paper-art.js';
@@ -301,8 +302,10 @@ export function mount(screen) {
       iconButton(ARROW_ICON(90), 'fruit.right', () => moveLane(1), 'fr-btn fr-right'),
     );
     // A tap in the garden also calls the basket.
+    scene.dataset.own = '';
     scene.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || !size) return;
+      ringAt(e);
       lane = laneAt(e.clientX - scene.getBoundingClientRect().left, size.box);
     });
   }

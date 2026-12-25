@@ -147,12 +147,13 @@ export function mount(screen) {
         return card;
       }));
     }
-    screen.setInstruction(['freeze.intro']);
+    const how = mode === 'touch' ? 'freeze.introTouch' : 'freeze.intro';
+    screen.setInstruction([how]);
     phase = 'intro';
     const intro = [];
     if (!saidIntro) {
       saidIntro = true;
-      intro.push('freeze.intro', { pause: 300 });
+      intro.push(how, { pause: 300 });
     }
     if (round.other) intro.push({ key: 'body.other', lang }, { pause: 300 });
     intro.push('freeze.dance');

@@ -325,8 +325,8 @@ export function mount(screen) {
     }
   }
   /** A tap on a thing of the boat: it flies to the next free place by itself. */
-  function fly(id, from) {
-    const place = freeFor(street, id).find((q) => !flights.some((f) => f.place === q));
+  function fly(id, from, to = null) {
+    const place = to || freeFor(street, id).find((q) => !flights.some((f) => f.place === q));
     if (!place) return;
     busy();
     flights.push({ id, from, place, at: now(), x: from.x, y: from.y });
@@ -348,6 +348,16 @@ export function mount(screen) {
     if (thing) { play(street.placed[thing]); return; }
     under(p, false)?.do?.({});
   }
+  /** A tap on the free road: a thing of the boat that fits there comes to this place. Returns false when there is none. */
+  function bring(p) {
+    for (const id of onBoat()) {
+      const place = placeFor({ id, place: null }, p, DROP_FAR);
+      if (!place || flights.some((f) => f.place === place)) continue;
+      fly(id, view.deck(id, boat.ids.indexOf(id)).middle, place);
+      return true;
+    }
+    return false;
+  }
   /** The finger goes up, or the camera does not see the hand any more. */
   function release(k, p, still) {
     const c = k.carry;
@@ -360,6 +370,7 @@ export function mount(screen) {
   }
 
   const inStage = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
+  scene.dataset.own = '';
   scene.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || mode === 'setup' || !size || !view || e.target.closest('.ho-light')) return;
     e.preventDefault();
@@ -367,6 +378,7 @@ export function mount(screen) {
     const p = inStage(e), k = { at: p, from: p, carry: null, over: null, moved: false }, on = under(p, false);
     grips.set(`finger-${e.pointerId}`, k);
     k.place = on?.place || null;
+    k.miss = !on;
     act(k);
   });
   scene.addEventListener('pointermove', (e) => {
@@ -385,6 +397,7 @@ export function mount(screen) {
     if (!k) return;
     grips.delete(id);
     release(k, inStage(e), !k.moved);
+    if (k.miss && !k.moved && e.type === 'pointerup' && !bring(inStage(e))) screen.miss(e);
   };
   scene.addEventListener('pointerup', lift);
   scene.addEventListener('pointercancel', lift);

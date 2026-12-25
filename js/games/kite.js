@@ -8,6 +8,7 @@ import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, answer, burst, wait, onTap } from '../core/ui.js';
+import { ringAt } from '../core/lost.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { KITE, STAR, CLOUD } from '../core/paper-art.js';
@@ -49,6 +50,8 @@ export function mount(screen) {
   let values = [];
   let stars = [];
   let listening = false;
+  /** The stars of this round are in the sky. At the start of the game, they wait for the size of the sky. */
+  let placed = false;
   let homeUntil = 0;
   let wrongs = 0;
   let helps = 0;
@@ -113,6 +116,7 @@ export function mount(screen) {
   }
 
   function placeStars() {
+    placed = true;
     if (round.kind === 'way') {
       for (const way of round.stars) addStar(way, wayPlace(way, size.box));
       return;
@@ -205,6 +209,7 @@ export function mount(screen) {
     helps = 0;
     homeUntil = 0;
     listening = false;
+    placed = false;
     for (const s of stars) s.node.remove();
     stars = [];
     for (const k of kids.values()) {
@@ -219,16 +224,20 @@ export function mount(screen) {
     if (!saidIntro) {
       saidIntro = true;
       items.push('kite.intro', { pause: 250 });
-      if (round.kind !== 'any' && mode === 'camera') items.push('kite.any', { pause: 250 });
+      if (round.kind !== 'any') items.push(mode === 'touch' ? 'kite.anyTouch' : 'kite.any', { pause: 250 });
     }
     if (!round.auto && mode === 'camera' && !saidUpDown) {
       saidUpDown = true;
       items.push('kite.upDown', { pause: 250 });
     }
+    // A child that plays with touch does not wait for the end of the words.
+    const my = round;
+    lastGood = Infinity;
+    if (mode === 'touch') listening = true;
     await speakAll([...items, ...instruction()]);
-    if (!alive) return;
+    if (!alive || my !== round) return;
     lastGood = performance.now();
-    listening = true;
+    if (mode !== 'touch') listening = true;
   }
 
   async function endRound(k) {
@@ -310,8 +319,11 @@ export function mount(screen) {
   }
 
   scene.addEventListener('pointerdown', (e) => {
-    if (mode !== 'touch' || !listening || e.target.closest('.kt-star') || !size) return;
+    if (mode !== 'touch' || !size || e.target.closest('.kt-star')) return;
+    // The kite flies to its star now.
+    if (!listening) { screen.miss(e); return; }
     const at = scene.getBoundingClientRect();
+    ringAt(e);
     kidOf(0).to = { x: e.clientX - at.left, y: Math.min(size.box.y1, e.clientY - at.top), star: 0 };
   });
 
@@ -320,7 +332,7 @@ export function mount(screen) {
     const now = performance.now();
     size = measure(f);
     if (!round) return;
-    if (!stars.length && !done && !listening) placeStars();
+    if (!placed) placeStars();
     const here = mode === 'touch' ? [{ id: 0, present: true }] : f.players.filter((p) => p.present);
     for (const k of kids.values()) k.present = here.some((p) => p.id === k.id);
     for (const p of here) {
@@ -362,6 +374,7 @@ export function mount(screen) {
     if (!alive) return;
     mode = m;
     scene.classList.toggle('is-touch', mode === 'touch');
+    if (mode === 'touch') scene.dataset.own = '';
     newRound();
   });
 

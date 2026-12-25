@@ -428,6 +428,11 @@ svg { display: block; }
 .wiggle { animation: wiggle 0.5s ease; }
 .bounce { animation: pop 0.5s ease; }
 
+/* The ring of a touch that no part of the game takes (js/core/lost.js). */
+.tap-ring { position: fixed; z-index: 60; width: 64px; height: 64px; margin: -32px 0 0 -32px; border-radius: 50%; border: 5px solid var(--p-white);
+  box-shadow: 0 0 0 2px rgb(43 47 72 / 0.18); pointer-events: none; animation: tap-ring 0.45s ease-out both; }
+@keyframes tap-ring { from { scale: 0.35; opacity: 0.95; } to { scale: 1; opacity: 0; } }
+
 /* Text for a device without a voice */
 
 .caption {
@@ -448,9 +453,13 @@ svg { display: block; }
   pointer-events: none;
 }
 .caption.is-open { transform: translate(-50%, 0); }
+/* The buttons that the text talks about are at the bottom: the text goes under the bar at the top (see showCaption). */
+.caption.is-high { bottom: auto; top: calc(88px + var(--safe-top)); transform: translate(-50%, calc(-140% - 88px)); }
+.caption.is-high.is-open { transform: translate(-50%, 0); }
 /* The bar is at the left side here. The caption stays beside it. */
 @media (orientation: landscape) and (max-height: 560px) {
   .caption { left: calc(50% + 46px + var(--safe-left) / 2); max-width: min(calc(100vw - 116px), 640px); font-size: 20px; }
+  .caption.is-high { top: calc(8px + var(--safe-top)); }
 }
 .caption-icon { width: 44px; height: 44px; flex: none; }
 .caption-icon svg { width: 100%; height: 100%; }
@@ -884,6 +893,8 @@ svg { display: block; }
 .ott-why { font-size: 24px; font-weight: 800; background: var(--p-glow); border-radius: var(--cut-c); padding: 10px 14px; animation: pop 0.4s ease; }
 .ott-choices { display: flex; gap: 22px; }
 .ott-choice { width: 130px; height: 130px; }
+/* The child chose while the rhyme still runs. */
+.ott-choice.is-early { outline: 6px solid var(--p-yellow); outline-offset: 2px; }
 @keyframes shake-hand { 50% { transform: translateY(-18px) rotate(-6deg); } }
 @media (orientation: portrait) and (max-width: 600px) {
   .ott-arena { flex-direction: column; gap: 8px; }
@@ -1729,6 +1740,7 @@ svg { display: block; }
 .rr-head { width: 76px; z-index: 3; }
 .rr-friend { width: 80px; height: 110px; display: grid; place-items: center; }
 .rr-friend svg { width: 64px; }
+.rr-friend.is-waiting svg { filter: drop-shadow(0 0 3px var(--p-yellow)) drop-shadow(0 0 3px var(--p-yellow)); }
 .rr-friend:not(.is-joined) svg { animation: bob 2.4s ease-in-out infinite; }
 .rr-doctor { width: 88px; }
 .rr-bubble { position: absolute; z-index: 6; width: max-content; max-width: min(240px, 60vw); padding: 6px 14px; border-radius: var(--cut-c); background: var(--paper); box-shadow: var(--p-shadow);
@@ -2388,6 +2400,9 @@ body:has(.body-stage.is-error.has-steps, .body-stage.is-setup .camera-btn) .capt
   position: absolute; left: calc(8px + var(--safe-left)); right: calc(8px + var(--safe-right)); top: 8px; height: var(--bh);
   z-index: 2; pointer-events: none; border-radius: var(--cut-a); background: var(--grain), linear-gradient(var(--p-mist) 80%, var(--p-leaf) 80%); box-shadow: var(--p-shadow); }
 .tr-band.is-touch { --bh: clamp(130px, min(40cqh, 60cqw), 280px); top: 50%; transform: translateY(-50%); background: none; box-shadow: none; }
+.tr-band.is-touch :is(.tr-train, .tr-station) { pointer-events: auto; }
+/* A small train gets a larger place for the finger. */
+.tr-band.is-touch .tr-train::before { content: ''; position: absolute; inset: -30px -14px -22px; }
 .tr-track { position: absolute; inset: 0; }
 .tr-rail { position: absolute; left: 8px; right: 8px; bottom: 9%; height: 11px; border-top: 5px solid var(--p-ink); border-radius: 3px 5px 0 0 / 5px 3px 0 0;
   background: repeating-linear-gradient(90deg, var(--p-brown) 0 7px, transparent 7px 20px); }

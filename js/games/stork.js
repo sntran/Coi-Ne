@@ -6,7 +6,7 @@
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
-import { el, onTap, answer, burst, wait } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, burst, wait } from '../core/ui.js';
 import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
@@ -84,6 +84,8 @@ export function mount(screen) {
       bird.setAttribute('role', 'button');
       bird.setAttribute('aria-label', t('stork.bird'));
       onTap(bird, () => { if (listening) flap(s); });
+      // The stork is small and it moves. A touch near it, on the clouds or on the field, is for the stork too.
+      alsoTap(lane, (e) => { if (listening && !bird.contains(e.target)) flap(s); });
     }
     return s;
   }
@@ -156,11 +158,15 @@ export function mount(screen) {
       saidIntro = true;
       intro.push('stork.intro', { pause: 300 });
     }
+    // A child that plays with touch does not wait for the end of the words.
+    const my = round;
+    startedAt = Infinity;
+    if (mode === 'touch') listening = true;
     await speakAll([...intro, ...instruction()]);
-    if (!alive) return;
+    if (!alive || my !== round) return;
     startedAt = performance.now();
     saidAt = startedAt;
-    listening = true;
+    if (mode !== 'touch') listening = true;
   }
 
   async function endRound(good) {

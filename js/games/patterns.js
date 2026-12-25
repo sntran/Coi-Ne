@@ -1,8 +1,9 @@
 // Game 3: Patterns (Quy luật). The child chooses what comes next.
 
 import { t } from '../core/i18n.js';
+import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, wait, langBadge, reloadGame } from '../core/ui.js';
 import { shapeSvg } from '../core/shapes.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makePattern, checkPattern, itemKey } from '../logic/patterns.js';
@@ -21,6 +22,8 @@ export function mount(screen) {
     q.row.forEach((item, i) => {
       const cell = el('div', { class: 'pattern-item', html: shapeSvg(item) });
       cell.style.animationDelay = `${i * 0.08}s`;
+      // The child can say the row with Sỏi: a touch tells what each picture is.
+      alsoTap(cell, () => { if (!busy) { sfx.tap(); speak(itemKey(item, q.attr)); } });
       row.append(cell);
     });
     const blank = el('div', { class: 'pattern-item pattern-blank' });

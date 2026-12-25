@@ -670,8 +670,13 @@ export function mount(screen) {
   // ---- Touch, and the finger of a game controller ----
 
   let press = null;
+  scene.dataset.own = '';
   scene.addEventListener('pointerdown', (e) => {
-    if (press || e.button > 0 || !size || mode === 'setup' || e.target.closest('.sn-top, .sn-arrow, .sn-wish, .sn-days')) return;
+    if (press || e.button > 0 || !size || mode === 'setup') return;
+    if (e.target.closest('.sn-top, .sn-arrow, .sn-wish, .sn-days')) {
+      if (!e.target.closest('[data-pad], button')) screen.miss(e);
+      return;
+    }
     e.preventDefault();
     const p = inStage(e.clientX, e.clientY), at = toIsland(p);
     const it = tool === 'throw' ? null : thingAt(snow, at.x, at.y);

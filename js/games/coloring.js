@@ -5,6 +5,7 @@ import { t } from '../core/i18n.js';
 import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, iconButton, langBadge, celebrate, confirmDialog, burst } from '../core/ui.js';
+import { callTo } from '../core/lost.js';
 import { icons } from '../core/icons.js';
 import { picture, svgText } from '../core/images.js';
 import { getGallery, putInGallery, deleteFromGallery } from '../core/state.js';
@@ -209,7 +210,8 @@ async function showCanvas(screen, pictureId, galleryId) {
     const index = Number(area.dataset.area);
     const before = state;
     state = fillArea(state, index, current.hex);
-    if (state === before) return;
+    // The part has this color already: the child hears the crayon, and the colors call.
+    if (state === before) { sfx.tap(); buttons.forEach((b, k) => callTo(b, k * 30)); return; }
     sfx.pop();
     area.classList.remove('just-filled');
     void area.getBoundingClientRect();

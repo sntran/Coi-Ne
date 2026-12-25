@@ -5,7 +5,7 @@
 import { t } from '../core/i18n.js';
 import { speak, speakAll, stopSpeech } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, reloadGame } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, wait, reloadGame } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { PAPER, cut, disc, strip, crayon } from '../core/paper.js';
 import { mascot, setExpression } from '../core/mascot.js';
@@ -34,6 +34,7 @@ export function mount(screen) {
   let phase = 'wait';
   let wanted = null;
   let asking = null;
+  let telling = false;
   let mistakes = 0;
   let wrongAnswers = 0;
   let explained = false;
@@ -60,7 +61,7 @@ export function mount(screen) {
   onTap(noBtn, () => kidSaysNo());
 
   function pairsView(list) {
-    return list.map((kind) => el('span', { class: 'fish-pair' }, [picture(kind), picture(kind)]));
+    return list.map((kind) => alsoTap(el('span', { class: 'fish-pair' }, [picture(kind), picture(kind)]), () => { if (!busy) speak(`pic.${kind}`); }));
   }
 
   function render(glow = null) {
@@ -102,10 +103,11 @@ export function mount(screen) {
     render();
     const words = explained ? [] : ['fish.intro', 'fish.how'];
     explained = true;
-    speakAll(words).then(() => alive && kidTurn());
+    kidTurn(words);
   }
 
-  async function kidTurn() {
+  /** The turn of the child. The child can play at once, also while Sỏi still tells the rules (`words`). */
+  async function kidTurn(words = []) {
     if (!alive) return;
     if (isDone(state)) return finish();
     hideBubble();
@@ -123,7 +125,8 @@ export function mount(screen) {
     render();
     busy = false;
     screen.setInstruction(['fish.yourTurn']);
-    speak('fish.yourTurn');
+    telling = words.length > 0;
+    speakAll([...words, 'fish.yourTurn']).then(() => { telling = false; });
   }
 
   async function kidCard(card, node) {
@@ -165,7 +168,7 @@ export function mount(screen) {
   async function kidFish() {
     if (busy) return;
     if (phase === 'ask') {
-      speak('fish.askFirst');
+      if (!telling) speak('fish.askFirst');
       return;
     }
     if (phase !== 'fish') return;

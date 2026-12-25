@@ -53,7 +53,8 @@ export function mount(screen) {
         onTap: () => speakAll(boxKeys({ color: item.color, shape: item.shape, size: item.size }).map((key) => ({ key }))),
         onStart: (x, y) => { start0 = { x, y }; },
         onMove: (x, y) => { node.style.transform = `translate(${x - start0.x}px, ${y - start0.y}px) scale(1.08)`; },
-        onEnd: async (x, y) => {
+        onEnd: async (x, y, e, cancelled) => {
+          if (cancelled) return home();
           const target = elementBelow(x, y, node)?.closest?.('.sort-box');
           if (!target) return home();
           const index = Number(target.dataset.box);

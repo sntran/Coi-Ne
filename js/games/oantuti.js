@@ -21,6 +21,8 @@ const MOODS = { happy: 'open', curious: 'smile', thinking: 'calm' };
 export function mount(screen) {
   let alive = true;
   let accepting = false;
+  let singing = false;
+  let early = null;
 
   const ti = el('div', { class: 'ott-kid' });
   const showMood = (name) => { ti.innerHTML = kidFace('ti', MOODS[name]); };
@@ -58,15 +60,26 @@ export function mount(screen) {
     arena.classList.add('is-shaking');
     chant.textContent = t('dongdao.oantuti', undefined, 'vi');
     chant.classList.add('is-on');
+    // The child can choose while the rhyme runs. The hand opens at the end of the rhyme.
+    early = null;
+    singing = true;
     await speakAll([{ key: 'dongdao.oantuti', lang: 'vi' }]);
+    singing = false;
     chant.classList.remove('is-on');
     arena.classList.remove('is-shaking');
     if (!alive) return;
     accepting = true;
+    choices.querySelectorAll('.is-early').forEach((b) => b.classList.remove('is-early'));
+    if (early) return choose(early.hand, early.button);
     screen.say('oantuti.choose');
   }
 
   async function choose(hand, button) {
+    if (singing) {
+      early = { hand, button };
+      sfx.tap();
+      choices.querySelectorAll('.ott-choice').forEach((b) => b.classList.toggle('is-early', b === button));
+    }
     if (!accepting) return;
     accepting = false;
     sfx.tap();

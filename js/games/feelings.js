@@ -3,7 +3,7 @@
 import { t } from '../core/i18n.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { mascot, mascotMarkup, setExpression } from '../core/mascot.js';
 import { picture } from '../core/images.js';
 import { gameLevel } from '../core/state.js';
@@ -24,13 +24,17 @@ export function mount(screen) {
   function meet() {
     const big = mascot('happy', 'feel-big');
     const met = new Set();
+    let now = '';
+    const tell = (feeling) => speakAll([{ key: `feel.${feeling}` }, { pause: 200 }, { key: `feel.about.${feeling}` }]);
+    alsoTap(big, () => { if (!busy) (now ? tell(now) : speak('feel.meet')); });
     const faces = FEELINGS.map((f) => faceButton(f, async (feeling, b) => {
       sfx.tap();
+      now = feeling;
       setExpression(big, FACES[feeling]);
       big.classList.remove('bounce');
       void big.offsetWidth;
       big.classList.add('bounce');
-      await speakAll([{ key: `feel.${feeling}` }, { pause: 200 }, { key: `feel.about.${feeling}` }]);
+      await tell(feeling);
       met.add(feeling);
       if (met.size === FEELINGS.length && !busy && alive) {
         busy = true;

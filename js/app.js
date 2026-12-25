@@ -140,6 +140,9 @@ async function boot() {
     if (lang) setLang(lang);
     if (lang || village) route(true);
   });
+  // A small child holds the finger on a picture for a long time. The menu of the browser (save the picture, search) must not open.
+  // The settings are for a parent, and their links keep the menu.
+  document.addEventListener('contextmenu', (e) => { if (!e.target.closest?.('.settings-layer')) e.preventDefault(); });
   window.addEventListener('hashchange', () => {
     if (started) route();
   });

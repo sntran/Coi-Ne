@@ -77,8 +77,9 @@ export function mount(screen) {
           onTap: () => speak(`share.thing.${round.thing}.1`),
           onStart: (x, y) => { from = { x, y }; },
           onMove: (x, y) => { node.style.transform = `translate(${x - from.x}px, ${y - from.y}px) scale(1.1)`; },
-          onEnd: (x, y) => {
+          onEnd: (x, y, e, cancelled) => {
             node.style.transform = '';
+            if (cancelled) return;
             const card = elementBelow(x, y, node)?.closest?.('.share-card');
             if (card) put(Number(card.dataset.plate));
           },
@@ -106,8 +107,9 @@ export function mount(screen) {
               onTap: () => put(i),
               onStart: (x, y) => { from = { x, y }; },
               onMove: (x, y) => { pic.style.transform = `translate(${x - from.x}px, ${y - from.y}px) scale(1.2)`; },
-              onEnd: (x, y) => {
+              onEnd: (x, y, e, cancelled) => {
                 pic.style.transform = '';
+                if (cancelled) return;
                 const target = elementBelow(x, y, pic)?.closest?.('.share-card');
                 const to = target ? Number(target.dataset.plate) : -1;
                 if (to === i) return;

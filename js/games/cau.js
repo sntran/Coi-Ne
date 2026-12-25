@@ -10,6 +10,7 @@ import { setScenery } from '../core/scenery.js';
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
 import { el, answer, burst, wait, iconButton } from '../core/ui.js';
+import { callTo, ringAt } from '../core/lost.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
 import { CAU, MOON_PAPER, HAND_ICON, LEG_ICON } from '../core/paper-art.js';
@@ -242,6 +243,16 @@ export function mount(screen) {
     hit(part);
   }
 
+  // The child, the shuttlecock, and the paper: with only one button, a touch beside it is a kick too.
+  scene.addEventListener('pointerdown', (e) => {
+    if (mode !== 'touch' || !round || e.button > 0 || e.target.closest('button')) return;
+    if (round.kind !== 'parts') touchHit('leg');
+    else {
+      ringAt(e);
+      [...buttons.children].forEach((b, i) => callTo(b, i * 60));
+    }
+  });
+
   function touchButtons() {
     // The left hand is at the left, as in a mirror.
     const order = ['leftHand', 'hand', 'head', 'leg', 'rightHand'];
@@ -298,6 +309,7 @@ export function mount(screen) {
     if (!alive) return;
     mode = m;
     scene.classList.toggle('is-touch', mode === 'touch');
+    if (mode === 'touch') scene.dataset.own = '';
     newRound();
   });
 

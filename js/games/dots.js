@@ -3,6 +3,7 @@
 import { speak } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, svgEl, answer, wait, reloadGame, langBadge } from '../core/ui.js';
+import { callTo } from '../core/lost.js';
 import { picture } from '../core/images.js';
 import { PAPER, cut, wax } from '../core/paper.js';
 import { gameLevel } from '../core/state.js';
@@ -80,7 +81,15 @@ export function mount(screen) {
     const p = toSvg(e);
     if (!p) return;
     const i = nearest(p);
-    if (i < 0) return;
+    if (i < 0) {
+      // A touch on the free paper: the next dot calls, and Sỏi says its number.
+      if (!isDown) return;
+      sfx.tap();
+      const ring = svg.querySelector('.is-next');
+      if (ring) callTo(ring);
+      if (!document.documentElement.hasAttribute('data-speaking')) speak('dots.findNumber', { n: state.next + 1 });
+      return;
+    }
     const r = tapDot(state, i);
     if (r.event === 'wrong') {
       if (isDown) speak('dots.findNumber', { n: state.next + 1 });
@@ -103,6 +112,7 @@ export function mount(screen) {
   }
 
   let pressed = false;
+  svg.dataset.own = '';
   svg.addEventListener('pointerdown', (e) => {
     pressed = true;
     svg.setPointerCapture?.(e.pointerId);

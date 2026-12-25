@@ -48,6 +48,8 @@ export function mount(screen) {
   const level = gameLevel('go');
   let alive = true;
   let busy = true;
+  /** Sỏi tells the goal now. The child can play already. A touch at a wrong place does not stop the words. */
+  let telling = false;
   let board = null;
   let goal = null;
   let left = 0;
@@ -164,24 +166,25 @@ export function mount(screen) {
     boardBox.dataset.goal = `${goal.type}:${goal.target}`;
     boardBox.dataset.puzzle = puzzle ? puzzle.id : '';
     draw();
+    busy = false;
+    telling = true;
     await sayInstruction();
-    if (alive) busy = false;
+    telling = false;
   }
 
   async function tapSpot(p, spot) {
     if (busy || !alive) return;
     if (board.s[p]) {
-      speak('go.full');
+      nudge(spot);
+      if (!telling) speak('go.full');
       return;
     }
     if (goal.type === 'surround') return surroundTap(p, spot);
     const before = board;
     const r = play(board, BLUE, p);
     if (!r.ok) {
-      spot.classList.remove('wiggle');
-      void spot.offsetWidth;
-      spot.classList.add('wiggle');
-      speak(r.why === 'ko' ? 'go.ko' : 'go.noRoad');
+      nudge(spot);
+      if (!telling) speak(r.why === 'ko' ? 'go.ko' : 'go.noRoad');
       return;
     }
     busy = true;
@@ -253,24 +256,28 @@ export function mount(screen) {
     if (alive) busy = false;
   }
 
-  async function surroundTap(p, spot) {
+  function surroundTap(p, spot) {
     if (!roads().includes(p)) {
+      nudge(spot);
+      if (telling) return;
       wrongs += 1;
-      spot.classList.remove('wiggle');
-      void spot.offsetWidth;
-      spot.classList.add('wiggle');
       speak('go.notRoad');
       return;
     }
-    busy = true;
     sfx.pebble();
     const r = play(board, BLUE, p);
     board = r.board;
     draw({ falling: r.captured.map((q) => ({ p: q, color: RED })) });
     if (r.captured.length) return win(spot);
     const n = roads().length;
-    await speak(n === 1 ? 'go.oneRoad' : 'go.roadsLeft', { n });
-    if (alive) busy = false;
+    speak(n === 1 ? 'go.oneRoad' : 'go.roadsLeft', { n });
+  }
+
+  function nudge(spot) {
+    sfx.tap();
+    spot.classList.remove('wiggle');
+    void spot.offsetWidth;
+    spot.classList.add('wiggle');
   }
 
   async function win(spot) {

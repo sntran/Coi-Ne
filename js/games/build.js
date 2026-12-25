@@ -177,7 +177,8 @@ export function mount(screen) {
     house.append(langBadge(`build.house.${site().house}`));
     drawSite();
     const card = el('div', { class: 'bd-site' }, [house, needs]);
-    onTap(needs, () => speakAll(need()));
+    // With the last block, the house is complete, and there are no needs.
+    onTap(needs, () => { if (site()) speakAll(need()); });
     const layout = el('div', { class: 'bd-layout' }, [card, field]);
     screen.stage.replaceChildren(layout);
     dropGround();

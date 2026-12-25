@@ -6,7 +6,7 @@
 
 import { speak, speakAll } from '../core/speech.js';
 import { sfx, instruments } from '../core/sound.js';
-import { el, answer, wait, iconButton } from '../core/ui.js';
+import { el, alsoTap, answer, wait, iconButton, wobble } from '../core/ui.js';
 import { groundUnder } from '../core/scenery.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { bodyStage } from '../core/bodystage.js';
@@ -65,13 +65,16 @@ export function mount(screen) {
 
   const friendName = (id) => ({ key: `pic.${id}` });
 
+  /** The name of a text, also for a child that plays with touch: then the text tells what the fingers do. */
+  const key = (name) => `train.${name}${mode === 'touch' ? 'Touch' : ''}`;
+
   function instruction() {
     const items = [];
-    if (round.kind === 'lights') items.push('train.lights', { pause: 200 });
-    if (round.kind === 'pick') items.push({ key: 'train.pick', params: { friend: friendName(round.friend) } }, { pause: 200 });
-    if (round.kind === 'number') items.push({ key: 'train.number', params: { n: { key: `num.${round.stations[round.target].n}` } } }, { pause: 200 });
+    if (round.kind === 'lights') items.push(key('lights'), { pause: 200 });
+    if (round.kind === 'pick') items.push({ key: key('pick'), params: { friend: friendName(round.friend) } }, { pause: 200 });
+    if (round.kind === 'number') items.push({ key: key('number'), params: { n: { key: `num.${round.stations[round.target].n}` } } }, { pause: 200 });
     if (round.kind === 'ride') items.push({ key: 'train.ride', params: { friend: friendName(round.friend) } }, { pause: 200 });
-    items.push(mode === 'touch' ? 'train.runTouch' : 'train.run');
+    items.push(key('run'));
     return items;
   }
 
@@ -96,6 +99,7 @@ export function mount(screen) {
       if (i === round.target || s.end) node.dataset.goal = '1';
       node.dataset.at = String(s.at);
       track.insertBefore(node, train);
+      if (mode === 'touch') alsoTap(node, () => tapStation(s, node));
       stations.push({ ...s, node });
     });
     round.lights.forEach((at) => {
@@ -104,6 +108,13 @@ export function mount(screen) {
       track.insertBefore(node, train);
       lights.push({ at, node });
     });
+  }
+
+  /** Who waits at this station, or its number. */
+  function tapStation(s, node) {
+    sfx.tap();
+    wobble(node);
+    if (startedAt < Infinity) speakAll([round.kind === 'number' ? { key: `num.${s.n}` } : friendName(s.friend)]);
   }
 
   function setRider(id) {
@@ -158,12 +169,20 @@ export function mount(screen) {
     const intro = [];
     if (!saidIntro) {
       saidIntro = true;
-      intro.push('train.intro', { pause: 300 });
+      intro.push(key('intro'), { pause: 300 });
+    }
+    // A child that plays with touch does not wait for the end of the words.
+    const my = round;
+    startedAt = Infinity;
+    if (mode === 'touch') {
+      lastAnyStep = performance.now();
+      listening = true;
     }
     await speakAll([...intro, ...instruction()]);
-    if (!alive) return;
+    if (!alive || my !== round) return;
     startedAt = performance.now();
     saidAt = startedAt;
+    if (mode === 'touch') return;
     lastAnyStep = startedAt;
     for (const k of kids.values()) k.lastStep = startedAt - STOP_MS;
     listening = true;
@@ -252,7 +271,7 @@ export function mount(screen) {
           speak('train.green');
         } else if (now - redSaid > RED_TALK_MS && now - lastAnyStep < 600) {
           redSaid = now;
-          speak('train.redStill');
+          speak(key('redStill'));
         }
       }
     }
@@ -288,7 +307,7 @@ export function mount(screen) {
     if (!moved && now - startedAt > HELP_MS && now - saidAt > (helped ? REPEAT_MS : 0)) {
       helped = true;
       saidAt = now;
-      speak(mode === 'touch' ? 'train.howTouch' : 'train.how');
+      speak(key('how'));
     }
   }
 
@@ -318,7 +337,11 @@ export function mount(screen) {
     if (!alive) return;
     mode = m;
     band.classList.toggle('is-touch', mode === 'touch');
-    if (mode === 'touch') feet.replaceChildren(...footButtons());
+    if (mode === 'touch') {
+      feet.replaceChildren(...footButtons());
+      // A touch on the train makes it go too.
+      alsoTap(train, () => step(performance.now()));
+    }
     // The rails lie on the ground.
     if (mode === 'touch') dropGround = groundUnder(band, 0.89);
     newRound();

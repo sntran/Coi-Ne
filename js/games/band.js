@@ -622,6 +622,7 @@ export function mount(screen) {
       const r = scene.getBoundingClientRect();
       return { x: e.clientX - r.left, y: e.clientY - r.top };
     };
+    scene.dataset.own = '';
     scene.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button') || !box) return;
       const k = kidOf(0);

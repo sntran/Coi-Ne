@@ -258,7 +258,8 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
     });
   }
 
-  // A tap on the page that no place and no figure takes.
+  // A tap on the page that no place and no figure takes. The desk gives the answer (see js/core/lost.js for the other games).
+  root.dataset.own = '';
   const ears = new AbortController();
   let down = null;
   root.addEventListener('pointerdown', (e) => { down = { id: e.pointerId, x: e.clientX, y: e.clientY }; }, { capture: true, signal: ears.signal });
@@ -369,6 +370,7 @@ export function bookDesk({ device, step, pop, root, tray, area, changed, say, so
       over = true;
       clearInterval(clock);
       ears.abort();
+      delete root.dataset.own;
       hideGhost();
       carry?.remove();
       spotLayer.remove();

@@ -4,7 +4,7 @@
 // from easy to hard, and the progress stays on the device. See js/logic/chess.js.
 
 import { t } from '../core/i18n.js';
-import { speak, speakAll } from '../core/speech.js';
+import { speak, speakAll, stopSpeech } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
 import { el, onTap, answer, tryAgain, wait, reloadGame, burst } from '../core/ui.js';
 import { mascot } from '../core/mascot.js';
@@ -49,6 +49,8 @@ export function mount(screen) {
   const level = gameLevel('chess');
   let alive = true;
   let busy = true;
+  /** Sỏi tells how to play now, and the piece can show its moves. The first good move of the child ends this. */
+  let telling = false;
   let round = null;
   let state = null;
   let chosen = -1;
@@ -231,8 +233,10 @@ export function mount(screen) {
       screen.setInstruction(goal);
       const intro = !introDone ? [INTRO[round.mode]] : [];
       introDone = true;
+      busy = false;
+      telling = true;
       await screen.say([...intro, ...goal]);
-      if (alive) busy = false;
+      telling = false;
       return;
     }
     state = startState(round);
@@ -241,14 +245,16 @@ export function mount(screen) {
     drawStars();
     const how = round.mode === 'safe' ? [] : [`chess.how.${round.piece}`];
     screen.setInstruction([...how, ...goal]);
+    busy = false;
+    telling = true;
     if (!introDone) {
       // The first time: Sỏi tells the idea of the level, and the piece shows how it moves.
       introDone = true;
       lastPiece = round.piece;
       await speak(INTRO[round.mode] || 'chess.intro');
-      if (!alive) return;
+      if (!alive || !telling) return;
       if (round.mode === 'stars') await Promise.all([speak(`chess.how.${round.piece}`), showMoves()]);
-      if (!alive) return;
+      if (!alive || !telling) return;
       await screen.say(round.mode === 'pawns' ? [`chess.how.${round.piece}`, ...goal] : goal);
       screen.setInstruction([...how, ...goal]);
     } else {
@@ -256,8 +262,22 @@ export function mount(screen) {
       lastPiece = round.piece;
       await screen.say([...fresh, ...goal]);
     }
-    if (alive) busy = false;
+    telling = false;
   }
+
+  /** The child moves: the words and the demonstration end. */
+  function stopTelling() {
+    if (!telling) return;
+    telling = false;
+    stopSpeech();
+    squares.querySelectorAll('.is-shown').forEach((b) => b.classList.remove('is-shown'));
+    const pieceEl = me();
+    if (!pieceEl || !state) return;
+    pieceEl.classList.remove('is-demo');
+    place(pieceEl, state.at);
+  }
+  /** Say a tip, but not while Sỏi tells how to play. */
+  const tip = (key) => { if (!telling) speak(key); };
 
   /** The piece goes to two of its squares and comes back. It picks up no star. */
   async function showMoves() {
@@ -270,12 +290,12 @@ export function mount(screen) {
     pieceEl.classList.toggle('is-jump', state.piece === 'knight');
     for (const sq of show) {
       await wait(500);
-      if (!alive) return;
+      if (!alive || !telling) return;
       squares.children[sq].classList.add('is-shown');
       place(pieceEl, sq);
       sfx.pebble();
       await wait(800);
-      if (!alive) return;
+      if (!alive || !telling) return;
       place(pieceEl, state.at);
       squares.children[sq].classList.remove('is-shown');
     }
@@ -311,14 +331,14 @@ export function mount(screen) {
   async function starTap(sq, b) {
     const pieceEl = me();
     if (sq === state.at) {
-      speak(`chess.how.${state.piece}`);
+      tip(`chess.how.${state.piece}`);
       shake(pieceEl);
       return;
     }
     const r = stepTo(state, sq);
     if (!r.ok) {
       shake(pieceEl);
-      if (r.guard !== undefined) {
+      if (r.guard !== undefined && !telling) {
         // A square in danger: the black piece that can take the king there shakes, and the squares
         // that it can take show for a short time.
         busy = true;
@@ -338,9 +358,10 @@ export function mount(screen) {
         return;
       }
       const blockedSq = state.rocks.includes(sq) || state.guards.some((g) => g.at === sq);
-      speak(blockedSq ? 'chess.noGo' : `chess.how.${state.piece}`);
+      tip(blockedSq ? 'chess.noGo' : `chess.how.${state.piece}`);
       return;
     }
+    stopTelling();
     busy = true;
     state = r.state;
     sfx.pebble();
@@ -374,6 +395,7 @@ export function mount(screen) {
   async function pickTap(sq, b) {
     const i = round.whites.findIndex((w) => w.at === sq);
     if (i >= 0) {
+      telling = false;
       chosen = i;
       sfx.tap();
       drawPick();
@@ -382,7 +404,7 @@ export function mount(screen) {
     }
     if (round.mode === 'take') return takeTap(sq, b);
     if (chosen < 0) {
-      speak(sq === round.king ? goalWords()[0] : 'chess.pickFirst');
+      tip(sq === round.king ? goalWords()[0] : 'chess.pickFirst');
       return;
     }
     const white = round.whites[chosen];
@@ -436,11 +458,11 @@ export function mount(screen) {
 
   async function takeTap(sq, b) {
     if (sq !== round.pawn) {
-      speak(chosen >= 0 ? 'chess.take' : 'chess.pickFirst');
+      tip(chosen >= 0 ? 'chess.take' : 'chess.pickFirst');
       return;
     }
     if (chosen < 0) {
-      speak('chess.pickFirst');
+      tip('chess.pickFirst');
       return;
     }
     const white = round.whites[chosen];

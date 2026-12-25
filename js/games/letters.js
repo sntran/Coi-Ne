@@ -3,7 +3,7 @@
 import { t, getLang } from '../core/i18n.js';
 import { speakAll } from '../core/speech.js';
 import { sfx } from '../core/sound.js';
-import { el, onTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
+import { el, onTap, alsoTap, answer, wait, reloadGame, langBadge } from '../core/ui.js';
 import { picture } from '../core/images.js';
 import { gameLevel, gameStep } from '../core/state.js';
 import { makeQuestion, checkLetter, soundKey, wordKey } from '../logic/letters.js';
@@ -85,7 +85,9 @@ export function mount(screen) {
     });
     screen.stage.replaceChildren(el('div', { class: 'letters-layout is-quiz' }, [top, el('div', { class: 'letter-choices' }, choices)]));
     if (q.level === 2) {
-      screen.say([{ key: 'letters.first', params: { w: { key: wordKey(lang, q.answer) } } }]);
+      const first = [{ key: 'letters.first', params: { w: { key: wordKey(lang, q.answer) } } }];
+      alsoTap(top.querySelector('.letter-pic .pic') || top, () => { if (!busy) speakAll(first); });
+      screen.say(first);
     } else {
       top.replaceChildren(el('div', { class: 'letter-listen' }, [el('div', { class: 'icon-big', html: screen.bar.querySelector('.speaker-btn').innerHTML })]));
       onTap(top, () => speakAll([{ key: 'letters.find', params: { s: { key: soundKey(lang, q.answer) } } }]));

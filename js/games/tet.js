@@ -503,6 +503,7 @@ export function mount(screen) {
   }
 
   const inStage = (e) => { const s = scene.getBoundingClientRect(); return { x: e.clientX - s.left, y: e.clientY - s.top }; };
+  scene.dataset.own = '';
   scene.addEventListener('pointerdown', (e) => {
     if (e.button > 0 || mode === 'setup' || !size || e.target.closest('.tt-calendar')) return;
     e.preventDefault();
@@ -511,6 +512,7 @@ export function mount(screen) {
     const p = inStage(e), k = { at: p, from: p, leaf: -1, carry: null, over: null, moved: false };
     grips.set(`finger-${e.pointerId}`, k);
     act(k, now());
+    k.miss = !k.over && !k.carry && k.leaf < 0;
   });
   scene.addEventListener('pointermove', (e) => {
     const k = grips.get(`finger-${e.pointerId}`);
@@ -525,6 +527,7 @@ export function mount(screen) {
     if (!k) return;
     grips.delete(id);
     release(k, inStage(e), !k.moved);
+    if (k.miss && !k.moved && e.type === 'pointerup') screen.miss(e);
   };
   scene.addEventListener('pointerup', lift);
   scene.addEventListener('pointercancel', lift);

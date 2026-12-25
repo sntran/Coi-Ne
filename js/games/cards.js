@@ -43,6 +43,7 @@ export function mount(screen) {
   const L = LEVELS[Math.min(3, Math.max(1, level))];
   let alive = true;
   let busy = true;
+  let telling = false;
   let state = null;
   let wrong = 0;
   let wrongInTurn = 0;
@@ -98,11 +99,11 @@ export function mount(screen) {
     render();
     const words = explained ? [] : ['cards.intro', rule(), ...(L.wild ? ['cards.ruleWild'] : [])];
     explained = true;
-    screen.setInstruction([rule()]);
-    speakAll(words).then(() => alive && kidTurn());
+    kidTurn(words);
   }
 
-  function kidTurn() {
+  /** The turn of the child. The child can play at once, also while Sỏi still tells the rules (`words`). */
+  function kidTurn(words = []) {
     if (!alive) return;
     busy = false;
     wrongInTurn = 0;
@@ -110,22 +111,30 @@ export function mount(screen) {
     if (!playable(state, KID).length) {
       deckBtn.classList.add('is-hint');
       screen.setInstruction(['cards.mustDraw']);
-      speak('cards.mustDraw');
+      tell([...words, 'cards.mustDraw']);
       return;
     }
     screen.setInstruction(['cards.yourTurn', rule()]);
-    speak('cards.yourTurn');
+    tell([...words, 'cards.yourTurn']);
+  }
+
+  /** While Sỏi tells the rules, a card that does not match only moves. It does not stop the words, and it is not a mistake. */
+  async function tell(items) {
+    telling = items.length > 1;
+    await speakAll(items);
+    telling = false;
   }
 
   async function kidPlay(card, node) {
     if (busy || state.turn !== KID) return;
     if (!canPlay(state, card)) {
-      wrong += 1;
-      wrongInTurn += 1;
       sfx.tap();
       node.classList.remove('wiggle');
       void node.offsetWidth;
       node.classList.add('wiggle');
+      if (telling) return;
+      wrong += 1;
+      wrongInTurn += 1;
       if (wrongInTurn >= 2) {
         // Show the cards that match.
         render(playable(state, KID).map((c) => c.id));

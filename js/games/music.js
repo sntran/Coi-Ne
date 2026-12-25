@@ -128,6 +128,7 @@ function slideToPlay(area, rowAt, play) {
   let pointer = null;
   let last = -1;
   area.style.touchAction = 'none';
+  area.dataset.own = '';
   area.addEventListener('pointerdown', (e) => {
     if (pointer !== null) return;
     pointer = e.pointerId;
@@ -546,6 +547,7 @@ function fiddle(which, area, visuals, heldNote) {
       endNote();
     }
   }
+  board.dataset.own = '';
   board.addEventListener('pointerdown', (e) => {
     if (hand) return;
     hand = { id: e.pointerId, x: e.clientX, y: e.clientY };
@@ -701,6 +703,7 @@ function keyboard(area, visuals, heldNote) {
     draw();
   };
   map.style.touchAction = 'none';
+  map.dataset.own = '';
   map.addEventListener('pointerdown', (e) => { mapPointer = e.pointerId; map.setPointerCapture?.(e.pointerId); mapTo(e); });
   map.addEventListener('pointermove', (e) => { if (e.pointerId === mapPointer) mapTo(e); });
   const mapEnd = (e) => { if (e.pointerId === mapPointer) { mapPointer = null; save(); } };
@@ -737,6 +740,7 @@ function keyboard(area, visuals, heldNote) {
     heldNote('piano', { m: a.m, s: prefs.sound }, a.since);
   }
   board.style.touchAction = 'none';
+  board.dataset.own = '';
   board.addEventListener('pointerdown', (e) => {
     board.setPointerCapture?.(e.pointerId);
     const m = keyAt(e.clientX, e.clientY);

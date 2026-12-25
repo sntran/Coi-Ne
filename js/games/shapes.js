@@ -128,7 +128,11 @@ export function mount(screen) {
           p.node.style.left = `${x - r.left - offset.x}px`;
           p.node.style.top = `${y - r.top - offset.y}px`;
         },
-        onEnd: (x, y) => drop(p, x, y),
+        onEnd: (x, y, e, cancelled) => {
+          if (!cancelled) { drop(p, x, y); return; }
+          p.node.classList.remove('is-lifted');
+          position(p);
+        },
       });
     }
     layout();

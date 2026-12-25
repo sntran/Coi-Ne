@@ -98,8 +98,9 @@ export function mount(screen) {
       onTap: () => speakAll(prompt),
       onStart: (x, y) => { startPoint = { x, y }; },
       onMove: (x, y) => { piece.style.transform = `translate(${x - startPoint.x}px, ${y - startPoint.y}px)`; },
-      onEnd: (x, y) => {
+      onEnd: (x, y, e, cancelled) => {
         piece.style.transform = '';
+        if (cancelled) return;
         const m = svg.getScreenCTM();
         const p = m ? new DOMPoint(x, y).matrixTransform(m.inverse()) : null;
         const pos = p ? zoneAt(q.object, p.x, p.y) : null;

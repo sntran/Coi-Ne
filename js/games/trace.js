@@ -87,6 +87,7 @@ export function mount(screen) {
   }
 
   let drawing = false;
+  svg.dataset.own = '';
   svg.addEventListener('pointerdown', (e) => {
     drawing = true;
     svg.setPointerCapture?.(e.pointerId);

@@ -396,6 +396,7 @@ export function mount(screen) {
     playRhythm(['lessons.again'], true);
   }
 
+  drum.dataset.own = '';
   drum.addEventListener('pointerdown', (e) => {
     e.preventDefault();
     tapDrum();
