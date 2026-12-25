@@ -177,6 +177,13 @@ export function saveTet(next) {
 /** The mai tree waits for the child today. */
 export const treeWaits = () => treeCalls(tet, today(), travels());
 
+/** Keep the version of the app that runs now. Gives the version of the visit before, or null. */
+export function seenVersion(version) {
+  const last = store.read('version', null);
+  if (last !== version) store.write('version', version);
+  return typeof last === 'string' ? last : null;
+}
+
 /** The books of the library: the page where the child stopped, and how many times the child read it (see js/logic/books.js). */
 export function getShelf() {
   return shelf;

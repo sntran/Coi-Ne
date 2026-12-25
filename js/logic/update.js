@@ -18,3 +18,10 @@ export function shouldReload({ ready, started, hiddenMs = 0 }) {
   // After a long break the rest count starts again, so a reload loses nothing.
   return hiddenMs >= RESET_AFTER_MS;
 }
+
+/**
+ * The news for the parents when the app starts: 'updated' when this version is not the version of the last visit.
+ * @param {string|null} last the version of the last visit, or null at the first visit
+ * @param {string} now
+ */
+export const newsOf = (last, now) => (last && now && last !== now ? 'updated' : null);

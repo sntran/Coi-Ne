@@ -1,0 +1,84 @@
+/* The title screen (js/core/title.js): the name in letters of clay, Sỏi, the visitors, and the status card. */
+
+.ts-shade { position: absolute; inset: 0 0 auto; height: 44%; background: linear-gradient(rgb(255 250 240 / 0.5), rgb(255 250 240 / 0)); pointer-events: none; }
+.start-screen > .ts-shade { z-index: 1; }
+
+/* The top row: the status card for the parents, and Install */
+.ts-top { position: absolute; top: calc(10px + var(--safe-top)); left: 12px; right: 12px; min-height: 56px; display: flex; align-items: flex-start; justify-content: center; gap: 10px; pointer-events: none; }
+.start-screen > .ts-top { z-index: 6; }
+.ts-top .install-btn { flex: none; pointer-events: auto; margin-left: auto; }
+.ts-top .install-btn[hidden] { display: none; }
+.ts-status {
+  flex: 0 1 380px; box-sizing: border-box; min-width: 0; display: flex; flex-direction: column; gap: 15px; padding: 7px 18px 11px; opacity: 0; translate: 0 -130%;
+  border-radius: var(--cut-a); background: var(--grain), var(--p-white); box-shadow: var(--p-shadow); transition: opacity 0.3s ease, translate 0.5s cubic-bezier(0.3, 1.5, 0.5, 1);
+}
+.ts-status.is-on { opacity: 1; translate: 0 0; }
+.ts-status-line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-weight: 700; font-size: 16px; line-height: 1.25; color: var(--ink); }
+.ts-status-text { text-wrap: balance; }
+.ts-status-number { font-size: 19px; font-variant-numeric: tabular-nums; }
+.ts-status-bar { position: relative; height: 14px; border-radius: 99px; background: rgb(43 47 72 / 0.14); }
+.ts-status-bar[hidden] { display: none; }
+.ts-status-bar i { display: block; height: 100%; width: var(--done); min-width: 14px; border-radius: 99px; background: linear-gradient(90deg, #8fd052, #4fae4a); transition: width 0.3s ease; }
+/* Sỏi walks along the bar. */
+.ts-status-bar img { position: absolute; bottom: 1px; left: clamp(4%, var(--done), 96%); width: 34px; translate: -50% 0; transition: left 0.3s ease; animation: ts-trot 0.5s ease-in-out infinite; }
+@keyframes ts-trot { 50% { transform: translateY(-14%) rotate(4deg); } }
+.ts-status[data-kind='ready'] { background: var(--grain), var(--p-yellow); }
+.ts-status[data-kind='ready'] .ts-status-number { display: none; }
+.ts-status:is([data-kind='kept'], [data-kind='updated']) { background: var(--grain), var(--p-leaf); }
+.ts-status:is([data-kind='kept'], [data-kind='updated']) .ts-status-line { justify-content: center; text-align: center; }
+
+/* The name. index.html has the same places for its first picture. */
+.start-screen > .ts-name { position: absolute; z-index: 3; margin: 0; --w: min(88vw, 60vh, 640px); width: var(--w); aspect-ratio: var(--ratio); left: calc((100% - var(--w)) / 2); top: calc(82px + var(--safe-top)); }
+.ts-letter { position: absolute; touch-action: manipulation; animation: ts-sway 3.6s ease-in-out calc(var(--i) * -0.55s) infinite; }
+.ts-letter img { display: block; width: 100%; height: 100%; transform-origin: 50% 100%; filter: drop-shadow(0 5px 3px rgb(var(--w-shade) / 0.36)); -webkit-user-drag: none; user-select: none; pointer-events: none; }
+@keyframes ts-sway { 0%, 100% { transform: translateY(0) rotate(-1.4deg); } 50% { transform: translateY(-5%) rotate(1.4deg); } }
+
+/* Sỏi */
+.start-screen > .ts-soi { z-index: 4; }
+.ts-soi { position: relative; aspect-ratio: 366 / 336; touch-action: manipulation; }
+.ts-soi-body { position: absolute; inset: 0; transform-origin: 50% 96%; }
+.ts-soi-body img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; -webkit-user-drag: none; user-select: none; }
+.ts-soi-body img.is-on { visibility: visible; }
+.ts-soi::after { content: ""; position: absolute; }
+.ts-soi.is-asleep .ts-soi-body { animation: ts-breathe 3s ease-in-out infinite; }
+.ts-soi.is-asleep::after { content: "z z z"; left: 74%; top: 2%; font-weight: 800; font-size: clamp(20px, 5vw, 34px); color: var(--p-white); text-shadow: 0 2px 4px rgb(var(--w-shade) / 0.6); animation: ts-zzz 3s ease-in-out infinite; }
+@keyframes ts-breathe { 50% { transform: scale(1.02, 0.965); } }
+@keyframes ts-zzz { 0% { opacity: 0; transform: translate(-20%, 40%) scale(0.7); } 40%, 70% { opacity: 1; } 100% { opacity: 0; transform: translate(30%, -60%) scale(1.1); } }
+
+/* The visitors */
+.ts-air { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.start-screen > .ts-air { z-index: 5; }
+.start-screen > .ts-ground { z-index: 2; }
+.ts-guest { position: absolute; left: 0; top: 0; aspect-ratio: 1; pointer-events: auto; touch-action: manipulation; will-change: transform; }
+/* A small animal has a larger place for the finger. */
+.ts-guest::before { content: ""; position: absolute; left: 50%; top: 50%; width: max(100%, 84px); height: max(100%, 84px); translate: -50% -50%; }
+.ts-guest-body { position: absolute; inset: 0; }
+.ts-guest img { position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden; pointer-events: none; }
+.ts-guest img.is-on { visibility: visible; }
+
+/* The Play button calls: a ring goes out from it. */
+.start-screen .play-btn { position: relative; z-index: 4; }
+.start-screen .play-btn::before { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 6px solid #fffaf0; opacity: 0; animation: ts-call 2.4s ease-out infinite; pointer-events: none; }
+@keyframes ts-call { 0% { transform: scale(0.96); opacity: 0.9; } 70%, 100% { transform: scale(1.36); opacity: 0; } }
+
+@media (orientation: landscape) {
+  .start-screen > .ts-name { --w: min(56vw, 76vh, 640px); top: calc(8px + var(--safe-top)); }
+  .ts-top { justify-content: flex-start; }
+  .ts-status { flex-basis: calc((100% - min(56vw, 76vh, 640px)) / 2 - 10px); min-width: 200px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ts-letter, .ts-status-bar img, .ts-soi-body, .ts-soi.is-asleep::after, .start-screen .play-btn::before { animation: none; }
+  .ts-status { transition: none; }
+}
+
+/* A new version waits: the gear on the map has a red point (js/core/update.js). */
+[data-update='waiting'] .settings-btn::after { content: ""; position: absolute; top: 6px; right: 6px; width: 16px; height: 16px; border-radius: 50%; background: #ee3b2c; border: 3px solid #fffaf0; }
+
+/* The files of a game come (js/app.js): Sỏi hops, so that the empty screen does not look broken. */
+.game-loading { position: absolute; inset: 0; z-index: 5; display: grid; place-content: center; justify-items: center; gap: 14px; pointer-events: none; animation: ts-come 0.3s ease both; }
+.game-loading .soi-wrap { width: min(38vw, 30vh, 200px); animation: ts-hop 0.8s ease-in-out infinite; }
+.game-loading i { width: min(38vw, 180px); height: 18px; border-radius: 99px; background: linear-gradient(90deg, var(--p-red) 0 34%, var(--p-white) 34%) 0 0 / 300% 100%; box-shadow: var(--p-shadow); animation: ts-load 1.3s linear infinite; }
+@keyframes ts-come { from { opacity: 0; } }
+@keyframes ts-hop { 0%, 100% { transform: scale(1.04, 0.95); transform-origin: 50% 100%; } 50% { transform: translateY(-12%) scale(0.98, 1.03); transform-origin: 50% 100%; } }
+@keyframes ts-load { from { background-position: 100% 0; } to { background-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) { .game-loading .soi-wrap { animation: none; } }

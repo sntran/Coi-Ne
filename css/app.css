@@ -1998,14 +1998,8 @@ svg { display: block; }
 .chess-steps { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: 100px; }
 .chess-step { width: 18px; height: 18px; border-radius: 50%; border: 3px solid var(--p-ink); background: var(--paper); }
 .chess-step.is-left { background: var(--p-leaf); }
-/* Start screen: for the parents, a ring while a new version downloads, and Install. */
-.update-ring { position: absolute; top: calc(18px + var(--safe-top, 0px)); left: 18px; width: 44px; height: 44px; opacity: 0; transition: opacity 0.4s; pointer-events: none; }
-.update-ring.is-on, .update-ring.is-done { opacity: 1; }
-.update-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
-.update-ring-back { fill: none; stroke: var(--edge); stroke-width: 5; }
-.update-ring-fill { fill: none; stroke: var(--p-leaf); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; transition: stroke-dashoffset 0.2s; }
-.update-ring.is-done .update-ring-fill { stroke-dashoffset: 0; }
-.install-btn { position: absolute; top: calc(14px + var(--safe-top, 0px)); right: 14px; min-height: 80px; min-width: 80px; padding: 0 22px 0 16px;
+/* Install, on the title screen (css/title.css) */
+.install-btn { min-height: 80px; min-width: 80px; padding: 0 22px 0 16px;
   display: flex; align-items: center; gap: 10px; border-radius: var(--cut-b); background: var(--paper); color: var(--ink); font-weight: 800; font-size: 20px;
   box-shadow: var(--p-shadow); }
 .install-btn[hidden] { display: none; }

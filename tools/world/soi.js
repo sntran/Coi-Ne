@@ -55,8 +55,9 @@ export const earShape = (w, h) => { const q = new T.Shape(); q.moveTo(-w, 0); q.
  * cheeks, the chest, and the feet are cream. The ears stand up, and the tail curls. Two leaves grow on the head.
  * pose: sit, or stand. step: -1 to 1, the legs of a walk. turn: the head looks to a side.
  * shut: the eyes close for a moment. With 'joy', they are happy arcs.
+ * wave: 0 to 1, a front foot goes up and moves to the side. With both, the two front feet go up.
  */
-export function puppy(b, x, y, z, ry, s = 1, { mood = 'happy', pose = 'sit', step = 0, turn = 0, shut = false } = {}) {
+export function puppy(b, x, y, z, ry, s = 1, { mood = 'happy', pose = 'sit', step = 0, turn = 0, shut = false, wave = null, both = false } = {}) {
   const fur = '#d8ae7c', dark = '#c2935f', pale = '#fdf5e8', INKY = '#2e2723';
   const two = (k) => C(fur).lerp(C(pale), k);
   // The tail is a curl. Its inner side is cream.
@@ -71,6 +72,13 @@ export function puppy(b, x, y, z, ry, s = 1, { mood = 'happy', pose = 'sit', ste
       b.ball(0.38, fur, [0, 0.38, -0.05], { s: [0.96, 1.05, 0.9], seg: 30, rows: 22 }); b.ball(0.26, pale, [0, 0.42, 0.17], { s: [0.95, 1.15, 0.62], seg: 26, rows: 18 });
       for (const q of [-1, 1]) {
         b.ball(0.17, fur, [q * 0.29, 0.14, 0.1], { s: [0.85, 0.82, 1.25], seg: 20, rows: 14, r: [0, q * 0.45, 0] }); b.ball(0.105, pale, [q * 0.36, 0.09, 0.27], { s: [1, 0.8, 1.05], seg: 16, rows: 12, r: [0, q * 0.45, 0] });
+        if (wave !== null && (both || q < 0)) {
+          const px = q * (0.6 + 0.12 * wave), py = 0.86 - 0.1 * wave;
+          b.tube([[q * 0.2, 0.5, 0.16], [q * 0.42, 0.52, 0.3], [px, py, 0.34]], 0.09, (x0, y0) => two(smooth(0.64, 0.78, y0)), { n: 16, seg: 16 }); b.ball(0.112, pale, [px + q * 0.01, py + 0.04, 0.35], { s: [1, 1.05, 0.85], seg: 20, rows: 14 });
+          for (const k of [-1, 0, 1]) b.ball(0.026, '#f0a996', [px + q * 0.01 + k * 0.046, py + 0.085 - Math.abs(k) * 0.018, 0.435], { s: [1, 1, 0.5], seg: 10, rows: 8 });
+          b.ball(0.04, '#f0a996', [px + q * 0.01, py + 0.01, 0.44], { s: [1.1, 0.85, 0.5], seg: 12, rows: 8 });
+          continue;
+        }
         b.tube([[q * 0.19, 0.56, 0.14], [q * 0.17, 0.32, 0.27], [q * 0.14, 0.14, 0.32]], 0.088, (px, py) => two(smooth(0.36, 0.24, py)), { n: 14, seg: 14 }); b.ball(0.102, pale, [q * 0.14, 0.085, 0.36], { s: [1, 0.78, 1.15], seg: 16, rows: 12 });
       }
       b.tube([[0.05, 0.16, -0.32], [0.22, 0.2, -0.38], [0.33, 0.34, -0.38]], 0.09, fur, { n: 8, seg: 14 }); tail([0.45, 0.52, -0.38], 0.2, true);

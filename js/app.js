@@ -3,27 +3,28 @@
 import { loadLanguages, setLang, t } from './core/i18n.js';
 import { initSpeech, setSpeaker, setSpeechOptions, unlockSpeech, stopSpeech, onCaption, waitForVoices } from './core/speech.js';
 import { unlockSound, sfx } from './core/sound.js';
-import { el, onTap, gameScreen, showCaption, hideCaption, dedication, setBackScreen } from './core/ui.js';
-import { icons } from './core/icons.js';
-import { mascot, loadFaces } from './core/mascot.js';
+import { el, gameScreen, showCaption, hideCaption, setBackScreen } from './core/ui.js';
+import { loadFaces, mascot } from './core/mascot.js';
+import { showTitle } from './core/title.js';
 import { renderList } from './core/home.js';
 import { renderMap } from './core/map.js';
 import { renderPlace } from './core/places.js';
 import { renderCalendar } from './core/calendar.js';
 import { renderRoom } from './core/room.js';
-import { loadWorldData, worldData, layoutNow, onLayout, part, sceneBox } from './core/scene.js';
+import { loadWorldData } from './core/scene.js';
 import { PLACES, isOpen } from './logic/world.js';
 import { onSettingsChange, closeSettings } from './core/settings.js';
 import { getSettings, getWorld, sleepingGames } from './core/state.js';
 import { ALL_GAMES } from './core/game-icons.js';
 import { loadImages } from './core/images.js';
 import { startRestClock } from './core/rest.js';
-import { watchUpdates, onUpdate, onReady } from './core/update.js';
-import { onInstall, promptInstall } from './core/install.js';
+import { watchUpdates } from './core/update.js';
 import { initGamepad } from './core/gamepad.js';
 import { setScenery } from './core/scenery.js';
 import { setupCrayons } from './core/crayon.js';
 
+/** After this time, a screen that still loads shows Sỏi. */
+const SLOW_MS = 350;
 const GAMES = new Set([...ALL_GAMES, 'stickers']);
 const app = document.getElementById('app');
 let cleanup = () => {};
@@ -59,61 +60,16 @@ async function route(keepSettings = false) {
     return;
   }
   const screen = gameScreen(app, id);
-  const mod = await import(`./games/${id}.js`);
+  // With a slow network, Sỏi hops until the game is here.
+  const waiting = el('div', { class: 'game-loading', attrs: { 'aria-hidden': 'true' } }, [mascot('happy'), el('i')]);
+  const clock = setTimeout(() => screen.root.append(waiting), SLOW_MS);
+  const mod = await import(`./games/${id}.js`).finally(() => { clearTimeout(clock); waiting.remove(); });
   if (my !== routeId) return;
   cleanup = mod.mount(screen, { game: id, path: match[2] || '' }) || (() => {});
 }
 
 function showStart() {
-  const play = el('button', {
-    class: 'play-btn',
-    html: icons.play,
-    attrs: { type: 'button', 'aria-label': t('ui.play') },
-  });
-  const soi = mascot('curious', 'start-soi');
-  // For the parents: a ring that fills while a new version downloads, and Install.
-  const ring = el('div', {
-    class: 'update-ring',
-    html: '<svg viewBox="0 0 40 40" aria-hidden="true" focusable="false"><circle cx="20" cy="20" r="16" class="update-ring-back"/><circle cx="20" cy="20" r="16" class="update-ring-fill" pathLength="100"/></svg>',
-  });
-  const fill = ring.querySelector('.update-ring-fill');
-  const install = el('button', {
-    class: 'install-btn',
-    html: icons.install,
-    attrs: { type: 'button', hidden: '' },
-  }, [el('span', { text: t('settings.installButton') })]);
-  onTap(install, () => promptInstall());
-  // Behind the button: the house of the child.
-  const house = () => { const layout = layoutNow(), { size } = worldData().views.home[layout]; return sceneBox(size, [part(`home-${layout}`)]).scene; };
-  const start = el('div', { class: 'screen start-screen world-screen' }, [
-    house(),
-    ring,
-    install,
-    soi,
-    play,
-    dedication('start-dedication'),
-  ]);
-  setScenery();
-  app.replaceChildren(start);
-  const stopLayout = onLayout(() => { if (start.isConnected) start.querySelector('.w-scene').replaceWith(house()); else stopLayout(); });
-  const stopUpdate = onUpdate((u) => {
-    if (!start.isConnected && started) return stopUpdate();
-    const on = u.total > 0;
-    ring.classList.toggle('is-on', on);
-    if (on) fill.style.strokeDashoffset = String(100 - (100 * u.done) / u.total);
-  });
-  const stopInstall = onInstall((s) => {
-    if (!start.isConnected && started) return stopInstall();
-    install.hidden = !s.can;
-  });
-  // A new version is ready: Sỏi jumps, then the app reloads.
-  onReady(() => {
-    soi.classList.remove('bounce');
-    void soi.offsetWidth;
-    soi.classList.add('bounce');
-    ring.classList.add('is-done');
-  });
-  const begin = () => {
+  const stop = showTitle(app, () => {
     if (started) return;
     started = true;
     // iPad browsers speak and play sounds only after a tap.
@@ -121,11 +77,13 @@ function showStart() {
     unlockSound();
     sfx.happy();
     startRestClock();
-    stopLayout();
+    stop();
     route();
-  };
-  onTap(play, begin);
-  play.addEventListener('click', begin);
+  });
+  setScenery();
+  // The first picture of index.html goes away, and the title screen is under it.
+  document.getElementById('first')?.classList.add('is-over');
+  setTimeout(() => document.getElementById('first')?.remove(), 700);
 }
 
 async function boot() {

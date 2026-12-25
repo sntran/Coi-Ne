@@ -41,5 +41,5 @@ test('the app shows Install only when the browser can install it', () => {
   assert.match(src, /beforeinstallprompt/);
   assert.match(src, /preventDefault\(\)/);
   assert.match(src, /appinstalled/);
-  assert.match(readText('js/app.js'), /attrs: \{ type: 'button', hidden: '' \}/);
+  assert.match(readText('js/core/title.js'), /attrs: \{ type: 'button', hidden: '' \}/);
 });

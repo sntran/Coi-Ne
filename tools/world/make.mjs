@@ -14,7 +14,7 @@ import { ROOT, loadPlaywright, startServer, pool } from '../browser/common.mjs';
 const PLACES = ['home', 'garden', 'library', 'bridge', 'dinh', 'banyan', 'market', 'school', 'workshop', 'car', 'rong', 'field'];
 const ALL = [
   'map:tall', 'map:wide', ...PLACES.flatMap((id) => [`view:${id}:tall`, `view:${id}:wide`]),
-  'icon', 'games', 'deeds', 'soi:happy,curious,thinking,sad', 'soi:angry,scared,surprised,sleepy', 'walk',
+  'icon', 'title:letters', 'title:soi', 'games', 'deeds', 'soi:happy,curious,thinking,sad', 'soi:angry,scared,surprised,sleepy', 'walk',
   'outside:tall', 'outside:wide', 'room', 'room:bed,rug,lamp,plant', 'room:table,chair,shelf,toys', 'room:hammock,drum,fishbowl,cat', 'room:star,frame,clock,kite',
   'snow:land', 'snow:more', 'snow:globe-frame', 'snow:tree,soi,gift', 'snow:cabin', 'snow:snow,ice,stone,wood,log', 'snow:brick,bamboo,sweet,glow', 'snow:pine,spruce,rock,bush', 'snow:post,logs,sign', 'snow:snowman,rabbit,bear,fox,squirrel', 'snow:cat,owl,dragon,cup', 'snow:penguin,reindeer', 'snow:seal,train,elephant',
   'snow:fir,lantern,campfire,firework,fence', 'snow:igloo,bell,candy,lamp', 'snow:globe,sled,cake,present',
@@ -38,7 +38,7 @@ const problems = [];
 // The places of the pieces, of the points, and of the things: data/world.json. A run of some scenes changes only their parts.
 const dataFile = process.env.OUT ? path.join(out, 'world.json') : path.join(ROOT, 'data/world.json');
 const world = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : {};
-const keep = { book: (d) => { world.book = { ...world.book, ...d }; }, map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; }, mai: (d, what, layout) => { const tet = (world.tet ||= {}); if (layout) (tet[what] ||= {})[layout] = d; else tet[what] = d; }, dem: (d, what, layout) => { (world.dem ||= {})[layout] = d; }, hoa: (d, what, layout) => { ((world.hoa ||= {})[what] ||= {})[layout] = d; }, tao: (d, what, layout) => { ((world.tao ||= {})[what] ||= {})[layout] = d; } };
+const keep = { title: (d) => { world.title = d; }, book: (d) => { world.book = { ...world.book, ...d }; }, map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; }, mai: (d, what, layout) => { const tet = (world.tet ||= {}); if (layout) (tet[what] ||= {})[layout] = d; else tet[what] = d; }, dem: (d, what, layout) => { (world.dem ||= {})[layout] = d; }, hoa: (d, what, layout) => { ((world.hoa ||= {})[what] ||= {})[layout] = d; }, tao: (d, what, layout) => { ((world.tao ||= {})[what] ||= {})[layout] = d; } };
 fs.mkdirSync(out, { recursive: true });
 
 await pool(jobs, Number(process.env.WORKERS || 2), async ([scene, ...args]) => {

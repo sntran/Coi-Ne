@@ -25,7 +25,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js"></script>
   <style type="text/tailwindcss">
     @theme {
       --color-cream: #fff8ec;
@@ -43,6 +43,49 @@
   </style>
   <link rel="preload" href="fonts/baloo-2-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/baloo-2-vietnamese.woff2" as="font" type="font/woff2" crossorigin>
+  <!-- The first picture: it shows at once, before the styles and the scripts are there. The title screen (js/core/title.js) takes its place. -->
+  <link rel="preload" href="pictures/world/title-word.webp" as="image">
+  <style>
+    body { margin: 0; }
+    #first { position: fixed; inset: 0; z-index: 50; overflow: hidden; background: #9fce66 url("data:image/webp;base64,UklGRs4AAABXRUJQVlA4IMIAAADwBACdASoTABoAPtFgqU+oJSOiKAgBABoJbACdMoR1QBLrvDbzRg1i2i9I83wbcAAA/ZsacOhiKB1wVN76Yxz0uTOVXEFWn1ulWTLZGsgzXDavAwsDaETcz06MgHtBDd7HmuAq//4J11I2f+WTIO93ESrHc7vEZ66xjfRBsg3b0lZLK9cQjQm+botYVXOOrVteSNn9W/0Hj4mzTytiwTB2ZVvg3jNwnhgMquPeU6XuAd+FCPPJ/Ab9AQUCUoYH2AAAAA==") center / cover; transition: opacity 0.5s ease; }
+    #first.is-over { opacity: 0; pointer-events: none; }
+    #first > * { position: absolute; left: 50%; }
+    .first-word { --w: min(88vw, 60vh, 640px); width: var(--w); top: calc(82px + env(safe-area-inset-top, 0px)); margin-left: calc(var(--w) / -2); }
+    .first-soi { --w: min(46vw, 34vh, 300px); width: var(--w); margin-left: calc(var(--w) / -2); bottom: calc(118px + env(safe-area-inset-bottom, 0px)); animation: first-hop 0.9s ease-in-out infinite; }
+    .first-bar { box-sizing: border-box; width: min(64vw, 340px); height: 26px; margin-left: calc(min(64vw, 340px) / -2); bottom: calc(66px + env(safe-area-inset-bottom, 0px)); padding: 5px; border-radius: 99px; background: #fffaf0; box-shadow: 0 4px 0 rgb(43 47 72 / 0.22); }
+    .first-bar i { display: block; height: 100%; width: calc(8% + 92% * var(--done, 0)); border-radius: 99px; background: #ee5a45; transition: width 0.3s ease; }
+    .first-again { display: none; width: 96px; height: 96px; margin-left: -48px; bottom: 34px; border: 0; border-radius: 50%; background: #fffaf0; color: #ee5a45; font: 700 54px/96px system-ui, sans-serif; box-shadow: 0 5px 0 rgb(43 47 72 / 0.22); }
+    .first-again::before { content: "\21BB"; }
+    #first.is-slow .first-again { display: block; }
+    #first.is-slow .first-bar { display: none; }
+    @keyframes first-hop { 0%, 100% { transform: scale(1.04, 0.95); transform-origin: 50% 100%; } 50% { transform: translateY(-12%) scale(0.98, 1.03); transform-origin: 50% 100%; } }
+    @media (orientation: landscape) {
+      #first { background-image: url("data:image/webp;base64,UklGRuIAAABXRUJQVlA4INYAAACwBQCdASoaABQAPtFYpU0oJSOiMBgIAQAaCWoAsR6AhmYRX0JZpEzFrYWqyfp3zVxdWGwVucAA4lMBCdqlWrsaSDx/UuIldEuCEeXgfcIU0vR60SYaG+3OtLXBK1+psEs/iSSwblfr7T2daXSZPCcHUSUfUQzeYNATbyQS+BM7BFVEE6JyiGl4glVxFnFN1jHorp5CTqLRLkZ85TnVIgbAkVS46XkTzrHUrmeQ4bHeJVoi11Tx4HaknTV+0zFcFlVlvavqjgc+ICzZx3acQAt3IcA/QAAA"); }
+      .first-word { --w: min(56vw, 76vh, 640px); top: calc(8px + env(safe-area-inset-top, 0px)); }
+      .first-soi { --w: min(30vw, 46vh, 300px); bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+    }
+    @media (prefers-reduced-motion: reduce) { .first-soi { animation: none; } }
+  </style>
+  <script>
+    // The bar follows the files that are here. After 25 seconds with no title screen, a button loads the page again.
+    (() => {
+      const most = 115, bar = document.documentElement.style;
+      let files = 0;
+      const watch = new PerformanceObserver((list) => { files += list.getEntries().length; bar.setProperty('--done', String(Math.min(1, files / most))); });
+      watch.observe({ type: 'resource', buffered: true });
+      setTimeout(() => { watch.disconnect(); document.getElementById('first')?.classList.add('is-slow'); }, 25000);
+    })();
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body class="bg-cream text-ink font-sans antialiased select-none">
+  <div id="first" aria-hidden="true">
+    <img class="first-word" src="pictures/world/title-word.webp" alt="">
+    <img class="first-soi" src="pictures/world/soi-happy.webp" alt="">
+    <div class="first-bar"><i></i></div>
+    <button class="first-again" type="button" onclick="location.reload()"></button>
+  </div>
+  <!-- The styles come after the first picture, so that the picture does not wait for them. -->
   <link rel="stylesheet" href="css/paper.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/world.css">
@@ -55,9 +98,7 @@
   <link rel="stylesheet" href="css/lan.css">
   <link rel="stylesheet" href="css/calendar.css">
   <link rel="stylesheet" href="css/book.css">
-  <script type="module" src="js/app.js"></script>
-</head>
-<body class="bg-cream text-ink font-sans antialiased select-none">
+  <link rel="stylesheet" href="css/title.css">
   <div id="app" class="min-h-dvh"></div>
 </body>
 </html>

@@ -2,7 +2,7 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = 'ba95c6526b3b';
+const VERSION = '784bcdf3f2cd';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
 const BUILT = '2026-12-25';
 const CACHE = `coine-${VERSION}`;
@@ -34,6 +34,7 @@ const FILES = [
   './css/snow.css',
   './css/tao.css',
   './css/tet.css',
+  './css/title.css',
   './css/world.css',
   './js/app.js',
   './js/core/band-art.js',
@@ -85,6 +86,7 @@ const FILES = [
   './js/core/street-view.js',
   './js/core/tao-view.js',
   './js/core/tet-view.js',
+  './js/core/title.js',
   './js/core/tracker-worker.js',
   './js/core/tracker.js',
   './js/core/ui.js',
@@ -217,6 +219,7 @@ const FILES = [
   './js/logic/tao.js',
   './js/logic/taptamvong.js',
   './js/logic/tet.js',
+  './js/logic/title.js',
   './js/logic/tones.js',
   './js/logic/trace.js',
   './js/logic/train.js',
@@ -950,11 +953,16 @@ const FILES = [
   './pictures/world/soi-curious.webp',
   './pictures/world/soi-front.webp',
   './pictures/world/soi-happy.webp',
+  './pictures/world/soi-joy.webp',
+  './pictures/world/soi-run-a.webp',
+  './pictures/world/soi-run-b.webp',
   './pictures/world/soi-sad.webp',
   './pictures/world/soi-scared.webp',
   './pictures/world/soi-sleepy.webp',
   './pictures/world/soi-surprised.webp',
   './pictures/world/soi-thinking.webp',
+  './pictures/world/soi-wave-a.webp',
+  './pictures/world/soi-wave-b.webp',
   './pictures/world/tao-body-1-0.webp',
   './pictures/world/tao-body-1-1.webp',
   './pictures/world/tao-body-1-2.webp',
@@ -1102,6 +1110,12 @@ const FILES = [
   './pictures/world/tet-wall.webp',
   './pictures/world/tet-yard-tall.webp',
   './pictures/world/tet-yard-wide.webp',
+  './pictures/world/title-c.webp',
+  './pictures/world/title-e.webp',
+  './pictures/world/title-i.webp',
+  './pictures/world/title-n.webp',
+  './pictures/world/title-o.webp',
+  './pictures/world/title-word.webp',
   './pictures/world/weed-1-tall.webp',
   './pictures/world/weed-1-wide.webp',
   './pictures/world/weed-2-tall.webp',

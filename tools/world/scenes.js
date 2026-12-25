@@ -18,6 +18,7 @@ import { WALL_CALENDAR, wallCalendar, TREES, gameTree, hand, TET_GAME, TET_PARTS
 import { YAWS, TEAMS, DRAGON, god, carp, dragonHead, dragonBody, skyLantern, CLOUDS, cloud, star, stork, scroll, skyGate, king, palace } from './tet-tao.js';
 import { FRONT, DOCK, middle, PLACES as STREET_PLACES, STREET_VIEW, STREET_THINGS, VIEW_OF, VISITORS, VISITOR_VIEW, cargoBoat, cargoHull, cutLand, landing, streetLawn, bricks } from './tet-street.js';
 import { BOOK_PICTURES, GLASS, glassAt, readingRoom } from './books.js';
+import { LETTERS, TITLE_SOI, WORD, letter } from './title.js';
 import { BOOK_UP } from '../../js/logic/devices.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
@@ -167,6 +168,25 @@ export const scenes = {
       out.push(['soi-blink', difference(one(false), one(true))]);
     }
     return { pictures: out };
+  },
+
+  /** The title screen: the letters of the name, and Sỏi. data: the place of each letter in the word, in percent. */
+  async title(what = 'letters') {
+    const px = (n) => Math.round(n * quality.scale);
+    if (what === 'soi') {
+      const width = px(366), height = px(336), cam = lens({ at: [0, 0.92, 0], high: 2.06, aspect: 366 / 336, up: 0.16, around: 0 });
+      return { pictures: Object.entries(TITLE_SOI).map(([id, o]) => [`soi-${id}`, thing(mesh((b) => S.puppy(b, 0, 0, 0, o.pose ? 1.05 : 0.3, 1, o)), { width, height, cam, shadow: 0.55 })]) };
+    }
+    const w = WORD + 0.6, h = 2.7, width = px(w * 150), height = px(h * 150), data = { ratio: Math.round((w / h) * 1000) / 1000 };
+    const pictures = Object.keys(LETTERS).map((id) => {
+      const all = thing(model((b) => letter(b, id)).mesh(rich()), { width, height, cam: lens({ at: [WORD / 2 - 0.02, 0.98, 0], high: h, aspect: w / h, up: 0.12, around: 0, fov: 4 }), frames: quality.frames + 8, light: { ...MORNING, sun: [-0.5, 1.0, 1.1], center: [WORD / 2, 1, 0], reach: 5, size: 2048, soft: 0.16 }, shadow: 0 });
+      const box = boxOf(all), n = (v) => Math.round(v * 1000) / 10;
+      data[id] = [n(box.x / width), n(box.y / height), n(box.w / width), n(box.h / height)];
+      return [`title-${id}`, cutBox(all, box), 0.88];
+    });
+    // The whole word in one small file, for the first picture of the app (index.html).
+    const small = 2.4, all = thing(model((b) => { for (const id of Object.keys(LETTERS)) letter(b, id); }).mesh(rich()), { width: Math.round(width / small), height: Math.round(height / small), cam: lens({ at: [WORD / 2 - 0.02, 0.98, 0], high: h, aspect: w / h, up: 0.12, around: 0, fov: 4 }), frames: quality.frames, light: { ...MORNING, sun: [-0.5, 1.0, 1.1], center: [WORD / 2, 1, 0], reach: 5, size: 2048, soft: 0.16 }, shadow: 0 });
+    return { pictures: [...pictures, ['title-word', all, 0.8]], data };
   },
 
   /** The toys of the good deeds. */
