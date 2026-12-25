@@ -134,7 +134,7 @@ async function run(size) {
     await page.waitForTimeout(4200);
     if (await page.locator('.w-clouds').count()) bad('the clouds are still there');
     await shot(page, `world-${size}-map`);
-    if (await page.locator('.w-spot:not(.is-small)').count() !== 11) bad('the map must have 11 places');
+    if (await page.locator('.w-spot:not(.is-small)').count() !== 12) bad('the map must have 12 places');
     if (await page.locator('.w-need').count() !== 3) bad('the map must have 3 bubbles');
     await reachable('.w-spot, .w-bar button', 'map');
 
@@ -147,7 +147,7 @@ async function run(size) {
     await hash('#/play/letters');
     await page.locator('.home-btn').tap({ force: true });
     await hash('#/place/school');
-    for (const id of ['dinh', 'banyan', 'market', 'workshop', 'car', 'rong', 'field', 'garden', 'bridge']) {
+    for (const id of ['library', 'dinh', 'banyan', 'market', 'workshop', 'car', 'rong', 'field', 'garden', 'bridge']) {
       await page.evaluate((x) => { location.hash = `#/place/${x}`; }, id);
       await page.locator(`.world-place[data-place="${id}"] .w-scene.is-ready`).waitFor();
       await page.waitForTimeout(700);

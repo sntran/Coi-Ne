@@ -20,7 +20,7 @@ const sizes = sizesArg ? sizesArg.split(',') : PLAY_SIZES;
 const parts = partsArg.split(',');
 
 const ROUTES = [
-  '#/', '#/list', '#/room', '#/calendar', '#/place/home', '#/place/garden', '#/place/bridge', '#/place/dinh', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
+  '#/', '#/list', '#/room', '#/calendar', '#/place/home', '#/place/garden', '#/place/bridge', '#/place/dinh', '#/place/library', ...Object.keys(MAX_LEVELS).map((g) => `#/play/${g}`), '#/play/stickers',
   '#/play/coloring/gallery', '#/play/coloring/pic/fish',
   ...Object.entries(FESTIVALS).flatMap(([f, acts]) => [`#/play/festival/${f}`, ...acts.filter((a) => a !== 'color').map((a) => `#/play/festival/${f}/${a}`)]),
   ...MUSIC_SCREENS.map((i) => `#/play/music/${i}`),
@@ -565,6 +565,35 @@ const PLAYS = {
       if (!(await c.goTo(`.gt-place[data-key="sky-${n + 1}"]`))) return 'the finger cannot go to the sky';
       await c.press(A);
       if (!(await is('fires', n))) return `firework ${n} does not fly`;
+    }
+  },
+  // A page with a problem of a book: with one place, A sends a thing there. With more places, A takes the thing, and A puts it down.
+  async book(page, c) {
+    for (const [book, at] of [['quakhat', 4], ['sontinh', 8], ['tretram', 4]]) {
+      await page.evaluate(async ([b, n]) => { const { saveShelf } = await import(new URL('js/core/state.js', location.href).href); saveShelf({ [b]: { page: n - 1, read: 0 } }); }, [book, at]);
+      await start(page, c, `#/play/${book}`);
+      await page.waitForFunction((n) => { const b = document.querySelector('.bk'); return b?.dataset.page === String(n) && !b.classList.contains('is-turning'); }, at, { timeout: 15000 });
+      const open = page.locator('.bk-next:not(.is-off)');
+      for (let k = 0; k < 40 && !(await open.count()); k++) {
+        const thing = '.bk-tray [data-next]:not(:disabled)', spot = '.bk-spot[data-next]';
+        if (await page.locator(thing).count()) {
+          if (!(await c.goTo(thing))) return `${book}: the finger cannot go to the thing`;
+          await c.press(A);
+          if (await page.locator('.bk-spot.is-open[data-next]').count()) {
+            if (!(await c.goTo(spot))) return `${book}: the finger cannot go to the place`;
+            await c.press(A);
+          }
+        } else if (await page.locator(spot).count()) {
+          if (!(await c.goTo(spot))) return `${book}: the finger cannot go to the place of the tap`;
+          await c.press(A);
+        }
+        await c.wait(700);
+      }
+      if (!(await open.count())) return `${book}: the problem of page ${at} is not solved`;
+      await quiet(page);
+      if (!(await c.goTo('.bk-next'))) return `${book}: the finger cannot go to the arrow`;
+      await c.press(A);
+      if (!(await page.waitForFunction((n) => document.querySelector('.bk')?.dataset.page === String(n), at + 1, { timeout: 8000 }).then(() => true, () => false))) return `${book}: the next page does not open`;
     }
   },
   // Đường hoa Tết with no camera: A sends each thing of the boat to the street. Then a thing dances, and the evening comes and goes.

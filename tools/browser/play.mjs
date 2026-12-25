@@ -8,6 +8,7 @@
 // The layout check also runs during play. The tool ends with exit code 1 when a run fails.
 
 import { layoutCheck } from './check.mjs';
+import { BOOKS } from '../../js/logic/books.js';
 import { loadPlaywright, startServer, newContext, pool, quiet, shot, PLAY_SIZES } from './common.mjs';
 
 const [sizesArg, runsArg] = process.argv.slice(2);
@@ -21,6 +22,7 @@ const RUNS = [
   'chess:1', 'chess:2.3', 'chess:3.3', 'chess:4.3', 'chess:5', 'chess:5.3', 'chess:6', 'chess:6.3', 'chess:7', 'chess:7.3', 'chess:8', 'chess:8.3', 'spot:1', 'spot:3', 'seek:1', 'seek:3', 'seek:4', 'cards:1', 'cards:3', 'fish:1', 'fish:3',
   'lessons:1', 'lessons:1.2', 'lessons:2.3', 'lessons:3.1', 'lessons:5.3.1', 'lessons:6.2.2', 'lessons:7.5',
   'market:1', 'market:3', 'market:4', 'market:4.3', 'music', 'festival-mam', 'festival-lixi', 'festival-lanterns', 'stickers',
+  'tretram', 'sontinh', 'quakhat', 'caykhe', 'tretram:1.3', 'quakhat:1.3',
 ];
 const runs = runsArg ? runsArg.split(',') : RUNS;
 
@@ -813,6 +815,44 @@ async function playOne(size, run) {
       await check('start');
       for (const l of await visible('.fest-lantern')) { await tapAt(l); await wait(600); }
       ok = await scored('festival', before, 30000);
+    } else if (BOOKS[game]) {
+      // A whole book, from the first page to the last. The child drags one thing and taps the next one, in turn.
+      await go(`#/play/${game}`);
+      const last = BOOKS[game].length, page = () => pg.evaluate(() => Number(document.querySelector('.bk')?.dataset.page || 0));
+      const here = (n) => pg.waitForFunction((k) => { const b = document.querySelector('.bk'); return b?.dataset.page === String(k) && !b.classList.contains('is-turning'); }, n, { timeout: 10000 });
+      let moves = 0, solved = 0;
+      for (let n = 1; n <= last; n++) {
+        await here(n);
+        await wait(700);
+        await check(`page ${n}`);
+        const arrow = pg.locator('.bk-next:not(.is-off)');
+        if (BOOKS[game][n - 1].device) {
+          if (await arrow.count()) throw new Error(`page ${n} is open before the problem is solved`);
+          for (let k = 0; k < 60 && !(await arrow.count()); k++) {
+            const thing = pg.locator('.bk-tray [data-next]:not(:disabled)').first(), spot = pg.locator('.bk-spot[data-next]').first();
+            if (await thing.count()) {
+              if (k % 2) {
+                await tapAt(thing);
+                await wait(150);
+                if (await pg.locator('.bk-spot.is-open[data-next]').count()) await tapAt(spot);
+              } else await drag(await center(thing), await center(spot));
+              moves++;
+            } else if (await spot.count()) { await tapAt(spot); moves++; }
+            await wait(700);
+          }
+          if (!(await arrow.count())) throw new Error(`page ${n}: the problem is not solved`);
+          solved++;
+        }
+        // The window of the star can come before the child taps the arrow. A tap closes it.
+        for (let k = 0; k < 12 && (n < last ? (await page()) === n : (await pg.evaluate(() => location.hash)).includes('/play/')); k++) {
+          const star = pg.locator('.star-layer');
+          await tapAt((await star.count()) ? star.first() : arrow.first());
+          await wait(n < last ? 700 : 1500);
+        }
+      }
+      ok = await pg.waitForFunction(() => !location.hash.includes('/play/'), null, { timeout: 15000 }).then(() => true, () => false);
+      ok = ok && (await pg.evaluate((g) => { const p = JSON.parse(localStorage.getItem('coine.progress')).games[g], b = JSON.parse(localStorage.getItem('coine.shelf'))[g]; return p.stars > 0 && b.read === 1 && b.page === 0; }, game));
+      note = `${last} pages, ${solved} problems, ${moves} moves, page now ${await page()}`;
     } else if (game === 'stickers') {
       await go('#/play/stickers');
       await check('start');

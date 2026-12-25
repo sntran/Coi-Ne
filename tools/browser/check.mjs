@@ -139,6 +139,8 @@ export const layoutCheck = ({ route, mayScroll }) => {
               }
             } catch {}
           }
+          // The paper and the ground of a book are wider than the screen, and the places for the things lie on them.
+          if (pic.closest('.pu-base, .pu-turn, .pu-ground')) continue;
           if (r.top < -2 || r.left < -2 || r.bottom > innerHeight + 2 || r.right > innerWidth + 2) res.push(`picture off screen ${name(pic.parentElement)}`);
           for (const { c, r: cr } of boxes) {
             if (c.contains(pic) || pic.contains(c)) continue;

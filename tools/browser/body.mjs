@@ -58,7 +58,7 @@ function onPart(look, i, part) {
  * A page of a move game. camera: 'fake' (test poses), 'none' (no camera), 'blocked' (the browser
  * blocks the camera, with no question), or 'denied' (a person closes the question after a moment).
  */
-async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false, data = {}, day }) {
+async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', android = false, oldBrowser = false, data = {}, day, press }) {
   const ctx = await newContext(browser, size, { day });
   if (android) await ctx.addInitScript(() => { Object.defineProperty(navigator, 'userAgent', { get: () => 'Android' }); });
   if (oldBrowser) await ctx.addInitScript(() => { delete window.HTMLCameraElement; });
@@ -103,6 +103,8 @@ async function bodyPage(size, { game, level = 1, step = 1, camera = 'fake', andr
   await page.locator('.play-btn').click({ force: true });
   await page.waitForTimeout(300);
   await page.evaluate((g) => { location.hash = `#/play/${g}`; }, game);
+  // A book opens with touch. The camera starts with a button.
+  if (press) await page.locator(press).click();
   await page.waitForSelector('.body-stage');
   return { ctx, page, errors };
 }
@@ -1137,7 +1139,84 @@ const nightIs = (page, key, n, timeout = 8000) => until(page, ([k, v]) => docume
 /** The family counts, and then the sky waits for the child. */
 const skyOpen = async (page) => (await nightIs(page, 'phase', 'sky', 40000)) && nightIs(page, 'story', false, 12000);
 
+/** A book at a page, in front of the camera. */
+const bookPage = async (size, book, n, { camera = 'fake', look = POSES.one } = {}) => {
+  const p = await bodyPage(size, { game: book, camera, press: '.bk-camera', data: { shelf: { [book]: { page: n - 1, read: 0 } } } });
+  if (camera === 'fake') await setLook(p.page, look);
+  return p;
+};
+const bookReady = async (page) => (await pastSetup(page)) && until(page, () => document.querySelector('.bk.is-camera') && !document.querySelector('.bk.is-turning'), null, 12000);
+const bookOpen = (page) => page.locator('.bk-next:not(.is-off)').count();
+const bookAt = (page, n, timeout = 6000) => until(page, (k) => document.querySelector('.bk')?.dataset.page === String(k) && !document.querySelector('.bk').classList.contains('is-turning'), n, timeout);
+/** A hand takes the good thing and puts it at the good place, until the page is solved. */
+async function bookByHand(page, hand, most = 30) {
+  let moves = 0;
+  for (; moves < most && !(await bookOpen(page)); moves++) {
+    const thing = page.locator('.bk-tray [data-next]:not(:disabled)').first();
+    if (await thing.count()) {
+      await hand.goTo(0, 'right', await middle(page, '.bk-tray [data-next]'), 200);
+      await until(page, () => document.querySelector('.bk-carry'), null, 5000);
+      if (await page.locator('.bk-spot[data-next]').count()) await hand.goTo(0, 'right', await middle(page, '.bk-spot[data-next]'), 200);
+      await until(page, () => !document.querySelector('.bk-carry'), null, 5000);
+    } else if (await page.locator('.bk-spot[data-next]').count()) await hand.goTo(0, 'right', await middle(page, '.bk-spot[data-next]'), 1300);
+    await page.waitForTimeout(500);
+  }
+  return moves;
+}
+
 const CHECKS = {
+  // The books of the library with the camera: the magic of the two hands, a hand that takes and puts, and a computer with no camera.
+  book: [
+    // "Khắc nhập, khắc nhập!": the hands go apart and come together. Hands that stay together do nothing.
+    async (size) => {
+      const { ctx, page, errors } = await bookPage(size, 'tretram', 4), started = await bookReady(page), hand = tetHands(page, POSES.one);
+      const count = () => page.evaluate(() => document.querySelectorAll('.pu-item').length);
+      await hand.both(0, [0.15, 0.9], [-0.15, 0.9], 1500);
+      const still = !(await bookOpen(page));
+      let claps = 0;
+      for (; claps < 14 && !(await bookOpen(page)); claps++) {
+        await hand.both(0, [1.1, 0.8], [-1.1, 0.8], 500);
+        await hand.both(0, [0.12, 0.9], [-0.12, 0.9], 1000);
+        if (claps === 3) await shot(page, `book-magic-${size}`);
+      }
+      const solved = Boolean(await bookOpen(page)), items = await count();
+      await ctx.close();
+      return { ok: started && still && solved && claps >= 10 && claps < 13 && !errors.length, info: `still=${still} claps=${claps} solved=${solved} pictures=${items} ${errors.join(' | ')}` };
+    },
+    // A hand holds on a stone to take it, and on the jar to put it in. Then it holds on the arrow, and the next page opens.
+    async (size) => {
+      const { ctx, page, errors } = await bookPage(size, 'quakhat', 4), started = await bookReady(page), hand = tetHands(page, POSES.one);
+      const moves = await bookByHand(page, hand), solved = Boolean(await bookOpen(page));
+      await page.waitForTimeout(3000);
+      await hand.goTo(0, 'right', await middle(page, '.bk-next'), 300);
+      const next = await bookAt(page, 5);
+      await shot(page, `book-hand-${size}`);
+      await ctx.close();
+      return { ok: started && solved && next && !errors.length, info: `moves=${moves} solved=${solved} next=${next} ${errors.join(' | ')}` };
+    },
+    // Two places: a hand puts gold on the two sides of the pole.
+    async (size) => {
+      const { ctx, page, errors } = await bookPage(size, 'caykhe', 6), started = await bookReady(page), hand = tetHands(page, POSES.one);
+      const moves = await bookByHand(page, hand), solved = Boolean(await bookOpen(page));
+      await shot(page, `book-two-${size}`);
+      // The camera button again: the book goes back to touch, at the same page.
+      await page.locator('.bk-camera').click();
+      const back = await until(page, () => document.querySelector('.bk') && !document.querySelector('.body-stage') && !document.querySelector('.bk.is-camera') && document.querySelector('.bk').dataset.page === '6', null, 5000);
+      await ctx.close();
+      return { ok: started && solved && back && !errors.length, info: `moves=${moves} solved=${solved} back=${back} ${errors.join(' | ')}` };
+    },
+    // No camera: the book tells it, and the child goes on with touch.
+    async (size) => {
+      const { ctx, page, errors } = await bookPage(size, 'quakhat', 4, { camera: 'none' });
+      await page.locator('.body-touch').first().click({ force: true });
+      const back = await until(page, () => document.querySelector('.bk') && !document.querySelector('.body-stage') && document.querySelector('.bk-tray [data-next]'), null, 6000);
+      await page.locator('.bk-tray [data-next]').first().click();
+      await page.waitForTimeout(900);
+      await shot(page, `book-none-${size}`);
+      await ctx.close();
+      return { ok: back && !errors.length, info: `back=${back} ${errors.join(' | ')}` };
+    },
+  ],
   // Đêm giao thừa: a hand brings the wood to the fire and the cakes to the rack. The family counts, and the hand throws a firework.
   giaothua: [
     async (size) => {
