@@ -1,5 +1,6 @@
 // The pictures of the game buttons: one small toy for each game. Each toy stands on the floor, about 2 wide and 2 high.
 
+import { BOOK_ICONS } from './books.js';
 import * as T from 'three';
 import * as K from './people.js';
 import * as H from './houses.js';
@@ -53,6 +54,7 @@ const littleHouse = (b, x, y, z, s, roof = RED) => b.at(x, y, z, 0, s, () => { b
 
 /** The toy of each game. The key is the id of the game. */
 export const ICONS = {
+  ...BOOK_ICONS,
   coloring(b) { brush(b, -0.34, 0.1, 0, RED, 0.32); brush(b, 0, 0.16, -0.08, YELLOW, 0, 1.4); brush(b, 0.34, 0.1, 0, BLUE, -0.32); b.lathe([[0.02, 0], [0.48, 0], [0.56, 0.72], [0.5, 0.72], [0.44, 0.1]], TEAL, [0, 0, 0.05], { seg: 34 }); b.ring(0.53, 0.045, CREAM, [0, 0.7, 0.05], { r: [PI / 2, 0, 0], seg: 34 }); b.slab(shape(starPts(0.22, 0.1)), 0.04, CREAM, { p: [0, 0.34, 0.53], r: [-0.1, 0, 0], bevel: 0.01 }); },
   sorting(b) { basket(b, -0.56, 0.1, 0.86); basket(b, 0.56, 0.1, 0.86); for (const [x, y, z] of [[-0.75, 0.52, 0.1], [-0.38, 0.52, 0.16], [-0.56, 0.6, -0.12], [-0.56, 0.82, 0.05]]) b.ball(0.2, RED, [x, y, z], { seg: 22, rows: 16 }); for (const [x, y, z, r] of [[0.38, 0.52, 0.14, 0.2], [0.76, 0.52, 0.1, -0.3], [0.56, 0.58, -0.14, 0.1], [0.57, 0.84, 0.04, 0.5]]) b.box(0.32, 0.32, 0.32, BLUE, [x, y, z], { round: 0.05, seg: 3, r: [0.1, r, 0.08] }); },
   feelings(b) { face(b, 0.38, 1.12, -0.25, 0.58, '#7fb2dc', -0.14); face(b, -0.32, 0.68, 0.2, 0.68, YELLOW, 0.16); },

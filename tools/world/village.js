@@ -7,23 +7,24 @@ import { V, C, Build, rnd, rr, pickOf, clamp, mix, smooth, fbm, noise, reseed, l
 import * as N from './nature.js';
 import * as H from './houses.js';
 import * as K from './people.js';
+import { library } from './books.js';
 
 const RIGHT = Math.PI / 2;
-/** The names of the places. label: the point of the name on the map. */
+/** The names of the places. label: the point of the name on the map. Two points: the first for a tall map, the second for a wide map. */
 export const PLACES = {
-  home: [4.2, -2.6], garden: [3.2, 5.6], dinh: [12.4, -4.0], banyan: [15.0, 6.6], market: [26.3, -5.6], bridge: [25.4, 1.6],
+  home: [4.2, -2.6], garden: [3.2, 5.6], library: [[9.0, 7.6], [11.8, 11.6]], dinh: [12.4, -4.0], banyan: [[17.2, 6.6], [15.0, 6.6]], market: [26.3, -5.6], bridge: [25.4, 1.6],
   school: [34.4, -5.2], workshop: [34.6, 6.2], car: [42.4, 6.4], rong: [47.6, 7.4], field: [47.2, -5.6], sign: [2.6, 1.4],
 };
 /** The points where the child walks, and the ways between them. */
 export const STOPS = {
-  start: [1.6, 0.4], home: [3.1, -1.2], garden: [5.4, 2.6], turn: [9, 2.6], yard: [13.0, 2.0], dinh: [12.4, -1.4], tree: [16.6, 2.2], banyan: [15.6, 3.8],
+  start: [1.6, 0.4], home: [3.1, -1.2], garden: [5.4, 2.6], turn: [9, 2.6], library: [[8.75, 5.2], [8.9, 7.4]], yard: [13.0, 2.0], dinh: [12.4, -1.4], tree: [16.6, 2.2], banyan: [15.6, 3.8],
   bank: [25.2, 1.6], market: [25.6, -1.6], bridge: [28.6, 1.6], far: [32.4, 1.5], cross: [34.2, 1.2], school: [34.0, -2.0], workshop: [34.4, 4.0],
   road: [42.4, 1.4], car: [42.2, 3.2], field: [45.4, 0.0], hill: [46.6, 3.2], rong: [47.0, 4.4],
 };
-export const WAYS = [['start', 'home'], ['start', 'garden'], ['garden', 'turn'], ['home', 'turn'], ['turn', 'yard'], ['yard', 'dinh'], ['yard', 'tree'], ['tree', 'banyan'], ['tree', 'bank'], ['bank', 'market'], ['bank', 'bridge'],
+export const WAYS = [['start', 'home'], ['start', 'garden'], ['garden', 'turn'], ['home', 'turn'], ['turn', 'library'], ['turn', 'yard'], ['yard', 'dinh'], ['yard', 'tree'], ['tree', 'banyan'], ['tree', 'bank'], ['bank', 'market'], ['bank', 'bridge'],
   ['bridge', 'far'], ['far', 'cross'], ['cross', 'school'], ['cross', 'workshop'], ['cross', 'road'], ['road', 'car'], ['road', 'field'], ['road', 'hill'], ['hill', 'rong']];
 
-const PATHS = [[[1.0, 0.6], [3.2, 0.2], [9, 2.6], [13.2, 2.0], [18, 2.2], [22, 1.8], [25.6, 1.6]], [[12.6, 2.0], [13.4, -3.8]], [[31.6, 1.6], [34, 1.2], [38, 0.9], [42.5, 1.4], [47, 3.4], [48.5, 5.4]], [[34, 1.2], [34.2, -4.2]], [[35.2, 1.2], [35.4, 5.4]], [[45.5, 2.6], [47, -2]]];
+const PATHS = [[[1.0, 0.6], [3.2, 0.2], [9, 2.6], [13.2, 2.0], [18, 2.2], [22, 1.8], [25.6, 1.6]], [[12.6, 2.0], [13.4, -3.8]], [[9.0, 2.6], [8.8, 5.0], [8.75, 9.0]], [[31.6, 1.6], [34, 1.2], [38, 0.9], [42.5, 1.4], [47, 3.4], [48.5, 5.4]], [[34, 1.2], [34.2, -4.2]], [[35.2, 1.2], [35.4, 5.4]], [[45.5, 2.6], [47, -2]]];
 const river = (v) => 28.6 + 1.5 * Math.sin(v * 0.24 + 0.5);
 const half = (v) => 2.75 + 0.35 * Math.sin(v * 0.6);
 const shore = (u, v) => Math.abs(u - river(v)) - half(v);
@@ -114,12 +115,18 @@ export function makeVillage({ wide = false, people = K, sign = true } = {}) {
   group('yard', () => {
     put(3.4, -6.6, () => { H.jar(B, 0, 0, 0, 0.95); H.jar(B, 0.95, 0, 0.35, 0.72, '#8a4f36'); });
     if (sign) put(3.5, 1.4, () => H.sign(B, 0, 0, 0, 0.1, 0.9));
-    for (const [u, v, s, f] of [[9.6, 8.9, 1.35, true], [8.6, 10.2, 1.1], [11.0, 10.1, 1.2]]) N.banana(B, ...spot(wide ? u + 2.4 : u, wide ? v + 1.4 : v), s, f);
+    for (const [u, v, s, f] of wide ? [[17.4, 11.4, 1.35, true], [16.4, 12.8, 1.1], [18.8, 12.7, 1.2]] : [[7.6, 11.2, 1.35, true], [6.4, 12.4, 1.1], [9.2, 12.3, 1.2]]) N.banana(B, ...spot(u, v), s, f);
     N.palm(B, ...spot(10.6, -8.2), 6.4, 0.7, wide ? 2.6 : 2.4); N.palm(B, ...spot(2.6, -9.6), 5.6, 0.8, 0.3); N.tree(B, ...spot(12.0, -7.6), 1.25, { fruit: '#f2a93b', high: '#93bd4e' });
     for (const [u, v, s, f] of [[3.6, -4.4, 0.8, '#f0557a'], [3.9, -1.0, 0.7, '#ffcf4a'], ...(sign ? [[1.4, 4.2, 0.9, '#fff1d6']] : []), [1.0, -3.4, 1.0, '#f0557a']]) N.bush(B, ...spot(u, v), s, f);
     put(2.4, 3.1, () => { people.hen(B, 0, 0, 0, -0.9, 1.1); people.hen(B, 0.75, 0, 0.45, 0.6, 0.5, '#f3cf5a'); people.hen(B, 1.1, 0, 0.1, 1.4, 0.5, '#f3cf5a'); });
     put(3.1, -2.6, () => people.cat(B, 0, 0, 0, 0.4, 1.1));
   }, 21);
+
+  // The library: a small house with an open front. Its roof is an open book.
+  const [LU, LV] = wide ? [11.9, 9.6] : [10.9, 6.9];
+  group('library', () => {
+    put(LU, LV, () => library(B), wide ? 0 : -0.06, 0.78);
+  }, 34);
 
   // The communal house, and its yard of bricks with the children of the village.
   group('dinh', () => {
@@ -132,7 +139,7 @@ export function makeVillage({ wide = false, people = K, sign = true } = {}) {
   }, 0.1), 32);
   group('banyan', () => {
     N.banyan(B, ...spot(19.4, wide ? 6.7 : 7.4), 0.98);
-    put(wide ? 14.6 : 16.0, wide ? 7.0 : 5.4, () => {
+    put(wide ? 14.6 : 17.4, wide ? 7.0 : 4.7, () => {
       B.cyl(0.5, 0.42, 0.42, '#b8b0a0', [0, 0.21, 0], { seg: 20 }); B.box(0.86, 0.07, 0.86, '#d9b479', [0, 0.46, 0], { round: 0.02 });
       for (let i = 0; i < 5; i++) { B.box(0.8, 0.012, 0.012, '#6b4a33', [0, 0.5, -0.34 + i * 0.17]); B.box(0.012, 0.012, 0.8, '#6b4a33', [-0.34 + i * 0.17, 0.5, 0]); }
       for (const [i, j, c] of [[1, 1, '#222'], [2, 1, '#fff'], [2, 2, '#222'], [3, 2, '#fff'], [1, 3, '#222']]) B.ball(0.065, c, [-0.34 + i * 0.17, 0.52, -0.34 + j * 0.17], { s: [1, 0.5, 1], seg: 12, rows: 8 });
@@ -199,7 +206,7 @@ export function makeVillage({ wide = false, people = K, sign = true } = {}) {
     }
     if (i) for (let k = 0; k < 46; k++) { const v = rr(-32, 32), u = rr(57.5, 66); N.tree(B, ...spot(u, v), rr(1.3, 2.1), { low: '#4a7f5a', high: pickOf(['#9cc06a', '#8ab565']) }); }
   }, 61 + i));
-  const busy = (u, v) => path(u, v) < 0.95 || shore(u, v) < 0.7 || road(u, v) < 1.45 || paddy(u, v) || (Math.abs(u - 6.4) < 3.6 && Math.abs(v + 3) < 4) || (Math.abs(u - 5.6) < 2.6 && Math.abs(v - 5.6) < 3) || (u > 11.8 && u < 16 && v > -8.6 && v < 1.2);
+  const busy = (u, v) => path(u, v) < 0.95 || shore(u, v) < 0.7 || road(u, v) < 1.45 || paddy(u, v) || (Math.abs(u - 6.4) < 3.6 && Math.abs(v + 3) < 4) || (Math.abs(u - 5.6) < 2.6 && Math.abs(v - 5.6) < 3) || (u > 11.8 && u < 16 && v > -8.6 && v < 1.2) || (Math.abs(u - LU) < 2.3 && Math.abs(v - LV) < 2.9);
   group('grass', () => {
     for (let k = 0; k < 9500; k++) {
       const u = rr(wide ? -14 : -6, 62), v = rr(-26, 26); if (busy(u, v)) continue; const p = spot(u, v), col = C(pickOf(['#86b75f', '#9cc56f', '#b3d085', '#7aab58']));

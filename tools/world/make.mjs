@@ -11,7 +11,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ROOT, loadPlaywright, startServer, pool } from '../browser/common.mjs';
 
-const PLACES = ['home', 'garden', 'bridge', 'dinh', 'banyan', 'market', 'school', 'workshop', 'car', 'rong', 'field'];
+const PLACES = ['home', 'garden', 'library', 'bridge', 'dinh', 'banyan', 'market', 'school', 'workshop', 'car', 'rong', 'field'];
 const ALL = [
   'map:tall', 'map:wide', ...PLACES.flatMap((id) => [`view:${id}:tall`, `view:${id}:wide`]),
   'icon', 'games', 'deeds', 'soi:happy,curious,thinking,sad', 'soi:angry,scared,surprised,sleepy', 'walk',
@@ -23,6 +23,11 @@ const ALL = [
   'hoa:street:tall', 'hoa:street:wide', 'hoa:boat', 'hoa:things:vantho,cuc,cuctim,maoga', 'hoa:things:huongduong,dongtien,chongchong,du', 'hoa:things:mai,tac,dua', 'hoa:things:giay,xuong,goat,banh', 'hoa:things:cong,long', 'hoa:things:co,nonla', 'hoa:people:be,chi', 'hoa:people:ong,ba', 'hoa:people:de,decon,soi',
   'dem:land:tall', 'dem:land:wide', 'dem:things', 'dem:people:ong,ba', 'dem:people:be,chi', 'dem:people:soi,de,decon',
   'lan:lion-0,lion-1', 'lan:lion-2,lion-3', 'lan:lion-4', 'lan:dia-0,dia-1,dia-2', 'lan:drum-0,drum-1', 'lan:luck-rau,luck-lixi,luck-chu,lixi,mo',
+  'book:room', 'book:open,ground-grass,ground-sand,ground-yard', 'book:ground-coast,ground-water,ground-sea,bank,dike,flow,sack-1,sack-2,sack-3', 'book:hills,mountain,grove,hut,house-rich', 'book:palace,tree-dry,sun-big,clouds,clouds-dark,isle,gold-hill,rice',
+  'book:khoai,khoai-sad,khoai-joy,khoai-carry,phuong,phuong-talk', 'book:phuong-stuck,ut,ut-joy,but,king,minuong', 'book:sontinh,thuytinh,thuytinh-angry,em,em-joy,em-ride', 'book:anh,anh-bag,anh-ride,anh-wet',
+  'book:crow,crow-tired,crow-joy,crow-perch,crow-drink,sparrow,duck,stork', 'book:phoenix,phoenix-fly,phoenix-front', 'book:elephant,tusk,rooster,spur,horse,mane',
+  'book:bam-1,bam-2,bam-3,bam-4,bam-5,ten-a,ten-b,pole-100,palm,sticks-1,sticks-2,sticks-3,sticks-4,sticks-5,pole', 'book:rock-1,rock-2,rock-3,stilt,basket,pouch-hang,pouch,big-bag,gold-1,gold-2,gold-3',
+  'book:jar-back,jar-front,jar-low,cup-wide,cup-mid,cup-tall,cup-wide-back,cup-mid-back,cup-tall-back,stone-1,stone-2,stone-3,shell,leaf,feather,stick,ladle', 'book:khe-0,khe-1,khe-2,khe-3', 'book:sun,moon,bee,candy,wind,cold,cloud,cloud-rain,river,span,scissors',
 ];
 const wanted = process.argv.slice(2);
 const jobs = (wanted.length ? wanted : ALL).map((x) => x.split(':'));
@@ -33,7 +38,7 @@ const problems = [];
 // The places of the pieces, of the points, and of the things: data/world.json. A run of some scenes changes only their parts.
 const dataFile = process.env.OUT ? path.join(out, 'world.json') : path.join(ROOT, 'data/world.json');
 const world = fs.existsSync(dataFile) ? JSON.parse(fs.readFileSync(dataFile, 'utf8')) : {};
-const keep = { map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; }, mai: (d, what, layout) => { const tet = (world.tet ||= {}); if (layout) (tet[what] ||= {})[layout] = d; else tet[what] = d; }, dem: (d, what, layout) => { (world.dem ||= {})[layout] = d; }, hoa: (d, what, layout) => { ((world.hoa ||= {})[what] ||= {})[layout] = d; }, tao: (d, what, layout) => { ((world.tao ||= {})[what] ||= {})[layout] = d; } };
+const keep = { book: (d) => { world.book = { ...world.book, ...d }; }, map: (d, layout) => { (world.map ||= {})[layout] = d; }, view: (d, id, layout) => { ((world.views ||= {})[id] ||= {})[layout] = d; }, room: (d, names) => { if (names) world.things = { ...world.things, ...d }; else world.room = d; }, mai: (d, what, layout) => { const tet = (world.tet ||= {}); if (layout) (tet[what] ||= {})[layout] = d; else tet[what] = d; }, dem: (d, what, layout) => { (world.dem ||= {})[layout] = d; }, hoa: (d, what, layout) => { ((world.hoa ||= {})[what] ||= {})[layout] = d; }, tao: (d, what, layout) => { ((world.tao ||= {})[what] ||= {})[layout] = d; } };
 fs.mkdirSync(out, { recursive: true });
 
 await pool(jobs, Number(process.env.WORKERS || 2), async ([scene, ...args]) => {

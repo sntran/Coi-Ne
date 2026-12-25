@@ -17,6 +17,8 @@ import { villagers, setFine, scaleOf } from './figures.js';
 import { WALL_CALENDAR, wallCalendar, TREES, gameTree, hand, TET_GAME, TET_PARTS, HANG_IDS } from './tet-game.js';
 import { YAWS, TEAMS, DRAGON, god, carp, dragonHead, dragonBody, skyLantern, CLOUDS, cloud, star, stork, scroll, skyGate, king, palace } from './tet-tao.js';
 import { FRONT, DOCK, middle, PLACES as STREET_PLACES, STREET_VIEW, STREET_THINGS, VIEW_OF, VISITORS, VISITOR_VIEW, cargoBoat, cargoHull, cutLand, landing, streetLawn, bricks } from './tet-street.js';
+import { BOOK_PICTURES, GLASS, glassAt, readingRoom } from './books.js';
+import { BOOK_UP } from '../../js/logic/devices.js';
 import { SNOW_VIEW, SNOW_THINGS, snowThing, snowBall, openGlobe } from './snow.js';
 import { snowGround, mitten, podium, snowCap, iceCliffs, lock } from './snow-land.js';
 import { PICTURES, THINGS, RIM, TURNS, isLine, LOOK_DOWN } from '../../js/logic/snow.js';
@@ -106,7 +108,7 @@ function foam(picture, size, [r, g, b], power) {
 const DAY = { sun: [-0.55, 0.9, 0.5], sunColor: '#fff0d2', sunPower: 3.3, ground: '#cdd6a0', skyPower: 2.1, fill: 0.85 };
 const LAYOUTS = { tall: [1200, 1600], wide: [1600, 1200] };
 const VIEWS = { tall: [1080, 1440], wide: [1440, 1080] };
-const LAND = ['ground', 'water', 'grass', 'yard', 'dinh', 'children', 'banyan', 'pier', 'school', 'workshop', 'car', 'rong', 'field', 'kites', 'plantsNear', 'plantsFar'];
+const LAND = ['ground', 'water', 'grass', 'yard', 'library', 'dinh', 'children', 'banyan', 'pier', 'school', 'workshop', 'car', 'rong', 'field', 'kites', 'plantsNear', 'plantsFar'];
 const sized = ([w, h]) => [Math.round(w * quality.scale), Math.round(h * quality.scale)];
 
 /** The meshes of a village. Each group becomes a mesh when a picture needs it. */
@@ -120,6 +122,7 @@ function groupsOf(village) {
 const CAMERAS = {
   home: [[5.0, -2.75, 0.5, 14.6, 0.42, 0.1], [5.6, -2.8, 1.3, 11.4, 0.4, 0.1]],
   garden: [[4.4, 5.6, 0.2, 12.6, 0.62, -0.04], [5.4, 5.6, 0.2, 9.4, 0.62, -0.04]],
+  library: [[8.0, 6.8, 0.2, 11.4, 0.4, 0.05], [9.6, 6.8, 1.0, 8.6, 0.38, 0.05]],
   bridge: [[27.6, 1.6, 0.4, 11.6, 0.72, 0.06], [28.4, 1.6, 0.4, 9.0, 0.72, 0.06]],
   dinh: [[13.6, -4.0, 0.8, 18.6, 0.44, 0.1], [15.6, -4.0, 1.8, 14.4, 0.42, 0.1]],
   banyan: [[14.4, 6.2, 0.4, 14.6, 0.36, 0.0], [15.6, 6.2, 1.4, 11.4, 0.34, 0.0]],
@@ -132,8 +135,8 @@ const CAMERAS = {
 };
 /** The houses in front of a place. They are not in its view, because they hide the place. */
 const IN_FRONT = {
-  dinh: ['home', 'yard'], banyan: ['garden', 'yard'], market: ['home', 'yard', 'dinh', 'children', 'plantsNear', 'school'], school: ['home', 'yard', 'dinh', 'children', 'boats', 'plantsNear'],
-  workshop: ['banyan', 'boats'], car: ['workshop', 'banyan'], rong: ['workshop', 'banyan'], field: ['school', 'dinh', 'boats'],
+  library: ['home', 'garden', 'yard', 'banyan'], dinh: ['home', 'yard', 'library'], banyan: ['garden', 'yard', 'library'], market: ['home', 'yard', 'library', 'dinh', 'children', 'plantsNear', 'school'], school: ['home', 'yard', 'library', 'dinh', 'children', 'boats', 'plantsNear'],
+  workshop: ['banyan', 'boats', 'library'], car: ['workshop', 'banyan', 'library'], rong: ['workshop', 'banyan', 'library'], field: ['library', 'school', 'dinh', 'boats'],
 };
 /** What the child repairs in a view: the groups of the first day, and the pieces. */
 const REPAIRS = {
@@ -209,7 +212,7 @@ export const scenes = {
     const cut = draw({ ...o, back: null, show: [clouds], hide: get([...LAND.filter((n) => n !== 'kites'), 'home', 'garden', 'bridgeBroken']) });
     const { picture, box } = placed(soften(cut, 9 * quality.scale), { x: 0, y: 0 }, width, height);
     pictures.push([`map-${layout}-clouds`, picture, 0.7]); patches.clouds = box;
-    const point = ([u, v], up = 0) => { const [x, y, z] = village.spot(u, v); const p = V(x, Math.max(y, 0) + up, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; };
+    const point = (at, up = 0) => { const [u, v] = Array.isArray(at[0]) ? at[wide ? 1 : 0] : at; const [x, y, z] = village.spot(u, v); const p = V(x, Math.max(y, 0) + up, z).project(cam); return [percent((p.x + 1) / 2, 1), percent((1 - p.y) / 2, 1)]; };
     const stops = Object.fromEntries(Object.entries(STOPS).map(([id, at]) => { const [x, y] = point(at, id === 'bridge' ? 1.5 : 0), [, top] = point(at, id === 'bridge' ? 2.5 : 1); return [id, [x, y, Math.round((y - top) * 100) / 100]]; }));
     return { pictures, data: { size: LAYOUTS[layout], places: Object.fromEntries(Object.entries(PLACES).map(([id, at]) => [id, point(at)])), stops, ways: WAYS, patches } };
   },
@@ -449,6 +452,26 @@ export const scenes = {
   },
 
   /** The game "Múa lân": the lion, Ông Địa, the drum, the luck, and the envelopes, or some of them ('lan:lion-0,lion-1'). The camera is the camera of the street. */
+  /**
+   * The pictures of the library. what: names, or nothing for all.
+   * data: for each picture its width and height in units of the book, and the place of its foot in the picture (0 to 1).
+   */
+  async book(what = '') {
+    const px = (n) => Math.round(n * quality.scale), ids = what ? what.split(',') : [...Object.keys(BOOK_PICTURES), ...Object.keys(GLASS)], data = {};
+    const cut = (id, all, unit, fx, fy) => { const box = boxOf(all), k = unit * quality.scale, n = (v) => Math.round(v * 1000) / 1000; data[id] = [n(box.w / k), n(box.h / k), n((fx - box.x) / box.w), n((fy - box.y) / box.h)]; return [`book-${id}`, cutBox(all, box), 0.84]; };
+    // The room behind the book. The book lies on its table, and the shelves are not sharp.
+    if (what === 'room') return { pictures: [['book-room', draw({ cam: lens({ at: [0, -1 / Math.cos(BOOK_UP), 0], high: 24, aspect: 26 / 24, up: BOOK_UP, around: 0, fov: 4 }), width: px(1300), height: px(1200), frames: quality.frames * 2, light: { ...MORNING, center: [0, 1, -3], reach: 20, soft: 0.2, skyPower: 1.7 }, show: [mesh(readingRoom)], focus: { at: [0, 0, 1], open: 9 } }), 0.72]] };
+    return { pictures: ids.map((id) => {
+      if (GLASS[id]) {
+        const { R, H } = GLASS[id], unit = 130, w = px((R * 2 + 1.4) * unit), h = px((H + 1.7) * unit), k = unit * quality.scale, fx = w / 2, fy = h - 0.8 * k, pixels = new Uint8ClampedArray(w * h * 4);
+        for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = [0, 0, 0, 0]; for (let i = 0; i < 9; i++) { const [r, g, b, a] = glassAt(GLASS[id], (x + (i % 3) / 3 + 1 / 6 - fx) / k, (fy - y - Math.floor(i / 3) / 3 - 1 / 6) / k); q[0] += r * a; q[1] += g * a; q[2] += b * a; q[3] += a; } if (q[3]) for (let c = 0; c < 4; c++) pixels[(y * w + x) * 4 + c] = 255 * (c < 3 ? q[c] / q[3] : q[3] / 9); }
+        return cut(id, { width: w, height: h, data: pixels }, unit, fx, fy);
+      }
+      const [[w, h, y], unit, fn, shadow] = BOOK_PICTURES[id]; setFine(0.7);
+      const all = thing(model(fn).mesh(rich()), { width: px(w * unit), height: px(h * unit), cam: lens({ at: [0, y, 0], high: h, aspect: w / h, up: BOOK_UP, around: 0, fov: 4 }), frames: quality.frames + 4, light: { ...MORNING, sun: [-0.7, 1.05, 0.85], center: [0, y, 0], reach: Math.max(w * 0.62, h), size: 2048, soft: 0.16 }, shadow, fade: 0.1 });
+      return cut(id, all, unit, (w / 2) * unit * quality.scale, (h / 2 + y * Math.cos(BOOK_UP)) * unit * quality.scale);
+    }), data };
+  },
   async lan(what = 'things') {
     const px = (n) => Math.round(n * quality.scale), ids = what === 'things' ? Object.keys(LION_THINGS) : what.split(',');
     return { pictures: ids.map((id) => {

@@ -59,9 +59,10 @@ const silk = (u, v, size = 0.17) => { const row = Math.round(v / size), x = u / 
 /**
  * A person. who: child or elder. hands: the points of the two hands (left of the picture first). feet: the points of the feet.
  * cloth: { top, low, trim, print, kind: 'aodai' | 'baba' | 'team' }. hair: { style, color }. mood: smile, laugh, or joy (closed happy eyes).
+ * mood can also be sad or angry. young: a grown person who is not old.
  * sit: with crossed legs. mask: a function that draws a different head. over: a function that puts a hat on the head. beard: true (white), or a color.
  */
-export function person(b, { who = 'child', hands = null, feet = null, cloth = {}, hair = {}, skin = SKIN, mood = 'smile', turn = 0, nod = 0, tilt = 0, sit = false, look = [0, 0], mask = null, over = null, beard = false, seed = 5 } = {}) {
+export function person(b, { who = 'child', hands = null, feet = null, cloth = {}, hair = {}, skin = SKIN, mood = 'smile', turn = 0, nod = 0, tilt = 0, sit = false, look = [0, 0], mask = null, over = null, beard = false, young = false, seed = 5 } = {}) {
   reseed(seed); const H = { ...BODY[who] }, old = who === 'elder';
   const { top = RED, low = '#fff8ea', trim = GOLD, print = true, kind = 'aodai' } = cloth;
   const drop = sit ? H.hip - 0.13 : 0, at = (y) => y - drop, hip = at(H.hip), chest = at(H.chest), neck = at(H.neck), k = old ? 1.25 : 1;
@@ -75,7 +76,7 @@ export function person(b, { who = 'child', hands = null, feet = null, cloth = {}
   const color = (x, y, z) => { if (!print) return topC; const a = Math.atan2(x, z); return topC.clone().lerp(trimC, silk(a * 0.2 * k, y, 0.165 * k)); };
   suit.limb([[0, chest - 0.02, 0, 0.115 * k], [0, mix(chest, hip, 0.5), 0, (old ? 0.15 : 0.135) * k], [0, hip + 0.04, 0, 0.165 * k]], color, { k: 0.06, gloss: 0.32 });
   suit.limb([[-H.wide * 0.8, chest, 0, 0.088 * k], [H.wide * 0.8, chest, 0, 0.088 * k]], color, { k: 0.06, gloss: 0.32 });
-  if (old) suit.ball([0, hip + 0.2, 0.05], [0.2, 0.22, 0.17], color, { k: 0.08, gloss: 0.32 });
+  if (old && !young) suit.ball([0, hip + 0.2, 0.05], [0.2, 0.22, 0.17], color, { k: 0.08, gloss: 0.32 });
   for (const { S, E, h, w } of arms) { const W = [h[0] - w.x * 0.035, h[1] - w.y * 0.035, h[2] - w.z * 0.035]; suit.limb([[...S, H.arm * 1.12], [...E, H.arm], [...W, H.arm * (kind === 'team' ? 0.8 : 1.12)]], kind === 'team' ? topC : color, { k: 0.05, gloss: 0.32 }); }
   if (kind === 'aodai' || kind === 'baba') {
     // The long front and back parts. They are thin, open at the sides, and they have soft waves.
@@ -112,12 +113,12 @@ export function person(b, { who = 'child', hands = null, feet = null, cloth = {}
     const th = q * (w.y > 0 ? -1 : 1) * (w.z > 0.8 ? -1 : 1); paw.limb([[...P(0.005, th * 0.03, 0.01), 0.02 * hs], [...P(0.045, th * 0.066, 0.022), 0.0165 * hs]], sk, { k: 0.015 });
   }
   stamp(b, paw.mesh(cell(0.0075)));
-  b.at(0, neck + 0.02, 0, turn, 1, () => b.at(0, -neck - 0.02, 0, 0, 1, () => { if (mask) mask(b, at(H.head), H.R); else head(b, { Y: at(H.head), R: H.R, neck, skin, mood, hair, look, old, beard, k }); over?.(b, at(H.head), H.R / 0.335); }), nod, tilt);
+  b.at(0, neck + 0.02, 0, turn, 1, () => b.at(0, -neck - 0.02, 0, 0, 1, () => { if (mask) mask(b, at(H.head), H.R); else head(b, { Y: at(H.head), R: H.R, neck, skin, mood, hair, look, old: old && !young, beard, k }); over?.(b, at(H.head), H.R / 0.335); }), nod, tilt);
 }
 
 /** The head: round cheeks, a small nose, a mouth that is open, ears, and hair. */
 function head(b, { Y, R, neck, skin, mood, hair, look, old, beard, k }) {
-  const base = C(skin.base), warm = C(skin.warm), c = new Clay(), L = R / 0.335, laugh = mood !== 'smile';
+  const base = C(skin.base), warm = C(skin.warm), c = new Clay(), L = R / 0.335, cross = mood === 'sad' || mood === 'angry', laugh = mood !== 'smile' && !cross;
   c.ball([0, Y, 0], [R, R * 0.95, R * 0.92], base, { k: 0.05 });
   for (const q of [-1, 1]) c.ball([q * 0.165 * L, Y - 0.115 * L, 0.135 * L], [0.145 * L, 0.125 * L, 0.14 * L], base, { k: 0.09 });
   c.ball([0, Y - 0.215 * L, 0.115 * L], [0.13 * L, (old ? 0.12 : 0.095) * L, 0.15 * L], base, { k: 0.1 });
@@ -125,16 +126,16 @@ function head(b, { Y, R, neck, skin, mood, hair, look, old, beard, k }) {
   for (const q of [-1, 1]) { c.ball([q * 0.335 * L, Y - 0.035 * L, -0.015], [0.03 * L, 0.078 * L, 0.06 * L], base, { k: 0.025, turn: [0, q * 0.35, q * -0.12] }); c.cutBall([q * 0.372 * L, Y - 0.03 * L, 0.02], [0.02 * L, 0.045 * L, 0.034 * L], '#e29a7c', { k: 0.015, edge: 0.02 }); }
   c.limb([[0, neck - 0.08, 0, 0.078 * k], [0, neck + 0.14, 0.0, 0.074 * k]], base, { k: 0.03 });
   // The mouth.
-  const my = Y - 0.148 * L, mw = (mood === 'laugh' || mood === 'joy' ? 0.092 : 0.078) * L, mh = (laugh ? 0.082 : 0.05) * L;
-  const lift = 0.02 * L; c.cut((x, y, z) => { const a = Math.min(1.4, Math.abs(x / mw)), up = my + lift * a * a, down = my - mh + (mh + lift) * a * a; return Math.max((y - up) * 0.9, (down - y) * 0.62, 0.2 * L - z); }, '#8a2a26', { k: 0.007, edge: 0.004, gloss: 0.4 });
+  const my = Y - 0.148 * L, mw = (mood === 'laugh' || mood === 'joy' ? 0.092 : 0.078) * L, mh = (laugh ? 0.082 : cross ? 0.036 : 0.05) * L;
+  const lift = (cross ? -0.03 : 0.02) * L; c.cut((x, y, z) => { const a = Math.min(1.4, Math.abs(x / mw)), up = my + lift * a * a, down = my - mh + (mh + lift) * a * a; return Math.max((y - up) * 0.9, (down - y) * 0.62, 0.2 * L - z); }, '#8a2a26', { k: 0.007, edge: 0.004, gloss: 0.4 });
   const m = c.mesh(cell(0.0074), (p, n, o) => { for (const q of [-1, 1]) { const d = len((p[0] - q * 0.205 * L) / 0.085, (p[1] - (Y - 0.105 * L)) / 0.06) / L, h = 0.62 * (1 - smooth(0.25, 1.15, d)) * (p[2] > 0.05 ? 1 : 0) * (o.gloss < 0.1 ? 1 : 0); o.r = mix(o.r, warm.r, h); o.g = mix(o.g, warm.g, h); o.b = mix(o.b, warm.b, h); } o.gloss = Math.max(o.gloss, 0.16); });
   stamp(b, m);
-  b.ball(0.05 * L, '#ef8478', [0, my - mh * 0.78, 0.262 * L], { s: [1, 0.5, 0.75], seg: 22, rows: 14, vary: 0 }); b.tube([-0.72, -0.36, 0, 0.36, 0.72].map((a) => [a * mw, my + lift * a * a - 0.006 * L, (0.292 - 0.022 * a * a) * L]), (t) => 0.0125 * L * Math.sin(PI * clamp(0.12 + t * 0.76)) ** 0.5, '#fffdf6', { n: 16, seg: 10, vary: 0 });
+  if (!cross) b.ball(0.05 * L, '#ef8478', [0, my - mh * 0.78, 0.262 * L], { s: [1, 0.5, 0.75], seg: 22, rows: 14, vary: 0 }); b.tube([-0.72, -0.36, 0, 0.36, 0.72].map((a) => [a * mw, my + lift * a * a - 0.006 * L, (0.292 - 0.022 * a * a) * L]), (t) => 0.0125 * L * Math.sin(PI * clamp(0.12 + t * 0.76)) ** 0.5, '#fffdf6', { n: 16, seg: 10, vary: 0 });
   // Eyes and brows.
   const joy = mood === 'joy' || (old && mood !== 'laugh'), ey = Y + 0.01 * L, ex = 0.128 * L;
   for (const q of [-1, 1]) {
     const p = c.front(q * ex, ey, joy ? -0.006 : -0.024 * L); eye(b, p, 0.066 * L, { turn: q * 0.3, up: -0.02, look: [look[0], look[1]], lid: C(skin.base).multiplyScalar(0.93), shut: joy });
-    const brow = C(hair.color || '#241915'); b.tube([-1, 0, 1].map((t) => c.front(q * ex + q * t * 0.06 * L, ey + (0.112 + 0.02 * (1 - t * t) - (t > 0 ? 0.016 : 0)) * L, 0.003)), (t) => (old ? 0.018 : 0.0125) * L * Math.sin(PI * clamp(0.15 + t * 0.75)), brow, { n: 12, seg: 8, vary: 0 });
+    const brow = C(hair.color || '#241915'); b.tube([-1, 0, 1].map((t) => c.front(q * ex + q * t * 0.06 * L, ey + (0.112 + 0.02 * (1 - t * t) - (t > 0 ? 0.016 : 0) + (mood === 'sad' ? -0.03 : mood === 'angry' ? 0.036 : 0) * t - (mood === 'angry' ? 0.022 : 0)) * L, 0.003)), (t) => (old ? 0.018 : 0.0125) * L * Math.sin(PI * clamp(0.15 + t * 0.75)), brow, { n: 12, seg: 8, vary: 0 });
   }
   hairOf(b, { Y, L, ...hair });
   if (beard) { const g = new Clay(), wh = C(beard === true ? '#f3efe6' : beard); g.ball([0, Y - 0.32 * L, 0.2 * L], [0.085, 0.1, 0.05], wh, { k: 0.05 }); g.limb([[0, Y - 0.36 * L, 0.2 * L, 0.055], [0, Y - 0.56 * L, 0.19 * L, 0.012]], wh, { k: 0.06 }); const s = g.mesh(cell(0.011)); stamp(b, s); fur(b, s, { n: hairs(2600), long: 0.085, wide: 0.008, flow: () => [0, -1, 0.1], stand: 0.12, mess: 0.12 }); for (const q of [-1, 1]) b.tube([c.front(q * 0.012, my + 0.034 * L, 0.008), c.front(q * 0.07 * L, my + 0.028 * L, 0.012), [q * 0.125 * L, my - 0.03 * L, 0.27 * L]], (t) => 0.02 * (1.1 - t), wh, { n: 12, seg: 9, vary: 0 }); }
