@@ -9,9 +9,13 @@ import { settingsButton } from './settings.js';
 import { getWorld, saveWorld, getSettings, gameStars, treeWaits, taoWaits, boatWaits, nightWaits, lionWaits, sleepingGames } from './state.js';
 import { presentWaits } from './globe.js';
 import { calendarButton } from './calendar.js';
-import { travels } from './clock.js';
+import { today, travels } from './clock.js';
 import { worldData, layoutNow, onLayout, part, sceneBox, worldScreen, worldFile, loadEarly, pointStyle } from './scene.js';
 import { PLACES, FAR, REPAIRS, isOpen, isRepaired, repairNow, needs, route, stopOf } from '../logic/world.js';
+import { callOrder } from '../logic/season.js';
+
+/** Does the game of a season wait for the child? */
+const WAITS = { lan: lionWaits, giaothua: nightWaits, tao: taoWaits, tet: treeWaits, hoa: boatWaits, snow: presentWaits };
 
 /** The picture in the bubble of a repair. */
 const SIGN = { roof: 'roof-triangle', garden: 'plant-carrot', bridge: 'plank-1' };
@@ -128,7 +132,7 @@ export function renderMap(container) {
     location.hash = hash;
   };
 
-  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: [lionWaits() && 'lan', nightWaits() && 'giaothua', taoWaits() && 'tao', treeWaits() && 'tet', boatWaits() && 'hoa', presentWaits() && 'snow'].filter(Boolean), asleep: sleepingGames() });
+  const asks = needs(world, gameStars, { all, day: Math.floor(Date.now() / 864e5), call: callOrder(today()).filter((g) => WAITS[g]()), asleep: sleepingGames() });
   // On a small screen the places are near to each other. A tap goes to the nearest one, and a tap on a bubble goes to
   // the place of the bubble.
   const spots = [];

@@ -3,6 +3,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as S from '../js/logic/season.js';
 
+test('season: each game of a season can call, and the mai tree calls before the last evening from the first day of Tết', () => {
+  for (const day of ['2026-12-10', '2027-01-30', '2027-02-05', '2027-02-06', '2027-02-07', '2027-07-01']) assert.deepEqual([...S.callOrder(day)].sort(), [...S.SEASON_GAMES].sort(), day);
+  const first = (day) => { const list = S.callOrder(day); return list.indexOf('tet') < list.indexOf('giaothua') ? 'tet' : 'giaothua'; };
+  assert.equal(first('2027-02-05'), 'giaothua');
+  assert.equal(first('2027-02-06'), 'tet');
+  assert.equal(first('2027-02-07'), 'tet');
+});
+
 test('season: the mai tree comes 15 days before Tết and stays 14 days after it', () => {
   const open = (day) => S.inSeason('tet', day);
   assert.deepEqual(['2027-01-21', '2027-01-22', '2027-02-06', '2027-02-20', '2027-02-21'].map(open), [false, true, true, true, false]);

@@ -282,8 +282,11 @@ export function mount(screen) {
   function under(p) {
     if (logsLeft() > 0 && isAt(p, view.spotOf('logs'))) return { key: 'log', take: 'log', at: view.spotOf('logs') };
     if (cakesLeft() > 0) for (let n = night.cakes + held('cake'); n < CAKES; n++) if (isAt(p, view.spotOf('cake', n))) return { key: 'cake', take: 'cake', at: view.spotOf('cake', n) };
-    if (phaseNow() !== 'sky') for (const id of [...FAMILY].reverse()) if (isAt(p, view.spotOf(id))) return { key: `guest-${id}`, do: () => greet(id) };
-    return null;
+    if (phaseNow() === 'sky') return null;
+    // The family sits close together. A tap goes to the nearest one.
+    const far = (id) => { const s = view.spotOf(id); return isAt(p, s) ? Math.hypot(p.x - s.x, p.y - s.y) : Infinity; };
+    const id = FAMILY.reduce((a, b) => (far(b) < far(a) ? b : a));
+    return far(id) < Infinity ? { key: `guest-${id}`, do: () => greet(id) } : null;
   }
   function greet(id) {
     if (!view.cheer(id, now())) return;

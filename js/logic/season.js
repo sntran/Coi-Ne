@@ -61,6 +61,14 @@ export function inSeason(game, day) {
   if (game === 'snow') return day.slice(5) >= SNOW_FROM || (left !== null && left > BEFORE_TET && tetFor(day).slice(0, 4) === day.slice(0, 4));
   return true;
 }
+/**
+ * The games of the seasons in the order in which they call on the map. Some of them are at the same place, and only the first
+ * one can call there. Until Tết, the last evening comes before the mai tree. From the first day of Tết, the tree comes first.
+ */
+export function callOrder(day) {
+  const left = daysToTet(day), late = left !== null && left <= 0;
+  return ['lan', ...(late ? ['tet', 'giaothua'] : ['giaothua', 'tao', 'tet']), 'hoa', ...(late ? ['tao'] : []), 'snow'];
+}
 /** The games that sleep on this day. */
 export const asleep = (day) => SEASON_GAMES.filter((g) => !inSeason(g, day));
 
