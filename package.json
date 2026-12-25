@@ -8,6 +8,7 @@
     "play": "node tools/browser/play.mjs",
     "offline": "node tools/browser/offline.mjs",
     "voice": "node tools/browser/voice.mjs",
+    "touch": "node tools/browser/touch.mjs",
     "world": "node tools/browser/world.mjs",
     "pad": "node tools/browser/pad.mjs",
     "body": "node tools/browser/body.mjs"

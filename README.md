@@ -91,6 +91,19 @@ together. The game can see three children, but two children have more space.
 With no camera, or when the parent does not allow it, tap **Play with touch**: the same game works with taps.
 The picture of the camera stays on the device. The game does not save it and does not send it.
 
+### Each touch gets an answer
+
+A child touches what looks nice, and does not know which pictures the game listens to. So no touch is lost:
+
+- A control moves a little under the finger, also when the game waits. A finger that slides on the control is still a tap.
+- A picture that no part of the game takes moves a little too, and a ring shows the place of the finger.
+- After two such touches, the things that the child can use jump. After three, Sỏi says the instruction again. A touch on Sỏi
+  does both at once.
+- The child does not wait for the end of the words, when the game does not need them: in the card and board games, and in most
+  move games with touch, the first good touch counts.
+
+The rules are in `js/logic/lost.js`, and `js/core/lost.js` uses them in the stage of each game.
+
 ### How the games grow with the child
 
 Each level has one or more **steps**. A higher step is the same game, a little harder:
@@ -781,6 +794,7 @@ npx playwright install chromium
 | `npm run play` | Plays one round of each game at a phone, a phone in landscape, and an iPad size. It taps the place of each control, as a finger does, so a covered control does not work. A run passes when the game records a correct answer. |
 | `npm run offline` | Opens the site one time, goes offline, and opens every screen again. All files must come from the cache. |
 | `npm run voice` | Listens for each voice of the app: single clips, joined clips, offline, and the choice in the settings. |
+| `npm run touch` | Touches the pictures of each game at each level, as a child does who does not know which pictures the game listens to. A touch with no answer is an error. The check also lists the touches with only a small answer (the picture moves), and the texts that Sỏi says at the start. Read these texts as a child: can the hand of the child do what the text says? With `early`, it touches while Sỏi still speaks. |
 | `npm run body` | Plays the move games, and some pages of the books, with test bodies in place of the camera. The bodies are the points from `tests/data/poses.json`, and the test moves their hands. It checks the guide (step back, come closer, the game waits when nobody is there), one child and two children in Head, shoulders, knees at each level, the bubbles at levels 1 to 3, two children with one jar, the statues at each level (a child that moves stops the end of the round), two statues, the stork at each level (the flaps, one leg, and the other leg), two storks, the rope at each level (a child that does not jump gets no jump), two children on one rope, the train at each level (the red lights, a stop at a wrong station), two children on one train, the drums at each level (a wrong drum), two children with their drums, the fruit at each level (a wrong fruit), two children with their baskets, the kite at each level (a wrong star), two kites, the shuttlecock at each level (on the ground, a wrong part of the body), two children with one shuttlecock, the band at each level (each of the five instruments, a wrong sound, the ring over the head), two children in the band, the snow island (the present, a thing that moves and goes away, the blocks with a remote, the eraser, a throw with two hands and with one hand, the wish of Sỏi), two children on the island, the touch mode of each move game with no camera, the camera button of the browser and the steps for a parent when the browser blocks the camera, and the real camera code with the test camera of the browser. |
 | `npm run world` | Plays the village at 5 screen sizes: the walk on the map, the three repairs with wrong and right pieces, the clouds that go away, the games at each place, the way back from a game, the snow globe (the way in, the way back, and the tap that makes it shorter), the seasons (the mai tree, and the globe that sleeps), the room, and the calendar (its pages, the special days, and the way back to today). |
 | `npm run pad` | Plays with a test game controller. On each screen, the D-pad must reach each control, and each place that takes a touch. Then the controller starts the app, opens a game, holds the gear, plays Chess, Học đàn, Go, and the piano, drags in Sorting and Dot-to-dot, colors a picture, plays each instrument of Ban nhạc tí hon, decorates the snow island, takes care of the mai tree, puts flowers in the street, and chooses on the island with A while one hand is in the air. |
@@ -794,6 +808,8 @@ You can give sizes and other limits, for example:
 ```sh
 npm run audit -- 360x640,740x360 1,2 coloring   # sizes, levels, and only the Coloring screens
 npm run play -- 412x750 share:2,market:4        # sizes, and only these games and levels
+npm run touch -- 412x750 1,2 chess              # a size, levels, and only the Chess screens
+npm run touch -- 412x750 1 "" 1/2 early         # the first half of the screens, while Sỏi speaks
 npm run pad -- 412x750 reach                    # sizes, and only the reach check (or play)
 npm run pad -- 412x750 reach,play snow          # only the screens and the plays with this name
 npm run offline -- https://sntran.github.io/Coi-Ne/

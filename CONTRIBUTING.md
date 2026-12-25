@@ -26,6 +26,13 @@ Do not put text in the HTML or the JavaScript. Each key must be in both files.
   gets the attribute `data-pad`. Then run `npm run pad`.
 - A move game (with the camera) must also work with touch, for a device with no camera. Use `bodyStage`
   from `js/core/bodystage.js`. Do not save or send the camera picture. Then run `npm run body`.
+- Each touch gets an answer. A picture that does nothing looks broken. The app moves a picture that no part of the game takes, but a
+  thing that the instruction names must do its work, at each place that a child touches and in each order. Use `alsoTap`
+  for a picture that does the same as a control near it. A part of a game with its own `pointerdown` code gets `data-own`, and it
+  calls `screen.miss(e)` for a touch that did nothing. Then run `npm run touch`.
+- An instruction asks only for a thing that the app can take. The app does not listen, so do not ask the child to say words. In
+  a move game, the text for touch tells what the finger does (a key that ends with `Touch`), and not what the body does.
+- The child can start while Sỏi still speaks, when the game does not need the end of the words.
 - Look at the full screen before you add a picture or a text, and make sure that things do not conflict: clothes, day
   and night, the ground, and what the text says (see "The pictures must make sense" in README.md).
 - The village, the room, Sỏi, the game buttons, and the snow island are 3D toys. For a new one, make a model in `tools/world/` and draw it

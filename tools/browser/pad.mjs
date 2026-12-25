@@ -167,11 +167,12 @@ async function reach(size) {
         }
       }
       const name = (n) => `${n.tagName.toLowerCase()}.${String(n.className?.baseVal ?? n.className).split(' ').filter((c) => c && c !== 'pad-hover').slice(0, 2).join('.')}`;
-      // An element that listens for a touch, with no target in it or around it.
+      // An element that listens for a touch, with no target in it or around it. The stage listens for lost touches, and an extra
+      // place for a finger (alsoTap) does the same as a control near it, so the D-pad does not need them.
       const layers = [...document.querySelectorAll('.overlay.is-open')];
       const root = layers[layers.length - 1] || document.body;
       const alone = [...window.__listen].filter((n) => {
-        if (!n.isConnected || !root.contains(n) || n === document.body) return false;
+        if (!n.isConnected || !root.contains(n) || n === document.body || n.matches('.stage, [data-own="tap"]')) return false;
         const b = n.getBoundingClientRect();
         if (b.width < 8 || b.height < 8) return false;
         const cx = b.left + b.width / 2;
