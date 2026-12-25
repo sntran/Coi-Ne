@@ -24,6 +24,8 @@ const CHEER_MS = 1500;
 const LID_MS = 1100;
 /** The part of the picture that the near view shows, in units: how wide it is, and how high. */
 const NEAR = [6.6, 5.4];
+/** The free part at the two ends of the family, in percent of the width of the picture. */
+const SPARE = 4.5;
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -67,9 +69,11 @@ export function nightView(canvas) {
     // The far view: the ground at the bottom stays on the screen, and the family is in the middle.
     const half = (50 * w) / (cover * (pw / ph)), middle = clamp(data.pot[0] + 1, half, 100 - half);
     whole = { x: middle, y: 100 - (50 * h) / cover, high: cover };
-    const unit = data.pot[2] / 100, high = Math.max(cover * 1.12, Math.min(w / NEAR[0], h / NEAR[1]) / unit), up = h > w ? 0.6 : 0.68;
-    const hx = (50 * w) / (high * (pw / ph)), hy = (50 * h) / high;
-    near = { x: clamp(data.pot[0] + 0.5, hx, 100 - hx), y: clamp(data.pot[1] - data.pot[2] * 0.6 - ((up - 0.5) * 100 * h) / high, hy, 100 - hy), high };
+    // On a narrow phone, the near view goes back until all the family is on the screen.
+    const ends = FAMILY.map((id) => data[id][0]), left = Math.min(...ends) - SPARE, right = Math.max(...ends) + SPARE;
+    const unit = data.pot[2] / 100, wish = Math.max(cover * 1.12, Math.min(w / NEAR[0], h / NEAR[1]) / unit), high = Math.max(cover, Math.min(wish, (100 * w) / ((right - left) * (pw / ph)))), up = h > w ? 0.6 : 0.68;
+    const hx = (50 * w) / (high * (pw / ph)), hy = (50 * h) / high, x = right - left > 2 * hx ? (left + right) / 2 : clamp(data.pot[0] + 0.5, right - hx, left + hx);
+    near = { x: clamp(x, hx, 100 - hx), y: clamp(data.pot[1] - data.pot[2] * 0.6 - ((up - 0.5) * 100 * h) / high, hy, 100 - hy), high };
     sprites = new Map();
     look();
   }
