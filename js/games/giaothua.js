@@ -221,14 +221,15 @@ export function mount(screen) {
     joyAt = now();
     [[0.3, 0.3, 'ball'], [0.7, 0.27, 'mai'], [0.5, 0.18, 'willow']].forEach(([x, y, shape], i) => wait(i * 420).then(() => { if (alive) view.rocket(x * size.W, y * size.H, { shape, colors: fireOf(i * 3).colors, size: 1.1 }); }));
     [0, 2, 4, 5, 7, 9].forEach((n, i) => wait(i * 130).then(() => { if (alive) instruments.key('musicbox', SCALE[n]); }));
+    // The child can send a firework at once, also while Sỏi still speaks.
+    story = false;
+    busy();
     draw();
     await say(['giaothua.newYear']);
     if (!alive) return;
     await wait(900);
-    if (!alive) return;
-    story = false;
+    if (!alive || story) return;
     busy();
-    draw();
     instruct();
   }
 

@@ -2,9 +2,9 @@
 // so that the site works offline after the first visit.
 // Do not change the list by hand. Run: node tools/build-sw.js
 
-const VERSION = '1038a35f8a33';
+const VERSION = '65c21ec5efa0';
 // The day this version came out. tools/build-sw.js changes it with VERSION.
-const BUILT = '2026-12-24';
+const BUILT = '2026-12-25';
 const CACHE = `coine-${VERSION}`;
 const TAILWIND_URL = 'https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.3/dist/index.global.js';
 // Apps in their own folder have their own service worker. This one does not answer for them.
